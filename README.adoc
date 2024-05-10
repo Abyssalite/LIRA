@@ -1,0 +1,15 @@
+# Projekt B - Buchfunk
+
+1. Name des Projektes
+2. Alle aktiven Teammitglieder mit vollständigem Namen und GitLab-ID als Listen-Aufzählung.
+3. direkte Links zu den Ergebnissen des Design-Thinking-Prozesses:
+3.1 Eine nachvollziehbare Problemdefinition für Ihr Projektthema (Ergebnis von Schritt 3 des Design-Thinking-Prozesses)
+3.2 So viele Design-Thinking-Prototypen wie möglich, welche von den Projektsponsoren bestätigt wurden (Ergebnis von Schritt 6 des Design-Thinking-Prozesses). Inklusive einer Beschreibung, welcher dieser Design-Thinking-Prototypen favorisiert wird, mit einer aussagekräftigen, nachvollziehbaren Begründung.
+3.3 Eine Liste der wichtigsten abgeleiteten funktionale und nicht-funktionalen Anforderungen in Form von User Stories.
+3.4 Der aktuelle Stand der Projektbeschreibung  (diese wird noch nicht zur Bewertung herangezogen, sondern kann am Ende des Semesters bzw. 3. Sprint aktualisiert werden). Hier ist ein nachvollziehbarer Text nötig.
+4 Folgende Dokument sind in einem Ordner "Projektleitdokumentation" anzulegen und zu pflegen.
+4.1 Roles and Responsibilities
+4.2 Projektdescription
+4.3 Follow-up-Register
+4.4 Challenge-Register
+4.5 Health-Register
