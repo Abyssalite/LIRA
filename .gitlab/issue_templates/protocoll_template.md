@@ -7,5 +7,4 @@
 
 
 ## Protokoll
-
-[sprint_{NumberOfSprint}_planning_protocoll.md]({Link zum Protokoll})
+[Protokollname]({Link zum Protokoll})
