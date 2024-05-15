@@ -18,7 +18,7 @@
 * Roles and Responsibilities
 * Projektdescription
 * Follow-up-Register
-* [challenge_register.adoc](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projektleitdokumentation/challenge_register.adoc?ref_type=heads)
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projektleitdokumentation/challenge_register.adoc?ref_type=heads[challenge_register.adoc]
 * Health-Register
 
 
