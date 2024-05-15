@@ -1,9 +1,30 @@
 = Projekt B - Buchfunk (LIRA)
 :toc:
 
-== 1. Name des Projektes
-== 2. Alle aktiven Teammitglieder mit vollständigem Namen und GitLab-ID als Listen-Aufzählung.
-3. direkte Links zu den Ergebnissen des Design-Thinking-Prozesses:
+== Gruppe
+
+== Ergebnisse Design-Thinking
+
+=== Problemdefinition
+
+=== Prototypen
+
+=== User Stories
+
+=== Projektbeschreibung
+
+== Projektleitdokumentation
+
+* Roles and Responsibilities
+* Projektdescription
+* Follow-up-Register
+* Challenge-Register
+* Health-Register
+
+
+
+
+
 3.1 Eine nachvollziehbare Problemdefinition für Ihr Projektthema (Ergebnis von Schritt 3 des Design-Thinking-Prozesses)
 3.2 So viele Design-Thinking-Prototypen wie möglich, welche von den Projektsponsoren bestätigt wurden (Ergebnis von Schritt 6 des Design-Thinking-Prozesses). Inklusive einer Beschreibung, welcher dieser Design-Thinking-Prototypen favorisiert wird, mit einer aussagekräftigen, nachvollziehbaren Begründung.
 3.3 Eine Liste der wichtigsten abgeleiteten funktionale und nicht-funktionalen Anforderungen in Form von User Stories.
