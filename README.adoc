@@ -2,6 +2,16 @@
 :toc:
 
 == Gruppe
+* Anton Neumann @anton.neumann.1
+* Clemens Berkenhoff @clemens.Berkenhoff
+* Elisa Rost @elisa.Rost
+* Fabio Knöß @fabio.knoess
+* Felicitas Kühlberg @ felicitas.kuehlberg
+* Hans Christoph Schreiter @hans_christoph.Schreiter
+* Heinrich Sobottka @heinrich.Sobottka
+* Jonas Kluge @jonas.Kluge
+* Joris Taschner @joris.Taschner
+* Julia-Robin Schuster @julia-robin.schuster
 * Kenn Kaubukowski @kenn.kaubukowski 
 * Khoa Do @khoa.do 
 * Kimon Neuhoff @kimon.neuhoff
