@@ -1,15 +1,47 @@
-# Projekt B - Buchfunk
+= Projekt B - Buchfunk (LIRA)
+:toc:
 
-1. Name des Projektes
-2. Alle aktiven Teammitglieder mit vollständigem Namen und GitLab-ID als Listen-Aufzählung.
-3. direkte Links zu den Ergebnissen des Design-Thinking-Prozesses:
-3.1 Eine nachvollziehbare Problemdefinition für Ihr Projektthema (Ergebnis von Schritt 3 des Design-Thinking-Prozesses)
-3.2 So viele Design-Thinking-Prototypen wie möglich, welche von den Projektsponsoren bestätigt wurden (Ergebnis von Schritt 6 des Design-Thinking-Prozesses). Inklusive einer Beschreibung, welcher dieser Design-Thinking-Prototypen favorisiert wird, mit einer aussagekräftigen, nachvollziehbaren Begründung.
-3.3 Eine Liste der wichtigsten abgeleiteten funktionale und nicht-funktionalen Anforderungen in Form von User Stories.
-3.4 Der aktuelle Stand der Projektbeschreibung  (diese wird noch nicht zur Bewertung herangezogen, sondern kann am Ende des Semesters bzw. 3. Sprint aktualisiert werden). Hier ist ein nachvollziehbarer Text nötig.
-4 Folgende Dokument sind in einem Ordner "Projektleitdokumentation" anzulegen und zu pflegen.
-4.1 Roles and Responsibilities
-4.2 Projektdescription
-4.3 Follow-up-Register
-4.4 Challenge-Register
-4.5 Health-Register
+== Gruppe
+* Anton Neumann @anton.neumann.1
+* Clemens Berkenhoff @clemens.Berkenhoff
+* Elisa Rost @elisa.Rost
+* Fabio Knöß @fabio.knoess
+* Felicitas Kühlberg @ felicitas.kuehlberg
+* Hans Christoph Schreiter @hans_christoph.Schreiter
+* Heinrich Sobottka @heinrich.Sobottka
+* Jonas Kluge @jonas.Kluge
+* Joris Taschner @joris.Taschner
+* Julia-Robin Schuster @julia-robin.schuster
+* Kenn Kaubukowski @kenn.kaubukowski 
+* Khoa Do @khoa.do 
+* Kimon Neuhoff @kimon.neuhoff
+* Lukas-Anthony Gutjahr @lukas-anthony.gutjahr
+* Manita Lama @manita.lama
+* Minh Huy Nguyen @minh_huy.nguyen
+* Niklas Christmann @niklas.christmann 
+* Theresa Artus @theresa.artus
+* Ulrike Hofmann @ulrike.hofmann 
+* Victor Tofan @victor.tofan
+
+
+
+
+
+== Ergebnisse Design-Thinking
+
+=== Problemdefinition
+
+=== Prototypen
+
+=== User Stories
+
+=== Projektbeschreibung
+
+== Projektleitdokumentation
+
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projektleitdokumentation/roles_and_responsibilities.adoc?ref_type=heads[roles_and_responsibilities.adoc]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projektleitdokumentation/project_description.adoc?ref_type=heads[project_description.adoc]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projektleitdokumentation/follow_up_register.adoc?ref_type=heads[follow_up_register.adoc]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projektleitdokumentation/challenge_register.adoc?ref_type=heads[challenge_register.adoc]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projektleitdokumentation/health_register.adoc?ref_type=heads[health_register.adoc]
+
