@@ -34,6 +34,7 @@
 === Prototypen
 
 === User Stories
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Design%20Thinking/Persona?ref_type=heads[Personas]
 
 === Projektbeschreibung
 
