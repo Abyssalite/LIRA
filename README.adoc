@@ -35,6 +35,7 @@
 
 === User Stories
 * https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Design%20Thinking/Persona?ref_type=heads[Personas]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/julia-robin.schuster-main-patch-97104/Design%20Thinking/user_stories.md?ref_type=heads[User Stories]
 
 === Projektbeschreibung
 
