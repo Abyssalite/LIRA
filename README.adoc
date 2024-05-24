@@ -29,6 +29,7 @@
 
 == Ergebnisse Design-Thinking
 
+=== Ergebnisse Schritt 1 + 2
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Design%20Thinking/design_thinking_step_1+2.md?ref_type=heads[Ergebnisse Design Thinking]
 
 === Problemdefinition
