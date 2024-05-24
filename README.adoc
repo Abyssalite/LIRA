@@ -35,7 +35,8 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Design%20Thinking/problem_definition.md?ref_type=heads[Problemdefinition]
 
 === Prototypen
-https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Design%20Thinking/Prototypes?ref_type=heads[Prototypen]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Design%20Thinking/Prototypes?ref_type=heads[Prototypen]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Design%20Thinking/Prototypes/prototype_explanation_buchfunk.md?ref_type=heads[Favoriten-Erklärung von BUCHFUNK]
 
 === User Stories
 * https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Design%20Thinking/Persona?ref_type=heads[Personas] 
