@@ -1,10 +1,9 @@
-# ToDo
+# Task
+Write your task definition here. 
 
-- first point
-- second point
-- third point 
-- ...
+## Acceptance Criteria
+- [ ] Unchecked
+- [x] Checked
 
-
-## Files
-[filename]({Link zur Datei})
+## Notes
+Don't forget to track your time!
