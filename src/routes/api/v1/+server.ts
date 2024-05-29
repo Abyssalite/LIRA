@@ -5,7 +5,7 @@ import path from 'path';
 const uploadDir = path.join(process.cwd(), 'uploads');
 fs.mkdir(uploadDir, { recursive: true });
 /**
- * Handles POST requests to /api/v1
+ * Handles POST requests to /api/v1, saves the file to the uploads directory.
  * 
  * @remarks to test just send a POST request with a file attached to /api/v1 (e.g. curl -X POST -F "file=@/path/to/file.wav" http://localhost:5173/api/v1)
  * 
