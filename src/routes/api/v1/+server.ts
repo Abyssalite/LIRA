@@ -20,9 +20,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		if (!contentType || !contentType.startsWith('multipart/form-data')) {
 			return new Response('Content-Type muss multipart/form-data sein', { status: 400 });
 		}
-
 		const formData = await request.formData();
 		const file = formData.get('file') as File;
+		//Checks if there is a file 
 		if (!file) {
 			return new Response('Datei fehlt', { status: 400 });
 		}
@@ -30,7 +30,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		const arrayBuffer = await file.arrayBuffer();
 		const buffer = Buffer.from(arrayBuffer);
 
-
+		//Checks if the file is actually a legit wav file
 		try {
 			const message = await fileTypeFromBuffer(buffer);
 			//TODO: Maybe fix any
@@ -42,7 +42,12 @@ export const POST: RequestHandler = async ({ request }) => {
 			console.log(error);
 			return new Response('Datei kaputt!' , { status: 400 })
 		}
-		//console.log(await fileTypeFromBuffer(buffer));
+		
+		//15GB
+		if(file.size >= 16106127360 ){
+			return new Response('Datei zu groß!', {status: 413})
+		};
+
 		/*  
 			format file name with timestamp to avoid accidental overwriting. 
 			final file name will be the original file name + timestamp in ISO format with : replaced by -
@@ -71,5 +76,5 @@ export const POST: RequestHandler = async ({ request }) => {
  * @returns {Response} the response message
  */
 export const fallback: RequestHandler = async ({ request }) => { 
-	return new Response(`This is an API Endpoint for POST`);
+	return new Response(`This is an API Endpoint for POST`, { status: 405 });
 }
