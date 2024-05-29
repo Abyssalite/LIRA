@@ -1,6 +1,7 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { fileTypeFromBuffer } from 'file-type';
 
 const uploadDir = path.join(process.cwd(), 'uploads');
 fs.mkdir(uploadDir, { recursive: true });
@@ -14,27 +15,38 @@ fs.mkdir(uploadDir, { recursive: true });
  */
 export const POST: RequestHandler = async ({ request }) => {
 	try {
-        const contentType = request.headers.get('content-type');
-        console.log(contentType);
+		const contentType = request.headers.get('content-type');
+		console.log(contentType);
 		if (!contentType || !contentType.startsWith('multipart/form-data')) {
 			return new Response('Content-Type muss multipart/form-data sein', { status: 400 });
 		}
 
 		const formData = await request.formData();
 		const file = formData.get('file') as File;
-        if (!file) {
-            return new Response('Datei fehlt', { status: 400 });
-        }
-		if (!file.name.endsWith('.wav')) {
-			return new Response('Nur wav dateien bitte', { status: 400 });
+		if (!file) {
+			return new Response('Datei fehlt', { status: 400 });
 		}
-
+		
 		const arrayBuffer = await file.arrayBuffer();
 		const buffer = Buffer.from(arrayBuffer);
-        /*  
-            format file name with timestamp to avoid accidental overwriting. 
-            final file name will be the original file name + timestamp in ISO format with : replaced by -
-        */
+
+
+		try {
+			const message = await fileTypeFromBuffer(buffer);
+			//TODO: Maybe fix any
+			const  { ext }: any  = message
+			if (ext !== "wav") {
+				return new Response('Bitte wav datei!' , { status: 400 })
+			}
+		} catch (error) {
+			console.log(error);
+			return new Response('Datei kaputt!' , { status: 400 })
+		}
+		//console.log(await fileTypeFromBuffer(buffer));
+		/*  
+			format file name with timestamp to avoid accidental overwriting. 
+			final file name will be the original file name + timestamp in ISO format with : replaced by -
+		*/
 		const timestamp = new Date().toISOString().replace(/:/g, '-');
 		const fileNameforSaving = file.name.split('.wav')[0] + '-' + timestamp + '.wav';
 		const filePath = path.join(uploadDir, fileNameforSaving);
@@ -48,4 +60,16 @@ export const POST: RequestHandler = async ({ request }) => {
 		console.error('Error:', error);
 		return new Response('Internal server error', { status: 500 });
 	}
+	
 };
+
+
+/**
+ * Handles everything but POST as a fallback
+ * 
+ * @param {Request} the request sent to the server
+ * @returns {Response} the response message
+ */
+export const fallback: RequestHandler = async ({ request }) => { 
+	return new Response(`This is an API Endpoint for POST`);
+}
