@@ -3,6 +3,9 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { fileTypeFromBuffer } from 'file-type';
 
+//type definition for the result of the file type check
+type FileTypeResult = { ext: string; mime: string; };
+
 const uploadDir = path.join(process.cwd(), 'uploads');
 fs.mkdir(uploadDir, { recursive: true });
 /**
@@ -27,20 +30,19 @@ export const POST: RequestHandler = async ({ request }) => {
 			return new Response('Datei fehlt', { status: 400 });
 		}
 		
-		const arrayBuffer = await file.arrayBuffer();
+		const arrayBuffer = await file.arrayBuffer(); 
 		const buffer = Buffer.from(arrayBuffer);
-
+		
 		//Checks if the file is actually a legit wav file
 		try {
-			const message = await fileTypeFromBuffer(buffer);
-			//TODO: Maybe fix any
-			const  { ext }: any  = message
+			const message = await fileTypeFromBuffer(buffer) as FileTypeResult;
+			const { ext } = message;
 			if (ext !== "wav") {
-				return new Response('Bitte wav datei!' , { status: 400 })
+				return new Response('Bitte wav datei!', { status: 400 });
 			}
 		} catch (error) {
 			console.log(error);
-			return new Response('Datei kaputt!' , { status: 400 })
+			return new Response('Datei kaputt!', { status: 400 });
 		}
 		
 		//15GB
@@ -76,5 +78,5 @@ export const POST: RequestHandler = async ({ request }) => {
  * @returns {Response} the response message
  */
 export const fallback: RequestHandler = async ({ request }) => { 
-	return new Response(`This is an API Endpoint for POST`, { status: 405 });
+	return new Response(" Your request:" +  request + "wont be handled. This is an API Endpoint for POST", { status: 405 });
 }
