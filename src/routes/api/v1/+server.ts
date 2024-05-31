@@ -37,7 +37,6 @@ export const POST: RequestHandler = async ({ request }) => {
 		//check if the file is a wav file by checking the buffer
 		const isWavFIle: Boolean = buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WAVE';
 
-		console.log(buffer.subarray(0, 4).toString() + buffer.subarray(8, 12).toString());
 
 		if (!isWavFIle && file.name.endsWith('.wav')) {
 			return new Response('Die Datei ended auf .wav ist aber keine echte .wav', { status: 400 });
