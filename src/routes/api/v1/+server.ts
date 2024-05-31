@@ -25,7 +25,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 		const formData = await request.formData();
 		const file = formData.get('file') as File;
-		
+
 		//Checks if there is a file 
 		if (!file) {
 			return new Response('Datei fehlt', { status: 400 });
@@ -35,12 +35,18 @@ export const POST: RequestHandler = async ({ request }) => {
 		const buffer: Buffer = Buffer.from(arrayBuffer);
 
 		//check if the file is a wav file by checking the buffer
-		const isWavFIle: Boolean = buffer.toString().startsWith("RIFF");
+		const isWavFIle: Boolean = buffer.subarray(0, 4).toString() === 'RIFF' && buffer.subarray(8, 12).toString() === 'WAVE';
+
+		console.log(buffer.subarray(0, 4).toString() + buffer.subarray(8, 12).toString());
+
 		if (!isWavFIle && file.name.endsWith('.wav')) {
 			return new Response('Die Datei ended auf .wav ist aber keine echte .wav', { status: 400 });
 		} else if (!isWavFIle) {
 			return new Response('Die Datei ist keine .wav', { status: 400 });
+		} else if (isWavFIle && !file.name.endsWith('.wav')) {
+			return new Response('Die Datei ist eine .wav, endet aber nicht auf .wav. Überprüfe die Dateiendung', { status: 400 });
 		}
+
 
 		//format file name with timestamp to avoid accidental overwriting. 
 		//final file name will be the original file name + timestamp in ISO format with : replaced by -
