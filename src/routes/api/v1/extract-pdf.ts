@@ -27,8 +27,9 @@ export const POST: RequestHandler = async ({ request }) => {
         };
     }
 }
+
 // npm run dev
 // extra Terminal: 
-// curl -X POST -F "file=@path/to/your/file.pdf" http://localhost:5173/api/v1/extract-text (bei Linux: curl -X POST -F "file=@/home/joris/Downloads/ColorGradinginDaVinciResolve18.pdf" http://localhost:5173/api/v1/extract-text)
-// curl -X POST -F "file=@home/joris/Schreibtisch/B3.pdf" http://localhost:5173/api/v1/extract-text
+// curl -X POST -F "file=@path/to/your/file.pdf" http://localhost:5173/api/v1/extract-pdf (bei Linux: curl -X POST -F "file=@/path/to/your/file.pdf" http://localhost:5173/api/v1/extract-pdf)
+// Beispiel: curl -X POST -F "file=@home/joris/Schreibtisch/B3.pdf" http://localhost:5173/api/v1/extract-pdf
 // Fehlermedlung: Cross-site POST form submissions are forbidden
