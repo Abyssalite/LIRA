@@ -12,7 +12,7 @@ fs.mkdir(uploadDir, { recursive: true });
 
 
 /**
- * Handles POST requests to /api/v1, saves the file to the uploads/?projectDir directory.
+ * Handles POST requests to /api/v1/uploads, saves the file to the uploads/?projectDir directory.
  * 
  * @example to test just send a POST request with a file attached to /api/v1 (e.g. curl -X POST -F "file=@/path/to/file.wav" http://localhost:5173/api/v1/uploads?projectDir=foobar) 
  * 
