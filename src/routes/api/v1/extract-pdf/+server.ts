@@ -17,15 +17,17 @@ export const POST: RequestHandler = async ({ request }) => {
 
     try {
         const pdfData = await pdfParse(dataBuffer);
-        return {
-            body: { text: pdfData.text }
-        };
+        return new Response(JSON.stringify({
+            text: pdfData.text
+        }));
     } catch (error) {
         return {
             status: 500,
             body: { error: 'Failed to parse PDF' }
         };
     }
+
+    return new Response(String(""));
 }
 
 // npm run dev
