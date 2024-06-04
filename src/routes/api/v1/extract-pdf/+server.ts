@@ -31,7 +31,10 @@ export const POST: RequestHandler = async ({ request }) => {
 }
 
 // npm run dev
+// Postman -> POST -> Body -> form-data -> key: file, value: select file
+// oder 
 // extra Terminal: 
 // curl -X POST -F "file=@path/to/your/file.pdf" http://localhost:5173/api/v1/extract-pdf (bei Linux: curl -X POST -F "file=@/path/to/your/file.pdf" http://localhost:5173/api/v1/extract-pdf)
 // Beispiel: curl -X POST -F "file=@home/joris/Schreibtisch/B3.pdf" http://localhost:5173/api/v1/extract-pdf
-// Fehlermedlung: Cross-site POST form submissions are forbidden
+
+// Fehlermedlung: Cross-site POST form submissions are forbidden mit csrf behoben 
