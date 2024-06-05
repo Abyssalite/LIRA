@@ -50,12 +50,19 @@ der Luft. Dieser Teil ist extra
 /**
  * This endpoint compares two texts and returns a JSON of every word and its comparison status which can be either 'ok', 'wrong in audio, should be ...', 'missing in audio' or 'extra in audio'.
  *
- * @param {Request} the request sent to the server
+ * @param {Request} the request sent to the server containing the two texts to compare in the body
  * @returns {Response} the response code including message from the server
  */
-export const POST: RequestHandler = ({ request }) => {
-	const wordsA = textToWords(texta);
-	const wordsB = textToWords(textb);
+export const POST: RequestHandler = async ({ request }) => {
+	const body = await request.json();
+
+	// Disabled for testing
+	/*if (!body.skript || !body.audio) {
+		return new Response('Missing skript or audio in request', { status: 400 });
+	}*/
+
+	const wordsA = textToWords(body.skript ?? texta);
+	const wordsB = textToWords(body.audio ?? textb);
 
 	// Compare the two texts based on texta as the base and clean up the result
 	const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, []));
