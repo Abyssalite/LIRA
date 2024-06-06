@@ -1,27 +1,30 @@
-stages:
-  - build
-  - deploy
+image: docker:latest
+
+services:
+  - docker:dind
 
 variables:
   DOCKER_DRIVER: overlay2
 
-# Job für das Builden der Container
+stages:
+  - build
+  - deploy
+
+before_script:
+  # Installiere Docker Compose
+  - apk update
+  - apk add --no-cache py-pip
+  - pip install docker-compose
+
 build:
   stage: build
-  only:
-    - main
-    - docker
   script:
     - docker-compose -f docker-compose.yml build
   artifacts:
     paths:
       - build
 
-# Job für das Deployen der Container
 deploy:
   stage: deploy
-  only:
-    - main
-    - docker
   script:
     - docker-compose -f docker-compose.yml up -d
