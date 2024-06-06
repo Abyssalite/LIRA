@@ -11,15 +11,14 @@ stages:
   - deploy
 
 before_script:
-  # Installiere Docker Compose
-  - apk update
-  - apk add --no-cache py-pip
-  - pip install docker-compose
+  # Keine Installation von docker-compose auf dem Host, stattdessen wird sie innerhalb des Docker-Containers installiert.
+  # Leer lassen.
 
 build:
   stage: build
   script:
-    - docker-compose -f docker-compose.yml build
+    # Installiere docker-compose in einem temporären Docker-Container und führe dann den Build aus.
+    - docker run --rm -v $PWD:/workspace -w /workspace docker/compose:latest sh -c "docker-compose -f docker-compose.yml build"
   artifacts:
     paths:
       - build
@@ -27,4 +26,5 @@ build:
 deploy:
   stage: deploy
   script:
-    - docker-compose -f docker-compose.yml up -d
+    # Installiere docker-compose in einem temporären Docker-Container und führe dann das Deployment aus.
+    - docker run --rm -v $PWD:/workspace -w /workspace docker/compose:latest sh -c "docker-compose -f docker-compose.yml up -d"
