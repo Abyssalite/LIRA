@@ -1,5 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import pdfParse from 'pdf-parse';
+import fs from 'fs';
 
 export const POST: RequestHandler = async ({ request }) => {
     const data = await request.formData();
@@ -17,6 +18,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
     try {
         const pdfData = await pdfParse(dataBuffer);
+        //fs.writeFileSync('', dataBuffer);
         return new Response(JSON.stringify({
             text: pdfData.text
         }));
