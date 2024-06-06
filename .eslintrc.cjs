@@ -3,7 +3,8 @@ module.exports = {
     root: true,
     extends: [
         "eslint:recommended",
-        "plugin:@typescript-eslint/recommended",
+        "plugin:@typescript-eslint/recommended-type-checked",
+        "plugin:@typescript-eslint/stylistic-type-checked",
         "plugin:svelte/recommended",
         "prettier"
     ],
@@ -12,7 +13,9 @@ module.exports = {
     parserOptions: {
         sourceType: "module",
         ecmaVersion: 2020,
-        extraFileExtensions: [".svelte"]
+        extraFileExtensions: [".svelte"],
+        tsconfigRootDir: __dirname,
+        project: true
     },
     env: {
         browser: true,
@@ -21,11 +24,16 @@ module.exports = {
     },
     overrides: [
         {
-            files: ["*.svelte"],
+            files: ["*.svelte", "*.ts"],
             parser: "svelte-eslint-parser",
             parserOptions: {
                 parser: "@typescript-eslint/parser"
             }
+        },
+        {
+            files: ["*.ts"],
+            parser: "@typescript-eslint/parser",
+            rules: {}
         }
     ],
     rules: {
@@ -44,11 +52,15 @@ module.exports = {
         "no-redeclare": "off",
         "@typescript-eslint/prefer-for-of": 2,
         "@stylistic/ts/quotes": [2, "double", { allowTemplateLiterals: true }],
-        "yoda": 2,
+        yoda: 2,
         "@stylistic/max-len": [2, 80],
         "max-depth": [2, 4],
-        "@stylistic/ts/semi": [2, "always"]
-        // "@typescript-eslint/no-unsafe-call": 2
-        // "@typescript-eslint/no-unsafe-argument": 2
+        "@stylistic/ts/semi": [2, "always"],
+        "promise/prefer-await-to-then": "error",
+        "@typescript-eslint/no-unsafe-call": "warn",
+        "@typescript-eslint/no-unsafe-argument": "warn",
+        "@typescript-eslint/no-unsafe-return": "warn",
+        "@typescript-eslint/no-unsafe-member-access": "warn",
+        "@typescript-eslint/no-unsafe-assignment": "warn"
     }
 };
