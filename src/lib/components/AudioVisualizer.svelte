@@ -11,7 +11,7 @@
     let source: AudioBufferSourceNode | null = null;
     let startTime: number;
     let duration: number;
-    let displayDuration = 10; // Display duration in seconds, can be adjusted for horizontal zoom
+    let displayDuration = 30; // Display duration in seconds, can be adjusted for horizontal zoom
     let rawData: Float32Array;
     let zoomFactor = 8; // Zoom factor for vertical stretching of the curve
     let currentTime: number = 0; // Current playback time
@@ -55,7 +55,7 @@
       const displayStartSample = Math.floor((displayStartTime / duration) * rawData.length); // Calculate the start sample for the display window
       const displayEndSample = Math.min(Math.floor((displayEndTime / duration) * rawData.length), rawData.length); // Calculate the end sample for the display window
       const step = Math.ceil((displayEndSample - displayStartSample) / canvas.width); // Calculate the number of samples per pixel based on the display duration
-      const amp = canvas.height / 1.5; // Set the amplification factor for the waveform
+      const amp = canvas.height / 1.5; // Set the amplification factor for the waveform place on y-axis
   
       // Clear the canvas
       canvasCtx.fillStyle = 'rgb(200, 200, 200)';
