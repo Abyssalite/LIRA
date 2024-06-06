@@ -18,7 +18,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
     try {
         const pdfData = await pdfParse(dataBuffer);
-        //fs.writeFileSync('', dataBuffer);
+        fs.writeFileSync('/Users/ULLI/Documents/output.txt', pdfData.text, 'utf8'	);
         return new Response(JSON.stringify({
             text: pdfData.text
         }));
