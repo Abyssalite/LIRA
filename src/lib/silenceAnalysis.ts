@@ -1,7 +1,6 @@
 import { readFileSync } from 'fs';
-
 import pkg from 'wavefile';
-const { WaveFile } = pkg;
+const WaveFile = pkg.WaveFile;
 
 interface SilencePeriod {
 	start: number;
@@ -12,18 +11,19 @@ interface SilencePeriod {
  * Analyzes a .wav file and returns an array of silence periods.
  *
  * @remarks
- * .wav file bitrate should be around 8  and HAS to be mono and smaller than 2GB. checks the amplitude of all samples, hence the mono requirement and the low bitrate requirement.
+ * .wav file bitrate should be around 16kbit/s  and HAS to be mono and smaller than 2GB. checks the amplitude of all samples, hence the mono requirement and the low bitrate requirement.
  * if the samples exceed the silenceThreshold, the sample is considered silent. If a silence period is longer than silenceLengthThreshold, it is added to the result array.
+ * performance is linearly dependent on the bitrate of the .wav file., so a 16kbit/s file will be analyzed 16 times faster than a 256kbit/s file.
  *
  * @param filePath the path to the MONO(!!!) .wav file, to be analyzed
  * @param silenceThreshold the threshold below which a sample is considered silent. Default is 1000.
- * @param silenceLengthThreshold the minimum length of a silence period in seconds. Default is 1.
+ * @param silenceLengthThreshold the minimum length of a silence period in seconds. Default is 3.
  * @returns SilencePeriod[] an array of silence periods, where each silence period is an object with a start and stop time
  */
 export function analyzeSilence(
 	filePath: string,
-	silenceThreshold: number,
-	silenceLengthThreshold: number
+	silenceThreshold: number = 1000,
+	silenceLengthThreshold: number = 3
 ): Promise<SilencePeriod[]> {
 	const fileBuffer: Buffer = readFileSync(filePath);
 	return analyzeSilenceBuffers(fileBuffer, silenceThreshold, silenceLengthThreshold);
@@ -34,7 +34,6 @@ async function analyzeSilenceBuffers(
 	silenceThreshold: number,
 	silenceLengthThreshold: number
 ): Promise<SilencePeriod[]> {
-
 	const wav: pkg.WaveFile = new WaveFile(fileBuffer);
 	const silencePeriods: SilencePeriod[] = [];
 
