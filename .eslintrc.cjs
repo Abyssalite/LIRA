@@ -8,7 +8,7 @@ module.exports = {
 		'prettier'
 	],
 	parser: '@typescript-eslint/parser',
-	plugins: ['@typescript-eslint'],
+	plugins: ['@typescript-eslint', 'promise', '@stylistic', '@stylistic/ts'],
 	parserOptions: {
 		sourceType: 'module',
 		ecmaVersion: 2020,
@@ -27,5 +27,22 @@ module.exports = {
 				parser: '@typescript-eslint/parser'
 			}
 		}
-	]
+	],
+	rules: { 
+        "no-console": 1, // disables Console
+        "no-var": 2,	// disallows var
+        '@stylistic/ts/indent': ['error', 4], // forces indent of 4 whitespaces 
+		"@stylistic/ts/comma-spacing": ["error", { "before": false, "after": true }], // space after comma
+        "@typescript-eslint/no-explicit-any": 2, // disallows the any type
+        "@typescript-eslint/naming-convention": 1, // enforces the naming convention from the style guide
+        "@typescript-eslint/dot-notation": 1,	// disallows the class["arg"]
+        "@stylistic/ts/brace-style": 2,	// enforces the brace style in functions
+        "no-redeclare": "off",	// allows to redeclarate a variable in an other scope
+        "@typescript-eslint/prefer-for-of": 2, 
+        "@stylistic/ts/quotes": [2, "double", { "allowTemplateLiterals": true }],
+        "yoda": 2,
+        "@stylistic/max-len": [2, 80],
+        "max-depth": [2, 4],
+        "@stylistic/ts/semi": [2, "always"]
+	}
 };
