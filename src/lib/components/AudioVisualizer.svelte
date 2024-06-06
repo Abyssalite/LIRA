@@ -73,91 +73,91 @@
         const max = Math.max(...rawData.slice(sampleStart, sampleEnd)); // Calculate the maximum value for the current pixel
         const y = amp - ((min + max) * amp * zoomFactor) / 2; // Calculate the y-coordinate for the current pixel
   
-        if (i === 0) {
+      if (i === 0) {
           canvasCtx.moveTo(i, y); // Move to the starting point for the first pixel
-        } else {
+      } else {
           canvasCtx.lineTo(i, y); // Draw a line to the current pixel
-        }
       }
-      canvasCtx.stroke(); // Stroke the path to draw the waveform
-  
-      // Draw the cursor
-      const position = ((currentTime - displayStartTime) / displayDuration) * canvas.width; // Calculate the position of the cursor
-      canvasCtx.strokeStyle = 'red'; // Set the stroke color for the cursor
-      canvasCtx.lineWidth = 2; // Set the line width for the cursor
-      canvasCtx.beginPath(); // Begin path for drawing the cursor
-      canvasCtx.moveTo(position, 0); // Move to the top of the canvas at the cursor position
-      canvasCtx.lineTo(position, canvas.height); // Draw a line to the bottom of the canvas at the cursor position
-      canvasCtx.stroke(); // Stroke the path to draw the cursor
-  
-      // Draw the current time and duration
-      drawTime();
     }
-  
-    /**
-     * Draw the current playback time and total duration on the canvas.
-     */
-    function drawTime(): void {
-      canvasCtx.fillStyle = 'black';
-      canvasCtx.font = '14px Arial';
-      const currentTimeText = formatTime(currentTime);
-      const durationText = formatTime(duration);
-      canvasCtx.fillText(`Time: ${currentTimeText} / ${durationText}`, 10, 20);
-    }
-  
-    /**
-     * Format a time value in seconds to a string in the format mm:ss.
-     * @param time - The time value in seconds.
-     * @returns The formatted time string.
-     */
-    function formatTime(time: number): string {
-      const minutes = Math.floor(time / 60);
-      const seconds = Math.floor(time % 60);
-      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-    }
-  
-    /**
-     * Change the zoom factor for vertical stretching of the curve.
-     * This function allows the user to zoom in and out on the waveform.
-     * @param factor - The new zoom factor.
-     */
-    function changeZoom(factor: number): void {
-      zoomFactor = factor; // Set the new zoom factor
-    }
-  
-    /**
-     * Change the display duration for horizontal zoom of the waveform.
-     * This function allows the user to zoom in and out on the waveform horizontally.
-     * @param duration - The new display duration in seconds.
-     */
-    function changeDisplayDuration(duration: number): void {
-      displayDuration = duration; // Set the new display duration
-    }
-  
-    /**
-     * Change the update interval for drawing the waveform.
-     * This function allows the user to adjust the update interval.
-     * @param interval - The new update interval in milliseconds.
-     */
-    function changeUpdateInterval(interval: number): void {
-      clearInterval(intervalId); // Clear the existing interval
-      updateInterval = interval; // Set the new update interval
-      intervalId = setInterval(draw, updateInterval); // Set a new interval for drawing the waveform
-    }
-  
-    onMount(() => {
-      // Initialize the audio context and analyser node when the component is mounted
-      audioContext = new AudioContext();
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 4096;
-  
-      canvasCtx = canvas.getContext('2d')!; // Get the 2D rendering context for the canvas
-  
-      // Set the initial interval for drawing the waveform
-      intervalId = setInterval(draw, updateInterval);
-  
-      // Clean up interval and animation frame when the component is destroyed
-      return () => {
+    canvasCtx.stroke(); // Stroke the path to draw the waveform
+
+    // Draw the cursor
+    const position = ((currentTime - displayStartTime) / displayDuration) * canvas.width; // Calculate the position of the cursor
+    canvasCtx.strokeStyle = 'red'; // Set the stroke color for the cursor
+    canvasCtx.lineWidth = 2; // Set the line width for the cursor
+    canvasCtx.beginPath(); // Begin path for drawing the cursor
+    canvasCtx.moveTo(position, 0); // Move to the top of the canvas at the cursor position
+    canvasCtx.lineTo(position, canvas.height); // Draw a line to the bottom of the canvas at the cursor position
+    canvasCtx.stroke(); // Stroke the path to draw the cursor
+
+    // Draw the current time and duration
+    drawTime();
+  }
+
+  /**
+   * Draw the current playback time and total duration on the canvas.
+   */
+  function drawTime(): void {
+    canvasCtx.fillStyle = 'black';
+    canvasCtx.font = '14px Arial';
+    const currentTimeText = formatTime(currentTime);
+    const durationText = formatTime(duration);
+    canvasCtx.fillText(`Time: ${currentTimeText} / ${durationText}`, 10, 20);
+  }
+
+  /**
+   * Format a time value in seconds to a string in the format mm:ss.
+   * @param time - The time value in seconds.
+   * @returns The formatted time string.
+   */
+  function formatTime(time: number): string {
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  }
+
+  /**
+   * Change the zoom factor for vertical stretching of the curve.
+   * This function allows the user to zoom in and out on the waveform.
+   * @param factor - The new zoom factor.
+   */
+  function changeZoom(factor: number): void {
+    zoomFactor = factor; // Set the new zoom factor
+  }
+
+  /**
+   * Change the display duration for horizontal zoom of the waveform.
+   * This function allows the user to zoom in and out on the waveform horizontally.
+   * @param duration - The new display duration in seconds.
+   */
+  function changeDisplayDuration(duration: number): void {
+    displayDuration = duration; // Set the new display duration
+  }
+
+  /**
+   * Change the update interval for drawing the waveform.
+   * This function allows the user to adjust the update interval.
+   * @param interval - The new update interval in milliseconds.
+   */
+  function changeUpdateInterval(interval: number): void {
+    clearInterval(intervalId); // Clear the existing interval
+    updateInterval = interval; // Set the new update interval
+    intervalId = setInterval(draw, updateInterval); // Set a new interval for drawing the waveform
+  }
+
+  onMount(() => {
+    // Initialize the audio context and analyser node when the component is mounted
+    audioContext = new AudioContext();
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 4096;
+
+    canvasCtx = canvas.getContext('2d')!; // Get the 2D rendering context for the canvas
+
+    // Set the initial interval for drawing the waveform
+    intervalId = setInterval(draw, updateInterval);
+
+    // Clean up interval and animation frame when the component is destroyed
+    return () => {
         clearInterval(intervalId); // Clear the update interval
         cancelAnimationFrame(animationFrameId); // Cancel the animation frame
       };
