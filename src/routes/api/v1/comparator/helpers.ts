@@ -40,9 +40,16 @@ export function textToWords(text: string): string[] {
  * Clean up the result list by removing unnecessary fields
  *
  * @param result The result list to clean up
+ * @param disableForDebug If true, the cleanup is disabled and the result is returned as is
  * @returns The cleaned up result list
  */
-export function cleanUpResult(result: CompareResult[]): CompareResult[] {
+export function cleanUpResult(
+	result: CompareResult[],
+	disableForDebug: boolean = false
+): CompareResult[] {
+	if (disableForDebug) {
+		return result;
+	}
 	return result.map((r) => {
 		// Remove fields j, i as they are only used to avoid duplicates
 		delete r.j;
