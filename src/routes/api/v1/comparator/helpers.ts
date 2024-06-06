@@ -1,16 +1,16 @@
 import stringSimilarity from 'string-similarity';
 
 export type CompareResult = {
-	word: string;
-	status: string;
+	word?: string;
+	status?: string;
 	similarity?: number;
 	comparedTo?: string;
 	similarityA?: number;
 	comparedToA?: string;
 	similarityB?: number;
 	comparedToB?: string;
-	j?: number;
-	i?: number;
+	key?: string;
+	value?: CompareResult;
 };
 
 export type MatchingSegment = {
@@ -18,7 +18,7 @@ export type MatchingSegment = {
 	indexB: number;
 };
 
-export const SIMILARITY_TRESHOLD = 0.3;
+export const SIMILARITY_TRESHOLD = 0.4;
 
 /**
  * Convert a text to an array of words
@@ -44,17 +44,16 @@ export function textToWords(text: string): string[] {
  * @returns The cleaned up result list
  */
 export function cleanUpResult(
-	result: CompareResult[],
+	result: { [key: string]: CompareResult },
 	disableForDebug: boolean = false
 ): CompareResult[] {
 	if (disableForDebug) {
-		return result;
+		return Object.entries(result).map(([key, value]) => {
+			return { key, value };
+		});
 	}
-	return result.map((r) => {
-		// Remove fields j, i as they are only used to avoid duplicates
-		delete r.j;
-		delete r.i;
 
+	return Object.values(result).map((r) => {
 		// Remove fields similarityA, compareToA, similarityB, compareToB as they are only for debugging
 		delete r.similarityA;
 		delete r.similarityB;
@@ -77,26 +76,42 @@ export function cleanUpResult(
  * @param segment The segment to search for
  * @returns The indexes of the next matching segment
  */
-export function findNextMatchingSegment(array: string[], segment: string[]): MatchingSegment {
+export function findNextMatchingSegment(
+	array: string[],
+	segment: string[],
+	startIndexA: number,
+	startIndexB: number,
+	searchFull: boolean = false
+): MatchingSegment {
 	let indexA: number = -1;
 	let indexB: number = -1;
 
 	// Loop through the array and segment to find the next matching segment
-	for (let i = 0; i < array.length; i++) {
-		for (let j = 0; j < segment.length; j++) {
+	for (let i = startIndexA; i < array.length; i++) {
+		for (let j = startIndexB; j < segment.length; j++) {
 			// Compare the similarity of the current word in the array to the current word in the segment
 			const similarity: number = stringSimilarity.compareTwoStrings(array[i], segment[j]);
 			if (similarity >= SIMILARITY_TRESHOLD) {
 				// If the similarity is above the treshold, we found a matching segment
 				indexA = i;
 				indexB = j;
+				break;
 			}
-			break;
+			if (!searchFull) break;
 		}
 
 		if (indexA !== -1 && indexB !== -1) {
 			break;
 		}
+	}
+
+	if (
+		(indexA === -1 || indexB === -1) &&
+		!searchFull &&
+		startIndexA < array.length - 1 &&
+		startIndexB < segment.length - 1
+	) {
+		return findNextMatchingSegment(array, segment, startIndexA + 1, startIndexB + 1, true);
 	}
 
 	return { indexA, indexB };

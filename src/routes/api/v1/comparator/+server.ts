@@ -65,7 +65,7 @@ export const POST: RequestHandler = async ({ request }) => {
 	const wordsB = textToWords(body.audio ?? textb);
 
 	// Compare the two texts based on texta as the base and clean up the result
-	const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, []));
+	const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
 
 	return new Response(JSON.stringify(result), {
 		status: 200,
@@ -81,21 +81,32 @@ export const POST: RequestHandler = async ({ request }) => {
  * @param result The result list to append to (used for recursion)
  * @returns The result list
  */
-function compare(wordsA: string[], wordsB: string[], result: CompareResult[]): CompareResult[] {
-	let j: number = 0;
+function compare(
+	wordsA: string[],
+	wordsB: string[],
+	startIndexA: number = 0,
+	startIndexB: number = 0,
+	result: { [key: string]: CompareResult }
+): { [key: string]: CompareResult } {
+	let j: number = startIndexB;
 
 	// Compare each word in wordsA to the corresponding word in wordsB
-	for (let i = 0; i < wordsA.length; i++) {
+	for (let i = startIndexA; i < wordsA.length; i++) {
 		// Check if we have reached the end of wordsB, if so, mark the word in wordsA as 'missing in audio'
 		if (j >= wordsB.length) {
-			result.push({ word: wordsA[i], status: 'missing in audio' });
+			result[i + '_' + j] = { word: wordsA[i], status: 'missing in audio' };
 			continue;
 		}
 
 		// If words are above the similarity treshold, mark as 'ok'
 		const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
 		if (similarity >= SIMILARITY_TRESHOLD) {
-			result.push({ word: wordsB[j], status: 'ok', similarity, comparedTo: wordsA[i], j, i });
+			result[i + '_' + j] = {
+				word: wordsB[j],
+				status: 'ok',
+				similarity,
+				comparedTo: wordsA[i]
+			};
 			j++;
 		} else {
 			// Check if the current word in wordsA is equal to the next word in wordsB and if its within the similarity threshold
@@ -104,17 +115,13 @@ function compare(wordsA: string[], wordsB: string[], result: CompareResult[]): C
 				: stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j + 1]);
 			if (similarityNext >= SIMILARITY_TRESHOLD) {
 				// Only add to results if not already added, to avoid duplicates when previously stated an error with missing words in audio
-				if (result.filter((r) => r.i === i && r.j == j).length === 0) {
-					result.push({ word: wordsB[j], status: 'extra in audio' });
-					result.push({
-						word: wordsB[j + 1],
-						status: 'ok',
-						similarity: similarityNext,
-						j,
-						i,
-						comparedTo: wordsA[i]
-					});
-				}
+				result[i + '_' + j] = { word: wordsB[j], status: 'extra in audio' };
+				result[i + '_' + (j + 1)] = {
+					word: wordsB[j + 1],
+					status: 'ok',
+					similarity: similarityNext,
+					comparedTo: wordsA[i]
+				};
 
 				// Skip the already processed words in wordsB
 				j = j + 2;
@@ -125,20 +132,18 @@ function compare(wordsA: string[], wordsB: string[], result: CompareResult[]): C
 			if (wordsA.length > i + 1 && wordsB.length > j) {
 				const similarityPrev: number = stringSimilarity.compareTwoStrings(wordsA[i + 1], wordsB[j]);
 				if (similarityPrev >= SIMILARITY_TRESHOLD) {
-					result.push({ word: wordsA[i], status: 'missing in audio' });
+					result[i + '_' + j] = { word: wordsA[i], status: 'missing in audio' };
 					continue;
 				}
 			}
 
 			// If its not extra or missing, mark as 'wrong in audio' and add the correct word for reference
-			result.push({
+			result[i + '_' + j] = {
 				word: wordsB[j],
 				status: 'wrong in audio, should be ' + wordsA[i],
 				similarity,
-				comparedTo: wordsA[i],
-				j,
-				i
-			});
+				comparedTo: wordsA[i]
+			};
 			j++;
 
 			// Loop until we find a matching word in wordsB to continue the comparison
@@ -159,33 +164,35 @@ function compare(wordsA: string[], wordsB: string[], result: CompareResult[]): C
 					break;
 				} else {
 					// If the similarity is below the treshold, mark the word in wordsB as 'extra in audio' and add it to the result list
-					result.push({
-						word: wordsB[k],
-						status: 'extra in audio',
-						similarityA: similarity,
-						similarityB: similarityNext,
-						comparedToA: wordsA[i],
-						comparedToB: wordsA[i + 1]
-					});
+					/*if (positions.indexOf(i + '_' + j) === -1 || true) {
+						result.push({
+							word: wordsB[k],
+							status: 'extra in audio',
+							similarityA: similarity,
+							similarityB: similarityNext,
+							comparedToA: wordsA[i],
+							comparedToB: wordsA[i + 1],
+							j: k,
+							i
+						});
+						positions.push(i + '_' + k);
+					}*/
 
 					// This is used to find a new entry point for the comparison which is the next matching word or segment
 					// Can be experimted with by searching not only for one word but for a segment of words but it worked best with one word in my tests
-					const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
-						wordsA.slice(i),
-						wordsB.slice(j)
-					);
+					const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(wordsA, wordsB, i, j);
 
 					if (indexA !== -1 && indexB !== -1) {
 						// Add the missing words in audio and skript between the old position and the new one to the result list
 						for (let o = i; o < indexA; o++) {
-							result.push({ word: wordsA[o], status: 'missing in audio' });
+							result[o + '_' + j] = { word: wordsA[o], status: 'missing in audio' };
 						}
 						for (let k = j; k < indexB; k++) {
-							result.push({ word: wordsB[k], status: 'missing in skript' });
+							result[i + '_' + k] = { word: wordsB[k], status: 'missing in skript' };
 						}
 
 						// If we found a matching segment, we can continue the comparison from there
-						return compare(wordsA.splice(indexA), wordsB.splice(indexB), result);
+						return compare(wordsA, wordsB, indexA, indexB, result);
 					}
 				}
 			}
@@ -194,7 +201,7 @@ function compare(wordsA: string[], wordsB: string[], result: CompareResult[]): C
 
 	// Add remaining words in wordsB as 'extra in audio'
 	while (j < wordsB.length) {
-		result.push({ word: wordsB[j], status: 'extra in audio' });
+		result[wordsA.length + '_' + j] = { word: wordsB[j], status: 'extra in audio' };
 		j++;
 	}
 
