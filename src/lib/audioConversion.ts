@@ -2,10 +2,11 @@ import FfmpegCommand from "fluent-ffmpeg";
 var command = FfmpegCommand();
 
 /**
- 
-Converts the input audio file to a new file with the specified frequency.
-@param inputpath - The path of the input audio file.
-@param frequency - The desired frequency of the output audio file.
+* 
+* Converts the input audio file to a new file with the specified frequency inside the inputpath.
+* @param inputpath - The path of the input audio file.
+* @param frequency - The desired frequency of the output audio file.
+* @remarks creates a converted .wav inside the input path named after the input file+ "compressed" + frequency.
 */
 export function converter(inputpath: string , frequency: number): void {
     var command = FfmpegCommand(inputpath);
