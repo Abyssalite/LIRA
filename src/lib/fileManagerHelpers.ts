@@ -31,3 +31,40 @@ export function checkForFileInProjectDir(projectName: string, fileName: string) 
     const filePath = path.join(process.cwd(), 'uploads', projectName, fileName);
     return fs.existsSync(filePath);
 }
+/**
+ * Initializes the logger by creating a log.txt file in the uploads directory.
+ * @internal
+ */
+export function initLogger() {
+    //create log.txt in uploads directory if it does not exist
+    const logFilePath = path.join(process.cwd(), 'uploads', 'log.txt');
+    fs.writeFileSync(logFilePath, '', { flag: 'a+' });
+}
+/**
+ * simple logger function that logs a message to log.txt in the uploads directory
+ * @internal 
+ * @param message - The message to log.
+ */
+export function log(message: string) {
+    if (process.env.NODE_ENV !== 'development') return; //only log in dev environment
+    const logDirectory = path.join(process.cwd(), 'uploads');
+    const logFilePath = path.join(logDirectory, 'log.txt');
+    const maxLogSize = 25 * 1024 * 1024; // 25MB in bytes
+    const timestamp = new Date().toISOString();
+    const logMessage = `[${timestamp}] ${message}\n`;
+
+    // Ensure the log directory exists
+    if (!fs.existsSync(logDirectory)) {
+        fs.mkdirSync(logDirectory, { recursive: true });
+    }
+
+    // Check if log file exceeds the max size
+    if (fs.existsSync(logFilePath) && fs.statSync(logFilePath).size >= maxLogSize) {
+        // Rotate the log file
+        const rotatedLogFilePath = path.join(logDirectory, `log_${timestamp}.txt`);
+        fs.renameSync(logFilePath, rotatedLogFilePath);
+    }
+
+    // Append to the log file (this will create a new file if it doesn't exist)
+    fs.appendFileSync(logFilePath, logMessage, { flag: 'a+' });
+}
