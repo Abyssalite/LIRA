@@ -5,7 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
-import { checkForFileInProjectDir, projectsJsonExists, checkForProjectDir } from './fileManagerHelpers';
+import { checkForFileInProjectDir, projectsJsonExists, checkForProjectDir, initLogger, log } from './fileManagerHelpers';
 
 
 interface ProjectDetails {
@@ -27,18 +27,25 @@ interface ProjectsObject {
  * Inits the fileManager by creating the uploads directory and the projects.json file if they do not exist.
  */
 export async function init() {
+    initLogger();
+    log(`LOGGER STARTED`);
+    log(`initializing fileManager`);
     try {
         const uploadDir = path.join(process.cwd(), 'uploads');
         if (!fs.existsSync(uploadDir)) {
             await fsp.mkdir(uploadDir, { recursive: true });
         }
 
+
         const projectsFilePath = path.join(uploadDir, 'projects.json');
         if (!fs.existsSync(projectsFilePath)) {
             await fsp.writeFile(projectsFilePath, JSON.stringify({ projects: {} }));
         }
+
+        //init logger
+
     } catch (error) {
-        console.error('An error occurred:', error);
+        log(`An error occurred: ${error}`);
     }
 }
 
@@ -51,6 +58,7 @@ export async function init() {
  * @throws If the project already exists or an error occurs during the creation process.
  */
 export async function createNewProject(projectName: string) {
+    log(`trying to create new project with name ${projectName}`);
     if (!projectsJsonExists()) return;
     try {
         const uploadDir = path.join(process.cwd(), 'uploads');
@@ -63,11 +71,13 @@ export async function createNewProject(projectName: string) {
 
         // Check if the project already exists
         if (projectsObject.projects.hasOwnProperty(projectName)) {
+            log(`Project "${projectName}" already exists.`);
             throw new Error(`Project "${projectName}" already exists.`);
         }
 
         // Since the project does not exist, proceed to create it
         await fsp.mkdir(projectDir, { recursive: true });
+
 
         projectsObject.projects[projectName] = {
             name: projectName,
@@ -80,9 +90,10 @@ export async function createNewProject(projectName: string) {
 
         // Write the updated projects object back to the file
         await fsp.writeFile(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        log(`Project "${projectName}" created successfully.`);
 
     } catch (error) {
-        console.error('An error occurred:', error);
+        log(`An error occurred: ${error}`);
     }
 }
 
@@ -94,6 +105,7 @@ export async function createNewProject(projectName: string) {
  * @returns A Promise that resolves when the project is successfully renamed.
  */
 export async function renameProject(projectName: string, newName: string) {
+    log(`trying to rename project with name ${projectName} to ${newName}`);
     if (!projectsJsonExists()) return;
     try {
         const uploadDir = path.join(process.cwd(), 'uploads');
@@ -107,10 +119,12 @@ export async function renameProject(projectName: string, newName: string) {
 
         // Check if the project already exists
         if (!projectsObject.projects.hasOwnProperty(projectName)) {
+            log(`Project "${projectName}" does not exist.`);
             throw new Error(`Project "${projectName}" does not exist.`);
         }
         //check if the new project name already exists
         if (projectsObject.projects.hasOwnProperty(newName)) {
+            log(`Project "${newName}" already exists.`);
             throw new Error(`Project "${newName}" already exists.`);
         }
 
@@ -121,12 +135,14 @@ export async function renameProject(projectName: string, newName: string) {
 
         // Write the updated projects object back to the file
         await fsp.writeFile(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        log(`Project "${projectName}" renamed to "${newName}" in projects.json.`);
 
         // Rename the project directory
         await fsp.rename(projectDir, newProjectDir);
+        log(`Project directory renamed from "${projectName}" to "${newName}".`);
 
     } catch (error) {
-        console.error('An error occurred:', error);
+        log(`An error occurred: ${error}`);
     }
 }
 /**
@@ -134,6 +150,7 @@ export async function renameProject(projectName: string, newName: string) {
  * @returns {Promise<Project[]>} A promise that resolves to an array of projects.
  */
 export async function listProjects() {
+    log(`trying to list all projects`);
     if (!projectsJsonExists()) return;
 
     try {
@@ -141,19 +158,19 @@ export async function listProjects() {
         const projectsFilePath = path.join(uploadDir, 'projects.json');
         const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
-
+        log(`successfully listed all projects`);
         return Object.values(projectsObject.projects);
     } catch (error) {
-        console.error('An error occurred:', error);
+        log(`An error occurred: ${error}`);
     }
 }
-
 /**
  * Deletes a project by its name.
  * @param projectName - The name of the project to delete.
  * @returns A Promise that resolves when the project is successfully deleted.
  */
 export async function deleteProject(projectName: string) {
+    log(`trying to delete project with name ${projectName}`);
     if (!projectsJsonExists()) return;
 
     try {
@@ -166,20 +183,23 @@ export async function deleteProject(projectName: string) {
 
         // Check if the project exists
         if (!projectsObject.projects.hasOwnProperty(projectName)) {
+            log(`Project "${projectName}" does not exist.`);
             throw new Error(`Project "${projectName}" does not exist.`);
         }
 
         // Since the project exists, proceed to delete it
         await fsp.rm(projectDir, { recursive: true });
+        log(`Project directory "${projectName}" deleted.`);
 
         // Remove the project from the projects object
         delete projectsObject.projects[projectName];
 
         // Write the updated projects object back to the file
         await fsp.writeFile(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        log(`Project "${projectName}" deleted from projects.json.`);
 
     } catch (error) {
-        console.error('An error occurred:', error);
+        log(`An error occurred: ${error}`);
     }
 }
 
@@ -192,15 +212,25 @@ export async function deleteProject(projectName: string) {
  * @returns A promise that resolves when the file has been added to the project.
  */
 export async function addFileToProject(file: File, projectName: string): Promise<void> {
-
-    //save file in project folder
+    log(`trying to add file ${file.name} to project ${projectName}`);
     const uploadDir = path.join(process.cwd(), 'uploads');
-    const projectDir = path.join(uploadDir, projectName);
-    await fsp.mkdir(projectDir, { recursive: true });
+    const projectDir = path.join(uploadDir, projectName);   
+    
+    //check if the project exists
+    if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
+        throw new Error(`Project "${projectName}" does not exist.`);
+    }
+    //check if file exists already
+    if (checkForFileInProjectDir(projectName, file.name)) {
+        log(`File "${file.name}" already exists in project "${projectName}".`);
+        throw new Error(`File "${file.name}" already exists in project "${projectName}".`);
+    }
 
     const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
     const buffer: Buffer = Buffer.from(arrayBuffer);
     await fsp.writeFile(path.join(projectDir, file.name), buffer);
+    log(`file ${file.name} added to project ${projectName}`);
 
     //update projects.json
     const projectsFilePath = path.join(uploadDir, 'projects.json');
@@ -208,6 +238,7 @@ export async function addFileToProject(file: File, projectName: string): Promise
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     projectsObject.projects[projectName].files.push(file.name);
     await fsp.writeFile(projectsFilePath, JSON.stringify(projectsObject, null, 2));
+    log(`file ${file.name} added to project ${projectName} in projects.json`);
 
     return;
 }
@@ -220,9 +251,11 @@ export async function addFileToProject(file: File, projectName: string): Promise
  * @returns A promise that resolves when the file is successfully deleted.
  */
 export async function deleteFileFromProject(projectName: string, fileName: string): Promise<void> {
+    log(`trying to delete file ${fileName} from project ${projectName}`);
     const uploadDir = path.join(process.cwd(), 'uploads');
     const projectDir = path.join(uploadDir, projectName);
     await fsp.rm(path.join(projectDir, fileName));
+    log(`file ${fileName} deleted from project ${projectName}`);
 
     //update projects.json
     const projectsFilePath = path.join(uploadDir, 'projects.json');
@@ -230,6 +263,7 @@ export async function deleteFileFromProject(projectName: string, fileName: strin
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     projectsObject.projects[projectName].files = projectsObject.projects[projectName].files.filter((file: string) => file !== fileName);
     await fsp.writeFile(projectsFilePath, JSON.stringify(projectsObject, null, 2));
+    log(`file ${fileName} deleted from project ${projectName} in projects.json`);
 
     return;
 }
@@ -242,13 +276,16 @@ export async function deleteFileFromProject(projectName: string, fileName: strin
  * @throws An error if the project does not exist.
  */
 export async function listFilesInProject(projectName: string): Promise<string[]> {
+    log(`trying to list all files in project ${projectName}`);
     if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
     const uploadDir = path.join(process.cwd(), 'uploads');
     const projectDir = path.join(uploadDir, projectName);
 
     const files = await fsp.readdir(projectDir);
+    log(`successfully listed all files in project ${projectName}`);
     return files;
 }
 
@@ -260,13 +297,16 @@ export async function listFilesInProject(projectName: string): Promise<string[]>
  * @throws An error if the projects.json file does not exist.
  */
 export async function getProject(projectName: string): Promise<ProjectDetails> {
+    log(`trying to get project ${projectName}`);
     if (!checkForFileInProjectDir(projectName, 'projects.json')) {
+        log(`projects.json does not exist.`);
         throw new Error('projects.json does not exist.');
     }
     const uploadDir = path.join(process.cwd(), 'uploads');
     const projectsFilePath = path.join(uploadDir, 'projects.json');
     const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+    log(`successfully got project ${projectName}`);
 
     return projectsObject.projects[projectName];
 }
@@ -279,14 +319,17 @@ export async function getProject(projectName: string): Promise<ProjectDetails> {
  * @throws An error if the file does not exist in the project.
  */
 export async function getProjectFile(projectName: string, fileName: string): Promise<Buffer> {
+    log(`trying to get file ${fileName} from project ${projectName}`);
     const uploadDir = path.join(process.cwd(), 'uploads');
     const projectDir = path.join(uploadDir, projectName);
 
     if (!checkForFileInProjectDir(projectName, fileName)) {
+        log(`File "${fileName}" does not exist in project "${projectName}".`);
         throw new Error(`File "${fileName}" does not exist in project "${projectName}".`);
     }
 
     const fileBuffer = await fsp.readFile(path.join(projectDir, fileName));
+    log(`successfully got file ${fileName} from project ${projectName}`);
     return fileBuffer;
 }
 
@@ -297,10 +340,12 @@ export async function getProjectFile(projectName: string, fileName: string): Pro
  * @returns A Promise that resolves to the name of the file with the specified ending, or undefined if no such file is found.
  */
 export async function getFileFromProjectByEnding(projectName: string, fileEnding: string): Promise<string | undefined> {
+    log(`trying to get file with ending ${fileEnding} from project ${projectName}`);
     const uploadDir = path.join(process.cwd(), 'uploads');
     const projectDir = path.join(uploadDir, projectName);
     const files = await fsp.readdir(projectDir);
     const file = files.find((file) => file.endsWith(fileEnding));
+    log(`successfully got file with ending ${fileEnding} from project ${projectName}`);
     return file;
 }
 
@@ -312,11 +357,15 @@ export async function getFileFromProjectByEnding(projectName: string, fileEnding
  * @throws {Error} If projects.json does not exist or if the project does not exist.
  */
 export async function addMetaDataToProject(projectName: string, key: string, value: string) {
+    log(`trying to add metadata ${key}: ${value} to project ${projectName}`);
     if (!projectsJsonExists()) {
+        log(`projects.json does not exist.`);
         throw new Error('projects.json does not exist.');
+
     }
 
     if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
@@ -330,6 +379,7 @@ export async function addMetaDataToProject(projectName: string, key: string, val
 
         // Ensure the project exists in projects.json
         if (!projectsObject.projects.hasOwnProperty(projectName)) {
+            log(`Project "${projectName}" does not exist in projects.json.`);
             throw new Error(`Project "${projectName}" does not exist in projects.json.`);
         }
 
@@ -339,18 +389,21 @@ export async function addMetaDataToProject(projectName: string, key: string, val
 
         // Write the updated projects object back to the file
         await fsp.writeFile(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
-
+        log(`metadata ${key}: ${value} added to project ${projectName} in projects.json`);
     } catch (error) {
-        console.error('An error occurred:', error);
+        log(`An error occurred: ${error}`);
     }
 }
 
 export async function deleteMetadataFromProject(projectName: string, key: string) {
+    log(`trying to delete metadata ${key} from project ${projectName}`);
     if (!projectsJsonExists()) {
+        log(`projects.json does not exist.`);
         throw new Error('projects.json does not exist.');
     }
 
     if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
@@ -364,6 +417,7 @@ export async function deleteMetadataFromProject(projectName: string, key: string
 
         // Ensure the project exists in projects.json
         if (!projectsObject.projects.hasOwnProperty(projectName)) {
+            log(`Project "${projectName}" does not exist in projects.json.`);
             throw new Error(`Project "${projectName}" does not exist in projects.json.`);
         }
 
@@ -373,9 +427,11 @@ export async function deleteMetadataFromProject(projectName: string, key: string
 
         // Write the updated projects object back to the file
         await fsp.writeFile(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        log(`metadata ${key} deleted from project ${projectName} in projects.json`);
+
 
     } catch (error) {
-        console.error('An error occurred:', error);
+        log(`An error occurred: ${error}`);
     }
 
 }
@@ -387,9 +443,10 @@ export async function deleteMetadataFromProject(projectName: string, key: string
  * @param key - The key of the metadata to be changed.
  * @param newVal - The new value for the metadata.
  */
-export async function changeMetaDataInProject(projectDir: string, key: string,  newVal: string){
+export async function changeMetaDataInProject(projectDir: string, key: string, newVal: string) {
+    log(`trying to change metadata ${key} to ${newVal} in project ${projectDir}`);
     await deleteMetadataFromProject(projectDir, key);
     await addMetaDataToProject(projectDir, key, newVal);
-    
+
 }
 
