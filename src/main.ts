@@ -1,8 +1,7 @@
 const fs = require('fs');
-const url = "http://localhost:5173/src/test.json";
-let data;
+const url: string = "http://localhost:5173/src/test.json";
 
-async function readJson(url) {
+async function readJson(url: string) {
   try {
     // Fetch the JSON file
     const response = await fetch(url);
@@ -19,10 +18,10 @@ async function readJson(url) {
   }
 }
 
-async function checkDirectory(file) {
-  await file.forEach(element => {
+async function checkDirectory(file: []) {
+  await file.forEach((element: { ID: string; }) => {
     fs.access('Projects/' + element.ID , fs.constants.R_OK | 
-                  fs.constants.W_OK, (err) => {
+                  fs.constants.W_OK, (err: any) => {
 
       if (err)
         console.error("Director " + element.ID + " not existed ");

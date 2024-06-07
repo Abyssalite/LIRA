@@ -36,7 +36,6 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 var fs = require('fs');
 var url = "http://localhost:5173/src/test.json";
-var data;
 function readJson(url) {
     return __awaiter(this, void 0, void 0, function () {
         var response, file, error_1;

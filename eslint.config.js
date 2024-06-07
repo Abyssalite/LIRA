@@ -12,6 +12,11 @@ export default [
 	prettier,
 	...svelte.configs['flat/prettier'],
 	{
+		name: "Custom",
+		files: ["src/**/*.{ts,tsx}"],
+		plugins: {
+			"typescript-eslint": tseslint.plugins,
+		},
 		languageOptions: {
 			globals: {
 				...globals.browser,
@@ -19,6 +24,7 @@ export default [
 			}
 		}
 	},
+	
 	{
 		files: ['**/*.svelte'],
 		languageOptions: {
@@ -27,7 +33,8 @@ export default [
 			}
 		}
 	},
+
 	{
-		ignores: ['build/', '.svelte-kit/', 'dist/']
+		ignores: ['build/', '.svelte-kit/', 'dist/', 'Projects/']
 	}
 ];
