@@ -11,6 +11,7 @@ import { checkForFileInProjectDir, projectsJsonExists, checkForProjectDir, initL
 interface ProjectDetails {
     name: string;
     files: string[];
+    id: string;
     metadata: {
         created: string;
         [key: string]: string;
@@ -214,8 +215,8 @@ export async function deleteProject(projectName: string) {
 export async function addFileToProject(file: File, projectName: string): Promise<void> {
     log(`trying to add file ${file.name} to project ${projectName}`);
     const uploadDir = path.join(process.cwd(), 'uploads');
-    const projectDir = path.join(uploadDir, projectName);   
-    
+    const projectDir = path.join(uploadDir, projectName);
+
     //check if the project exists
     if (!checkForProjectDir(projectName)) {
         log(`Project "${projectName}" does not exist.`);
@@ -449,4 +450,77 @@ export async function changeMetaDataInProject(projectDir: string, key: string, n
     await addMetaDataToProject(projectDir, key, newVal);
 
 }
+
+
+/**
+ * Retrieves the metadata for a project.
+ * @param projectName - The name of the project.
+ * @returns A Promise that resolves to the metadata object for the project.
+ * @throws An error if the project does not exist.
+ */
+export async function getProjectMetadata(projectName: string): Promise<{ [key: string]: string }> {
+    log(`trying to get metadata for project ${projectName}`);
+    if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
+        throw new Error(`Project "${projectName}" does not exist.`);
+    }
+
+    const uploadDir = path.join(process.cwd(), 'uploads');
+    const projectsFilePath = path.join(uploadDir, 'projects.json');
+    const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+    log(`successfully got metadata for project ${projectName}`);
+    return projectsObject.projects[projectName].metadata;
+}
+
+/**
+ * Retrieves the value of a specific metadata key for a project.
+ * @param projectName - The name of the project.
+ * @param key - The key of the metadata.
+ * @returns A Promise that resolves to the value of the metadata key.
+ * @throws An error if the project does not exist or if the metadata key does not exist.
+ */
+export async function getProjectMetadataValue(projectName: string, key: string): Promise<string> {
+    log(`trying to get metadata ${key} for project ${projectName}`);
+    if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
+        throw new Error(`Project "${projectName}" does not exist.`);
+    }
+
+    const uploadDir = path.join(process.cwd(), 'uploads');
+    const projectsFilePath = path.join(uploadDir, 'projects.json');
+    const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+
+    if (!projectsObject.projects[projectName].metadata.hasOwnProperty(key)) {
+        log(`Metadata key "${key}" does not exist for project "${projectName}".`);
+        throw new Error(`Metadata key "${key}" does not exist for project "${projectName}".`);
+    }
+    log(`successfully got metadata ${key} for project ${projectName}`);
+    return projectsObject.projects[projectName].metadata[key];
+}
+
+/**
+ * Retrieves the ID of a project based on its name.
+ * @param projectName - The name of the project.
+ * @returns A Promise that resolves to the ID of the project.
+ * @throws If the project does not exist.
+ */
+export async function getProjectId(projectName: string): Promise<string> {
+    log(`trying to get id for project ${projectName}`);
+    if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
+        throw new Error(`Project "${projectName}" does not exist.`);
+    }
+
+    const uploadDir = path.join(process.cwd(), 'uploads');
+    const projectsFilePath = path.join(uploadDir, 'projects.json');
+    const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+    log(`successfully got id for project ${projectName}`);
+    return projectsObject.projects[projectName].id;
+}
+
+
+
 

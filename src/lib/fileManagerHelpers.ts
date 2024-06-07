@@ -36,8 +36,13 @@ export function checkForFileInProjectDir(projectName: string, fileName: string) 
  * @internal
  */
 export function initLogger() {
-    //create log.txt in uploads directory if it does not exist
-    const logFilePath = path.join(process.cwd(), 'uploads', 'log.txt');
+    // Ensure the uploads directory exists before creating log.txt
+    const uploadsDirPath = path.join(process.cwd(), 'uploads');
+    if (!fs.existsSync(uploadsDirPath)) {
+        fs.mkdirSync(uploadsDirPath);
+    }
+
+    const logFilePath = path.join(uploadsDirPath, 'log.txt');
     fs.writeFileSync(logFilePath, '', { flag: 'a+' });
 }
 /**
