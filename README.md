@@ -3,6 +3,6 @@ We need an api endpoint that can list all projects so the frontend is able to cr
 
 ## Notes
 ```bash
-npm run build
+npm run dev
 ```
 To run Json server
