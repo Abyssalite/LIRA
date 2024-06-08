@@ -1,19 +1,14 @@
-
-   [
-        {
-            "ID": "ID_01",
-            "Name": "Name_01"
-        },
-        {
-            "ID": "ID_02",
-            "Name": "Name_02"
-        },
-        {
-            "ID": "ID_03",
-            "Name": "Name_03"
-        },
-        {
-            "ID": "ID_04",
-            "Name": "Name_04"
-        }
-    ]
+[
+  {
+    "ID": "ID_01",
+    "Name": "Name_01"
+  },
+  {
+    "ID": "ID_02",
+    "Name": "Name_02"
+  },
+  {
+    "ID": "ID_03",
+    "Name": "Name_03"
+  }
+]
