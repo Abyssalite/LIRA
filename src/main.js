@@ -71,7 +71,7 @@ function checkDirectory(file) {
                         fs.access('Projects/' + element.ID, fs.constants.R_OK |
                             fs.constants.W_OK, function (err) {
                             if (err)
-                                console.error("Director " + element.ID + " not existed ");
+                                console.error("Directory " + element.ID + " not existed ");
                             else
                                 console.log("Directory " + element.ID + " can be read and written");
                         });

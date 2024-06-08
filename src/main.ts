@@ -24,7 +24,7 @@ async function checkDirectory(file: []) {
                   fs.constants.W_OK, (err: any) => {
 
       if (err)
-        console.error("Director " + element.ID + " not existed ");
+        console.error("Directory " + element.ID + " not existed ");
       else
         console.log("Directory " + element.ID + " can be read and written");
     });
