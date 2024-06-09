@@ -1,21 +1,15 @@
-<script>
-	import { onMount } from 'svelte';
-  
-	let getData = {};
- 
-	// Function to fetch data using GET
-	const fetchGetData = async () => {
-	  const response = await fetch('/api/v1/ListProject');
-	  if (response.ok) {
-		getData = await response.json();
-	  } else {
-		console.error('Failed to fetch GET data');
-	  }
-	};
-  
-	onMount(fetchGetData);
-  </script>
-  
-  <h1>Data from GET Request</h1>
-  <pre>{JSON.stringify(getData, null, 2)}</pre>
-  
+<script lang="ts">
+	import Beispiel from '$lib/components/beispiel.svelte';
+	import { count } from '$lib/index';
+</script>
+
+<h1 class="text-xl">Wilkommen!!</h1>
+<p>
+	Besuche <a href="https://kit.svelte.dev">kit.svelte.dev</a> und
+	<a href="https://tailwindcss.com">tailwindcss.com</a>
+</p>
+
+<Beispiel />
+<button class="mt-10 bg-red-600 px-6 py-2 rounded" on:click={() => count.set($count - 1)}>
+	Zahl verringern
+</button>
