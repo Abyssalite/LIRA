@@ -11,69 +11,107 @@ interface projects {
 	Name: string;
 }
 
- /**
- * To checks if directories specified in a JSON array exist in the file system. If a directory does not exist, 
- * After checking all directories, it calls updateJson to update the JSON data by removing the non-existent directories.
+// Defines the structure of the result object returned by the checkDirectory function.
+interface result {
+	removeID: string[],
+	existedID: string[],
+	newID: string[]
+}
 
- * @param jsonData An array of project objects where each object contains an ID and other properties.
+ /**
+ * To checks if directories specified in a JSON array exist in the file system. 
+ * And also check for new and removed directories
+
+ * @param jsonData: An array of project objects where each object contains an ID and other properties.
+ * @returns An object containing three arrays of removeID, existedID, and newID
  */
 function checkDirectory(jsonData: projects[]) {
 	let removeID: string[] = [];
 	let existedID: string[] = [];
+	let newID: string[] = [];
+
 	const directoryPath = path.resolve('static', 'Projects');
 
 	jsonData.forEach(project => {
 		const projectPath = path.resolve(directoryPath, project.ID);
-		try{
+		try {
 			accessSync(projectPath, fs.constants.R_OK | fs.constants.W_OK);
-			console.log("Directory " + project.ID + " exist");
+			existedID.push(project.ID);
 		}
-		catch{
-			console.error("Directory " + project.ID + " does not exist");
+		catch {
 			removeID.push(project.ID);
 		}
 	});
 
-	try{
-		existedID = readdirSync(directoryPath)
+	try {
+		newID = readdirSync(directoryPath).filter(element => !existedID.includes(element));
 	}
-	catch{
+	catch {
 		console.error("Cannot read directory");
 	}
-
 	return {
 		"removeID": removeID,
-		"existedID": existedID
+		"existedID": existedID,
+		"newID": newID
 	}
 }
 
 /**
- * To updates the JSON data by removing projects whose directories do not exist. It a backup of the original JSON data, 
- * then removes the specified projects from the data, and writes the updated data to a new JSON file.
+ * To creates a backup of the provided jsonData by writing it to a JSON file in the static directory.
 
- * @param jsonData An array of project objects where each object contains an ID and other properties.
- * @removeID An array of project IDs to be removed.
+ * @param jsonData: An array of project objects to be backed up.
  */
-function updateJson(jsonData: projects[], result: {removeID: string[], existedID: string[]}) {
+function backupson(jsonData: projects[]) {
 	const fileOld = path.resolve('static', 'Projects_bak.json');
-	const fileNew = path.resolve('static', 'Projects.json');
-	let newJson: projects[] = [];
+	writeFileSync(fileOld, JSON.stringify(jsonData, null, 2));
+}
 
-	if(result.removeID.length > 0){
-		writeFileSync(fileOld, JSON.stringify(jsonData, null, 2));
+/**
+ * To updates the jsonData based on the result object. It modifies jsonData to 
+ * remove, add, and update projects as necessary and creates a backup if changes are made.
+
+ * @param jsonData; An array of project objects that need to be updated.
+ * @param result: An object containing the result of the checkDirectory function.
+ */
+function updateJson(jsonData: projects[], result: result) {
+	console.log(result);
+	const fileNew = path.resolve('static', 'Projects.json');
+	const oldJson = JSON.parse(JSON.stringify(jsonData));
+	let hasChange: boolean = false;
+
+	if(result.removeID.length > 0) {
+		hasChange = true;
+		result.removeID.forEach(id => {
+			const indexToRemove = jsonData.findIndex(obj => obj.ID === id);
+			if(indexToRemove !== -1) {
+				jsonData.splice(indexToRemove, 1);
+			}
+		});	
 	}
 
+	if(result.newID.length > 0) {
+		hasChange = true;
+		result.newID.forEach(id => {
+			jsonData.push({
+				ID: id,
+				Name:""
+			})
+		});
+	}
 
-	result.existedID.forEach(id => {
-		const projectName = path.resolve('static', 'Projects', id);
-		newJson.push({
-			ID: id,
-			Name:readdirSync(projectName)[0]
-		})
+	jsonData.forEach(project => {
+		const projectName = path.resolve('static', 'Projects', project.ID)
+		if(project.Name != readdirSync(projectName)[0]) {
+			hasChange = true;
+			project.Name = readdirSync(projectName)[0]
+		}
 	});
 
-	writeFileSync(fileNew, JSON.stringify(newJson, null, 2));
-	return newJson;
+	if(hasChange)
+		backupson(oldJson);
+
+	writeFileSync(fileNew, JSON.stringify(jsonData, null, 2));
+	return jsonData;
 } 
 
 export const GET: RequestHandler = async () => {
@@ -93,7 +131,7 @@ export const GET: RequestHandler = async () => {
       		}
     	});
 
-  	} catch (error) {
+  	} catch {
     	// Handle errors (e.g., file not found, JSON parsing error)
     	return new Response(JSON.stringify({ error: 'Could not read data' }), {
       		status: 500,
