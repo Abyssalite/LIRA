@@ -72,6 +72,7 @@ function backupson(jsonData: projects[]) {
 
  * @param jsonData; An array of project objects that need to be updated.
  * @param result: An object containing the result of the checkDirectory function.
+ * @returns The updated array of project objects.
  */
 function updateJson(jsonData: projects[], result: result) {
 	console.log(result);
