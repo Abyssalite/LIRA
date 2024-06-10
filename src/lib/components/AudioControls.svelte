@@ -1,65 +1,101 @@
 <script lang="ts">
-    import Play from "lucide-svelte/icons/play";
-    import Pause from "lucide-svelte/icons/pause";
-  
-    import { writable } from "svelte/store";
-    import { onMount } from "svelte";
-  
-    let audioElement: HTMLAudioElement;
-    const isPlaying = writable(false);
-  
-    const AudioContext = typeof window !== 'undefined' ? (window.AudioContext || (window as any).webkitAudioContext) : null;
-    let audioCtx: AudioContext | null = null;
+  import Play from "lucide-svelte/icons/play";
+  import Pause from "lucide-svelte/icons/pause";
 
-    const playPause = () => {
-        const unsubscribe = isPlaying.subscribe((value) => {
-          if (!audioCtx) return;
-  
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch((err) => 
-            console.error("Error resuming audio context:", err)); // Handle resume errors;
-          }
-  
-          if (value) {
-            audioElement?.pause();
-          } else {
-            audioElement?.play().catch((err) => 
-            console.error("Error playing audio:", err)); // Handle playback errors;
-          }
-          isPlaying.set(!value);
+  import { Button } from "$lib/components/ui/button/index.js";
 
-        })
-            return unsubscribe;
-        };
-  
-    onMount(() => {
-      if (typeof window !== "undefined" && AudioContext) {
-        audioElement = document.querySelector("audio") as HTMLAudioElement;
-  
-        audioCtx = new AudioContext();
-        const track = audioCtx.createMediaElementSource(audioElement);
-  
-        audioElement.addEventListener("ended", () => {
-          isPlaying.set(false);
-        });
-  
-        
-  
-        audioElement.addEventListener("click", playPause);
+  import { onMount } from 'svelte';
+
+  let audioElement: HTMLAudioElement;
+  let playButton: HTMLButtonElement;
+  let pauseButton: HTMLButtonElement;
+  let volumeControl: HTMLInputElement;
+  let audioContext: AudioContext;
+  let gainNode: GainNode;
+
+  onMount(() => {
+      if (typeof window !== 'undefined') {
+          // AudioContext initialisieren
+          audioContext = new AudioContext();
+
+          // Audio-Elemente und -Steuerelemente abrufen
+          audioElement = document.querySelector('audio') as HTMLAudioElement;
+          playButton = document.querySelector('.controls-play') as HTMLButtonElement;
+          pauseButton = document.querySelector('.controls-pause') as HTMLButtonElement;
+          volumeControl = document.querySelector('.control-volume') as HTMLInputElement;
+
+          // Audio track laden
+          const track = audioContext.createMediaElementSource(audioElement);
+
+          // Gain Node erstellen
+          gainNode = audioContext.createGain();
+
+          // Audio graph verbinden
+          track.connect(gainNode).connect(audioContext.destination);
+
+          // PlayButton Event Listener
+          playButton.addEventListener('click', function() {
+              if (audioContext.state === 'suspended') {
+                  audioContext.resume();
+              }
+
+              if (audioElement.paused) {
+                  audioElement.play();
+                  playButton.dataset.playing = 'true';
+                  pauseButton.dataset.playing = 'false';
+              } else {
+                  audioElement.pause();
+                  playButton.dataset.playing = 'false';
+                  pauseButton.dataset.playing = 'true';
+              }
+
+              const state = this.getAttribute('aria-checked') === "true";
+              this.setAttribute('aria-checked', state ? "false" : "true");
+          }, false);
+
+          // PauseButton Event Listener
+          pauseButton.addEventListener('click', function() {
+              if (audioContext.state === 'suspended') {
+                  audioContext.resume();
+              }
+
+              if (!audioElement.paused) {
+                  audioElement.pause();
+                  playButton.dataset.playing = 'false';
+                  pauseButton.dataset.playing = 'true';
+              }
+
+              const state = this.getAttribute('aria-checked') === "true";
+              this.setAttribute('aria-checked', state ? "false" : "true");
+          }, false);
+
+          // Wenn das Audio endet
+          audioElement.addEventListener('ended', () => {
+              playButton.dataset.playing = 'false';
+              playButton.setAttribute("aria-checked", "false");
+              pauseButton.dataset.playing = 'false';
+              pauseButton.setAttribute("aria-checked", "true");
+          }, false);
+
+          // Lautstärkeregelung
+          volumeControl.addEventListener('input', function() {
+              gainNode.gain.value = parseFloat(this.value);
+          }, false);
       }
-    });
-  </script>
-  
-  <div>
-    <audio src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/858/outfoxing.mp3" crossorigin="anonymous"></audio>
-  
-    <button class="controls-play" on:click={playPause}>
-      {#if $isPlaying}
-        <Pause />
-      {:else}
-        <Play />
-      {/if}
-    </button>
-  
-    <input type="range" id="volume" class="control-volume" min="0" max="2" value="1" list="gain-vals" step="0.01" data-action="volume" />
-  </div>
+  });
+</script>
+
+<div>
+  <audio src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/858/outfoxing.mp3" crossorigin="anonymous"></audio>
+
+  <Button data-playing="false" class="controls-play" role="switch" aria-checked="false" variant="outline" size="icon">
+      <Play/>
+  </Button>
+
+  <Button data-playing="true" class="controls-pause" role="switch" aria-checked="true" variant="outline" size="icon">
+      <Pause/>
+  </Button>
+
+  <input type="range" id="volume" class="control-volume" min="0"
+  max="2" value="1" list="gain-vals" step="0.01" data-action="volume" />
+</div>
