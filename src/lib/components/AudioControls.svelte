@@ -5,6 +5,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
 
   import { onMount } from 'svelte';
+  import { writable } from 'svelte/store';
 
   let audioElement: HTMLAudioElement;
   let playButton: HTMLButtonElement;
@@ -12,6 +13,7 @@
   let volumeControl: HTMLInputElement;
   let audioContext: AudioContext;
   let gainNode: GainNode;
+  let inputTime: number = 0;
 
   onMount(() => {
       if (typeof window !== 'undefined') {
@@ -83,6 +85,13 @@
           }, false);
       }
   });
+
+  function playFromTimestamp(timestamp: number) {
+      if (audioElement) {
+          audioElement.currentTime = timestamp;
+          audioElement.play();
+      }
+  }
 </script>
 
 <div>
@@ -98,4 +107,9 @@
 
   <input type="range" id="volume" class="control-volume" min="0"
   max="2" value="1" list="gain-vals" step="0.01" data-action="volume" />
+
+  <div>
+      <input type="number" bind:value={inputTime} min="0" placeholder="Zeit in Sekunden angeben" />
+      <button on:click={() => playFromTimestamp(inputTime)}>Abspielen ab Sekundenangabe</button>
+  </div>
 </div>
