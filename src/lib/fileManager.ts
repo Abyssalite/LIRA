@@ -26,7 +26,8 @@ interface ProjectsObject {
 const uploadDir = path.join(process.cwd(), 'uploads');
 const projectsFilePath = path.join(uploadDir, 'projects.json');
 /**
- * Inits the fileManager by creating the uploads directory and the projects.json file if they do not exist.
+ * Inits the fileManager by creating the uploads directory and the projects.json file if they do not exist. Only has to be called once at the start of the application.
+ *
  */
 export async function init() {
     initLogger();
@@ -44,7 +45,7 @@ export async function init() {
             await fsp.writeFile(projectsFilePath, JSON.stringify({ projects: {} }));
         }
 
-        //init logger
+        
 
     } catch (error) {
         log(`An error occurred: ${error}`);
