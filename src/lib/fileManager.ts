@@ -23,7 +23,8 @@ interface ProjectsObject {
         [projectId: string]: ProjectDetails;
     };
 }
-
+const uploadDir = path.join(process.cwd(), 'uploads');
+const projectsFilePath = path.join(uploadDir, 'projects.json');
 /**
  * Inits the fileManager by creating the uploads directory and the projects.json file if they do not exist.
  */
@@ -32,13 +33,13 @@ export async function init() {
     log(`LOGGER STARTED`);
     log(`initializing fileManager`);
     try {
-        const uploadDir = path.join(process.cwd(), 'uploads');
+        
         if (!fs.existsSync(uploadDir)) {
             await fsp.mkdir(uploadDir, { recursive: true });
         }
 
 
-        const projectsFilePath = path.join(uploadDir, 'projects.json');
+        
         if (!fs.existsSync(projectsFilePath)) {
             await fsp.writeFile(projectsFilePath, JSON.stringify({ projects: {} }));
         }
@@ -62,11 +63,11 @@ export async function createNewProject(projectName: string) {
     log(`trying to create new project with name ${projectName}`);
     if (!projectsJsonExists()) return;
     try {
-        const uploadDir = path.join(process.cwd(), 'uploads');
+        
         const projectDir = path.join(uploadDir, projectName);
 
         // Read the projects.json file to check if the project already exists
-        const projectsFilePath = path.join(uploadDir, 'projects.json');
+         
         const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent);
 
@@ -109,12 +110,12 @@ export async function renameProject(projectName: string, newName: string) {
     log(`trying to rename project with name ${projectName} to ${newName}`);
     if (!projectsJsonExists()) return;
     try {
-        const uploadDir = path.join(process.cwd(), 'uploads');
+         
         const projectDir = path.join(uploadDir, projectName);
         const newProjectDir = path.join(uploadDir, newName);
 
         // Read the projects.json file to check if the project already exists
-        const projectsFilePath = path.join(uploadDir, 'projects.json');
+         
         const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent);
 
@@ -155,8 +156,8 @@ export async function listProjects() {
     if (!projectsJsonExists()) return;
 
     try {
-        const uploadDir = path.join(process.cwd(), 'uploads');
-        const projectsFilePath = path.join(uploadDir, 'projects.json');
+         
+         
         const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
         log(`successfully listed all projects`);
@@ -175,9 +176,9 @@ export async function deleteProject(projectName: string) {
     if (!projectsJsonExists()) return;
 
     try {
-        const uploadDir = path.join(process.cwd(), 'uploads');
+         
         const projectDir = path.join(uploadDir, projectName);
-        const projectsFilePath = path.join(uploadDir, 'projects.json');
+         
 
         const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
@@ -214,7 +215,7 @@ export async function deleteProject(projectName: string) {
  */
 export async function addFileToProject(file: File, projectName: string): Promise<void> {
     log(`trying to add file ${file.name} to project ${projectName}`);
-    const uploadDir = path.join(process.cwd(), 'uploads');
+     
     const projectDir = path.join(uploadDir, projectName);
 
     //check if the project exists
@@ -234,7 +235,7 @@ export async function addFileToProject(file: File, projectName: string): Promise
     log(`file ${file.name} added to project ${projectName}`);
 
     //update projects.json
-    const projectsFilePath = path.join(uploadDir, 'projects.json');
+     
     const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     projectsObject.projects[projectName].files.push(file.name);
@@ -253,13 +254,13 @@ export async function addFileToProject(file: File, projectName: string): Promise
  */
 export async function deleteFileFromProject(projectName: string, fileName: string): Promise<void> {
     log(`trying to delete file ${fileName} from project ${projectName}`);
-    const uploadDir = path.join(process.cwd(), 'uploads');
+     
     const projectDir = path.join(uploadDir, projectName);
     await fsp.rm(path.join(projectDir, fileName));
     log(`file ${fileName} deleted from project ${projectName}`);
 
     //update projects.json
-    const projectsFilePath = path.join(uploadDir, 'projects.json');
+     
     const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     projectsObject.projects[projectName].files = projectsObject.projects[projectName].files.filter((file: string) => file !== fileName);
@@ -282,7 +283,7 @@ export async function listFilesInProject(projectName: string): Promise<string[]>
         log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
-    const uploadDir = path.join(process.cwd(), 'uploads');
+     
     const projectDir = path.join(uploadDir, projectName);
 
     const files = await fsp.readdir(projectDir);
@@ -303,8 +304,8 @@ export async function getProject(projectName: string): Promise<ProjectDetails> {
         log(`projects.json does not exist.`);
         throw new Error('projects.json does not exist.');
     }
-    const uploadDir = path.join(process.cwd(), 'uploads');
-    const projectsFilePath = path.join(uploadDir, 'projects.json');
+     
+     
     const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got project ${projectName}`);
@@ -321,7 +322,7 @@ export async function getProject(projectName: string): Promise<ProjectDetails> {
  */
 export async function getProjectFile(projectName: string, fileName: string): Promise<Buffer> {
     log(`trying to get file ${fileName} from project ${projectName}`);
-    const uploadDir = path.join(process.cwd(), 'uploads');
+     
     const projectDir = path.join(uploadDir, projectName);
 
     if (!checkForFileInProjectDir(projectName, fileName)) {
@@ -342,7 +343,7 @@ export async function getProjectFile(projectName: string, fileName: string): Pro
  */
 export async function getFileFromProjectByEnding(projectName: string, fileEnding: string): Promise<string | undefined> {
     log(`trying to get file with ending ${fileEnding} from project ${projectName}`);
-    const uploadDir = path.join(process.cwd(), 'uploads');
+     
     const projectDir = path.join(uploadDir, projectName);
     const files = await fsp.readdir(projectDir);
     const file = files.find((file) => file.endsWith(fileEnding));
@@ -371,8 +372,8 @@ export async function addMetaDataToProject(projectName: string, key: string, val
     }
 
     try {
-        const uploadDir = path.join(process.cwd(), 'uploads');
-        const projectsFilePath = path.join(uploadDir, 'projects.json');
+         
+         
 
         // Read the projects.json file
         const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
@@ -409,8 +410,8 @@ export async function deleteMetadataFromProject(projectName: string, key: string
     }
 
     try {
-        const uploadDir = path.join(process.cwd(), 'uploads');
-        const projectsFilePath = path.join(uploadDir, 'projects.json');
+         
+         
 
         // Read the projects.json file
         const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
@@ -465,8 +466,8 @@ export async function getProjectMetadata(projectName: string): Promise<{ [key: s
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-    const uploadDir = path.join(process.cwd(), 'uploads');
-    const projectsFilePath = path.join(uploadDir, 'projects.json');
+     
+     
     const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got metadata for project ${projectName}`);
@@ -487,8 +488,8 @@ export async function getProjectMetadataValue(projectName: string, key: string):
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-    const uploadDir = path.join(process.cwd(), 'uploads');
-    const projectsFilePath = path.join(uploadDir, 'projects.json');
+     
+     
     const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
@@ -513,8 +514,8 @@ export async function getProjectId(projectName: string): Promise<string> {
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-    const uploadDir = path.join(process.cwd(), 'uploads');
-    const projectsFilePath = path.join(uploadDir, 'projects.json');
+     
+     
     const projectsContent = await fsp.readFile(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got id for project ${projectName}`);
