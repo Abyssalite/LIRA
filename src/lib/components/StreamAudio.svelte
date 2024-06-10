@@ -9,6 +9,8 @@
   
     const currentTime = writable(0);
     const duration = writable(0);
+    let chunks: string[] = [];
+    let currentChunkIndex = 0;
   
     /**
      * Initialize WaveSurfer and Socket.io on component mount.
@@ -31,7 +33,14 @@
       wavesurfer.on('audioprocess', () => {
         currentTime.set(wavesurfer.getCurrentTime());
         if (wavesurfer.getCurrentTime() >= wavesurfer.getDuration() - 5) {
-          socket.emit('request-next-chunk');
+          if (currentChunkIndex < chunks.length - 1) {
+            currentChunkIndex++;
+            wavesurfer.load(chunks[currentChunkIndex]);
+            wavesurfer.play();
+          } else {
+            console.log('Requesting next chunk...');
+            socket.emit('request-next-chunk');
+          }
         }
       });
   
@@ -40,41 +49,14 @@
       });
   
       socket.on('audio-chunk', (chunk: ArrayBuffer) => {
+        console.log('Received audio chunk');
         const audioBlob = new Blob([chunk], { type: 'audio/webm' });
         const audioUrl = URL.createObjectURL(audioBlob);
-        wavesurfer.load(audioUrl);
-      });
-  
-      wavesurfer.once('decode', () => {
-        const slider = document.querySelector('input[type="range"]') as HTMLInputElement;
-        slider.addEventListener('input', (e) => {
-          const minPxPerSec = (e.target as HTMLInputElement).valueAsNumber;
-          wavesurfer.zoom(minPxPerSec);
-        });
-  
-        document.querySelectorAll('input[type="checkbox"]').forEach((input) => {
-          input.addEventListener('change', (e) => {
-            wavesurfer.setOptions({
-              [input.getAttribute('value')!]: (e.target as HTMLInputElement).checked,
-            });
-          });
-        });
-  
-        const playButton = document.querySelector('#play') as HTMLButtonElement;
-        const forwardButton = document.querySelector('#forward') as HTMLButtonElement;
-        const backButton = document.querySelector('#backward') as HTMLButtonElement;
-  
-        playButton.addEventListener('click', () => {
-          wavesurfer.playPause();
-        });
-  
-        forwardButton.addEventListener('click', () => {
-          wavesurfer.skip(5);
-        });
-  
-        backButton.addEventListener('click', () => {
-          wavesurfer.skip(-5);
-        });
+        chunks.push(audioUrl);
+        if (chunks.length === 1) {
+          wavesurfer.load(audioUrl);
+          wavesurfer.play();
+        }
       });
     });
   
@@ -141,18 +123,11 @@
   <div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
   
   <div class="controls">
+    <button on:click={togglePlay}>Play/Pause</button>
     <label>
-      Zoom: <input type="range" min="10" max="1000" value="100" on:input={zoom}>
+      Zoom:
+      <input type="range" min="50" max="200" value="100" on:input={zoom}>
     </label>
-    <label><input type="checkbox" checked value="scrollbar" /> Scroll bar</label>
-    <label><input type="checkbox" checked value="fillParent" /> Fill parent</label>
-    <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
-  
-    <div style="margin: 1em 0 2em;">
-      <button id="play">Play/Pause</button>
-      <button id="backward">Backward 5s</button>
-      <button id="forward">Forward 5s</button>
-    </div>
   </div>
   
   <div class="timestamp">
