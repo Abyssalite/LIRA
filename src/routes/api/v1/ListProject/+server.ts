@@ -1,9 +1,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { accessSync } from 'fs';
-import { readdirSync } from 'fs';
 import { writeFileSync } from 'fs';
 import { promises as fs } from 'fs';
 import path from 'path';
+const regex = /^ID_\d+$/;
+
 
 // Define the format of the Json's elements
 interface projects {
@@ -17,7 +17,8 @@ interface result {
 	existedID: string[],
 	newID: string[]
 }
-
+  
+/*
  /**
  * To checks if directories specified in a JSON array exist in the file system. 
  * And also check for new and removed directories
@@ -25,17 +26,16 @@ interface result {
  * @param jsonData: An array of project objects where each object contains an ID and other properties.
  * @returns An object containing three arrays of removeID, existedID, and newID
  */
-function checkDirectory(jsonData: projects[]) {
+async function checkDirectory(jsonData: projects[]): Promise<result> {
 	let removeID: string[] = [];
 	let existedID: string[] = [];
 	let newID: string[] = [];
-
 	const directoryPath = path.resolve('static', 'Projects');
 
-	jsonData.forEach(project => {
+	const promises = jsonData.map(async (project) => {
 		const projectPath = path.resolve(directoryPath, project.ID);
 		try {
-			accessSync(projectPath, fs.constants.R_OK | fs.constants.W_OK);
+			await fs.access(projectPath, fs.constants.R_OK | fs.constants.W_OK);
 			existedID.push(project.ID);
 		}
 		catch {
@@ -44,11 +44,17 @@ function checkDirectory(jsonData: projects[]) {
 	});
 
 	try {
-		newID = readdirSync(directoryPath).filter(element => !existedID.includes(element));
+		const data = await fs.readdir(directoryPath);
+
+		newID = data.filter(element => {
+			return regex.test(element) && !existedID.includes(element);
+    	});
 	}
 	catch {
 		console.error("Cannot read directory");
 	}
+
+	await Promise.all(promises);
 	return {
 		"removeID": removeID,
 		"existedID": existedID,
@@ -74,8 +80,7 @@ function backupson(jsonData: projects[]) {
  * @param result: An object containing the result of the checkDirectory function.
  * @returns The updated array of project objects.
  */
-function updateJson(jsonData: projects[], result: result) {
-	console.log(result);
+async function updateJson(jsonData: projects[], result: result): Promise<projects[]> {
 	const fileNew = path.resolve('static', 'Projects.json');
 	const oldJson = JSON.parse(JSON.stringify(jsonData));
 	let hasChange: boolean = false;
@@ -100,14 +105,16 @@ function updateJson(jsonData: projects[], result: result) {
 		});
 	}
 
-	jsonData.forEach(project => {
+	const promises = jsonData.map(async (project) => {
 		const projectName = path.resolve('static', 'Projects', project.ID)
-		if(project.Name != readdirSync(projectName)[0]) {
+		const data = await fs.readdir(projectName)
+		if(project.Name !== data[0] && data[0] !== undefined) {
 			hasChange = true;
-			project.Name = readdirSync(projectName)[0]
+			project.Name = data[0]
 		}
 	});
 
+	await Promise.all(promises);
 	if(hasChange)
 		backupson(oldJson);
 
@@ -121,8 +128,9 @@ export const GET: RequestHandler = async () => {
     	const data = await fs.readFile(filePath, 'utf-8');
     	const jsonData = JSON.parse(data);
 
-		const result = checkDirectory(jsonData);
-		const updatedJson = updateJson(jsonData,result);
+		const result = await checkDirectory(jsonData);
+		const updatedJson = await updateJson(jsonData,result);
+		console.log(updatedJson);
 
 		// the response Projects list from the server
     	return new Response(JSON.stringify(updatedJson), {

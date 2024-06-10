@@ -1,15 +1,15 @@
-<script lang="ts">
-	import Beispiel from '$lib/components/beispiel.svelte';
-	import { count } from '$lib/index';
-</script>
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<h1 class="text-xl">Wilkommen!!</h1>
-<p>
-	Besuche <a href="https://kit.svelte.dev">kit.svelte.dev</a> und
-	<a href="https://tailwindcss.com">tailwindcss.com</a>
-</p>
+        <link href="%sveltekit.assets%/global.css" rel="stylesheet">
 
-<Beispiel />
-<button class="mt-10 bg-red-600 px-6 py-2 rounded" on:click={() => count.set($count - 1)}>
-	Zahl verringern
-</button>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
