@@ -3,7 +3,7 @@ import { promises as fs } from 'fs';
 import { parse } from 'url'
 import path from 'path';
 import type { ParsedUrlQuery } from 'querystring';
-import { log, checkForProjectDir } from '$lib/fileManagerHelpers';
+import {checkForProjectDir } from '$lib/fileManagerHelpers';
 import* as fm from '$lib/fileManager';
 //create the uploads directory in the root of the svelte project if it does not exist
 const uploadDir = path.join(process.cwd(), 'uploads');
@@ -57,24 +57,12 @@ export const POST: RequestHandler = async ({ request }) => {
 			return new Response('Projekt existiert nicht', { status: 422 });
 		}
 
-		await fm.init();
+		//add the file to the project
 		await fm.addFileToProject(file, paramString.projectDir as string);
 
-		//create project folder with the name of the project from url query param
 		
-		
-		const projectDir = path.join(uploadDir, paramString.projectDir as string);
-		fs.mkdir(projectDir, { recursive: true });
 
-		//format file name with timestamp to avoid accidental overwriting. 
-		//final file name will be the original file name + timestamp in ISO format with : replaced by -
-		const timestamp: string = new Date().toISOString().replace(/:/g, '-');
-		const fileNameforSaving: string = file.name.split('.wav')[0] + '-' + timestamp + '.wav';
-		const filePath: string = path.join(projectDir, fileNameforSaving);
-
-		await fs.writeFile(filePath, buffer);
-
-		return new Response(JSON.stringify({ message: 'Gespeichert unter', fileNameforSaving }), {
+		return new Response(JSON.stringify({ message: 'Gespeichert'}), {
 			status: 200
 		});
 	} catch (error) {
