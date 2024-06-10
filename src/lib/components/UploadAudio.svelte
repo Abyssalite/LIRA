@@ -25,10 +25,14 @@
   
       reader.onload = (event: ProgressEvent<FileReader>): void => {
         if (event?.target?.result) {
+          console.log(`Streaming chunk from ${offset} to ${offset + chunkSize}`);
           socket.emit('audio-chunk', event.target.result);
           offset += chunkSize;
           if (offset < file.size) {
             readNextChunk();
+          } else {
+            console.log('Finished streaming the entire file.');
+            socket.emit('audio-end'); // Signal the end of the file
           }
         }
       };
@@ -42,11 +46,16 @@
       }
   
       socket.on('request-next-chunk', () => {
+        console.log(`Received request for the next chunk at offset ${offset}`);
         if (offset < file.size) {
           readNextChunk();
+        } else {
+          console.log('No more chunks to stream.');
+          socket.emit('audio-end'); // Signal the end of the file
         }
       });
   
+      console.log('Starting to read the first chunk.');
       readNextChunk();
     }
   </script>
