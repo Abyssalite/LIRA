@@ -16,7 +16,7 @@
     let zoomFactor = 8; // Zoom factor for vertical stretching of the curve
     let currentTime: number = 0; // Current playback time
     let updateInterval = 100; // Update interval in milliseconds
-    let intervalId: number; // ID for the update interval
+    let intervalId: ReturnType<typeof setInterval>; // ID for the update interval
   
     /**
      * Initialize the audio context and analyser node, and start processing the audio file.
