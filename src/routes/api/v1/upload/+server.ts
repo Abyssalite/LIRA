@@ -3,9 +3,8 @@ import { promises as fs } from 'fs';
 import { parse } from 'url'
 import path from 'path';
 import type { ParsedUrlQuery } from 'querystring';
-
-
-
+import { log, checkForProjectDir } from '$lib/fileManagerHelpers';
+import* as fm from '$lib/fileManager';
 //create the uploads directory in the root of the svelte project if it does not exist
 const uploadDir = path.join(process.cwd(), 'uploads');
 fs.mkdir(uploadDir, { recursive: true });
@@ -49,11 +48,21 @@ export const POST: RequestHandler = async ({ request }) => {
 			return new Response('Die Datei ist eine .wav, endet aber nicht auf .wav. Überprüfe die Dateiendung', { status: 400 });
 		}
 
-		//create project folder with the name of the project from url query param
+		//check if query param projectDir is present and if the project exists
 		const paramString: ParsedUrlQuery =  parse(request.url, true).query; 
 		if (!paramString.projectDir) {
 			return new Response('Projektname param fehlt', { status: 422 });
 		}
+		if (!checkForProjectDir(paramString.projectDir as string)) {
+			return new Response('Projekt existiert nicht', { status: 422 });
+		}
+
+		await fm.init();
+		await fm.addFileToProject(file, paramString.projectDir as string);
+
+		//create project folder with the name of the project from url query param
+		
+		
 		const projectDir = path.join(uploadDir, paramString.projectDir as string);
 		fs.mkdir(projectDir, { recursive: true });
 
@@ -85,3 +94,4 @@ export const POST: RequestHandler = async ({ request }) => {
 export const fallback: RequestHandler = async ({ request }) => {
 	return new Response(`Your ${request.method} request won't be handled. This is an API Endpoint for POST`, { status: 405 });
 }
+
