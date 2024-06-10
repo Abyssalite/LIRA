@@ -4,7 +4,6 @@
 	import AudioVisualizer from '$lib/components/AudioVisualizer.svelte';
 	import UploadAudio from '$lib/components/UploadAudio.svelte';
 	import StreamAudio from '$lib/components/StreamAudio.svelte';
-	import AudioHandler from '$lib/components/AudioHandler.svelte';
 </script>
 
 
