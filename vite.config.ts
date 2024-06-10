@@ -5,5 +5,14 @@ export default defineConfig({
 	plugins: [sveltekit()],
 	test: {
 		include: ['src/**/*.{test,spec}.{js,ts}']
+	},
+	server: {
+		proxy: {
+		  '/socket.io': {
+			target: 'http://localhost:3000', // Socket.io server URL
+			ws: true,
+			changeOrigin: true,
+		  }
+		}
 	}
 });
