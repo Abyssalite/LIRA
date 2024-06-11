@@ -192,3 +192,6 @@ package
 .idea/
 
 # End of https://www.toptal.com/developers/gitignore/api/svelte,node,visualstudiocode,git
+
+#API endpoint upload folder 
+uploads/
