@@ -7,9 +7,13 @@
 @component
 A view that displays any text (bookskripts, transkripts).
 -->
-
-<ScrollArea class="h-[60px] w-[350px] my-1 bg-orange-400 rounded-md border border-black" orientation="horizontal">
-    <div class="bg-white px-6 py-4 border-black text-nowrap rounded-md">
-        Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+<div class="my-1 bg-orange-400 rounded-md border border-black">
+    <div class="m-1 px-2 py-1">
+        Titel
     </div>
-</ScrollArea>
+    <ScrollArea class="h-[80px]" orientation="horizontal"> 
+        <div class="px-5 py-3 border-black text-nowrap  rounded-md">
+            Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+        </div>
+    </ScrollArea>
+</div>
