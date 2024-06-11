@@ -31,14 +31,14 @@
             height: 200 // Height of the waveform
         });
 
-        // Update currentTime store during audio processing
-        wavesurfer.on('audioprocess', (): void => {
-            currentTime.set(wavesurfer.getCurrentTime());
-            // If the current time is close to the end, request the next audio chunk
-            if (wavesurfer.getCurrentTime() >= wavesurfer.getDuration() - 5) {
-                socket.emit('request-next-chunk');
-            }
-        });
+        // // Update currentTime store during audio processing
+        // wavesurfer.on('audioprocess', (): void => {
+        //     currentTime.set(wavesurfer.getCurrentTime());
+        //     // If the current time is close to the end, request the next audio chunk
+        //     if (wavesurfer.getCurrentTime() >= wavesurfer.getDuration() - 5) {
+        //         socket.emit('request-next-chunk');
+        //     }
+        // });
 
         // Set the duration store when the waveform is ready
         wavesurfer.on('ready', (): void => {
