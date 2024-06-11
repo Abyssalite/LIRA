@@ -9,10 +9,12 @@
 		"Projekt 2",
 		"Projekt 3"
 	]
+
+	let testString: string = "/test"
 </script>
 
 {#each projects as name}
-	<ProjectButton projectName = {name}/>
+	<ProjectButton projectName = {name} refLink = {testString}/>
 {/each}
 
-<ProjectButton projectName = "Neues Projekt" />
+<ProjectButton projectName = "Neues Projekt" refLink = "/project_create"/>

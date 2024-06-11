@@ -7,10 +7,12 @@
 		"Tag 2",
 		"Tag 3"
 	]
+
+	let testString: string = "/test/test"
 </script>
 
 {#each days as date}
-	<AudioButton audioName = {date}/>
+	<AudioButton audioName = {date} refLink = {testString}/>
 {/each}
 
-<AudioButton audioName = "neuer Aufnahmetag" />
+<AudioButton audioName = "neuer Aufnahmetag" refLink = "/project_create"/>
