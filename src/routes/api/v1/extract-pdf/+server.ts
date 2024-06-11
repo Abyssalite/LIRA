@@ -1,60 +1,64 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import pdfParse from 'pdf-parse';
 import fs from 'fs';
+import { json } from '@sveltejs/kit';
 
 export const POST: RequestHandler = async ({ request }) => {
     const data = await request.formData();
     const file = data.get('file') as File;
 
     if (!file) {
-        return {
-            status: 400,
-            body: { error: 'File not provided' },
-            headers: {'Content-Type': 'application/json'}
-        };
+        return json({ error: 'No file provided' }, { status: 400 });
     }
 
     const buffer: ArrayBuffer = await file.arrayBuffer();
     const dataBuffer: Buffer = Buffer.from(buffer);
 
-    try {
-        const pdfData = await pdfParse(dataBuffer);
-        let text = pdfData.text;
-        // Text unbearbeitet speichern
-        fs.writeFileSync('/home/joris/Schreibtisch/unbearbeitet.txt', text, 'utf8');
+    const pdfData = await pdfParse(dataBuffer);
+    let text = pdfData.text;
 
-        const pages = text.split('\n\n'); // Teilt den Text in Seiten
-        for (let i = 0; i < pages.length; i++) {
-            const lines = pages[i].split('\n'); // Teilt jede Seite in Zeilen
-            lines.shift(); // Entfernt die erste Zeile (Kopfzeile)
-            //lines.pop(); // Entfernt die letzte Zeile (Fußzeile)
-            pages[i] = lines.join('\n'); // Fügt die Zeilen wieder zusammen
-        }
-        text = pages.join('\n\n'); // Fügt die Seiten wieder zusammen
-        
-        // Satzzeichen entfernen
-        text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, "");
-        text = text.toLowerCase(); // Konvertiert den Text in Kleinbuchstaben
+    // Text bearbeiten
+    // erste Seite der PDF löschen
+    const pages = text.split('\n\n'); // Teilt den Text in Seiten
+    //fs.writeFileSync('/home/joris/Schreibtisch/pages0.txt', pages[0], 'utf8'); // ist leer 
+    //fs.writeFileSync('/home/joris/Schreibtisch/pages1.txt', pages[1], 'utf8'); // Titelseite 
+    pages[1] = ''; // Entfernt die erste Seite
 
-        fs.writeFileSync('/home/joris/Schreibtisch/output8.txt', text, 'utf8');
-        return {
-            status: 200,
-            body: JSON.stringify({text: pdfData.text}),
-            headers: {'Content-Type': 'application/json'} // add headers if needed
-        };
-    } catch (error) {
-        return {
-            status: 500,
-            body: JSON.stringify({ error: 'Failed to parse PDF' }),
-            headers: {'Content-Type': 'application/json'} // add headers if needed
-        };
+    // Kopfzeile der Seiten löschen (Notlösung)
+    for (let i = 0; i < pages.length; i++) {
+        const lines = pages[i].split('\n'); // Teilt jede Seite in Zeilen
+        lines.shift(); // Entfernt die erste Zeile (Kopfzeile)
+        pages[i] = lines.join('\n'); // Fügt die Zeilen wieder zusammen
     }
 
-    return {
-        status: 200,
-        body: String(""),
-        headers: {'Content-Type': 'application/json'}
-    };
+
+/*  Vergleich der ersten Zeilen und dann erst löschen 
+    for (let i = 0; i < pages.length; i++) {
+        const lines = pages[i].split('\n'); // Teilt jede Seite in Zeilen
+        const firstLine = lines[0]; // erste Zeile der Seite
+        fs.writeFileSync('/home/joris/Schreibtisch/firstLine41.txt', firstLine, 'utf8');
+        const firstLineOther = pages[i + 1].split('\n')[0]; // erste Zeile der anderen Seite
+        fs.writeFileSync('/home/joris/Schreibtisch/firstLineOther41.txt', firstLineOther, 'utf8');
+        //Vergleich der ersten Zeilen, Seitenzahlen dürfen unterschiedlich sein
+        if (firstLine === firstLineOther) {
+            pages[i] = ''; // Entfernt die Seite
+        }
+    }
+*/
+    text = pages.join('\n\n'); // Fügt die Seiten wieder zusammen
+
+    // hochgestellte Zahlen entfernen
+    text = text.replace(/\n\d+/g, '');
+
+    // mehrzeilige Fußnoten entfernen
+    text = text.replace(/\n\d+.*\n+.*\n/g, '');
+
+    // Satzzeichen entfernen
+    text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, "");
+    text = text.toLowerCase(); // Konvertiert den Text in Kleinbuchstaben
+
+    fs.writeFileSync('/home/joris/Schreibtisch/output.txt', text, 'utf8');
+    return json({ text });
 }
 
 // npm run dev
