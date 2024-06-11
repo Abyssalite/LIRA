@@ -44,6 +44,7 @@
       /**
        * Reads the next chunk of the file.
        */
+      console.log('Check');
       function readNextChunk(): void {
         const slice: Blob = file.slice(offset, offset + chunkSize); // Get the next chunk of the file
         reader.readAsArrayBuffer(slice); // Read the chunk as an ArrayBuffer
@@ -65,7 +66,13 @@
     }
 </script>
   
-<!-- File input for selecting the file to upload -->
-<input type="file" bind:this={fileInput} />
-<!-- Button to start the upload and streaming process -->
-<button on:click={uploadAndStreamFile}>Upload and Stream Audio</button>
+  <!--
+    @component
+    This component uploads a audio file in chunks using the Web RTC API.
+    -->
+  
+  <!-- File input for selecting the file to upload -->
+  <input type="file" bind:this={fileInput} />
+  <!-- Button to start the upload and streaming process -->
+  <button on:click={uploadAndStreamFile}>Upload and Stream Audio</button>
+  
