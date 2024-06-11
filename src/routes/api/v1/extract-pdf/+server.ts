@@ -20,42 +20,35 @@ export const POST: RequestHandler = async ({ request }) => {
     // Text bearbeiten
     // erste Seite der PDF löschen
     const pages = text.split('\n\n'); // Teilt den Text in Seiten
-    //fs.writeFileSync('/home/joris/Schreibtisch/pages0.txt', pages[0], 'utf8'); // ist leer 
-    //fs.writeFileSync('/home/joris/Schreibtisch/pages1.txt', pages[1], 'utf8'); // Titelseite 
+    // pages[0] ist leer 
+    // pages[1] ist Titelseite 
     pages[1] = ''; // Entfernt die erste Seite
 
-    // Kopfzeile der Seiten löschen (Notlösung)
-    for (let i = 0; i < pages.length; i++) {
-        const lines = pages[i].split('\n'); // Teilt jede Seite in Zeilen
-        lines.shift(); // Entfernt die erste Zeile (Kopfzeile)
-        pages[i] = lines.join('\n'); // Fügt die Zeilen wieder zusammen
-    }
+    // Erkennen der Kopfzeile auf der zweiten Seite (erste Inhaltsseite)
+    let firstLine = pages[2].split('\n')[0].replace(/\s/g, '').replace(/\d/g, '');
 
-
-/*  Vergleich der ersten Zeilen und dann erst löschen 
-    for (let i = 0; i < pages.length; i++) {
-        const lines = pages[i].split('\n'); // Teilt jede Seite in Zeilen
-        const firstLine = lines[0]; // erste Zeile der Seite
-        fs.writeFileSync('/home/joris/Schreibtisch/firstLine41.txt', firstLine, 'utf8');
-        const firstLineOther = pages[i + 1].split('\n')[0]; // erste Zeile der anderen Seite
-        fs.writeFileSync('/home/joris/Schreibtisch/firstLineOther41.txt', firstLineOther, 'utf8');
-        //Vergleich der ersten Zeilen, Seitenzahlen dürfen unterschiedlich sein
-        if (firstLine === firstLineOther) {
-            pages[i] = ''; // Entfernt die Seite
+    // Kopfzeilen entfernen
+    for (let i = 2; i < pages.length; i++) {
+        const lines = pages[i].split('\n');
+        let currentLine = lines[0].replace(/\s/g, '').replace(/\d/g, '');
+        if (firstLine === currentLine) {
+            lines.shift(); // Entferne die Kopfzeile
         }
+        pages[i] = lines.join('\n');
     }
-*/
     text = pages.join('\n\n'); // Fügt die Seiten wieder zusammen
 
     // hochgestellte Zahlen entfernen
-    text = text.replace(/\n\d+/g, '');
+    text = text.replace(/\n\d+/g, "");
 
     // mehrzeilige Fußnoten entfernen
-    text = text.replace(/\n\d+.*\n+.*\n/g, '');
+    text = text.replace(/\n\d+.*\n+.*\n/g, ''); 
 
     // Satzzeichen entfernen
     text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, "");
-    text = text.toLowerCase(); // Konvertiert den Text in Kleinbuchstaben
+
+    // Konvertiert den Text in Kleinbuchstaben
+    text = text.toLowerCase();
 
     fs.writeFileSync('/home/joris/Schreibtisch/output.txt', text, 'utf8');
     return json({ text });
