@@ -42,8 +42,6 @@
 	},
 	"type": "module",
 	"dependencies": {
-		"@types/pdfjs-dist": "^2.10.378",
-		"pdf-parse": "^1.1.1",
-		"pdfjs-dist": "^4.3.136"
+		"pdf-parse": "^1.1.1"
 	}
 }
