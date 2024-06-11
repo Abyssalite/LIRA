@@ -12,3 +12,5 @@
 {#each projects as name}
 	<ProjectButton projectName = {name}/>
 {/each}
+
+<ProjectButton projectName = "Neues Projekt" />
