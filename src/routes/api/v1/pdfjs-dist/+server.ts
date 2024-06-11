@@ -5,9 +5,9 @@ import path from 'path';
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import { page } from '$app/stores';
 
-export async function POST({ request }: { request: any }) {
+export async function POST({ request }: { request: Request}) {
     const data = await request.formData();
-    const file = data.get('file');
+    const file = data.get('file') as File;
 
     if (!file) {
         return json({ error: 'No file provided' }, { status: 400 });
@@ -20,20 +20,20 @@ export async function POST({ request }: { request: any }) {
     const pdf = await getDocument(filePath).promise;
 
     const pdfData = await pdf.getMetadata();
-    console.log(pdfData);
+    console.log("pdfDate" + pdfData);
 
     const pageOne = await pdf.getPage(1);
     const textContent = await pageOne.getTextContent();
-    console.log(textContent);
+    console.log("textContent" + textContent);
 
     const pageInfo = await pdf.getOutline();
-    console.log(pageInfo);
+    console.log("pageInfo" + pageInfo);
 
     const numPages = pdf.numPages;
-    console.log(numPages);
+    console.log("numPages" + numPages);
 
     const pageInfo2 = pageOne.view;
-    console.log(pageInfo2);
+    console.log("pageInfo2" + pageInfo2);
 
     let text = '';
 
@@ -51,9 +51,13 @@ export async function POST({ request }: { request: any }) {
         }
     }
 
+    // Satzzeichen entfernen
+    text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, "");
+    text = text.toLowerCase(); // Konvertiert den Text in Kleinbuchstaben
+
     // Temporäre Datei löschen
     await fs.unlink(filePath);
-    fs.writeFile('/home/joris/Schreibtisch/test.txt', text, 'utf8'); // für Testzwecke, kann auskommentiert werden
+    fs.writeFile('/home/joris/Schreibtisch/test2.txt', text, 'utf8'); // für Testzwecke, kann auskommentiert werden
     return json({ text });
 
 }
