@@ -18,7 +18,21 @@ export const POST: RequestHandler = async ({ request }) => {
 
     try {
         const pdfData = await pdfParse(dataBuffer);
-        fs.writeFileSync('/Users/ULLI/Documents/output.txt', pdfData.text, 'utf8'	);
+        let text = pdfData.text;
+        const pages = text.split('\n\n'); // Teilt den Text in Seiten
+        for (let i = 0; i < pages.length; i++) {
+            const lines = pages[i].split('\n'); // Teilt jede Seite in Zeilen
+            lines.shift(); // Entfernt die erste Zeile (Kopfzeile)
+            //lines.pop(); // Entfernt die letzte Zeile (Fußzeile)
+            pages[i] = lines.join('\n'); // Fügt die Zeilen wieder zusammen
+        }
+        text = pages.join('\n\n'); // Fügt die Seiten wieder zusammen
+        
+        // Satzzeichen entfernen
+        text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, "");
+        text = text.toLowerCase(); // Konvertiert den Text in Kleinbuchstaben
+
+        fs.writeFileSync('/home/joris/Schreibtisch/output8.txt', text, 'utf8');
         return new Response(JSON.stringify({
             text: pdfData.text
         }));
