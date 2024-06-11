@@ -1,3 +1,5 @@
+<!-- PROJEKTANSICHT -->
+
 <script lang="ts">
 	import ProjectButton from "$lib/components/projectButtons.svelte";
 	/**button with a project name that opens its page of audio files*/
