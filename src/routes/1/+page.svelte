@@ -12,3 +12,5 @@
 {#each days as date}
 	<AudioButton audioName = {date}/>
 {/each}
+
+<AudioButton audioName = "neuer Aufnahmetag" />
