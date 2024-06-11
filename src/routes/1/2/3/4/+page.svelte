@@ -1,16 +1,7 @@
 <script lang="ts">
-	import Beispiel from '$lib/components/beispiel.svelte';
-	import { count } from '$lib/index';
-	import AudioVisualizer from '$lib/components/AudioVisualizer.svelte';
-	import UploadAudio from '$lib/components/UploadAudio.svelte';
-	import StreamAudio from '$lib/components/StreamAudio.svelte';
+    import UploadAudio from '$lib/components/UploadAudio.svelte';
 </script>
 
+<p>Wilkommen auf der Unterunterunterseite 💀</p>
 
-<main>
-    <h1>UploadAudio</h1>
-    <UploadAudio/>
-
-
-</main>
-
+<UploadAudio />

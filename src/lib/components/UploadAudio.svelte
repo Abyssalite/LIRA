@@ -44,6 +44,7 @@
       /**
        * Reads the next chunk of the file.
        */
+      console.log('Check');
       function readNextChunk(): void {
         const slice: Blob = file.slice(offset, offset + chunkSize); // Get the next chunk of the file
         reader.readAsArrayBuffer(slice); // Read the chunk as an ArrayBuffer
