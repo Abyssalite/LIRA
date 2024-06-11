@@ -1,10 +1,16 @@
-<!-- AUFNAHMEÜBERSICHT -->
 <script lang="ts">
-	/*
-	import type { PageData } from './$types';
-	
-	export let data: PageData;
-	*/
+	import AudioButton from "$lib/components/audioButtons.svelte";
+	/**button with an audio file name(/date) that opens its page of audio files*/
+
+	let days: String[] = [ // test audio names, will be replaced later
+		"Tag 1",
+		"Tag 2",
+		"Tag 3"
+	]
 </script>
 
-<p>Willkommen bei <!--{$types.params.project_name}--></p>
+{#each days as date}
+	<AudioButton audioName = {date}/>
+{/each}
+
+<AudioButton audioName = "neuer Aufnahmetag" />
