@@ -1,15 +1,17 @@
 <script lang="ts">
 	import ScrollArea from "./ui/scroll-area/scroll-area.svelte";
 
+    let titel: String = "Titel";
 </script>
 
 <!--
 @component
 A view that displays any text (bookskripts, transkripts).
 -->
-<div class="my-1 bg-orange-400 rounded-md border border-black">
+
+<div class="my-1 rounded-md border border-black">
     <div class="m-1 px-2 py-1">
-        Titel
+        {titel}
     </div>
     <ScrollArea class="h-[80px]" orientation="horizontal"> 
         <div class="px-5 py-3 border-black text-nowrap  rounded-md">
