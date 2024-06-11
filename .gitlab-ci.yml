@@ -1,0 +1,8 @@
+run_lint:
+    image: node:20.14.0-buster
+    before_script:
+        - npm i
+        - npm run format
+    script:
+        - echo "testing Linting!"
+        - npm run lint
