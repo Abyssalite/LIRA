@@ -1,5 +1,5 @@
 # Schritt 1: Build stage
-FROM node:18 AS builder
+FROM node:20.14.0-buster AS builder
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
@@ -13,7 +13,7 @@ COPY . .
 RUN npm run build
 
 # Schritt 2: Production stage
-FROM node:18
+FROM node:20.14.0-buster
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
