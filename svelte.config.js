@@ -1,4 +1,4 @@
-import adapter from '@sveltejs/adapter-auto';
+import adapter from '@sveltejs/adapter-node';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 
 /** @type {import('@sveltejs/kit').Config} */
@@ -14,8 +14,8 @@ const config = {
 		adapter: adapter(),
 		//TODO: do this properly, this is just a quick fix to let test the api endpoint with curl, see https://kit.svelte.dev/docs/adapter-node
 		csrf: {
-			checkOrigin: false,
-		},
+			checkOrigin: false
+		}
 	}
 };
 
