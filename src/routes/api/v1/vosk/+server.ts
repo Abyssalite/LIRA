@@ -7,7 +7,7 @@ process.on("uncaughtException", (err) => {
 });
 
 /**
- * This endpoint sends a wav file to the Vosk server and returns the result
+ * This endpoint sends a .wav file to the Vosk server and returns the result
  *
  * @param {Request} request the request sent to the server
  * @returns {Response} the response code including message from the server
@@ -29,7 +29,7 @@ export const POST: RequestHandler = async ({ request }) => {
             ws.send(chunk);
         });
         readStream.on("end", function () {
-            ws.send("{\"eof\" : 1}");
+            ws.send('{"eof" : 1}');
         });
     });
 
