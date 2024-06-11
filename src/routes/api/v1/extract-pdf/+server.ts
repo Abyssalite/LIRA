@@ -9,7 +9,8 @@ export const POST: RequestHandler = async ({ request }) => {
     if (!file) {
         return {
             status: 400,
-            body: { error: 'File not provided' }
+            body: { error: 'File not provided' },
+            headers: {'Content-Type': 'application/json'}
         };
     }
 
@@ -19,6 +20,9 @@ export const POST: RequestHandler = async ({ request }) => {
     try {
         const pdfData = await pdfParse(dataBuffer);
         let text = pdfData.text;
+        // Text unbearbeitet speichern
+        fs.writeFileSync('/home/joris/Schreibtisch/unbearbeitet.txt', text, 'utf8');
+
         const pages = text.split('\n\n'); // Teilt den Text in Seiten
         for (let i = 0; i < pages.length; i++) {
             const lines = pages[i].split('\n'); // Teilt jede Seite in Zeilen
@@ -33,17 +37,24 @@ export const POST: RequestHandler = async ({ request }) => {
         text = text.toLowerCase(); // Konvertiert den Text in Kleinbuchstaben
 
         fs.writeFileSync('/home/joris/Schreibtisch/output8.txt', text, 'utf8');
-        return new Response(JSON.stringify({
-            text: pdfData.text
-        }));
+        return {
+            status: 200,
+            body: JSON.stringify({text: pdfData.text}),
+            headers: {'Content-Type': 'application/json'} // add headers if needed
+        };
     } catch (error) {
         return {
             status: 500,
-            body: { error: 'Failed to parse PDF' }
+            body: JSON.stringify({ error: 'Failed to parse PDF' }),
+            headers: {'Content-Type': 'application/json'} // add headers if needed
         };
     }
 
-    return new Response(String(""));
+    return {
+        status: 200,
+        body: String(""),
+        headers: {'Content-Type': 'application/json'}
+    };
 }
 
 // npm run dev
@@ -54,4 +65,6 @@ export const POST: RequestHandler = async ({ request }) => {
 // Beispiel: curl -X POST -F "file=@home/joris/Schreibtisch/B3.pdf" http://localhost:5173/api/v1/extract-pdf
 
 // Fehlermedlung: Cross-site POST form submissions are forbidden mit csrf behoben 
-// wenn Error, in node_modules -> pdf-parse -> index.js ändern in: let isDebugMode = false; 
+// wenn Error, in node_modules -> pdf-parse -> index.js ändern in: let isDebugMode = false;
+
+// PDF Services API oder PDFTron für mehr Funktionen
