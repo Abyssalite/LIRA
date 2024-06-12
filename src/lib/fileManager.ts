@@ -339,19 +339,18 @@ export function getProjectFile(projectName: string, fileName: string): Buffer {
 }
 
 /**
- * Retrieves a file from a project directory based on the file ending.
+ * Retrieves all files from a project directory based on the file ending.
  * @param projectName - The name of the project directory.
  * @param fileEnding - The desired file ending.
- * @returns The name of the file with the specified ending.
+ * @returns The names of all the files with the specified ending.
  */
-export function getFileFromProjectByEnding(projectName: string, fileEnding: string): string | undefined {
-    log(`trying to get file with ending ${fileEnding} from project ${projectName}`);
-
+export function getFilesFromProjectByEnding(projectName: string, fileEnding: string): string[] {
+    log(`trying to get files with ending ${fileEnding} from project ${projectName}`);
     const projectDir = path.join(uploadDir, projectName);
     const files = fs.readdirSync(projectDir);
-    const file = files.find((file) => file.endsWith(fileEnding));
-    log(`successfully got file with ending ${fileEnding} from project ${projectName}`);
-    return file;
+    const matchingFiles = files.filter((file) => file.endsWith(fileEnding));
+    log(`successfully got ${matchingFiles.length} files with ending ${fileEnding} from project ${projectName}`);
+    return matchingFiles;
 }
 
 /**
