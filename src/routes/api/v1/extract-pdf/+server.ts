@@ -56,7 +56,7 @@ export const POST: RequestHandler = async ({ request }) => {
 		text = text.replace(/\n\d+.*\n+.*\n/g, ' ');
 
 		// Remove punctuation
-		text = text.replace(/[.,/#!$%^&*;:{}=-_`~()«»?]/g, '');
+		text = text.replace(/[.,\/#!$%\^&\*;:{}=-_`~()«»?]/g, '');
 
 		// Convert text to lowercase
 		text = text.toLowerCase();
