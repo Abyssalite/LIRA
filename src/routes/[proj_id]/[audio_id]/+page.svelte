@@ -6,6 +6,6 @@
 	$: audioUrl = $page.data.audioUrl;
   </script>
   
-  <UploadAudio {audioUrl} />
+  <!-- <UploadAudio {audioUrl} /> -->
   <StreamAudio />
   
