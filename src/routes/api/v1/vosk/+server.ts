@@ -29,7 +29,7 @@ export const POST: RequestHandler = async ({ request }) => {
             ws.send(chunk);
         });
         readStream.on("end", function () {
-            ws.send('{"eof" : 1}');
+            ws.send(`{"eof" : 1}`);
         });
     });
 
