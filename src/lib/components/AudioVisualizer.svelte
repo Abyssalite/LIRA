@@ -49,7 +49,7 @@
         // Handle socket connection events
         socket.on("connect", () => {
             // console.log("Connected to server");
-            socket.emit("request-audio");
+            void socket.emit("request-audio");
         });
 
         socket.on("disconnect", () => {
@@ -57,7 +57,7 @@
         });
 
         // Handle receiving audio chunks
-        socket.on("audio-chunk", async (chunk: ArrayBuffer) => {
+        socket.on("audio-chunk", (chunk: ArrayBuffer) => {
             // console.log("Received audio chunk:", chunk);
             audioBufferList.push(chunk);
             const audioBlob: Blob = new Blob(audioBufferList, {
@@ -65,7 +65,7 @@
             });
 
             wavesurfer.empty();
-            wavesurfer.loadBlob(audioBlob); // Load the Blob data
+            void wavesurfer.loadBlob(audioBlob); // Load the Blob data
         });
 
         socket.on("audio-end", () => {
@@ -73,12 +73,13 @@
         });
     });
 
-    /**
-     * Toggles play and pause state of WaveSurfer.
-     */
-    function togglePlay(): void {
-        wavesurfer.playPause();
-    }
+	/**
+	 * Toggles play and pause state of WaveSurfer.
+	 */
+	function togglePlay(): void {
+		void wavesurfer.playPause();
+	}
+
 
     /**
      * Seeks to the clicked position on the waveform.
@@ -157,7 +158,7 @@
         const minutes: number = Math.floor((time % 3600) / 60);
         const seconds: number = Math.floor(time % 60);
         return `${hours.toString().padStart(2, "0")}:
-		${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+        ${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
     }
 </script>
 
