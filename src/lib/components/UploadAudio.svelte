@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
   import { createEventDispatcher, onMount } from "svelte";
   import { io, Socket } from "socket.io-client";
 
@@ -85,4 +85,4 @@ This component uploads and streams an audio file to the server in chunks via soc
 
 <style>
   /* Add any relevant styles here */
-</style>
+</style> -->
