@@ -22,22 +22,21 @@
         console.error(`Failed to fetch audio file: ${response.statusText}`);
         return;
       }
-      const fileBlob: Blob = await response.blob();
-      const file: File = new File([fileBlob], "file.webm", { type: "audio/webm" });
-
+  
+      const file: File = fileInput.files[0];
       reader = new FileReader();
       offset = 0;
-
+  
       reader.onload = (event: ProgressEvent<FileReader>): void => {
         if (event?.target?.result) {
           console.log(`Streaming chunk from ${offset} to ${offset + chunkSize}`);
-          socket.emit("audio-chunk", event.target.result);
+          socket.emit('audio-chunk', event.target.result);
           offset += chunkSize;
           if (offset < file.size) {
-            readNextChunk();
+            readNextChunk(); // Read the next chunk if there is more to read
           } else {
-            console.log("Finished streaming the entire file.");
-            socket.emit("audio-end"); // Signal the end of the file
+            console.log('Finished streaming the entire file.');
+            socket.emit('audio-end'); // Signal the end of the file
           }
         }
       };
@@ -45,44 +44,27 @@
       /**
        * Reads the next chunk of the file and triggers the reader's onload event.
        */
+      console.log('Check');
       function readNextChunk(): void {
-        const slice: Blob = file.slice(offset, offset + chunkSize);
-        reader.readAsArrayBuffer(slice);
+        const slice: Blob = file.slice(offset, offset + chunkSize); // Get the next chunk of the file
+        reader.readAsArrayBuffer(slice); // Read the chunk as an ArrayBuffer
       }
-
-      socket.on("request-next-chunk", () => {
+  
+      socket.on('request-next-chunk', () => {
         console.log(`Received request for the next chunk at offset ${offset}`);
         if (offset < file.size) {
-          readNextChunk();
+          readNextChunk(); // Read the next chunk if there is more to read
         } else {
-          console.log("No more chunks to stream.");
-          socket.emit("audio-end"); // Signal the end of the file
+          console.log('No more chunks to stream.');
+          socket.emit('audio-end'); // Signal the end of the file
         }
       });
-
-      console.log("Starting to read the first chunk.");
+  
+      console.log('Starting to read the first chunk.');
       readNextChunk();
-    } catch (error) {
-      console.error(`Error occurred while uploading and streaming file: ${error}`);
     }
-  }
-
-  /**
-   * Initializes the upload and streaming process when the component is mounted.
-   */
-  onMount(() => {
-    if (audioUrl) {
-      uploadAndStreamFile();
-    }
-  });
-</script>
-
-<!--
-@component
-StreamAudio Component
-This component uploads and streams an audio file to the server in chunks via socket.io.
+  </script>
+  
+  <input type="file" bind:this={fileInput} />
+  <button on:click={uploadAndStreamFile}>Upload and Stream Audio</button>
 -->
-
-<style>
-  /* Add any relevant styles here */
-</style> -->
