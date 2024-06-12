@@ -27,11 +27,21 @@ export const POST: RequestHandler = async ({ request }) => {
 		}
 		const formData = await request.formData();
 		const file = formData.get('file') as File;
-
+		
 		//Checks if there is a file 
 		if (!file) {
 			return new Response('Datei fehlt', { status: 400 });
 		}
+
+		if(typeof file !== 'object' || typeof file.arrayBuffer !== 'function') {
+			return new Response('Something went wrong, we are still investigating this issue, this might be due to the usage of MacOS, please report to one of the authors if this problem occurs to you', { status: 400 });
+		}
+
+		//Checks if the file is an octet-stream
+		if(file.type !== 'application/octet-stream') {
+			console.error('Something went wrong during the upload. File type is not application/octet-stream but: ', file.type);
+		}
+
 
 		const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
 		const buffer: Buffer = Buffer.from(arrayBuffer);
