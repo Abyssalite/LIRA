@@ -1,9 +1,9 @@
-import express from 'express';
-import http from 'http';
-import { Server } from 'socket.io';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import express from "express";
+import http from "http";
+import { Server } from "socket.io";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,38 +13,40 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = 3000;
-const FILE_PATH = path.join(__dirname, 'uploads', 'test.mp3'); // Passe den Pfad an deine Datei an
+const FILE_PATH = path.join(__dirname, "uploads", "test.mp3"); // Passe den Pfad an deine Datei an
 const CHUNK_SIZE = 512 * 1024; // 512 KB
 
-io.on('connection', (socket) => {
-  console.log('New client connected');
+io.on("connection", (socket) => {
+    console.log("New client connected");
 
-  const streamAudioFile = () => {
-    const readStream = fs.createReadStream(FILE_PATH, { highWaterMark: CHUNK_SIZE });
-    
-    readStream.on('data', (chunk) => {
-      socket.emit('audio-chunk', chunk);
+    const streamAudioFile = () => {
+        const readStream = fs.createReadStream(FILE_PATH, {
+            highWaterMark: CHUNK_SIZE
+        });
+
+        readStream.on("data", (chunk) => {
+            socket.emit("audio-chunk", chunk);
+        });
+
+        readStream.on("end", () => {
+            socket.emit("audio-end");
+            console.log("Audio streaming ended");
+        });
+
+        readStream.on("error", (err) => {
+            console.error("Error reading audio file", err);
+        });
+    };
+
+    socket.on("request-audio", () => {
+        streamAudioFile();
     });
 
-    readStream.on('end', () => {
-      socket.emit('audio-end');
-      console.log('Audio streaming ended');
+    socket.on("disconnect", () => {
+        console.log("Client disconnected");
     });
-
-    readStream.on('error', (err) => {
-      console.error('Error reading audio file', err);
-    });
-  };
-
-  socket.on('request-audio', () => {
-    streamAudioFile();
-  });
-
-  socket.on('disconnect', () => {
-    console.log('Client disconnected');
-  });
 });
 
 server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+    console.log(`Server running on port ${PORT}`);
 });
