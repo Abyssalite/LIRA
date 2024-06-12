@@ -1,5 +1,5 @@
 //projekt-2024-b-buchfunk/buchfunk#84
-import fs from 'fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, readdirSync } from 'fs';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -33,12 +33,12 @@ export function init(): boolean {
     log(`initializing fileManager`);
     try {
 
-        if (!fs.existsSync(uploadDir)) {
-            fs.mkdirSync(uploadDir, { recursive: true });
+        if (!existsSync(uploadDir)) {
+            mkdirSync(uploadDir, { recursive: true });
         }
 
-        if (!fs.existsSync(projectsFilePath)) {
-            fs.writeFileSync(projectsFilePath, JSON.stringify({ projects: {} }));
+        if (!existsSync(projectsFilePath)) {
+            writeFileSync(projectsFilePath, JSON.stringify({ projects: {} }));
         }
 
 
@@ -66,7 +66,7 @@ export function createNewProject(projectName: string): boolean {
 
         // Read the projects.json file to check if the project already exists
 
-        const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent);
 
         // Check if the project already exists
@@ -76,7 +76,7 @@ export function createNewProject(projectName: string): boolean {
         }
 
         // Since the project folder does not exist, proceed to create it
-        fs.mkdirSync(projectDir, { recursive: true });
+        mkdirSync(projectDir, { recursive: true });
 
 
         projectsObject.projects[projectName] = {
@@ -89,7 +89,7 @@ export function createNewProject(projectName: string): boolean {
         };
 
         // Write the updated projects object back to the file
-        fs.writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
         log(`Project "${projectName}" created successfully.`);
         return true;
     } catch (error) {
@@ -115,7 +115,7 @@ export function renameProject(projectName: string, newName: string): boolean {
 
         // Read the projects.json file to check if the project already exists
 
-        const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent);
 
         // Check if the project already exists
@@ -135,11 +135,11 @@ export function renameProject(projectName: string, newName: string): boolean {
         delete projectsObject.projects[projectName];
 
         // Write the updated projects object back to the file
-        fs.writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
         log(`Project "${projectName}" renamed to "${newName}" in projects.json.`);
 
         // Rename the project directory
-        fs.renameSync(projectDir, newProjectDir);
+        renameSync(projectDir, newProjectDir);
         log(`Project directory renamed from "${projectName}" to "${newName}".`);
         return true;
     } catch (error) {
@@ -156,7 +156,7 @@ export function listProjects(): ProjectsObject[] | undefined {
     if (!projectsJsonExists()) return undefined;
 
     try {
-        const projectsContent: string = fs.readFileSync(projectsFilePath, 'utf8');
+        const projectsContent: string = readFileSync(projectsFilePath, 'utf8');
         const projectsObject: { projects: ProjectsObject } = JSON.parse(projectsContent);
         log('successfully listed all projects');
         return Object.values(projectsObject.projects);
@@ -179,7 +179,7 @@ export function deleteProject(projectName: string): boolean {
         const projectDir = path.join(uploadDir, projectName);
 
 
-        const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Check if the project exists
@@ -189,14 +189,14 @@ export function deleteProject(projectName: string): boolean {
         }
 
         // Since the project exists, proceed to delete it
-        fs.rmSync(projectDir, { recursive: true });
+        rmSync(projectDir, { recursive: true });
         log(`Project directory "${projectName}" deleted.`);
 
         // Remove the project from the projects object
         delete projectsObject.projects[projectName];
 
         // Write the updated projects object back to the file
-        fs.writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
         log(`Project "${projectName}" deleted from projects.json.`);
         return true;
     } catch (error) {
@@ -231,15 +231,15 @@ export async function addFileToProject(file: File, projectName: string): Promise
 
     const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
     const buffer: Buffer = Buffer.from(arrayBuffer);
-    fs.writeFileSync(path.join(projectDir, file.name), buffer);
+    writeFileSync(path.join(projectDir, file.name), buffer);
     log(`file ${file.name} added to project ${projectName}`);
 
     //update projects.json
 
-    const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     projectsObject.projects[projectName].files.push(file.name);
-    fs.writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
+    writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
     log(`file ${file.name} added to project ${projectName} in projects.json`);
 
     return;
@@ -257,14 +257,14 @@ export function deleteFileFromProject(projectName: string, fileName: string): bo
         log(`trying to delete file ${fileName} from project ${projectName}`);
 
         const projectDir = path.join(uploadDir, projectName);
-        fs.rmSync(path.join(projectDir, fileName));
+        rmSync(path.join(projectDir, fileName));
         log(`file ${fileName} deleted from project ${projectName}`);
 
         // Update projects.json
-        const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
         projectsObject.projects[projectName].files = projectsObject.projects[projectName].files.filter((file: string) => file !== fileName);
-        fs.writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`file ${fileName} deleted from project ${projectName} in projects.json`);
 
         return true;
@@ -289,7 +289,7 @@ export function listFilesInProject(projectName: string): string[] {
 
     const projectDir = path.join(uploadDir, projectName);
 
-    const files = fs.readdirSync(projectDir);
+    const files = readdirSync(projectDir);
     log(`successfully listed all files in project ${projectName}`);
     return files;
 }
@@ -309,7 +309,7 @@ export function getProject(projectName: string): ProjectDetails {
     }
 
 
-    const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got project ${projectName}`);
 
@@ -333,7 +333,7 @@ export function getProjectFile(projectName: string, fileName: string): Buffer {
         throw new Error(`File "${fileName}" does not exist in project "${projectName}".`);
     }
 
-    const fileBuffer = fs.readFileSync(path.join(projectDir, fileName));
+    const fileBuffer = readFileSync(path.join(projectDir, fileName));
     log(`successfully got file ${fileName} from project ${projectName}`);
     return fileBuffer;
 }
@@ -347,7 +347,7 @@ export function getProjectFile(projectName: string, fileName: string): Buffer {
 export function getFilesFromProjectByEnding(projectName: string, fileEnding: string): string[] {
     log(`trying to get files with ending ${fileEnding} from project ${projectName}`);
     const projectDir = path.join(uploadDir, projectName);
-    const files = fs.readdirSync(projectDir);
+    const files = readdirSync(projectDir);
     const matchingFiles = files.filter((file) => file.endsWith(fileEnding));
     log(`successfully got ${matchingFiles.length} files with ending ${fileEnding} from project ${projectName}`);
     return matchingFiles;
@@ -379,7 +379,7 @@ export function addMetaDataToProject(projectName: string, key: string, value: st
 
 
         // Read the projects.json file
-        const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Ensure the project exists in projects.json
@@ -393,7 +393,7 @@ export function addMetaDataToProject(projectName: string, key: string, value: st
         project.metadata[key] = value;
 
         // Write the updated projects object back to the file
-        fs.writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
         log(`metadata ${key}: ${value} added to project ${projectName} in projects.json`);
         return true;
     } catch (error) {
@@ -421,7 +421,7 @@ export  function deleteMetadataFromProject(projectName: string, key: string): bo
 
     try {
         // Read the projects.json file
-        const projectsContent =  fs.readFileSync(projectsFilePath, 'utf8');
+        const projectsContent =  readFileSync(projectsFilePath, 'utf8');
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Ensure the project exists in projects.json
@@ -435,7 +435,7 @@ export  function deleteMetadataFromProject(projectName: string, key: string): bo
         delete project.metadata[key];
 
         // Write the updated projects object back to the file
-         fs.writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+         writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
         log(`metadata ${key} deleted from project ${projectName} in projects.json`);
         return true;
 
@@ -485,7 +485,7 @@ export function getProjectMetadata(projectName: string): { [key: string]: string
 
 
 
-    const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got metadata for project ${projectName}`);
     return projectsObject.projects[projectName].metadata;
@@ -507,7 +507,7 @@ export function getProjectMetadataValue(projectName: string, key: string): strin
 
 
 
-    const projectsContent =  fs.readFileSync(projectsFilePath, 'utf8');
+    const projectsContent =  readFileSync(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
     if (!projectsObject.projects[projectName].metadata.hasOwnProperty(key)) {
@@ -533,7 +533,7 @@ export function getProjectId(projectName: string): string {
 
 
 
-    const projectsContent = fs.readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, 'utf8');
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got id for project ${projectName}`);
     return projectsObject.projects[projectName].id;
