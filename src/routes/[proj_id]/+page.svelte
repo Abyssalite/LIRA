@@ -1,8 +1,8 @@
 <script lang="ts">
-	import UploadAudio from '$lib/components/UploadAudio.svelte';
+	import NotAutomatedUploadAudio from '$lib/components/NotAutomatedUploadAudio.svelte';
 
 	let seitenname: String = 'Projektliste 🥳';
 </script>
 
 <h1>UploadAudio</h1>
-<UploadAudio />
+<NotAutomatedUploadAudio/>

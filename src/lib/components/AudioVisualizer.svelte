@@ -1,188 +1,214 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
-  
-    // Declaration of variables for audio context, analyser node, canvas elements, etc.
-    let audioContext: AudioContext;
-    let analyser: AnalyserNode;
-    let canvas: HTMLCanvasElement;
-    let canvasCtx: CanvasRenderingContext2D;
-    let fileInput: HTMLInputElement;
-    let animationFrameId: number;
-    let source: AudioBufferSourceNode | null = null;
-    let startTime: number;
-    let duration: number;
-    let displayDuration = 30; // Display duration in seconds, can be adjusted for horizontal zoom
-    let rawData: Float32Array;
-    let zoomFactor = 8; // Zoom factor for vertical stretching of the curve
-    let currentTime: number = 0; // Current playback time
-    let updateInterval = 100; // Update interval in milliseconds
-    let intervalId: ReturnType<typeof setInterval>; // ID for the update interval
-  
+    import { onMount } from "svelte";
+    import WaveSurfer from "wavesurfer.js";
+    import { io, Socket } from "socket.io-client";
+    import { writable } from "svelte/store";
+    import type { Writable } from "svelte/store";
+	import { isObject } from "util";
+    
+    let wavesurfer: WaveSurfer;
+    const socket: Socket = io("http://localhost:3000"); // Ensure your server is running on this port
+    
+    const currentTime: Writable<number> = writable(0);
+    const duration: Writable<number> = writable(0);
+    
+    let audioBufferList: ArrayBuffer[] = [];
+    let formattedCurrentTime = "00:00:00";
+    let formattedDuration = "00:00:00";
+    
     /**
-     * Initialize the audio context and analyser node, and start processing the audio file.
-     * This function reads the audio file, decodes it, and sets up the audio buffer source.
-     * @param file - The audio file to be visualized.
+     * Initializes WaveSurfer and socket.io connection on mount.
      */
-    async function initAudio(file: File): Promise<void> {
-      const reader = new FileReader(); // Create a FileReader to read the file
-      reader.onload = async function(event) {
-        const audioData = event.target?.result; // Get the audio data from the file
-        if (audioData instanceof ArrayBuffer) {
-          // Check if the data is an ArrayBuffer
-          const buffer = await audioContext.decodeAudioData(audioData); // Decode the audio data
-          source = audioContext.createBufferSource(); // Create a new audio buffer source node
-          source.buffer = buffer; // Set the buffer to the decoded audio data
-          source.connect(analyser); // Connect the source to the analyser node
-          analyser.connect(audioContext.destination); // Connect the analyser to the audio context destination
-          duration = buffer.duration; // Get the duration of the audio buffer
-          rawData = buffer.getChannelData(0); // Get the audio data for the first channel
-          startTime = audioContext.currentTime; // Get the current time of the audio context
-          source.start(0); // Start playing the audio source
-          draw(); // Call the draw function to start visualizing the audio
+    onMount((): void => {
+        wavesurfer = WaveSurfer.create({
+            container: "#waveform",
+            waveColor: "rgb(200, 0, 200)",
+            progressColor: "rgb(100, 0, 100)",
+            cursorColor: "#ddd5e9",
+            cursorWidth: 2,
+            barWidth: 2,
+            barGap: 1,
+            barRadius: 2,
+            minPxPerSec: 100,
+            dragToSeek: true,
+            height: 200,
+        });
+        
+        // Update current time during audio playback
+        wavesurfer.on("audioprocess", () => {
+            updateCurrentTime();
+        });
+        
+        // Set duration when audio is ready
+        wavesurfer.on("ready", () => {
+            const dur = wavesurfer.getDuration();
+            duration.set(dur);
+            formattedDuration = formatTime(dur);
+        });
+        
+        // Handle socket connection events
+        socket.on("connect", () => {
+            console.log("Connected to server");
+            socket.emit("request-audio");
+        });
+        
+        socket.on("disconnect", () => {
+            console.log("Disconnected from server");
+        });
+        
+        // Handle receiving audio chunks
+        socket.on("audio-chunk", async (chunk: ArrayBuffer) => {
+            console.log("Received audio chunk:", chunk);
+            audioBufferList.push(chunk);
+            const audioBlob: Blob = new Blob(audioBufferList, { type: "audio/webm" });
+            
+            wavesurfer.empty();
+            wavesurfer.loadBlob(audioBlob);  // Load the Blob data
+        });
+        
+        socket.on("audio-end", () => {
+            console.log("Finished receiving audio");
+        });
+    });
+    
+    /**
+     * Toggles play and pause state of WaveSurfer.
+     */
+    function togglePlay(): void {
+        wavesurfer.playPause();
+    }
+    
+    /**
+     * Seeks to the clicked position on the waveform.
+     * @param event - The mouse event from clicking on the waveform.
+     */
+    function seek(event: MouseEvent): void {
+        const target: HTMLElement | null = event.target as HTMLElement;
+        if (target) {
+            const progress: number = event.offsetX / target.clientWidth;
+            wavesurfer.seekTo(progress);
+            updateCurrentTime();
         }
-      };
-      reader.readAsArrayBuffer(file); // Read the file as an ArrayBuffer
     }
-  
-
-
+    
     /**
-     * Draw the audio waveform on the canvas for the current display window.
-     * This function is called repeatedly to update the canvas with the current audio data.
+     * Zooms the waveform based on the input range value.
+     * @param event - The input event from the zoom range slider.
      */
-    function draw(): void {
-      currentTime = audioContext.currentTime - startTime; // Calculate the current playback time
-      const displayStartTime = Math.max(0, currentTime - displayDuration / 2); // Calculate the start time for the display window
-      const displayEndTime = displayStartTime + displayDuration; // Calculate the end time for the display window
-      const displayStartSample = Math.floor((displayStartTime / duration) * rawData.length); // Calculate the start sample for the display window
-      const displayEndSample = Math.min(Math.floor((displayEndTime / duration) * rawData.length), rawData.length); // Calculate the end sample for the display window
-      const step = Math.ceil((displayEndSample - displayStartSample) / canvas.width); // Calculate the number of samples per pixel based on the display duration
-      const amp = canvas.height / 1.5; // Set the amplification factor for the waveform place on y-axis
-  
-      // Clear the canvas
-      canvasCtx.fillStyle = 'rgb(200, 200, 200)';
-      canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
-  
-      canvasCtx.lineWidth = 2; // Set the line width for the waveform
-      canvasCtx.strokeStyle = 'rgb(0, 0, 0)'; // Set the stroke color for the waveform
-  
-      // Begin path for drawing waveform
-      canvasCtx.beginPath();
-      for (let i = 0; i < canvas.width; i++) {
-        const sampleStart = displayStartSample + i * step; // Calculate the start sample for the current pixel
-        const sampleEnd = Math.min(sampleStart + step, displayEndSample); // Calculate the end sample for the current pixel
-        const min = Math.min(...rawData.slice(sampleStart, sampleEnd)); // Calculate the minimum value for the current pixel
-        const max = Math.max(...rawData.slice(sampleStart, sampleEnd)); // Calculate the maximum value for the current pixel
-        const y = amp - ((min + max) * amp * zoomFactor) / 2; // Calculate the y-coordinate for the current pixel
-  
-        if (i === 0) {
-          canvasCtx.moveTo(i, y); // Move to the starting point for the first pixel
-        } else {
-          canvasCtx.lineTo(i, y); // Draw a line to the current pixel
+    function zoom(event: Event): void {
+        const value: number = (event.target as HTMLInputElement).valueAsNumber;
+        wavesurfer.zoom(value);
+    }
+    
+    /**
+     * Handles keyboard events for seeking.
+     * @param event - The keyboard event.
+     */
+    function handleKey(event: KeyboardEvent): void {
+        if (event.key === "Enter" || event.key === " ") {
+            const target: HTMLElement | null = event.target as HTMLElement;
+            if (target) {
+                const progress: number = target.clientWidth / 2;
+                wavesurfer.seekTo(progress);
+                updateCurrentTime();
+            }
         }
-      }
-      canvasCtx.stroke(); // Stroke the path to draw the waveform
-  
-      // Draw the cursor
-      const position = ((currentTime - displayStartTime) / displayDuration) * canvas.width; // Calculate the position of the cursor
-      canvasCtx.strokeStyle = 'red'; // Set the stroke color for the cursor
-      canvasCtx.lineWidth = 2; // Set the line width for the cursor
-      canvasCtx.beginPath(); // Begin path for drawing the cursor
-      canvasCtx.moveTo(position, 0); // Move to the top of the canvas at the cursor position
-      canvasCtx.lineTo(position, canvas.height); // Draw a line to the bottom of the canvas at the cursor position
-      canvasCtx.stroke(); // Stroke the path to draw the cursor
-  
-      // Draw the current time and duration
-      drawTime();
     }
-  
+    
     /**
-     * Draw the current playback time and total duration on the canvas.
+     * Seeks backward 5 seconds.
      */
-    function drawTime(): void {
-      canvasCtx.fillStyle = 'black';
-      canvasCtx.font = '14px Arial';
-      const currentTimeText = formatTime(currentTime);
-      const durationText = formatTime(duration);
-      canvasCtx.fillText(`Time: ${currentTimeText} / ${durationText}`, 10, 20);
+    function backward5s(): void {
+        const current = wavesurfer.getCurrentTime();
+        const newTime = Math.max(0, current - 5);
+        wavesurfer.seekTo(newTime / wavesurfer.getDuration());
+        updateCurrentTime();
     }
-  
+    
     /**
-     * Format a time value in seconds to a string in the format mm:ss.
-     * @param time - The time value in seconds.
-     * @returns The formatted time string.
+     * Seeks forward 5 seconds.
+     */
+    function forward5s(): void {
+        const current = wavesurfer.getCurrentTime();
+        const duration = wavesurfer.getDuration();
+        const newTime = Math.min(duration, current + 5);
+        wavesurfer.seekTo(newTime / duration);
+        updateCurrentTime();
+    }
+    
+    /**
+     * Updates the current time and formatted current time.
+     */
+    function updateCurrentTime(): void {
+        const current = wavesurfer.getCurrentTime();
+        currentTime.set(current);
+        formattedCurrentTime = formatTime(current);
+    }
+    
+    /**
+     * Formats time in seconds to HH:MM:SS format.
+     * @param time - Time in seconds.
+     * @returns Formatted time string.
      */
     function formatTime(time: number): string {
-      const minutes = Math.floor(time / 60);
-      const seconds = Math.floor(time % 60);
-      return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        const hours: number = Math.floor(time / 3600);
+        const minutes: number = Math.floor((time % 3600) / 60);
+        const seconds: number = Math.floor(time % 60);
+        return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
     }
-  
-    /**
-     * Change the zoom factor for vertical stretching of the curve.
-     * This function allows the user to zoom in and out on the waveform.
-     * @param factor - The new zoom factor.
-     */
-    function changeZoom(factor: number): void {
-      zoomFactor = factor; // Set the new zoom factor
+</script>
+
+<!--
+@component
+WaveSurfer Component
+This component initializes WaveSurfer and manages audio streaming via socket.io.
+Provides controls for playing, pausing, seeking, and zooming the audio waveform. Streamed audio chunks are coming from
+server.js via socket.io. The waveform is displayed using the WaveSurfer library. The audio is streamed in chunks and 
+played back in real-time. The user can play, pause, seek, and zoom the waveform. The current time and duration are 
+displayed in HH:MM:SS format. The waveform is displayed in a canvas element. The user can click on the waveform to seek
+to a specific position. The user can also use the keyboard to seek to the center of the waveform.
+-->
+
+<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
+
+<div class="controls">
+    <label>
+        Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
+    </label>
+
+    <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+
+    <div style="margin: 1em 0 2em;">
+        <button id="play" on:click={togglePlay}>Play/Pause</button>
+        <button id="backward" on:click={backward5s}>Backward 5s</button>
+        <button id="forward" on:click={forward5s}>Forward 5s</button>
+    </div>
+</div>
+
+<div class="timestamp">
+    <span>{formattedCurrentTime} / {formattedDuration}</span>
+</div>
+
+<style>
+    #waveform {
+        width: 100%;
+        height: 200px;
+        cursor: pointer;
     }
-  
-    /**
-     * Change the display duration for horizontal zoom of the waveform.
-     * This function allows the user to zoom in and out on the waveform horizontally.
-     * @param duration - The new display duration in seconds.
-     */
-    function changeDisplayDuration(duration: number): void {
-      displayDuration = duration; // Set the new display duration
+
+    .controls {
+        margin-top: 10px;
     }
-  
-    onMount(() => {
-      // Initialize the audio context and analyser node when the component is mounted
-      audioContext = new AudioContext();
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 4096;
-  
-      canvasCtx = canvas.getContext('2d')!; // Get the 2D rendering context for the canvas
-  
-      // Set the initial interval for drawing the waveform
-      intervalId = setInterval(draw, updateInterval);
-  
-      // Clean up interval and animation frame when the component is destroyed
-      return () => {
-        clearInterval(intervalId); // Clear the update interval
-        cancelAnimationFrame(animationFrameId); // Cancel the animation frame
-      };
-    });
-  </script>
-  
-  <!--
-  @component
-  This component visualizes the audio waveform of a file using the Web Audio API.
-  -->
-  
-  <input bind:this={fileInput} type="file" accept="audio/*" on:change={() => {
-    if (fileInput.files && fileInput.files.length > 0) {
-      initAudio(fileInput.files[0]); // Initialize the audio when a file is selected
+
+    .timestamp {
+        font-size: 14px;
+        color: #333;
     }
-  }} />
-  <canvas bind:this={canvas} width="800" height="400"></canvas>
-  
-  <div>
-    <button on:click={() => changeZoom(8)}>8x Zoom</button>
-    <button on:click={() => changeZoom(16)}>16x Zoom</button>
-    <button on:click={() => changeZoom(32)}>32x Zoom</button>
-    <button on:click={() => changeDisplayDuration(5)}>5s</button>
-    <button on:click={() => changeDisplayDuration(10)}>10s</button>
-    <button on:click={() => changeDisplayDuration(30)}>30s</button>
-    <button on:click={() => changeDisplayDuration(60)}>60s</button>
-    <button on:click={() => changeDisplayDuration(300)}>5m</button>
-  </div>
-  
-  <style>
-    canvas {
-      width: 100%;
-      height: auto;
-      border: 1px solid black; /* Add a border to the canvas */
+
+    button {
+        padding: 0.5em 1em;
+        margin-right: 1em;
+        font-size: 16px;
+        background-color: rgb(169, 166, 166);
     }
-  </style>
-  
+</style>
