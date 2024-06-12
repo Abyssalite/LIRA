@@ -4,7 +4,8 @@
     import { io, Socket } from "socket.io-client";
     import { writable } from "svelte/store";
     import type { Writable } from "svelte/store";
-	import { isObject } from "util";
+	import AudioControls from '$lib/components/AudioControls.svelte';
+
     
     let wavesurfer: WaveSurfer;
     const socket: Socket = io("http://localhost:3000"); // Ensure your server is running on this port
@@ -184,6 +185,8 @@ to a specific position. The user can also use the keyboard to seek to the center
         <button id="forward" on:click={forward5s}>Forward 5s</button>
     </div>
 </div>
+
+
 
 <div class="timestamp">
     <span>{formattedCurrentTime} / {formattedDuration}</span>
