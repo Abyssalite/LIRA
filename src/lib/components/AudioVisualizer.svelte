@@ -4,19 +4,18 @@
     import { io, Socket } from "socket.io-client";
     import { writable } from "svelte/store";
     import type { Writable } from "svelte/store";
-	import AudioControls from '$lib/components/AudioControls.svelte';
+    // import AudioControls from "$lib/components/AudioControls.svelte"; // entfernt
 
-    
     let wavesurfer: WaveSurfer;
     const socket: Socket = io("http://localhost:3000"); // Ensure your server is running on this port
-    
+
     const currentTime: Writable<number> = writable(0);
     const duration: Writable<number> = writable(0);
-    
+
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
-    
+
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
      */
@@ -32,53 +31,55 @@
             barRadius: 2,
             minPxPerSec: 100,
             dragToSeek: true,
-            height: 200,
+            height: 200
         });
-        
+
         // Update current time during audio playback
         wavesurfer.on("audioprocess", () => {
             updateCurrentTime();
         });
-        
+
         // Set duration when audio is ready
         wavesurfer.on("ready", () => {
             const dur = wavesurfer.getDuration();
             duration.set(dur);
             formattedDuration = formatTime(dur);
         });
-        
+
         // Handle socket connection events
         socket.on("connect", () => {
-            console.log("Connected to server");
+            // console.log("Connected to server");
             socket.emit("request-audio");
         });
-        
+
         socket.on("disconnect", () => {
-            console.log("Disconnected from server");
+            // console.log("Disconnected from server");
         });
-        
+
         // Handle receiving audio chunks
         socket.on("audio-chunk", async (chunk: ArrayBuffer) => {
-            console.log("Received audio chunk:", chunk);
+            // console.log("Received audio chunk:", chunk);
             audioBufferList.push(chunk);
-            const audioBlob: Blob = new Blob(audioBufferList, { type: "audio/webm" });
-            
+            const audioBlob: Blob = new Blob(audioBufferList, {
+                type: "audio/webm"
+            });
+
             wavesurfer.empty();
-            wavesurfer.loadBlob(audioBlob);  // Load the Blob data
+            wavesurfer.loadBlob(audioBlob); // Load the Blob data
         });
-        
+
         socket.on("audio-end", () => {
-            console.log("Finished receiving audio");
+            // console.log("Finished receiving audio");
         });
     });
-    
+
     /**
      * Toggles play and pause state of WaveSurfer.
      */
     function togglePlay(): void {
         wavesurfer.playPause();
     }
-    
+
     /**
      * Seeks to the clicked position on the waveform.
      * @param event - The mouse event from clicking on the waveform.
@@ -91,7 +92,7 @@
             updateCurrentTime();
         }
     }
-    
+
     /**
      * Zooms the waveform based on the input range value.
      * @param event - The input event from the zoom range slider.
@@ -100,7 +101,7 @@
         const value: number = (event.target as HTMLInputElement).valueAsNumber;
         wavesurfer.zoom(value);
     }
-    
+
     /**
      * Handles keyboard events for seeking.
      * @param event - The keyboard event.
@@ -115,7 +116,7 @@
             }
         }
     }
-    
+
     /**
      * Seeks backward 5 seconds.
      */
@@ -125,7 +126,7 @@
         wavesurfer.seekTo(newTime / wavesurfer.getDuration());
         updateCurrentTime();
     }
-    
+
     /**
      * Seeks forward 5 seconds.
      */
@@ -136,7 +137,7 @@
         wavesurfer.seekTo(newTime / duration);
         updateCurrentTime();
     }
-    
+
     /**
      * Updates the current time and formatted current time.
      */
@@ -145,7 +146,7 @@
         currentTime.set(current);
         formattedCurrentTime = formatTime(current);
     }
-    
+
     /**
      * Formats time in seconds to HH:MM:SS format.
      * @param time - Time in seconds.
@@ -155,7 +156,8 @@
         const hours: number = Math.floor(time / 3600);
         const minutes: number = Math.floor((time % 3600) / 60);
         const seconds: number = Math.floor(time % 60);
-        return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+        return `${hours.toString().padStart(2, "0")}:
+		${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
     }
 </script>
 
@@ -170,14 +172,28 @@ displayed in HH:MM:SS format. The waveform is displayed in a canvas element. The
 to a specific position. The user can also use the keyboard to seek to the center of the waveform.
 -->
 
-<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
+<div
+    id="waveform"
+    role="button"
+    tabindex="0"
+    on:click={seek}
+    on:keydown={handleKey}
+></div>
 
 <div class="controls">
     <label>
-        Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
+        Zoom: <input
+            type="range"
+            min="1"
+            max="1000"
+            value="100"
+            on:input={zoom}
+        />
     </label>
 
-    <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+    <label
+        ><input type="checkbox" checked value="autoCenter" /> Auto center</label
+    >
 
     <div style="margin: 1em 0 2em;">
         <button id="play" on:click={togglePlay}>Play/Pause</button>
@@ -185,8 +201,6 @@ to a specific position. The user can also use the keyboard to seek to the center
         <button id="forward" on:click={forward5s}>Forward 5s</button>
     </div>
 </div>
-
-
 
 <div class="timestamp">
     <span>{formattedCurrentTime} / {formattedDuration}</span>
