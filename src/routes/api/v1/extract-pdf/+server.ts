@@ -56,7 +56,7 @@ export const POST: RequestHandler = async ({ request }) => {
         text = text.replace(/\n\d+.*\n+.*\n/g, " ");
 
         // Remove punctuation
-        text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, "");
+        text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, ""); 
 
         // Convert text to lowercase
         text = text.toLowerCase();
@@ -75,3 +75,5 @@ export const POST: RequestHandler = async ({ request }) => {
 // Fehlermedlung: Cross-site POST form submissions are forbidden mit csrf behoben 
 // wenn Error, in node_modules -> pdf-parse -> index.js ändern in: let isDebugMode = false;
 // PDF Services API oder PDFTron für mehr Funktionen
+
+// Bindestrich weglassen oder Wort zusammenführen
