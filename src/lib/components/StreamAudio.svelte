@@ -174,3 +174,23 @@ Provides controls for playing, pausing, seeking, and zooming the audio waveform.
 		background-color: rgb(169, 166, 166);
 	}
 </style>
+
+<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
+
+<div class="controls">
+    <label>
+        Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom}>
+    </label>
+
+    <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+
+    <div style="margin: 1em 0 2em;">
+        <button id="play">Play/Pause</button>
+        <button id="backward">Backward 5s</button>
+        <button id="forward">Forward 5s</button>
+    </div>
+</div>
+
+<div class="timestamp">
+    <span>{formatTime($currentTime)} / {formatTime($duration)}</span>
+</div>
