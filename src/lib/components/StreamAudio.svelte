@@ -1,96 +1,129 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import WaveSurfer from 'wavesurfer.js';
-	import { io } from 'socket.io-client';
-	import { writable } from 'svelte/store';
-  
+	import { onMount } from "svelte";
+	import WaveSurfer from "wavesurfer.js";
+	import { io, Socket } from "socket.io-client";
+	import { writable} from "svelte/store";
+	import type { Writable } from "svelte/store";
+	
 	let wavesurfer: WaveSurfer;
-	const socket = io('http://localhost:3000'); // Ensure your server is running on this port
-  
-	const currentTime = writable(0);
-	const duration = writable(0);
+	const socket: Socket = io("http://localhost:3000"); // Ensure your server is running on this port
+	
+	const currentTime: Writable<number> = writable(0);
+	const duration: Writable<number> = writable(0);
 	let audioBufferList: ArrayBuffer[] = [];
-  
+	
+	/**
+	 * Initializes WaveSurfer and socket.io connection on mount.
+	 */
 	onMount((): void => {
 	  wavesurfer = WaveSurfer.create({
-		container: '#waveform',
-		waveColor: 'rgb(200, 0, 200)',
-		progressColor: 'rgb(100, 0, 100)',
-		cursorColor: '#ddd5e9',
+		container: "#waveform",
+		waveColor: "rgb(200, 0, 200)",
+		progressColor: "rgb(100, 0, 100)",
+		cursorColor: "#ddd5e9",
 		cursorWidth: 2,
 		barWidth: 2,
 		barGap: 1,
 		barRadius: 2,
 		minPxPerSec: 100,
 		dragToSeek: true,
-		height: 200
+		height: 200,
 	  });
-  
-	  wavesurfer.on('audioprocess', () => {
+	
+	  wavesurfer.on("audioprocess", () => {
 		currentTime.set(wavesurfer.getCurrentTime());
 	  });
-  
-	  wavesurfer.on('ready', () => {
+	
+	  wavesurfer.on("ready", () => {
 		duration.set(wavesurfer.getDuration());
 	  });
-  
-	  socket.on('connect', () => {
-		console.log('Connected to server');
-		socket.emit('request-audio');
+	
+	  socket.on("connect", () => {
+		console.log("Connected to server");
+		socket.emit("request-audio");
 	  });
-  
-	  socket.on('disconnect', () => {
-		console.log('Disconnected from server');
+	
+	  socket.on("disconnect", () => {
+		console.log("Disconnected from server");
 	  });
-  
-	  socket.on('audio-chunk', async (chunk: ArrayBuffer) => {
-		console.log('Received audio chunk:', chunk);
+	
+	  socket.on("audio-chunk", async (chunk: ArrayBuffer) => {
+		console.log("Received audio chunk:", chunk);
 		audioBufferList.push(chunk);
-		const audioBlob = new Blob(audioBufferList, { type: 'audio/webm' });
-  
+		const audioBlob: Blob = new Blob(audioBufferList, { type: "audio/webm" });
+	
 		wavesurfer.empty();
 		wavesurfer.loadBlob(audioBlob);  // Load the Blob data
 	  });
-  
-	  socket.on('audio-end', () => {
-		console.log('Finished receiving audio');
+	
+	  socket.on("audio-end", () => {
+		console.log("Finished receiving audio");
 	  });
 	});
-  
+	
+	/**
+	 * Toggles play and pause state of WaveSurfer.
+	 */
 	function togglePlay(): void {
 	  wavesurfer.playPause();
 	}
-  
+	
+	/**
+	 * Seeks to the clicked position on the waveform.
+	 * @param event - The mouse event from clicking on the waveform.
+	 */
 	function seek(event: MouseEvent): void {
-	  const target = event.target as HTMLElement;
+	  const target: HTMLElement | null = event.target as HTMLElement;
 	  if (target) {
-		const progress = event.offsetX / target.clientWidth;
+		const progress: number = event.offsetX / target.clientWidth;
 		wavesurfer.seekTo(progress);
 	  }
 	}
-  
+	
+	/**
+	 * Zooms the waveform based on the input range value.
+	 * @param event - The input event from the zoom range slider.
+	 */
 	function zoom(event: Event): void {
-	  const value = (event.target as HTMLInputElement).valueAsNumber;
+	  const value: number = (event.target as HTMLInputElement).valueAsNumber;
 	  wavesurfer.zoom(value);
 	}
-  
+	
+	/**
+	 * Handles keyboard events for seeking.
+	 * @param event - The keyboard event.
+	 */
 	function handleKey(event: KeyboardEvent): void {
-	  if (event.key === 'Enter' || event.key === ' ') {
-		const target = event.target as HTMLElement;
+	  if (event.key === "Enter" || event.key === " ") {
+		const target: HTMLElement | null = event.target as HTMLElement;
 		if (target) {
-		  const progress = target.clientWidth / 2;
+		  const progress: number = target.clientWidth / 2;
 		  wavesurfer.seekTo(progress);
 		}
 	  }
 	}
-  
+	
+	/**
+	 * Formats time in seconds to HH:MM:SS format.
+	 * @param time - Time in seconds.
+	 * @returns Formatted time string.
+	 */
 	function formatTime(time: number): string {
-	  const hours = Math.floor(time / 3600);
-	  const minutes = Math.floor((time % 3600) / 60);
-	  const seconds = Math.floor(time % 60);
-	  return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+	  const hours: number = Math.floor(time / 3600);
+	  const minutes: number = Math.floor((time % 3600) / 60);
+	  const seconds: number = Math.floor(time % 60);
+	  return `${hours.toString().padStart(2, "0")}:${minutes
+		.toString()
+		.padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 	}
   </script>
+  
+  <!--
+  @component
+  WaveSurfer Component
+  This component initializes WaveSurfer and manages audio streaming via socket.io.
+  Provides controls for playing, pausing, seeking, and zooming the audio waveform.
+  -->
   
   <div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
   
