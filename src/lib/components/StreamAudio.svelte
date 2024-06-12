@@ -2,7 +2,7 @@
 	import { onMount } from "svelte";
 	import WaveSurfer from "wavesurfer.js";
 	import { io, Socket } from "socket.io-client";
-	import { writable} from "svelte/store";
+	import { writable } from "svelte/store";
 	import type { Writable } from "svelte/store";
 	
 	let wavesurfer: WaveSurfer;
@@ -11,6 +11,8 @@
 	const currentTime: Writable<number> = writable(0);
 	const duration: Writable<number> = writable(0);
 	let audioBufferList: ArrayBuffer[] = [];
+	let formattedCurrentTime = "00:00:00";
+	let formattedDuration = "00:00:00";
 	
 	/**
 	 * Initializes WaveSurfer and socket.io connection on mount.
@@ -31,11 +33,15 @@
 	  });
 	
 	  wavesurfer.on("audioprocess", () => {
-		currentTime.set(wavesurfer.getCurrentTime());
+		const current = wavesurfer.getCurrentTime();
+		currentTime.set(current);
+		formattedCurrentTime = formatTime(current);
 	  });
 	
 	  wavesurfer.on("ready", () => {
-		duration.set(wavesurfer.getDuration());
+		const dur = wavesurfer.getDuration();
+		duration.set(dur);
+		formattedDuration = formatTime(dur);
 	  });
 	
 	  socket.on("connect", () => {
@@ -116,56 +122,55 @@
 		.toString()
 		.padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 	}
-  </script>
-  
-  <!--
-  @component
-  WaveSurfer Component
-  This component initializes WaveSurfer and manages audio streaming via socket.io.
-  Provides controls for playing, pausing, seeking, and zooming the audio waveform.
-  -->
-  
-  <div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
-  
-  <div class="controls">
+</script>
+
+<!--
+@component
+WaveSurfer Component
+This component initializes WaveSurfer and manages audio streaming via socket.io.
+Provides controls for playing, pausing, seeking, and zooming the audio waveform.
+-->
+
+<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
+
+<div class="controls">
 	<label>
-	  Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
+		Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
 	</label>
-  
+
 	<label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
-  
+
 	<div style="margin: 1em 0 2em;">
-	  <button id="play" on:click={togglePlay}>Play/Pause</button>
-	  <button id="backward">Backward 5s</button>
-	  <button id="forward">Forward 5s</button>
+		<button id="play" on:click={togglePlay}>Play/Pause</button>
+		<button id="backward">Backward 5s</button>
+		<button id="forward">Forward 5s</button>
 	</div>
-  </div>
-  
-  <div class="timestamp">
-	<span>{$currentTime} / {$duration}</span>
-  </div>
-  
-  <style>
+</div>
+
+<div class="timestamp">
+	<span>{formattedCurrentTime} / {formattedDuration}</span>
+</div>
+
+<style>
 	#waveform {
-	  width: 100%;
-	  height: 200px;
-	  cursor: pointer;
+		width: 100%;
+		height: 200px;
+		cursor: pointer;
 	}
-  
+
 	.controls {
-	  margin-top: 10px;
+		margin-top: 10px;
 	}
-  
+
 	.timestamp {
-	  font-size: 14px;
-	  color: #333;
+		font-size: 14px;
+		color: #333;
 	}
-  
+
 	button {
-	  padding: 0.5em 1em;
-	  margin-right: 1em;
-	  font-size: 16px;
-	  background-color: rgb(169, 166, 166);
+		padding: 0.5em 1em;
+		margin-right: 1em;
+		font-size: 16px;
+		background-color: rgb(169, 166, 166);
 	}
-  </style>
-  
+</style>
