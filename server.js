@@ -1,48 +1,50 @@
-// server.js
 import express from 'express';
 import http from 'http';
 import { Server } from 'socket.io';
-import multer from 'multer';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import cors from 'cors';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: {
-    origin: "http://localhost:5173", // SvelteKit dev server URL
-    methods: ["GET", "POST"],
-    allowedHeaders: ["my-custom-header"],
-    credentials: true
-  }
-});
+const io = new Server(server);
 
-app.use(cors({
-  origin: "http://localhost:5173",
-  methods: ["GET", "POST"],
-  credentials: true
-}));
-
-const upload = multer({ dest: 'uploads/' });
-
-app.use(express.static('public'));
-
-app.post('/upload', upload.single('audio'), (req, res) => {
-  const filePath = path.join(__dirname, req.file.path);
-  res.send({ filePath });
-});
+const PORT = 3000;
+const FILE_PATH = path.join(__dirname, 'uploads', 'test.mp3'); // Passe den Pfad an deine Datei an
+const CHUNK_SIZE = 512 * 1024; // 512 KB
 
 io.on('connection', (socket) => {
-  socket.on('audio-chunk', (chunk) => {
-    socket.broadcast.emit('audio-chunk', chunk);
+  console.log('New client connected');
+
+  const streamAudioFile = () => {
+    const readStream = fs.createReadStream(FILE_PATH, { highWaterMark: CHUNK_SIZE });
+    
+    readStream.on('data', (chunk) => {
+      socket.emit('audio-chunk', chunk);
+    });
+
+    readStream.on('end', () => {
+      socket.emit('audio-end');
+      console.log('Audio streaming ended');
+    });
+
+    readStream.on('error', (err) => {
+      console.error('Error reading audio file', err);
+    });
+  };
+
+  socket.on('request-audio', () => {
+    streamAudioFile();
+  });
+
+  socket.on('disconnect', () => {
+    console.log('Client disconnected');
   });
 });
 
-server.listen(3000, () => {
-  console.log('Server listening on port 3000');
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
