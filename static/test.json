@@ -1,7 +1,7 @@
 [
     {
         "word": "bronski",
-        "status": "wrong in audio, should be dieser",
+        "status": "wrong in audio",
         "similarity": 0,
         "comparedTo": "dieser"
     },
@@ -75,7 +75,7 @@
     },
     {
         "word": "du",
-        "status": "wrong in audio, should be ich",
+        "status": "wrong in audio",
         "similarity": 0,
         "comparedTo": "ich"
     },
