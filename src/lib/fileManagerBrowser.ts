@@ -1,4 +1,3 @@
-
 export async function init() {
     await fetch("http://localhost:5173/api/v1/fileManager/init", {
         method: "GET",
@@ -7,34 +6,55 @@ export async function init() {
         }
     });
 }
-export async function createProject(projectName:string) {
+export async function createProject(projectName: string) {
     await fetch("http://localhost:5173/api/v1/fileManager/createProject", {
-        method: "POST", 
+        method: "POST",
         headers: {
-            "Content-Type": "application/json" 
+            "Content-Type": "application/json"
         },
-        body: JSON.stringify({ projectName }) 
+        body: JSON.stringify({ projectName })
     });
 }
 
-export async function renameProject(projectName:string, newName:string) {
+export async function renameProject(projectName: string, newName: string) {
     await fetch("http://localhost:5173/api/v1/fileManager/renameProject", {
-        method: "POST", 
+        method: "POST",
         headers: {
-            "Content-Type": "application/json" 
+            "Content-Type": "application/json"
         },
-        body: JSON.stringify({ projectName, newName }) 
+        body: JSON.stringify({ projectName, newName })
     });
 }
 
 export async function listProjects() {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/listProjects", {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/listProjects",
+        {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
+            }
         }
-    });
+    );
     return response.json();
 }
 
+export async function deleteProject(projectName: string) {
+    await fetch("http://localhost:5173/api/v1/fileManager/deleteProject", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName })
+    });
+}
 
+export async function addFileToProject(file: File, projectName: string) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("projectName", projectName);
+    await fetch("http://localhost:5173/api/v1/fileManager/addFileToProject", {
+        method: "POST",
+        body: formData
+    });
+}
