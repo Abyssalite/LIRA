@@ -15,8 +15,8 @@
 	export let data;
 </script>
 
-{#each days as date}
-	<AudioButton audioName = {date} refLink = {testString}/>
+{#each data.project.audios as audio}
+	<AudioButton audioName = {audio.title} refLink = {"/" + data.project.project_name + "/" + audio.audio_id}/>
 {/each}
 
 <AudioButton audioName = "neuer Aufnahmetag" refLink = "/test/create_day"/>
