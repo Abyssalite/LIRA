@@ -15,4 +15,4 @@
 	<AudioButton audioName = {date} refLink = {testString}/>
 {/each}
 
-<AudioButton audioName = "neuer Aufnahmetag" refLink = "/project_create"/>
+<AudioButton audioName = "neuer Aufnahmetag" refLink = "/test/create_day"/>
