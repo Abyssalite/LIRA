@@ -44,13 +44,15 @@ export const POST: RequestHandler = async ({ request }) => {
     });
 
     // Ergebnisse zusammenfügen und in JSON Datei neben filePath speichern
-    let result = "";
+    let result = "[";
     ws.on("message", function incoming(data: Buffer) {
-        result += data.toString("utf8");
-
         // Konvertiert den Buffer in einen lesbaren String
         const jsonString = data.toString("utf8");
         const jsonData = JSON.parse(jsonString);
+
+        if (jsonData.partial) return;
+
+        result += jsonString + ",";
 
         // Verarbeiten die empfangenen Daten
         console.log(jsonData);
@@ -62,6 +64,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
     ws.on("close", function close() {
         console.warn("FERTIG");
+        result = result.slice(0, -1) + "]";
         fs.writeFileSync(filePath.replace(".wav", ".json"), result);
     });
 

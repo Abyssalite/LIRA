@@ -1,14 +1,4 @@
-{
-  "partial" : "sie hören bekamen bulletproof"
-}{
-  "partial" : "sie hören bekamen bulletproof mein leben zwischen sir waiver touren bushcraft und"
-}{
-  "partial" : "sie hören bekamen bulletproof mein leben zwischen sir waiver touren bushcraft und bundeswehr von otto bulletproof gelesen von"
-}{
-  "partial" : "sie hören bekamen bulletproof mein leben zwischen sir waiver touren bushcraft und bundeswehr von otto bulletproof gelesen von philip böhme zu diesem hörbuch gibt es"
-}{
-  "partial" : "sie hören bekamen bulletproof mein leben zwischen sir waiver touren bushcraft und bundeswehr von otto bulletproof gelesen von philip böhme zu diesem hörbuch gibt es zusatzmaterial es ist abrufbar unter dem link h t t p"
-}{
+[{
   "result" : [{
       "conf" : 1.000000,
       "end" : 0.420000,
@@ -135,7 +125,7 @@
       "start" : 15.210000,
       "word" : "zusatzmaterial"
     }, {
-      "conf" : 1.000000,
+      "conf" : 0.986841,
       "end" : 16.890000,
       "start" : 16.740000,
       "word" : "es"
@@ -211,15 +201,7 @@
       "word" : "www"
     }],
   "text" : "sie hören bekamen bulletproof mein leben zwischen survival touren bushcraft und bundeswehr von otto bulletproof gelesen von philipp böhme zu diesem hörbuch gibt es zusatzmaterial es ist abrufbar unter dem link h t t p s doppelpunkt flash flash www"
-}{
-  "partial" : "punkt m minus vg punkt d"
-}{
-  "partial" : "punkt m minus vg punkt d flash link flash wie kamin unterstrich bulletproof"
-}{
-  "partial" : "punkt m minus vg punkt d flash link flash wie kamin unterstrich bulletproof flash dort befinden sich als ergänzung zum gehörten"
-}{
-  "partial" : "punkt m minus vg punkt d flash link flash wie kamin unterstrich bulletproof flash dort befinden sich als ergänzung zum gehörten einige private fotos unter anderem aus der zeit in der bundeswehr"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 24.660000,
@@ -236,12 +218,12 @@
       "start" : 25.380000,
       "word" : "minus"
     }, {
-      "conf" : 0.837952,
+      "conf" : 0.833268,
       "end" : 26.070000,
       "start" : 25.830000,
       "word" : "v"
     }, {
-      "conf" : 0.837952,
+      "conf" : 0.833268,
       "end" : 26.400000,
       "start" : 26.070000,
       "word" : "g"
@@ -252,7 +234,7 @@
       "word" : "punkt"
     }, {
       "conf" : 1.000000,
-      "end" : 27.385686,
+      "end" : 27.385232,
       "start" : 26.940000,
       "word" : "d"
     }, {
@@ -271,9 +253,14 @@
       "start" : 29.280000,
       "word" : "flash"
     }, {
-      "conf" : 0.842381,
+      "conf" : 0.320586,
+      "end" : 30.090000,
+      "start" : 29.970000,
+      "word" : "wie"
+    }, {
+      "conf" : 0.757450,
       "end" : 30.600000,
-      "start" : 30.101448,
+      "start" : 30.099651,
       "word" : "kamin"
     }, {
       "conf" : 1.000000,
@@ -377,7 +364,7 @@
       "word" : "der"
     }, {
       "conf" : 1.000000,
-      "end" : 40.410000,
+      "end" : 40.380000,
       "start" : 39.690000,
       "word" : "bundeswehr"
     }, {
@@ -426,16 +413,8 @@
       "start" : 44.310000,
       "word" : "t"
     }],
-  "text" : "punkt m minus v g punkt d flash link flash kamin unterstrich bulletproof flash dort befinden sich als ergänzung zum gehörten einige private fotos unter anderem aus der zeit in der bundeswehr es ist abrufbar unter dem link h t t"
-}{
-  "partial" : "p s www punkt m minus vg"
-}{
-  "partial" : "p s www punkt m minus vg punkt d flash link flash becoming unterstreicht"
-}{
-  "partial" : "p s www punkt m minus vg punkt d flash link flash becoming unterstrich bulletproof von"
-}{
-  "partial" : "p s www punkt m minus vg punkt d flash link flash becoming unterstrich bulletproof von bären übers leben lernen ich bin im"
-}{
+  "text" : "punkt m minus v g punkt d flash link flash wie kamin unterstrich bulletproof flash dort befinden sich als ergänzung zum gehörten einige private fotos unter anderem aus der zeit in der bundeswehr es ist abrufbar unter dem link h t t"
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 44.790000,
@@ -467,27 +446,27 @@
       "start" : 47.520000,
       "word" : "minus"
     }, {
-      "conf" : 0.812034,
+      "conf" : 0.822989,
       "end" : 48.240000,
       "start" : 48.000000,
       "word" : "v"
     }, {
-      "conf" : 0.812034,
+      "conf" : 0.822989,
       "end" : 48.540000,
       "start" : 48.240000,
       "word" : "g"
     }, {
-      "conf" : 0.997605,
+      "conf" : 0.997263,
       "end" : 48.960000,
       "start" : 48.600000,
       "word" : "punkt"
     }, {
       "conf" : 1.000000,
-      "end" : 49.382410,
+      "end" : 49.383516,
       "start" : 48.960000,
       "word" : "d"
     }, {
-      "conf" : 0.991210,
+      "conf" : 0.991686,
       "end" : 50.340000,
       "start" : 49.830000,
       "word" : "flash"
@@ -522,7 +501,7 @@
       "start" : 56.550000,
       "word" : "von"
     }, {
-      "conf" : 0.881929,
+      "conf" : 0.881846,
       "end" : 57.480000,
       "start" : 56.850000,
       "word" : "bären"
@@ -608,17 +587,9 @@
       "word" : "bedeutet"
     }],
   "text" : "p s www punkt m minus v g punkt d flash link flash becoming unterstrich bulletproof von bären übers leben lernen ich bin im paradies es ist hochsommer was hier oben im norden bedeutet"
-}{
-  "partial" : "dass die luft tagsüber auch mal zwanzig grad warm wird und selbst in"
-}{
-  "partial" : "dass die luft tagsüber auch mal zwanzig grad warm wird und selbst in der nacht war es mit sieben grad recht mild recht mild"
-}{
-  "partial" : "dass die luft tagsüber auch mal zwanzig grad warm wird und selbst in der nacht war es mit sieben grad recht mild recht mild heißt aber auch es ist durchaus feucht es regnet immer mal wieder"
-}{
-  "partial" : "dass die luft tagsüber auch mal zwanzig grad warm wird und selbst in der nacht war es mit sieben grad recht mild recht mild heißt aber auch es ist durchaus feucht es regnet immer mal wieder ist die sich oder neblig seit tagen bin ich unterwegs"
-}{
+},{
   "result" : [{
-      "conf" : 0.608981,
+      "conf" : 0.608998,
       "end" : 65.190000,
       "start" : 65.040000,
       "word" : "dass"
@@ -853,7 +824,7 @@
       "start" : 81.270000,
       "word" : "ohne"
     }, {
-      "conf" : 0.505441,
+      "conf" : 0.502854,
       "end" : 81.810000,
       "start" : 81.570000,
       "word" : "einen"
@@ -899,15 +870,7 @@
       "word" : "zwanzig"
     }],
   "text" : "dass die luft tagsüber auch mal zwanzig grad warm wird und selbst in der nacht war es mit sieben grad recht mild recht mild heißt aber auch es ist durchaus feucht es regnet immer mal wieder ist die sich oder neblig seit tagen bin ich unterwegs ohne einen pfad zu folgen manchmal gibt es eine zwanzig"
-}{
-  "partial" : "dreißig zentimeter breite schneise von wildtieren in"
-}{
-  "partial" : "dreißig zentimeter breite schneise von wildtieren in unterholz oder gebüsch getreten die großen karibus machen so etwas"
-}{
-  "partial" : "dreißig zentimeter breite schneise von wildtieren in unterholz oder gebüsch getreten die großen karibus machen so etwas ansonsten fehlt jeder vorbereitete weg der"
-}{
-  "partial" : "dreißig zentimeter breite schneise von wildtieren in unterholz oder gebüsch getreten die großen karibus machen so etwas ansonsten fehlt jeder vorbereitete weg der blick auf die natur bleibt unverstellt ich bin nicht"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 85.980000,
@@ -1069,7 +1032,7 @@
       "start" : 101.880000,
       "word" : "nicht"
     }, {
-      "conf" : 0.927713,
+      "conf" : 0.931481,
       "end" : 102.510000,
       "start" : 102.030000,
       "word" : "allein"
@@ -1125,15 +1088,7 @@
       "word" : "rücken"
     }],
   "text" : "dreißig zentimeter breite schneise von wildtieren in unterholz oder gebüsch getreten die großen karibus machen so etwas ansonsten fehlt jeder vorbereitete weg der blick auf die natur bleibt unverstellt ich bin nicht allein ich wandere mit fabio schäfer durch kanada auf dem rücken"
-}{
-  "partial" : "jeweils über fünfunddreißig kilo gepäck wir tragen"
-}{
-  "partial" : "jeweils über fünfunddreißig kilo gepäck wir tragen outdoor montur und kameras sets am körper und in unseren rucksäcken"
-}{
-  "partial" : "jeweils über fünfunddreißig kilo gepäck wir tragen outdoor montur und kameras sets am körper und in unseren rucksäcken voran zu kommen auf unserem weg ist mühsam und"
-}{
-  "partial" : "jeweils über fünfunddreißig kilo gepäck wir tragen outdoor montur und kameras sets am körper und in unseren rucksäcken voran zu kommen auf unserem weg ist mühsam und gleichzeitig so unbegreiflich schön die gipfel der mackenzie"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 106.590000,
@@ -1186,18 +1141,18 @@
       "word" : "und"
     }, {
       "conf" : 1.000000,
-      "end" : 112.040947,
+      "end" : 112.040911,
       "start" : 111.480000,
       "word" : "kameras"
     }, {
-      "conf" : 0.585637,
+      "conf" : 0.586374,
       "end" : 112.260000,
-      "start" : 112.040947,
+      "start" : 112.040911,
       "word" : "sitz"
     }, {
       "conf" : 1.000000,
       "end" : 112.410000,
-      "start" : 112.272429,
+      "start" : 112.272407,
       "word" : "am"
     }, {
       "conf" : 1.000000,
@@ -1216,26 +1171,26 @@
       "word" : "in"
     }, {
       "conf" : 1.000000,
-      "end" : 113.730000,
+      "end" : 113.700000,
       "start" : 113.310000,
       "word" : "unseren"
     }, {
       "conf" : 1.000000,
       "end" : 114.390000,
-      "start" : 113.730000,
+      "start" : 113.700000,
       "word" : "rucksäcken"
     }, {
-      "conf" : 0.682796,
+      "conf" : 0.677464,
       "end" : 115.680000,
       "start" : 115.290000,
       "word" : "voran"
     }, {
-      "conf" : 0.682796,
+      "conf" : 0.677464,
       "end" : 115.830000,
       "start" : 115.680000,
       "word" : "zu"
     }, {
-      "conf" : 0.682796,
+      "conf" : 0.677464,
       "end" : 116.190000,
       "start" : 115.830000,
       "word" : "kommen"
@@ -1350,7 +1305,7 @@
       "start" : 124.440000,
       "word" : "am"
     }, {
-      "conf" : 0.660290,
+      "conf" : 0.655513,
       "end" : 124.950000,
       "start" : 124.590000,
       "word" : "fluss"
@@ -1365,28 +1320,20 @@
       "start" : 125.220000,
       "word" : "uns"
     }, {
-      "conf" : 0.984859,
+      "conf" : 0.984110,
       "end" : 126.060000,
       "start" : 125.940000,
       "word" : "die"
     }, {
-      "conf" : 0.449459,
+      "conf" : 0.447654,
       "end" : 126.480000,
       "start" : 126.060000,
       "word" : "tannenbäume"
     }],
   "text" : "jeweils über fünfunddreißig kilo gepäck wir tragen outdoor montur und kameras sitz am körper und in unseren rucksäcken voran zu kommen auf unserem weg ist mühsam und gleichzeitig so unbegreiflich schön die gipfel der mackenzie mountains um uns herum das wilde wasser am fluss vor uns die tannenbäume"
-}{
-  "partial" : "wälder und die ruhe diese abwesenheit von lärm"
-}{
-  "partial" : "wälder und die ruhe diese abwesenheit von lärm maschinen zivilisation einfach nur friedvoll"
-}{
-  "partial" : "wälder und die ruhe diese abwesenheit von lärm maschinen zivilisation einfach nur friedvoll wir sind harmonisch unterwegs während wir unserer route"
-}{
-  "partial" : "wälder und die ruhe diese abwesenheit von lärm maschinen zivilisation einfach nur friedvoll wir sind harmonisch unterwegs während wir unserer route folgen ausgestattet mit altem kartenmaterial"
-}{
+},{
   "result" : [{
-      "conf" : 0.818795,
+      "conf" : 0.820525,
       "end" : 126.960000,
       "start" : 126.480000,
       "word" : "wälder"
@@ -1406,7 +1353,7 @@
       "start" : 127.410000,
       "word" : "ruhe"
     }, {
-      "conf" : 0.513818,
+      "conf" : 0.510786,
       "end" : 128.760000,
       "start" : 128.460000,
       "word" : "diese"
@@ -1516,7 +1463,7 @@
       "start" : 140.670000,
       "word" : "kartenmaterial"
     }, {
-      "conf" : 0.979064,
+      "conf" : 0.981048,
       "end" : 143.070000,
       "start" : 142.890000,
       "word" : "es"
@@ -1597,19 +1544,11 @@
       "word" : "habe"
     }],
   "text" : "wälder und die ruhe diese abwesenheit von lärm maschinen zivilisation einfach nur friedvoll wir sind harmonisch unterwegs während wir unserer route folgen ausgestattet mit altem kartenmaterial es fühlt sich an wie das leben das ich mir als kleiner junge immer erträumt habe"
-}{
-  "partial" : "und dennoch wissen wir dass wir es nicht zu sehr genießen dürfen"
-}{
-  "partial" : "und dennoch wissen wir dass wir es nicht zu sehr genießen dürfen fabio und ich gehen über freies feld wenn es möglich"
-}{
-  "partial" : "und dennoch wissen wir dass wir es nicht zu sehr genießen dürfen fabio und ich gehen über freies feld wenn es möglich ist wir wollen wissen was vor uns steht was sich um uns herum"
-}{
-  "partial" : "und dennoch wissen wir dass wir es nicht zu sehr genießen dürfen fabio und ich gehen über freies feld wenn es möglich ist wir wollen wissen was vor uns steht was sich um uns herum bewegt wobei wir nicht wählerisch sein können denn es gibt"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 147.390000,
-      "start" : 147.120000,
+      "start" : 147.150000,
       "word" : "und"
     }, {
       "conf" : 1.000000,
@@ -1627,7 +1566,7 @@
       "start" : 148.110000,
       "word" : "wir"
     }, {
-      "conf" : 0.906382,
+      "conf" : 0.906339,
       "end" : 148.590000,
       "start" : 148.380000,
       "word" : "dass"
@@ -1637,7 +1576,7 @@
       "start" : 148.590000,
       "word" : "wir"
     }, {
-      "conf" : 0.931879,
+      "conf" : 0.932314,
       "end" : 148.830000,
       "start" : 148.711011,
       "word" : "es"
@@ -1878,15 +1817,7 @@
       "word" : "überall"
     }],
   "text" : "und dennoch wissen wir dass wir es nicht zu sehr genießen dürfen fabio und ich gehen über freies feld wenn es möglich ist wir wollen wissen was vor uns steht was sich um uns herum bewegt wobei wir nicht wählerisch sein können denn es gibt hier wenig freie fläche wir haben die blicke überall"
-}{
-  "partial" : "in der baumgruppen felsformationen am flusslauf"
-}{
-  "partial" : "in der baumgruppen felsformationen am flusslauf in der ferne auch wenn wir uns gut unterhalten sind wir"
-}{
-  "partial" : "in der baumgruppen felsformationen am flusslauf in der ferne auch wenn wir uns gut unterhalten sind wir jede sekunde im alarmzustand auch wenn wir diesen trip"
-}{
-  "partial" : "in der baumgruppen felsformationen am flusslauf in der ferne auch wenn wir uns gut unterhalten sind wir jede sekunde im alarmzustand auch wenn wir diesen trip genießen halten wir uns für die bedrohung bereit sie könnte"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 168.360000,
@@ -1930,7 +1861,7 @@
     }, {
       "conf" : 1.000000,
       "end" : 173.610000,
-      "start" : 173.220000,
+      "start" : 173.250000,
       "word" : "auch"
     }, {
       "conf" : 1.000000,
@@ -1984,7 +1915,7 @@
       "word" : "im"
     }, {
       "conf" : 1.000000,
-      "end" : 177.510000,
+      "end" : 177.540000,
       "start" : 176.490000,
       "word" : "alarmzustand"
     }, {
@@ -2043,7 +1974,7 @@
       "start" : 181.560000,
       "word" : "die"
     }, {
-      "conf" : 0.863407,
+      "conf" : 0.863309,
       "end" : 182.250000,
       "start" : 181.680000,
       "word" : "bedrohung"
@@ -2079,7 +2010,7 @@
       "word" : "uns"
     }, {
       "conf" : 1.000000,
-      "end" : 185.610000,
+      "end" : 185.640000,
       "start" : 184.830000,
       "word" : "zustürmen"
     }, {
@@ -2099,13 +2030,7 @@
       "word" : "brenzlig"
     }],
   "text" : "hinter baumgruppen felsformationen am flusslauf in der ferne auch wenn wir uns gut unterhalten sind wir jede sekunde im alarmzustand auch wenn wir diesen trip genießen halten wir uns für die bedrohung bereit sie könnte jederzeit auf uns zustürmen wird es brenzlig"
-}{
-  "partial" : "dann meistens richtig wer so tief vordringt wie wir"
-}{
-  "partial" : "dann meistens richtig wer so tief vordringt wie wir sollte sich nicht entspannen lässt eines der mächtigsten"
-}{
-  "partial" : "dann meistens richtig wer so tief vordringt wie wir sollte sich nicht entspannen lässt eines der mächtigsten tiere der welt dich dann doch in frieden ziehen weißt du dass"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 188.070000,
@@ -2168,7 +2093,7 @@
       "word" : "nicht"
     }, {
       "conf" : 1.000000,
-      "end" : 193.590000,
+      "end" : 193.620000,
       "start" : 192.870000,
       "word" : "entspannen"
     }, {
@@ -2203,13 +2128,13 @@
       "word" : "der"
     }, {
       "conf" : 1.000000,
-      "end" : 197.130000,
+      "end" : 197.160000,
       "start" : 196.740000,
       "word" : "welt"
     }, {
       "conf" : 1.000000,
       "end" : 197.430000,
-      "start" : 197.160000,
+      "start" : 197.190000,
       "word" : "dich"
     }, {
       "conf" : 1.000000,
@@ -2237,7 +2162,7 @@
       "start" : 198.660000,
       "word" : "ziehen"
     }, {
-      "conf" : 0.980528,
+      "conf" : 0.980663,
       "end" : 199.530000,
       "start" : 199.140000,
       "word" : "weißt"
@@ -2247,7 +2172,7 @@
       "start" : 199.530000,
       "word" : "du"
     }, {
-      "conf" : 0.636655,
+      "conf" : 0.636606,
       "end" : 200.190000,
       "start" : 199.920000,
       "word" : "das"
@@ -2298,15 +2223,7 @@
       "word" : "kann"
     }],
   "text" : "dann meistens richtig wer so tief vordringt wie wir sollte sich nicht entspannen lässt eines der mächtigsten tiere der welt dich dann doch in frieden ziehen weißt du das schon eine ecke weiter die nächste bedrohung lauern kann"
-}{
-  "partial" : "dass du dir keine fehler erlauben darfst du weißt dass es"
-}{
-  "partial" : "dass du dir keine fehler erlauben darfst du weißt dass es um alles geht mit jedem schritt was für ein gefühl"
-}{
-  "partial" : "dass du dir keine fehler erlauben darfst du weißt dass es um alles geht mit jedem schritt was für ein gefühl wenn ich es empfinde dann weiß ich dass ich noch lebe dass dieses leben"
-}{
-  "partial" : "dass du dir keine fehler erlauben darfst du weißt dass es um alles geht mit jedem schritt was für ein gefühl wenn ich es empfinde dann weiß ich dass ich noch lebe dass dieses leben mir viel zu bieten hat ich genieße es mit jedem weiteren"
-}{
+},{
   "result" : [{
       "conf" : 0.667913,
       "end" : 204.540000,
@@ -2438,7 +2355,7 @@
       "start" : 213.810000,
       "word" : "dann"
     }, {
-      "conf" : 0.887536,
+      "conf" : 0.887537,
       "end" : 214.380000,
       "start" : 214.050000,
       "word" : "weiß"
@@ -2559,15 +2476,7 @@
       "word" : "gefahr"
     }],
   "text" : "dass du dir keine fehler erlauben darfst du weißt dass es um alles geht mit jedem schritt was für ein gefühl wenn ich es empfinde dann weiß ich dass ich noch lebe dass dieses leben mir viel zu bieten hat ich genieße es mit jedem weiteren schritt durch die gefahr"
-}{
-  "partial" : "es ist erst der fünfte tag einer mission die ich mit fabio schäfer"
-}{
-  "partial" : "es ist erst der fünfte tag einer mission die ich mit fabio schäfer zusammen unternehmer wir haben uns aussetzen lassen im hohen nordwesten"
-}{
-  "partial" : "es ist erst der fünfte tag einer mission die ich mit fabio schäfer zusammen unternehmer wir haben uns aussetzen lassen im hohen nordwesten kanadas seit tagen schlagen wir uns jetzt durch die landschaft"
-}{
-  "partial" : "es ist erst der fünfte tag einer mission die ich mit fabio schäfer zusammen unternehmer wir haben uns aussetzen lassen im hohen nordwesten kanadas seit tagen schlagen wir uns jetzt durch die landschaft eine wunderschöne wildnis durch das gebirge durch wälder"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 225.090000,
@@ -2639,7 +2548,7 @@
       "start" : 228.600000,
       "word" : "zusammen"
     }, {
-      "conf" : 0.922541,
+      "conf" : 0.922399,
       "end" : 229.710000,
       "start" : 229.080000,
       "word" : "unternehme"
@@ -2789,7 +2698,7 @@
       "start" : 242.460000,
       "word" : "und"
     }, {
-      "conf" : 0.892649,
+      "conf" : 1.000000,
       "end" : 243.240000,
       "start" : 242.670000,
       "word" : "gewässer"
@@ -2815,9 +2724,7 @@
       "word" : "an"
     }],
   "text" : "es ist erst der fünfte tag einer mission die ich mit fabio schäfer zusammen unternehme wir haben uns aussetzen lassen im hohen nordwesten kanadas seit tagen schlagen wir uns jetzt durch die landschaft eine wunderschöne wildnis durch das gebirge durch wälder gebüsch wiesen und gewässer es fühlt sich an"
-}{
-  "partial" : "wie das paradies und wir sind gerade erst"
-}{
+},{
   "result" : [{
       "conf" : 1.000000,
       "end" : 245.430000,
@@ -2859,10 +2766,10 @@
       "start" : 247.260000,
       "word" : "erst"
     }, {
-      "conf" : 0.338724,
+      "conf" : 0.342126,
       "end" : 247.920000,
       "start" : 247.530000,
       "word" : "angekauft"
     }],
   "text" : "wie das paradies und wir sind gerade erst angekauft"
-}
+}]
