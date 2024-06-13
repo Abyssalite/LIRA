@@ -9,7 +9,7 @@ export function GET({ url }) {
 }
 
 export async function POST({ request }) {
-	//const headers = request.headers;
+	// const headers = request.headers;
 
 	if (!request.body) throw error(400, 'No body provided');
 	const body = await request.json();
