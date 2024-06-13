@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 
-interface Project {
+export interface Project {
     name: string;
     id: string;
     files: string[];
@@ -11,7 +11,7 @@ interface Project {
     };
 }
 
-interface ProjectDetails {
+export interface ProjectDetails {
     projectfolder: string;
     metadata: string[];
     error: string | null;
