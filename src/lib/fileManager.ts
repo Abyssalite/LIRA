@@ -1,10 +1,23 @@
 //projekt-2024-b-buchfunk/buchfunk#84
-import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync, renameSync, readdirSync } from 'fs';
-import path from 'path';
-import { v4 as uuidv4 } from 'uuid';
+import {
+    existsSync,
+    mkdirSync,
+    readFileSync,
+    writeFileSync,
+    rmSync,
+    renameSync,
+    readdirSync
+} from "fs";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
 
-import { checkForFileInProjectDir, projectsJsonExists, checkForProjectDir, initLogger, log } from './fileManagerHelpers';
-
+import {
+    checkForFileInProjectDir,
+    projectsJsonExists,
+    checkForProjectDir,
+    initLogger,
+    log
+} from "./fileManagerHelpers";
 
 interface ProjectDetails {
     name: string;
@@ -17,14 +30,14 @@ interface ProjectDetails {
 }
 
 interface ProjectsObject {
-    projects: {
-        [projectId: string]: ProjectDetails;
-    };
+    projects: Record<string, ProjectDetails>;
 }
-const uploadDir = path.join(process.cwd(), 'uploads');
-const projectsFilePath = path.join(uploadDir, 'projects.json');
+const uploadDir = path.join(process.cwd(), "uploads");
+const projectsFilePath = path.join(uploadDir, "projects.json");
 /**
- * Inits the fileManager by creating the uploads directory and the projects.json file if they do not exist. Only has to be called once at the start of the application.
+ * Inits the fileManager by creating the uploads directory and
+ * the projects.json file if they do not exist.
+ *  Only has to be called once at the start of the application.
  *
  */
 export function init(): boolean {
@@ -32,7 +45,6 @@ export function init(): boolean {
     log(`LOGGER STARTED`);
     log(`initializing fileManager`);
     try {
-
         if (!existsSync(uploadDir)) {
             mkdirSync(uploadDir, { recursive: true });
         }
@@ -41,33 +53,33 @@ export function init(): boolean {
             writeFileSync(projectsFilePath, JSON.stringify({ projects: {} }));
         }
 
-
-        return true
+        return true;
     } catch (error) {
         log(`An error occurred: ${error}`);
         return false;
     }
 }
 
-
 /**
  * Creates a new project with the given project name.
- * 
+ *
  * @param projectName - The name of the project to create.
  * @returns boolean to indicate if the project was created successfully.
- * @throws If the project already exists or an error occurs during the creation process.
+ * @throws If the project already exists or an error occurs
+ * during the creation process.
  */
 export function createNewProject(projectName: string): boolean {
     log(`trying to create new project with name ${projectName}`);
-    if (!projectsJsonExists()) return false;
+    if (!projectsJsonExists()) init();
     try {
-
         const projectDir = path.join(uploadDir, projectName);
 
         // Read the projects.json file to check if the project already exists
 
-        const projectsContent = readFileSync(projectsFilePath, 'utf8');
-        const projectsObject = JSON.parse(projectsContent);
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
+        const projectsObject: ProjectsObject = JSON.parse(
+            projectsContent
+        ) as unknown as ProjectsObject;
 
         // Check if the project already exists
         if (projectsObject.projects.hasOwnProperty(projectName)) {
@@ -78,18 +90,20 @@ export function createNewProject(projectName: string): boolean {
         // Since the project folder does not exist, proceed to create it
         mkdirSync(projectDir, { recursive: true });
 
-
         projectsObject.projects[projectName] = {
             name: projectName,
             id: uuidv4(),
             files: [],
             metadata: {
-                created: new Date().toISOString(),
+                created: new Date().toISOString()
             }
         };
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(
+            projectsFilePath,
+            JSON.stringify(projectsObject, null, 2)
+        ); // Pretty print the JSON
         log(`Project "${projectName}" created successfully.`);
         return true;
     } catch (error) {
@@ -98,9 +112,9 @@ export function createNewProject(projectName: string): boolean {
     }
 }
 
-
 /**
- * Renames a project by updating its name in the projects.json file and renaming its directory.
+ * Renames a project by updating its name in the
+ *  projects.json file and renaming its directory.
  * @param projectName - The current name of the project.
  * @param newName - The new name for the project.
  * @returns boolean to indicate if the project was renamed successfully.
@@ -109,14 +123,15 @@ export function renameProject(projectName: string, newName: string): boolean {
     log(`trying to rename project with name ${projectName} to ${newName}`);
     if (!projectsJsonExists()) return false;
     try {
-
         const projectDir = path.join(uploadDir, projectName);
         const newProjectDir = path.join(uploadDir, newName);
 
         // Read the projects.json file to check if the project already exists
 
-        const projectsContent = readFileSync(projectsFilePath, 'utf8');
-        const projectsObject = JSON.parse(projectsContent);
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
+        const projectsObject: ProjectsObject = JSON.parse(
+            projectsContent
+        ) as unknown as ProjectsObject;
 
         // Check if the project already exists
         if (!projectsObject.projects.hasOwnProperty(projectName)) {
@@ -135,8 +150,13 @@ export function renameProject(projectName: string, newName: string): boolean {
         delete projectsObject.projects[projectName];
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
-        log(`Project "${projectName}" renamed to "${newName}" in projects.json.`);
+        writeFileSync(
+            projectsFilePath,
+            JSON.stringify(projectsObject, null, 2)
+        ); // Pretty print the JSON
+        log(
+            `Project "${projectName}" renamed to "${newName}" in projects.json.`
+        );
 
         // Rename the project directory
         renameSync(projectDir, newProjectDir);
@@ -152,13 +172,13 @@ export function renameProject(projectName: string, newName: string): boolean {
  * @returns An array of ProjectsObject objects.
  */
 export function listProjects(): ProjectsObject[] | undefined {
-    log('trying to list all projects');
+    log("trying to list all projects");
     if (!projectsJsonExists()) return undefined;
 
     try {
-        const projectsContent: string = readFileSync(projectsFilePath, 'utf8');
-        const projectsObject: { projects: ProjectsObject } = JSON.parse(projectsContent);
-        log('successfully listed all projects');
+        const projectsContent: string = readFileSync(projectsFilePath, "utf8");
+        const projectsObject = JSON.parse(projectsContent);
+        log("successfully listed all projects");
         return Object.values(projectsObject.projects);
     } catch (error) {
         log(`An error occurred: ${error}`);
@@ -175,11 +195,9 @@ export function deleteProject(projectName: string): boolean {
     if (!projectsJsonExists()) return false;
 
     try {
-
         const projectDir = path.join(uploadDir, projectName);
 
-
-        const projectsContent = readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Check if the project exists
@@ -196,7 +214,10 @@ export function deleteProject(projectName: string): boolean {
         delete projectsObject.projects[projectName];
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(
+            projectsFilePath,
+            JSON.stringify(projectsObject, null, 2)
+        ); // Pretty print the JSON
         log(`Project "${projectName}" deleted from projects.json.`);
         return true;
     } catch (error) {
@@ -205,15 +226,17 @@ export function deleteProject(projectName: string): boolean {
     }
 }
 
-
 /**
  * Adds a file to a project. Use await.
- * 
+ *
  * @param file - The file to be added.
  * @param projectName - The name of the project.
  * @returns A promise that resolves when the file has been added to the project.
  */
-export async function addFileToProject(file: File, projectName: string): Promise<void> {
+export async function addFileToProject(
+    file: File,
+    projectName: string
+): Promise<void> {
     log(`trying to add file ${file.name} to project ${projectName}`);
 
     const projectDir = path.join(uploadDir, projectName);
@@ -226,7 +249,9 @@ export async function addFileToProject(file: File, projectName: string): Promise
     //check if file exists already
     if (checkForFileInProjectDir(projectName, file.name)) {
         log(`File "${file.name}" already exists in project "${projectName}".`);
-        throw new Error(`File "${file.name}" already exists in project "${projectName}".`);
+        throw new Error(
+            `File "${file.name}" already exists in project "${projectName}".`
+        );
     }
 
     const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
@@ -236,7 +261,7 @@ export async function addFileToProject(file: File, projectName: string): Promise
 
     //update projects.json
 
-    const projectsContent = readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     projectsObject.projects[projectName].files.push(file.name);
     writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
@@ -247,12 +272,15 @@ export async function addFileToProject(file: File, projectName: string): Promise
 
 /**
  * Deletes a file from a project.
- * 
+ *
  * @param projectName - The name of the project.
  * @param fileName - The name of the file to be deleted.
  * @returns boolean to indicate if the file was deleted successfully.
  */
-export function deleteFileFromProject(projectName: string, fileName: string): boolean {
+export function deleteFileFromProject(
+    projectName: string,
+    fileName: string
+): boolean {
     try {
         log(`trying to delete file ${fileName} from project ${projectName}`);
 
@@ -261,15 +289,26 @@ export function deleteFileFromProject(projectName: string, fileName: string): bo
         log(`file ${fileName} deleted from project ${projectName}`);
 
         // Update projects.json
-        const projectsContent = readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
-        projectsObject.projects[projectName].files = projectsObject.projects[projectName].files.filter((file: string) => file !== fileName);
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
-        log(`file ${fileName} deleted from project ${projectName} in projects.json`);
+        projectsObject.projects[projectName].files = projectsObject.projects[
+            projectName
+        ].files.filter((file: string) => file !== fileName);
+        writeFileSync(
+            projectsFilePath,
+            JSON.stringify(projectsObject, null, 2)
+        );
+        log(
+            `file ${fileName} deleted from project ${projectName}
+             in projects.json`
+        );
 
         return true;
     } catch (error) {
-        log(`Error deleting file ${fileName} from project ${projectName}: ${error}`);
+        log(
+            `Error deleting file ${fileName} from project
+             ${projectName}: ${error}`
+        );
         return false;
     }
 }
@@ -277,7 +316,8 @@ export function deleteFileFromProject(projectName: string, fileName: string): bo
 /**
  * Lists all files in a project.
  * @param projectName - The name of the project.
- * @returns An array of strings containing the names of the files in the project.
+ * @returns An array of strings containing the names
+ *  of the files in the project.
  * @throws An error if the project does not exist.
  */
 export function listFilesInProject(projectName: string): string[] {
@@ -303,13 +343,12 @@ export function listFilesInProject(projectName: string): string[] {
  */
 export function getProject(projectName: string): ProjectDetails {
     log(`trying to get project ${projectName}`);
-    if (!checkForFileInProjectDir(projectName, 'projects.json')) {
+    if (!checkForFileInProjectDir(projectName, "projects.json")) {
         log(`projects.json does not exist.`);
-        throw new Error('projects.json does not exist.');
+        throw new Error("projects.json does not exist.");
     }
 
-
-    const projectsContent = readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got project ${projectName}`);
 
@@ -330,7 +369,9 @@ export function getProjectFile(projectName: string, fileName: string): Buffer {
 
     if (!checkForFileInProjectDir(projectName, fileName)) {
         log(`File "${fileName}" does not exist in project "${projectName}".`);
-        throw new Error(`File "${fileName}" does not exist in project "${projectName}".`);
+        throw new Error(
+            `File "${fileName}" does not exist in project "${projectName}".`
+        );
     }
 
     const fileBuffer = readFileSync(path.join(projectDir, fileName));
@@ -344,12 +385,21 @@ export function getProjectFile(projectName: string, fileName: string): Buffer {
  * @param fileEnding - The desired file ending.
  * @returns The names of all the files with the specified ending.
  */
-export function getFilesFromProjectByEnding(projectName: string, fileEnding: string): string[] {
-    log(`trying to get files with ending ${fileEnding} from project ${projectName}`);
+export function getFilesFromProjectByEnding(
+    projectName: string,
+    fileEnding: string
+): string[] {
+    log(
+        `trying to get files with ending ${fileEnding}
+         from project ${projectName}`
+    );
     const projectDir = path.join(uploadDir, projectName);
     const files = readdirSync(projectDir);
     const matchingFiles = files.filter((file) => file.endsWith(fileEnding));
-    log(`successfully got ${matchingFiles.length} files with ending ${fileEnding} from project ${projectName}`);
+    log(
+        `successfully got ${matchingFiles.length} files with ending 
+        ${fileEnding} from project ${projectName}`
+    );
     return matchingFiles;
 }
 
@@ -359,14 +409,18 @@ export function getFilesFromProjectByEnding(projectName: string, fileEnding: str
  * @param key - The key of the metadata.
  * @param value - The value of the metadata.
  * @returns boolean to indicate if the metadata was added successfully.
- * @throws {Error} If projects.json does not exist or if the project does not exist.
+ * @throws {Error} If projects.json does not exist or
+ *  if the project does not exist.
  */
-export function addMetaDataToProject(projectName: string, key: string, value: string): boolean {
+export function addMetaDataToProject(
+    projectName: string,
+    key: string,
+    value: string
+): boolean {
     log(`trying to add metadata ${key}: ${value} to project ${projectName}`);
     if (!projectsJsonExists()) {
         log(`projects.json does not exist.`);
-        throw new Error('projects.json does not exist.');
-
+        throw new Error("projects.json does not exist.");
     }
 
     if (!checkForProjectDir(projectName)) {
@@ -375,17 +429,16 @@ export function addMetaDataToProject(projectName: string, key: string, value: st
     }
 
     try {
-
-
-
         // Read the projects.json file
-        const projectsContent = readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Ensure the project exists in projects.json
         if (!projectsObject.projects.hasOwnProperty(projectName)) {
             log(`Project "${projectName}" does not exist in projects.json.`);
-            throw new Error(`Project "${projectName}" does not exist in projects.json.`);
+            throw new Error(
+                `Project "${projectName}" does not exist in projects.json.`
+            );
         }
 
         // Update the metadata
@@ -393,8 +446,14 @@ export function addMetaDataToProject(projectName: string, key: string, value: st
         project.metadata[key] = value;
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
-        log(`metadata ${key}: ${value} added to project ${projectName} in projects.json`);
+        writeFileSync(
+            projectsFilePath,
+            JSON.stringify(projectsObject, null, 2)
+        ); // Pretty print the JSON
+        log(
+            `metadata ${key}: ${value} added to
+             project ${projectName} in projects.json`
+        );
         return true;
     } catch (error) {
         log(`An error occurred: ${error}`);
@@ -402,16 +461,19 @@ export function addMetaDataToProject(projectName: string, key: string, value: st
     }
 }
 /**
- * 
+ *
  * @param projectName the name of the project
  * @param key the name of the metadata to delete
  * @returns a boolean to indicate if the metadata was deleted successfully
  */
-export  function deleteMetadataFromProject(projectName: string, key: string): boolean {
+export function deleteMetadataFromProject(
+    projectName: string,
+    key: string
+): boolean {
     log(`trying to delete metadata ${key} from project ${projectName}`);
     if (!projectsJsonExists()) {
         log(`projects.json does not exist.`);
-        throw new Error('projects.json does not exist.');
+        throw new Error("projects.json does not exist.");
     }
 
     if (!checkForProjectDir(projectName)) {
@@ -421,13 +483,15 @@ export  function deleteMetadataFromProject(projectName: string, key: string): bo
 
     try {
         // Read the projects.json file
-        const projectsContent =  readFileSync(projectsFilePath, 'utf8');
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Ensure the project exists in projects.json
         if (!projectsObject.projects.hasOwnProperty(projectName)) {
             log(`Project "${projectName}" does not exist in projects.json.`);
-            throw new Error(`Project "${projectName}" does not exist in projects.json.`);
+            throw new Error(
+                `Project "${projectName}" does not exist in projects.json.`
+            );
         }
 
         // Update the metadata
@@ -435,40 +499,48 @@ export  function deleteMetadataFromProject(projectName: string, key: string): bo
         delete project.metadata[key];
 
         // Write the updated projects object back to the file
-         writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
-        log(`metadata ${key} deleted from project ${projectName} in projects.json`);
+        writeFileSync(
+            projectsFilePath,
+            JSON.stringify(projectsObject, null, 2)
+        ); // Pretty print the JSON
+        log(
+            `metadata ${key} deleted from project 
+            ${projectName} in projects.json`
+        );
         return true;
-
     } catch (error) {
         log(`An error occurred: ${error}`);
         return false;
     }
-
 }
 
 /**
  * Changes the metadata value for a given key in a project directory.
- * Deletes the existing metadata with the given key and adds the new metadata with the updated value.
+ * Deletes the existing metadata with the given key
+ *  and adds the new metadata with the updated value.
  * @param projectDir - The path to the project directory.
  * @param key - The key of the metadata to be changed.
  * @param newVal - The new value for the metadata.
  * @returns boolean to indicate if the metadata was changed successfully.
  */
-export function changeMetaDataInProject(projectDir: string, key: string, newVal: string): boolean {
+export function changeMetaDataInProject(
+    projectDir: string,
+    key: string,
+    newVal: string
+): boolean {
     try {
-        log(`trying to change metadata ${key} to ${newVal} in project ${projectDir}`);
+        log(
+            `trying to change metadata ${key} 
+            to ${newVal} in project ${projectDir}`
+        );
         deleteMetadataFromProject(projectDir, key);
         addMetaDataToProject(projectDir, key, newVal);
         return true;
-
     } catch (error) {
         log(`An error occurred: ${error}`);
         return false;
-        
     }
-
 }
-
 
 /**
  * Retrieves the metadata for a project.
@@ -476,16 +548,16 @@ export function changeMetaDataInProject(projectDir: string, key: string, newVal:
  * @returns An object containing the metadata for the project.
  * @throws An error if the project does not exist.
  */
-export function getProjectMetadata(projectName: string): { [key: string]: string } {
+export function getProjectMetadata(
+    projectName: string
+): Record<string, string> {
     log(`trying to get metadata for project ${projectName}`);
     if (!checkForProjectDir(projectName)) {
         log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-
-
-    const projectsContent = readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got metadata for project ${projectName}`);
     return projectsObject.projects[projectName].metadata;
@@ -496,23 +568,29 @@ export function getProjectMetadata(projectName: string): { [key: string]: string
  * @param projectName - The name of the project.
  * @param key - The key of the metadata.
  * @returns The value of the metadata key.
- * @throws An error if the project does not exist or if the metadata key does not exist.
+ * @throws An error if the project does not exist or
+ *  if the metadata key does not exist.
  */
-export function getProjectMetadataValue(projectName: string, key: string): string {
+export function getProjectMetadataValue(
+    projectName: string,
+    key: string
+): string {
     log(`trying to get metadata ${key} for project ${projectName}`);
     if (!checkForProjectDir(projectName)) {
         log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-
-
-    const projectsContent =  readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
     if (!projectsObject.projects[projectName].metadata.hasOwnProperty(key)) {
-        log(`Metadata key "${key}" does not exist for project "${projectName}".`);
-        throw new Error(`Metadata key "${key}" does not exist for project "${projectName}".`);
+        log(
+            `Metadata key "${key}" does not exist for project "${projectName}".`
+        );
+        throw new Error(
+            `Metadata key "${key}" does not exist for project "${projectName}".`
+        );
     }
     log(`successfully got metadata ${key} for project ${projectName}`);
     return projectsObject.projects[projectName].metadata[key];
@@ -531,14 +609,8 @@ export function getProjectId(projectName: string): string {
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-
-
-    const projectsContent = readFileSync(projectsFilePath, 'utf8');
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
     log(`successfully got id for project ${projectName}`);
     return projectsObject.projects[projectName].id;
 }
-
-
-
-
