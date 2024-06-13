@@ -1,10 +1,7 @@
 <!-- AUFNAHMEÜBERSICHT -->
 <script lang="ts">
-	/*
-	import type { PageData } from './$types';
-	
-	export let data: PageData;
-	*/
+	export let data;
 </script>
 
-<p>Willkommen bei <!--{$types.params.project_name}--></p>
+<p>Willkommen bei {data.project.title}</p>
+<div>{@html data.project.description}</div>
