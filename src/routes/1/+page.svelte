@@ -1,5 +1,5 @@
 <script lang="ts">
-	let seitenname: String = 'Unterseite 🥳';
+	let seitenname: string = 'Unterseite 🥳';
 </script>
 
 <p>Wilkommen auf der {seitenname}</p>
