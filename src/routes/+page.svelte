@@ -5,7 +5,7 @@
 	export let data: { summaries: 
 		{project_name: string; 
 		title: string;
-		audio_src: string;
+		audios: string;
 		description: string
 		}[] };
 </script>

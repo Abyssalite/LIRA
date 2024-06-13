@@ -6,7 +6,7 @@ export function load() {
 			project_name: projects.project_name,
 			title: projects.title,
 			description: projects.description,
-			audio_src: projects.description
+			audios: projects.audios
 		}))
 	};
 }
