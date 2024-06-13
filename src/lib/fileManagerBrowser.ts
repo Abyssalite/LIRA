@@ -48,7 +48,7 @@ export async function deleteProject(projectName: string) {
         body: JSON.stringify({ projectName })
     });
 }
-
+//TODO proper return values for error handling
 export async function addFileToProject(file: File, projectName: string) {
     const formData = new FormData();
     formData.append("file", file);
@@ -57,4 +57,61 @@ export async function addFileToProject(file: File, projectName: string) {
         method: "POST",
         body: formData
     });
+}
+
+export async function deleteFileFromProject(fileName: string, projectName: string) {
+    await fetch("http://localhost:5173/api/v1/fileManager/deleteFile", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ fileName, projectName })
+    });
+}
+
+
+export async function listFilesInProject(projectName: string) {
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/listFiles",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName })
+        }
+    );
+
+    return response.json();
+
+}
+
+export async function getProject(projectName: string) {
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/getProject",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName })
+        }
+    );
+
+    return response.json();
+}
+
+export async function getFilesFromProjectByEnding(projectName: string, fileEnding: string) {
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/getFilesByEnding",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName, fileEnding })
+        }
+    );
+
+    return response.json();
 }
