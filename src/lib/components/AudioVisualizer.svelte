@@ -73,13 +73,12 @@
         });
     });
 
-	/**
-	 * Toggles play and pause state of WaveSurfer.
-	 */
-	function togglePlay(): void {
-		void wavesurfer.playPause();
-	}
-
+    /**
+     * Toggles play and pause state of WaveSurfer.
+     */
+    function togglePlay(): void {
+        void wavesurfer.playPause();
+    }
 
     /**
      * Seeks to the clicked position on the waveform.
@@ -173,28 +172,14 @@ displayed in HH:MM:SS format. The waveform is displayed in a canvas element. The
 to a specific position. The user can also use the keyboard to seek to the center of the waveform.
 -->
 
-<div
-    id="waveform"
-    role="button"
-    tabindex="0"
-    on:click={seek}
-    on:keydown={handleKey}
-></div>
+<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
 
 <div class="controls">
     <label>
-        Zoom: <input
-            type="range"
-            min="1"
-            max="1000"
-            value="100"
-            on:input={zoom}
-        />
+        Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
     </label>
 
-    <label
-        ><input type="checkbox" checked value="autoCenter" /> Auto center</label
-    >
+    <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
 
     <div style="margin: 1em 0 2em;">
         <button id="play" on:click={togglePlay}>Play/Pause</button>
