@@ -14,6 +14,5 @@
 
 <h1 class="text-xl">Wilkommen!!</h1>
 
-<TextView titel="Manuskript" id="left" on:scroll={() => console.log("Test")}/>
 
 <TextView titel="Transkript" id="right" on:scroll={() => ScrollSync("right")}/>

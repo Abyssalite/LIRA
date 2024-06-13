@@ -1,0 +1,554 @@
+[
+    {
+        "word": "bronski",
+        "status": "wrong in audio, should be dieser",
+        "similarity": 0,
+        "comparedTo": "dieser"
+    },
+    {
+        "word": "dieser",
+        "status": "missing in audio"
+    },
+    {
+        "word": "teil",
+        "status": "missing in audio"
+    },
+    {
+        "word": "fehlt",
+        "status": "missing in audio"
+    },
+    {
+        "word": "bronsky",
+        "status": "missing in audio"
+    },
+    {
+        "word": "pie",
+        "status": "ok",
+        "similarity": 0.6666666666666666,
+        "comparedTo": "pi"
+    },
+    {
+        "word": "mal",
+        "status": "ok"
+    },
+    {
+        "word": "daumen",
+        "status": "ok"
+    },
+    {
+        "word": "produktions",
+        "status": "ok",
+        "similarity": 0.7407407407407407,
+        "comparedTo": "produktionsfassung"
+    },
+    {
+        "word": "fassung",
+        "status": "extra in audio"
+    },
+    {
+        "word": "der",
+        "status": "ok"
+    },
+    {
+        "word": "lauch",
+        "status": "ok"
+    },
+    {
+        "word": "und",
+        "status": "ok"
+    },
+    {
+        "word": "des",
+        "status": "ok",
+        "similarity": 0.5,
+        "comparedTo": "der"
+    },
+    {
+        "word": "stiefels",
+        "status": "ok",
+        "similarity": 0.9230769230769231,
+        "comparedTo": "stiefel"
+    },
+    {
+        "word": "als",
+        "status": "ok"
+    },
+    {
+        "word": "du",
+        "status": "wrong in audio, should be ich",
+        "similarity": 0,
+        "comparedTo": "ich"
+    },
+    {
+        "word": "ok",
+        "status": "extra in audio"
+    },
+    {
+        "word": "das",
+        "status": "extra in audio"
+    },
+    {
+        "word": "ist",
+        "status": "extra in audio"
+    },
+    {
+        "word": "ein",
+        "status": "extra in audio"
+    },
+    {
+        "word": "test",
+        "status": "extra in audio"
+    },
+    {
+        "word": "lol",
+        "status": "extra in audio"
+    },
+    {
+        "word": "mohni",
+        "status": "ok",
+        "similarity": 0.5714285714285714,
+        "comparedTo": "moni"
+    },
+    {
+        "word": "kosinski",
+        "status": "ok",
+        "similarity": 0.8571428571428571,
+        "comparedTo": "kosinsky"
+    },
+    {
+        "word": "zum",
+        "status": "ok"
+    },
+    {
+        "word": "ersten",
+        "status": "ok"
+    },
+    {
+        "word": "mahl",
+        "status": "ok",
+        "similarity": 0.4,
+        "comparedTo": "mal"
+    },
+    {
+        "word": "sah",
+        "status": "ok"
+    },
+    {
+        "word": "hielt",
+        "status": "ok"
+    },
+    {
+        "word": "ich",
+        "status": "ok"
+    },
+    {
+        "word": "sie",
+        "status": "ok"
+    },
+    {
+        "word": "wahlweise",
+        "status": "ok"
+    },
+    {
+        "word": "für",
+        "status": "ok"
+    },
+    {
+        "word": "eine",
+        "status": "ok"
+    },
+    {
+        "word": "sekretärin",
+        "status": "ok"
+    },
+    {
+        "word": "oder",
+        "status": "ok"
+    },
+    {
+        "word": "für",
+        "status": "ok"
+    },
+    {
+        "word": "eine",
+        "status": "ok"
+    },
+    {
+        "word": "kantinen",
+        "status": "ok",
+        "similarity": 0.7777777777777778,
+        "comparedTo": "kantinenfrau"
+    },
+    {
+        "word": "frau",
+        "status": "extra in audio"
+    },
+    {
+        "word": "die",
+        "status": "ok"
+    },
+    {
+        "word": "sich",
+        "status": "ok"
+    },
+    {
+        "word": "verlaufen",
+        "status": "ok"
+    },
+    {
+        "word": "hatte",
+        "status": "ok"
+    },
+    {
+        "word": "ich",
+        "status": "ok"
+    },
+    {
+        "word": "wunderte",
+        "status": "ok"
+    },
+    {
+        "word": "mich",
+        "status": "ok"
+    },
+    {
+        "word": "noch",
+        "status": "ok"
+    },
+    {
+        "word": "wieman",
+        "status": "ok",
+        "similarity": 0.5714285714285714,
+        "comparedTo": "wie"
+    },
+    {
+        "word": "man",
+        "status": "missing in audio"
+    },
+    {
+        "word": "sich",
+        "status": "ok"
+    },
+    {
+        "word": "der",
+        "status": "ok",
+        "similarity": 0.5714285714285714,
+        "comparedTo": "derart"
+    },
+    {
+        "word": "art",
+        "status": "extra in audio"
+    },
+    {
+        "word": "verirren",
+        "status": "ok"
+    },
+    {
+        "word": "konnte",
+        "status": "ok"
+    },
+    {
+        "word": "die",
+        "status": "ok"
+    },
+    {
+        "word": "mensa",
+        "status": "ok"
+    },
+    {
+        "word": "befindet",
+        "status": "ok",
+        "similarity": 0.5,
+        "comparedTo": "befand"
+    },
+    {
+        "word": "sich",
+        "status": "ok"
+    },
+    {
+        "word": "einen",
+        "status": "ok"
+    },
+    {
+        "word": "zehn",
+        "status": "ok",
+        "similarity": 0.4,
+        "comparedTo": "zehnminütigen"
+    },
+    {
+        "word": "minütigen",
+        "status": "extra in audio"
+    },
+    {
+        "word": "fußweg",
+        "status": "ok"
+    },
+    {
+        "word": "entfernt",
+        "status": "ok"
+    },
+    {
+        "word": "die",
+        "status": "ok"
+    },
+    {
+        "word": "erste",
+        "status": "ok"
+    },
+    {
+        "word": "vorlesung",
+        "status": "ok"
+    },
+    {
+        "word": "in",
+        "status": "ok"
+    },
+    {
+        "word": "analysis",
+        "status": "ok"
+    },
+    {
+        "word": "hatte",
+        "status": "ok"
+    },
+    {
+        "word": "vor",
+        "status": "ok"
+    },
+    {
+        "word": "einer",
+        "status": "ok"
+    },
+    {
+        "word": "viertelstunde",
+        "status": "ok"
+    },
+    {
+        "word": "begonnen",
+        "status": "ok"
+    },
+    {
+        "word": "und",
+        "status": "ok"
+    },
+    {
+        "word": "moni",
+        "status": "ok"
+    },
+    {
+        "word": "stand",
+        "status": "ok"
+    },
+    {
+        "word": "in",
+        "status": "ok"
+    },
+    {
+        "word": "der",
+        "status": "ok"
+    },
+    {
+        "word": "tür",
+        "status": "ok"
+    },
+    {
+        "word": "die",
+        "status": "ok"
+    },
+    {
+        "word": "jämmerlich",
+        "status": "ok"
+    },
+    {
+        "word": "gequietscht",
+        "status": "ok"
+    },
+    {
+        "word": "und",
+        "status": "ok"
+    },
+    {
+        "word": "dadurch",
+        "status": "ok"
+    },
+    {
+        "word": "alle",
+        "status": "ok"
+    },
+    {
+        "word": "aufmerksamkeit",
+        "status": "ok"
+    },
+    {
+        "word": "auf",
+        "status": "ok"
+    },
+    {
+        "word": "sich",
+        "status": "ok"
+    },
+    {
+        "word": "gezogen",
+        "status": "ok"
+    },
+    {
+        "word": "hatte",
+        "status": "ok"
+    },
+    {
+        "word": "sie",
+        "status": "ok"
+    },
+    {
+        "word": "trug",
+        "status": "ok"
+    },
+    {
+        "word": "einen",
+        "status": "ok"
+    },
+    {
+        "word": "roten",
+        "status": "ok"
+    },
+    {
+        "word": "kunstlederrock",
+        "status": "ok"
+    },
+    {
+        "word": "und",
+        "status": "ok"
+    },
+    {
+        "word": "eine",
+        "status": "ok"
+    },
+    {
+        "word": "tief",
+        "status": "ok"
+    },
+    {
+        "word": "ausgeschnittene",
+        "status": "ok"
+    },
+    {
+        "word": "bluse",
+        "status": "ok"
+    },
+    {
+        "word": "mit",
+        "status": "ok"
+    },
+    {
+        "word": "leopardenmuster",
+        "status": "ok"
+    },
+    {
+        "word": "über",
+        "status": "ok"
+    },
+    {
+        "word": "ihrer",
+        "status": "ok"
+    },
+    {
+        "word": "schulter",
+        "status": "ok"
+    },
+    {
+        "word": "hing",
+        "status": "ok"
+    },
+    {
+        "word": "eine",
+        "status": "ok"
+    },
+    {
+        "word": "blaue",
+        "status": "ok"
+    },
+    {
+        "word": "knallvolle",
+        "status": "ok"
+    },
+    {
+        "word": "ikeatasche",
+        "status": "ok"
+    },
+    {
+        "word": "professor",
+        "status": "ok"
+    },
+    {
+        "word": "zschau",
+        "status": "ok"
+    },
+    {
+        "word": "hielt",
+        "status": "ok"
+    },
+    {
+        "word": "mitten",
+        "status": "ok"
+    },
+    {
+        "word": "im",
+        "status": "ok"
+    },
+    {
+        "word": "satz",
+        "status": "ok"
+    },
+    {
+        "word": "inne",
+        "status": "ok"
+    },
+    {
+        "word": "die",
+        "status": "ok"
+    },
+    {
+        "word": "hand",
+        "status": "ok"
+    },
+    {
+        "word": "mit",
+        "status": "ok"
+    },
+    {
+        "word": "der",
+        "status": "ok"
+    },
+    {
+        "word": "kreide",
+        "status": "ok"
+    },
+    {
+        "word": "in",
+        "status": "ok"
+    },
+    {
+        "word": "der",
+        "status": "ok"
+    },
+    {
+        "word": "luft",
+        "status": "ok"
+    },
+    {
+        "word": "dieser",
+        "status": "extra in audio"
+    },
+    {
+        "word": "teil",
+        "status": "extra in audio"
+    },
+    {
+        "word": "ist",
+        "status": "extra in audio"
+    },
+    {
+        "word": "extra",
+        "status": "extra in audio"
+    }
+]
