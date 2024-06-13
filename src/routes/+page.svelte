@@ -10,7 +10,8 @@
 		"Projekt 3"
 	]
 
-	let testString: string = "/test"	//kit.svelte.dev/docs/load
+	let testString: string = "/welcome"	//kit.svelte.dev/docs/load
+
 	export let data: { summaries: 
 		{project_name: string; 
 		title: string;
@@ -19,8 +20,8 @@
 		}[] };
 </script>
 
-{#each projects as name}
-	<ProjectButton projectName = {name} refLink = {testString}/>
+{#each data.summaries as {project_name, title}}
+	<ProjectButton projectName = {title} refLink = {"/" + project_name}/>
 {/each}
 
 <ProjectButton projectName = "Neues Projekt" refLink = "/project_create"/>
@@ -34,4 +35,3 @@
 		<li><a href="/{project_name}">{title}</a></li>
 	{/each}
 </ul>
-

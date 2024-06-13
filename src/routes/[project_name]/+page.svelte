@@ -11,13 +11,15 @@
 	]
 
 	let testString: string = "/test/test"
+	
 	export let data;
 </script>
 
 {#each days as date}
 	<AudioButton audioName = {date} refLink = {testString}/>
 {/each}
-<p>Willkommen bei {data.project.title}</p>
-<div>{@html data.project.description}</div>
 
 <AudioButton audioName = "neuer Aufnahmetag" refLink = "/test/create_day"/>
+
+<p>Willkommen bei {data.project.title}</p>
+<div>{@html data.project.description}</div>
