@@ -19,7 +19,7 @@
 	<AudioButton audioName = {audio.title} refLink = {"/" + data.project.project_name + "/" + audio.audio_id}/>
 {/each}
 
-<AudioButton audioName = "neuer Aufnahmetag" refLink = "/test/create_day"/>
+<AudioButton audioName = "Neuer Aufnahmetag" refLink = "/test/create_day"/>
 
 <p>Willkommen bei {data.project.title}</p>
 <div>{@html data.project.description}</div>
