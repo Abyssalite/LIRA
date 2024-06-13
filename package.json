@@ -42,6 +42,6 @@
 	},
 	"type": "module",
 	"dependencies": {
-		"pdf-parse": "^1.1.1"
+		"pdf-parse": "https://gitlab.com/bubba2k/pdf-parse"
 	}
 }
