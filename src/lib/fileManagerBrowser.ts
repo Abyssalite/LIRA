@@ -161,3 +161,18 @@ export async function getMetaData(projectName: string) {
 
     return response.json();
 }
+
+export async function getId(projectName: string) {
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/getID",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName })
+        }
+    );
+
+    return response.json();
+}
