@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ScrollArea from "./ui/scroll-area/scroll-area.svelte";
 
-    let titel: String = "Titel";
+    export let titel: String;
 </script>
 
 <!--
