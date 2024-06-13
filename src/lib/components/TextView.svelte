@@ -2,9 +2,6 @@
     import { onMount } from 'svelte';
     import ScrollArea from "./ui/scroll-area/scroll-area.svelte";
 
-    export let titel: string;
-    export let id: string;
-
     interface WordData {
         word: string;
         status: string;
@@ -55,9 +52,9 @@ A view that displays any text (bookskripts, transkripts).
 
 <div class="my-1 rounded-md border border-black">
     <div class="m-1 px-2 py-1">
-        {titel}
+        Transkript
     </div>
-    <ScrollArea class="h-[80px]" orientation="horizontal" id={id}> 
+    <ScrollArea class="h-[80px]" orientation="horizontal" id={"transkript"}> 
         <div class="px-5 py-3 border-black text-nowrap rounded-md">
             {#each filteredWords as word}
                 <span>{word.word} </span>
@@ -71,7 +68,7 @@ A view that displays any text (bookskripts, transkripts).
     <div class="m-1 px-2 py-1">
         Manuskript
     </div>
-    <ScrollArea class="h-[80px]" orientation="horizontal" id={id + "-manuscript"}> 
+    <ScrollArea class="h-[80px]" orientation="horizontal" id={"manuscript"}> 
         <div class="px-5 py-3 border-black text-nowrap rounded-md">
             {#each manuscript as word}
                 <span>{word} </span>
