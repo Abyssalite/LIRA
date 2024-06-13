@@ -69,9 +69,7 @@ export const POST: RequestHandler = async ({ request }) => {
     const wordsB = textToWords(body.audio ?? textb);
 
     // Compare the two texts based on texta as the base and clean up the result
-    const result: CompareResult[] = cleanUpResult(
-        compare(wordsA, wordsB, 0, 0, {})
-    );
+    const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
 
     return new Response(JSON.stringify(result), {
         status: 200,
@@ -110,10 +108,7 @@ function compare(
         }
 
         // If words are above the similarity treshold, mark as 'ok'
-        const similarity: number = stringSimilarity.compareTwoStrings(
-            wordsA[i],
-            wordsB[j]
-        );
+        const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
         if (similarity >= SIMILARITY_TRESHOLD) {
             result[i + "_" + j] = {
                 word: wordsB[j],
@@ -151,11 +146,10 @@ function compare(
             // treshold of the next word in wordsA because it might be a missing
             // word in audio and not a wrong word
             if (wordsA.length > i + 1 && wordsB.length > j) {
-                const similarityPrev: number =
-                    stringSimilarity.compareTwoStrings(
-                        wordsA[i + 1],
-                        wordsB[j]
-                    );
+                const similarityPrev: number = stringSimilarity.compareTwoStrings(
+                    wordsA[i + 1],
+                    wordsB[j]
+                );
                 if (similarityPrev >= SIMILARITY_TRESHOLD) {
                     result[i + "_" + j] = {
                         word: wordsA[i],
@@ -186,15 +180,11 @@ function compare(
                 );
                 // Similarity of the next word in wordsA to the
                 // current word in wordsB
-                const similarityNext: number =
-                    stringSimilarity.compareTwoStrings(
-                        wordsA[i + 1] ?? "",
-                        wordsB[k] ?? ""
-                    );
-                if (
-                    similarity >= SIMILARITY_TRESHOLD ||
-                    similarityNext >= SIMILARITY_TRESHOLD
-                ) {
+                const similarityNext: number = stringSimilarity.compareTwoStrings(
+                    wordsA[i + 1] ?? "",
+                    wordsB[k] ?? ""
+                );
+                if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
                     // If the similarity is above the treshold, we found a
                     // matching word and can continue the comparison
                     j = k;
@@ -223,8 +213,12 @@ function compare(
                 // Can be experimted with by searching not only for one
                 // word but for a segment of words but it worked
                 // best with one word in my tests
-                const { indexA, indexB }: MatchingSegment =
-                    findNextMatchingSegment(wordsA, wordsB, i, j);
+                const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
+                    wordsA,
+                    wordsB,
+                    i,
+                    j
+                );
 
                 if (indexA === -1 || indexB === -1) {
                     continue;
@@ -241,7 +235,7 @@ function compare(
                 for (let k = j; k < indexB; k++) {
                     result[i + "_" + k] = {
                         word: wordsB[k],
-                        status: "missing in skript"
+                        status: "extra in audio"
                     };
                 }
 
