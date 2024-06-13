@@ -15,4 +15,4 @@
 <h1 class="text-xl">Wilkommen!!</h1>
 
 
-<TextView titel="Transkript" id="right" on:scroll={() => ScrollSync("right")}/>
+<TextView />
