@@ -1,7 +1,5 @@
-import type { RequestHandler } from '@sveltejs/kit';
-import { promises as fs } from 'fs';
-import path from 'path';
-import { json } from '@sveltejs/kit';
+import { promises as fs } from "fs";
+import path from "path";
 
 interface Project {
     name: string;
@@ -9,30 +7,46 @@ interface Project {
     files: string[];
     metadata?: {
         created: string;
+        [key: string]: any;
     };
 }
 
-export const GET: RequestHandler = async ({ params }) => {
-    const { projectid } = params as { projectid: string };
+interface ProjectDetails {
+    projectfolder: string;
+    metadata: string[];
+    error: string | null;
+}
 
+export async function getProjectDetails(projectid: string): Promise<ProjectDetails> {
     try {
-        let projectspath: string = path.resolve("src","upload", "projects.json");
-        console.log(`Reading projects from: ${projectspath}`);
-        let projectsdata: string  = await fs.readFile(projectspath, 'utf-8');
-        let projects: Project[] = JSON.parse(projectsdata);
 
-        const project = Object.values(projects).find((proj) => proj.id === projectid);
+        let projectspath: string = path.resolve("src", "upload", "projects.json");
+        console.log(`Reading projects from: ${projectspath}`);
+        
+
+        let projectsdata: string = await fs.readFile(projectspath, "utf-8");
+        
+
+        let projects: { [key: string]: Project } = JSON.parse(projectsdata).projects;
+
+
+        let project = Object.values(projects).find((proj) => proj.id == projectid);
 
         if (!project) {
-            return json({ error: 'Project not found' }, { status: 404 });
+            return { projectfolder: "", metadata: [], error: "Project not found" };
         }
 
-        let projectfolder: string = path.resolve("src","upload", project.name);
 
-        return json({ project, projectfolder}, { status: 200 });
-    } catch (error) {
-        return json({ error: 'Internal Server Error' }, { status: 500 });
+        let projectfolder: string = path.resolve("src", "upload", project.name);
+
+
+        let metadata: string[] = project.metadata
+            ? Object.entries(project.metadata).map(([key, value]) => `${key}: ${value}`)
+            : [];
+
+        return { projectfolder, metadata, error: null };
+    } catch (err) {
+        console.error("Error: ${(err as Error).message}");
+        return { projectfolder: "", metadata: [], error: "Internal Server Error" };
     }
-};
-
-
+}
