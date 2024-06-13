@@ -6,6 +6,6 @@
 
 <h1 class="text-xl">Wilkommen!!</h1>
 
-<TextView />
+<TextView titel="Manuskript" />
 
-<TextView />
+<TextView titel="Transkript" />
