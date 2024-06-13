@@ -5,13 +5,31 @@ import { Server } from "socket.io";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import cors from "cors";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+
+// Set up CORS middleware for Express
+app.use(
+    cors({
+        origin: "*",
+        methods: ["GET", "POST"],
+        allowedHeaders: ["lira-audio-stream"],
+        credentials: true
+    })
+);
+
+const io = new Server(server, {
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST"],
+        allowedHeaders: ["lira-audio-stream"],
+        credentials: true
+    }
+});
 
 const PORT = 3000;
 const FILE_PATH = path.join(__dirname, "uploads", "test.wav"); // Passe den Pfad an deine Datei an
