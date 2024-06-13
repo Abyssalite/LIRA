@@ -6,11 +6,15 @@
 
     let wavesurfer: WaveSurfer;
     const socket: Socket = io("http://localhost:3000");
+    // Ensure your server is running on this port
 
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
 
+    /**
+     * Initializes WaveSurfer and socket.io connection on mount.
+     */
     onMount((): void => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
@@ -64,10 +68,18 @@
             // console.log("Finished receiving audio");
         });
     });
+    /**
+     * Toggles play and pause state of WaveSurfer.
+     */
 
     function togglePlay(): void {
         void wavesurfer.playPause();
     }
+
+    /**
+     * Seeks to the clicked position on the waveform.
+     * @param event - The mouse event from clicking on the waveform.
+     */
 
     function seek(event: MouseEvent): void {
         const target: HTMLElement | null = event.target as HTMLElement;
@@ -77,12 +89,19 @@
             updateCurrentTime();
         }
     }
+    /**
+     * Zooms the waveform based on the input range value.
+     * @param event - The input event from the zoom range slider.
+     */
 
     function zoom(event: Event): void {
         const value: number = (event.target as HTMLInputElement).valueAsNumber;
         wavesurfer.zoom(value);
     }
-
+    /**
+     * Handles keyboard events for seeking.
+     * @param event - The keyboard event.
+     */
     function handleKey(event: KeyboardEvent): void {
         if (event.key === "Enter" || event.key === " ") {
             const target: HTMLElement | null = event.target as HTMLElement;
@@ -93,14 +112,18 @@
             }
         }
     }
-
+    /**
+     * Seeks backward 5 seconds.
+     */
     function backward5s(): void {
         const current = wavesurfer.getCurrentTime();
         const newTime = Math.max(0, current - 5);
         wavesurfer.seekTo(newTime / wavesurfer.getDuration());
         updateCurrentTime();
     }
-
+    /**
+     * Seeks forward 5 seconds.
+     */
     function forward5s(): void {
         const current = wavesurfer.getCurrentTime();
         const duration = wavesurfer.getDuration();
@@ -108,20 +131,43 @@
         wavesurfer.seekTo(newTime / duration);
         updateCurrentTime();
     }
-
+    /**
+     * Updates the current time and formatted current time.
+     */
     function updateCurrentTime(): void {
         const current = wavesurfer.getCurrentTime();
         currentTime.set(current);
         formattedCurrentTime = formatTime(current);
     }
-
+    /**
+     * Formats time in seconds to HH:MM:SS format.
+     * @param time - Time in seconds.
+     * @returns Formatted time string.
+     */
     function formatTime(time: number): string {
         const hours: number = Math.floor(time / 3600);
         const minutes: number = Math.floor((time % 3600) / 60);
         const seconds: number = Math.floor(time % 60);
-        return `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+        const paddedHours = hours.toString().padStart(2, "0");
+        const paddedMinutes = minutes.toString().padStart(2, "0");
+        const paddedSeconds = seconds.toString().padStart(2, "0");
+
+        return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
     }
 </script>
+
+<!--
+@component
+WaveSurfer Component
+This component initializes WaveSurfer and manages audio streaming via socket.io.
+Provides controls for playing, pausing, seeking, and zooming the audio waveform.
+Streamed audio chunks are coming from server.js via socket.io. The waveform is 
+displayed using the WaveSurfer library. The audio is streamed in chunks and 
+played back in real-time. The user can play, pause, seek, and zoom the waveform. 
+The current time and duration are displayed in HH:MM:SS format. 
+The waveform is displayed in a canvas element. The user can click on the waveform to seek
+to a specific position. The user can also use the keyboard to seek to the center of the waveform.
+-->
 
 <div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
 

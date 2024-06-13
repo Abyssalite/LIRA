@@ -1,6 +1,6 @@
 // src/lib/audioStore.ts
-import { writable } from 'svelte/store';
-import type { Writable } from 'svelte/store';
+import { writable } from "svelte/store";
+import type { Writable } from "svelte/store";
 
 export const audioElement = writable<HTMLAudioElement | null>(null);
 export const audioContext = writable<AudioContext | null>(null);
