@@ -399,6 +399,7 @@ export function getFilesFromProjectByEnding(
         `successfully got ${matchingFiles.length} files with ending 
         ${fileEnding} from project ${projectName}`
     );
+
     return matchingFiles;
 }
 

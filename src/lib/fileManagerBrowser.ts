@@ -115,3 +115,49 @@ export async function getFilesFromProjectByEnding(projectName: string, fileEndin
 
     return response.json();
 }
+
+
+export async function addMetaData(projectName: string, key: string, value: string) {
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/addMetaData",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName, key, value })
+        }
+    );
+
+    return response.json();
+}
+
+export async function deleteMetaData(projectName: string, key: string) {
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/deleteMetaData",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName, key })
+        }
+    );
+
+    return response.json();
+}
+
+export async function getMetaData(projectName: string) {
+    const response = await fetch(
+        "http://localhost:5173/api/v1/fileManager/getMetaData",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName })
+        }
+    );
+
+    return response.json();
+}
