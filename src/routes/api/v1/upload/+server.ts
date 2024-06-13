@@ -43,13 +43,6 @@ export const POST: RequestHandler = async ({ request }) => {
             );
         }
 
-        //Checks if the file is an octet-stream
-        if (file.type !== "application/octet-stream") {
-            console.error(
-                "Something went wrong during the upload. File type is not application/octet-stream but: ",
-                file.type
-            );
-        }
 
         const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
         const buffer: Buffer = Buffer.from(arrayBuffer);
