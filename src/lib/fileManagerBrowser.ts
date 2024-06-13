@@ -16,3 +16,25 @@ export async function createProject(projectName:string) {
         body: JSON.stringify({ projectName }) 
     });
 }
+
+export async function renameProject(projectName:string, newName:string) {
+    await fetch("http://localhost:5173/api/v1/fileManager/renameProject", {
+        method: "POST", 
+        headers: {
+            "Content-Type": "application/json" 
+        },
+        body: JSON.stringify({ projectName, newName }) 
+    });
+}
+
+export async function listProjects() {
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/listProjects", {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+    return response.json();
+}
+
+
