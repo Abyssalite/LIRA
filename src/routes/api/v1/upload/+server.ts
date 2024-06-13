@@ -6,12 +6,18 @@ import type { ParsedUrlQuery } from "querystring";
 
 //create the uploads directory in the root of the svelte project if it does not exist
 const uploadDir = path.join(process.cwd(), "uploads");
-fs.mkdir(uploadDir, { recursive: true });
+try {
+    await fs.mkdir(uploadDir, { recursive: true });
+} catch (err: unknown) {
+    console.log(err);
+}
 
 /**
  * Handles POST requests to /api/v1/uploads, saves the file to the uploads/?projectDir directory.
  *
- * @example to test just send a POST request with a file attached to /api/v1 (e.g. curl -X POST -F "file=@/path/to/file.wav" http://localhost:5173/api/v1/uploads?projectDir=foobar)
+ * @example to test just send a POST request with a file attached to /api/v1
+ * (e.g. curl -X POST -F
+ * "file=@/path/to/file.wav" http://localhost:5173/api/v1/uploads?projectDir=foobar)
  *
  * @param {Request} the request sent to the server
  * @returns {Response} the response code including message from the server
@@ -19,7 +25,7 @@ fs.mkdir(uploadDir, { recursive: true });
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const contentType: string | null = request.headers.get("content-type");
-        if (!contentType || !contentType.startsWith("multipart/form-data")) {
+        if (!contentType?.startsWith("multipart/form-data")) {
             return new Response("Content-Type muss multipart/form-data sein", {
                 status: 400
             });
@@ -41,10 +47,9 @@ export const POST: RequestHandler = async ({ request }) => {
             buffer.subarray(8, 12).toString() === "WAVE";
 
         if (!isWavFIle && file.name.endsWith(".wav")) {
-            return new Response(
-                "Die Datei ended auf .wav ist aber keine echte .wav",
-                { status: 400 }
-            );
+            return new Response("Die Datei ended auf .wav ist aber keine echte .wav", {
+                status: 400
+            });
         } else if (!isWavFIle) {
             return new Response("Die Datei ist keine .wav", { status: 400 });
         } else if (isWavFIle && !file.name.endsWith(".wav")) {
@@ -59,27 +64,21 @@ export const POST: RequestHandler = async ({ request }) => {
         if (!paramString.projectDir) {
             return new Response("Projektname param fehlt", { status: 422 });
         }
-        const projectDir = path.join(
-            uploadDir,
-            paramString.projectDir as string
-        );
-        fs.mkdir(projectDir, { recursive: true });
+        const projectDir = path.join(uploadDir, paramString.projectDir as string);
+        await fs.mkdir(projectDir, { recursive: true });
 
         //format file name with timestamp to avoid accidental overwriting.
-        //final file name will be the original file name + timestamp in ISO format with : replaced by -
+        //final file name will be the original file name
+        // + timestamp in ISO format with : replaced by -
         const timestamp: string = new Date().toISOString().replace(/:/g, "-");
-        const fileNameforSaving: string =
-            file.name.split(".wav")[0] + "-" + timestamp + ".wav";
+        const fileNameforSaving: string = file.name.split(".wav")[0] + "-" + timestamp + ".wav";
         const filePath: string = path.join(projectDir, fileNameforSaving);
 
         await fs.writeFile(filePath, buffer);
 
-        return new Response(
-            JSON.stringify({ message: "Gespeichert unter", fileNameforSaving }),
-            {
-                status: 200
-            }
-        );
+        return new Response(JSON.stringify({ message: "Gespeichert unter", fileNameforSaving }), {
+            status: 200
+        });
     } catch (error) {
         console.error("Error:", error);
         return new Response("Internal server error", { status: 500 });
@@ -92,7 +91,7 @@ export const POST: RequestHandler = async ({ request }) => {
  * @param {Request} the request sent to the server
  * @returns {Response} the response message
  */
-export const fallback: RequestHandler = async ({ request }) => {
+export const fallback: RequestHandler = ({ request }) => {
     return new Response(
         `Your ${request.method} request won't be handled. This is an API Endpoint for POST`,
         { status: 405 }
