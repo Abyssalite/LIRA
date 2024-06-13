@@ -14,7 +14,7 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = 3000;
-const FILE_PATH = path.join(__dirname, "uploads", "test.mp3"); // Passe den Pfad an deine Datei an
+const FILE_PATH = path.join(__dirname, "uploads", "test.wav"); // Passe den Pfad an deine Datei an
 const CHUNK_SIZE = 512 * 1024; // 512 KB
 
 io.on("connection", (socket) => {
