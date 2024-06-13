@@ -24,7 +24,7 @@ export const POST: RequestHandler = async ({ request }) => {
     const ws = new websocket("ws://141.57.8.206:2700/");
 
     ws.on("open", function open() {
-        const readStream = fs.createReadStream("static/test.wav");
+        const readStream = fs.createReadStream("static/audio_short.wav");
         readStream.on("data", function (chunk) {
             ws.send(chunk);
         });
