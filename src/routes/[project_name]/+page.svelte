@@ -7,8 +7,9 @@
     export let data;
 </script>
 
-<p>Willkommen bei {data.project.title}</p>
-<div>{data.project.description}</div>
+<h2>Projekttitel</h2>
+<p>Projekttitel: {data.project.title}</p>
+<div>Projektbeschreibung: {data.project.description}</div>
 <h2>Audios:</h2>
 
 {#each data.project.audios as audio}
