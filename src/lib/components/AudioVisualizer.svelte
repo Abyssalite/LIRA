@@ -72,6 +72,21 @@
         socket.on("audio-end", () => {
             // console.log("Finished receiving audio");
         });
+
+        
+        // Volume Slider
+        const volumeInput = document.querySelector<HTMLInputElement>('#volume');
+        
+        const onChangeVolume = (e: Event) => {
+          if (e.target instanceof HTMLInputElement) {
+            wavesurfer.setVolume(Number(e.target.value));
+            console.log(e.target.value);
+          }
+        };
+
+        volumeInput?.addEventListener('input', onChangeVolume);
+        volumeInput?.addEventListener('change', onChangeVolume);
+
     });
     /**
      * Toggles play and pause state of WaveSurfer.
