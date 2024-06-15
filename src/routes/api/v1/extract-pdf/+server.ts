@@ -35,7 +35,7 @@ export const POST: RequestHandler = async ({ request }) => {
         // Identify and remove headers from subsequent pages
         if (pages.length > 2) {
             const firstLine: string = pages[2].split("\n")[0].replace(/\s/g, "").replace(/\d/g, "");
-            for (let i: number = 2; i < pages.length; i++) {
+            for (let i = 2; i < pages.length; i++) {
                 const lines: string[] = pages[i].split("\n");
                 const currentLine: string = lines[0].replace(/\s/g, "").replace(/\d/g, "");
                 if (firstLine === currentLine) {
