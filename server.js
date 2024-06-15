@@ -1,0 +1,72 @@
+/* eslint-disable */
+import express from "express";
+import http from "http";
+import { Server } from "socket.io";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import cors from "cors";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const app = express();
+const server = http.createServer(app);
+
+// Set up CORS middleware for Express
+app.use(
+    cors({
+        origin: "*",
+        methods: ["GET", "POST"],
+        allowedHeaders: ["lira-audio-stream"],
+        credentials: true
+    })
+);
+
+const io = new Server(server, {
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST"],
+        allowedHeaders: ["lira-audio-stream"],
+        credentials: true
+    }
+});
+
+const PORT = 3000;
+const FILE_PATH = path.join(__dirname, "uploads", "test.wav"); // Passe den Pfad an deine Datei an
+const CHUNK_SIZE = 512 * 1024; // 512 KB
+
+io.on("connection", (socket) => {
+    console.log("New client connected");
+
+    const streamAudioFile = () => {
+        const readStream = fs.createReadStream(FILE_PATH, {
+            highWaterMark: CHUNK_SIZE
+        });
+
+        readStream.on("data", (chunk) => {
+            socket.emit("audio-chunk", chunk);
+        });
+
+        readStream.on("end", () => {
+            socket.emit("audio-end");
+            console.log("Audio streaming ended");
+        });
+
+        readStream.on("error", (err) => {
+            console.error("Error reading audio file", err);
+        });
+    };
+
+    socket.on("request-audio", () => {
+        streamAudioFile();
+    });
+
+    socket.on("disconnect", () => {
+        console.log("Client disconnected");
+    });
+});
+
+server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
+/* eslint-enable */
