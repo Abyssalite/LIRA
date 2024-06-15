@@ -1,7 +1,7 @@
 <script lang="ts">
-	import FileUpload from '$lib/components/fileUpload.svelte';
+	import FileUpload from '$lib/components/upload.svelte';
 </script>
 
-<p>Wilkommen auf der Unterunterunterseite 💀</p>
+<p>File Upload</p>
 
 <FileUpload />

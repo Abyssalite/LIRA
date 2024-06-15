@@ -5,6 +5,7 @@ import path from "path";
 import type { ParsedUrlQuery } from "querystring";
 import { checkForProjectDir } from "$lib/fileManagerHelpers";
 import * as fm from "$lib/fileManager";
+
 //create the uploads directory in the root of the svelte project if it does not exist
 const uploadDir = path.join(process.cwd(), "uploads");
 fs.mkdir(uploadDir, { recursive: true });
@@ -46,10 +47,12 @@ export const POST: RequestHandler = async ({ request }) => {
         const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
         const buffer: Buffer = Buffer.from(arrayBuffer);
 
-        //check if the file is a wav file by checking the buffer
+        //check if the file is a wav or pdf file by checking the buffer
         const isWavFIle: boolean =
             buffer.subarray(0, 4).toString() === "RIFF" &&
             buffer.subarray(8, 12).toString() === "WAVE";
+        const isPdfFile: boolean =
+            buffer.subarray(0, 4).toString("hex") === "25504446";
 
         if (!isWavFIle && file.name.endsWith(".wav")) {
             return new Response(
@@ -63,6 +66,20 @@ export const POST: RequestHandler = async ({ request }) => {
                 "Die Datei ist eine .wav, endet aber nicht auf .wav. Überprüfe die Dateiendung",
                 { status: 400 }
             );
+        } else if (!isPdfFile && file.name.endsWith(".pdf")) {
+            return new Response(
+                "Die Datei endet auf .pdf ist aber keine echte .pdf",
+                { status: 400 }
+            );
+        } else if (!isPdfFile) {
+            return new Response("Die Datei ist keine .pdf", { status: 400 });
+        } else if (isPdfFile && !file.name.endsWith(".pdf")) {
+            return new Response(
+                "Die Datei ist eine .pdf, endet aber nicht auf .pdf. Überprüfe die Dateiendung",
+                { status: 400 }
+            );
+        } else if (!isWavFIle && !isPdfFile) {
+            return new Response("Die Datei ist weder .wav noch .pdf", { status: 400 });
         }
 
         //check if query param projectDir is present and if the project exists
