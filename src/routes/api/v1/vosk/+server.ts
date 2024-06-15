@@ -18,7 +18,7 @@ export const GET: RequestHandler = async ({ url }) => {
         });
     }
 
-    let filePath = "static/" + file.replace(".wav", ".json");
+    const filePath = "static/" + file.replace(".wav", ".json");
 
     if (!fs.existsSync(filePath)) {
         return new Response("No results found", {
@@ -26,12 +26,12 @@ export const GET: RequestHandler = async ({ url }) => {
         });
     }
 
-    let data = fs.readFileSync(filePath);
-    let lastEntry = JSON.parse(data.toString()).pop();
-    let lastResult = lastEntry.result.pop();
+    const data = fs.readFileSync(filePath);
+    const lastEntry = JSON.parse(data.toString()).pop();
+    const lastResult = lastEntry.result.pop();
 
-    let audioLength = 244.2;
-    let percentage = Math.min((lastResult.end / audioLength) * 100, 100);
+    const audioLength = 244.2;
+    const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
 
     return new Response(percentage.toFixed(0) + "%", {
         status: 200,
@@ -54,8 +54,8 @@ export const POST: RequestHandler = async ({ request }) => {
         });
     }
 
-    let filePath = "static/" + body.file;
-    let compressedFilePath = filePath.replace(".wav", "_compressed_8000.wav");
+    const filePath = "static/" + body.file;
+    const compressedFilePath = filePath.replace(".wav", "_compressed_8000.wav");
 
     if (!fs.existsSync(compressedFilePath)) {
         await convertAudio(filePath, compressedFilePath);
@@ -86,10 +86,10 @@ export const POST: RequestHandler = async ({ request }) => {
         result += jsonString + ",";
         fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
 
-        let lastResult = jsonData.result.pop();
+        const lastResult = jsonData.result.pop();
 
-        let audioLength = 244.2;
-        let percentage = Math.min((lastResult.end / audioLength) * 100, 100);
+        const audioLength = 244.2;
+        const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
 
         // Verarbeiten die empfangenen Daten
         console.log(jsonData.text);
@@ -120,7 +120,7 @@ export const POST: RequestHandler = async ({ request }) => {
  */
 async function convertAudio(inputPath: string, outputPath: string): Promise<string> {
     return new Promise((resolve, reject) => {
-        var command = Ffmpeg(inputPath).setFfmpegPath(ffmpegPath.path);
+        const command = Ffmpeg(inputPath).setFfmpegPath(ffmpegPath.path);
         //outputPath is input with _compressed_frequeny.wav appende
         command.on("error", function (err: Error) {
             console.log("An error occurred: " + err.message);

@@ -12,12 +12,12 @@ import { testSkriptResult, voskData } from "./test";
 
 const textb = testSkriptResult.text;
 
-let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
+const voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
 
 let texta = "";
-for (let data of voskData.filter((data) => !data.partial)) {
+for (const data of voskData.filter((data) => !data.partial)) {
     texta += data.text + " ";
-    for (let word of data.result ?? []) {
+    for (const word of data.result ?? []) {
         voskAudioData.push(word);
     }
 }
