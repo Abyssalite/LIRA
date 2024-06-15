@@ -96,10 +96,7 @@ export function findNextMatchingSegment(
         for (let j = startIndexB; j < segment.length; j++) {
             // Compare the similarity of the current word in the
             // array to the current word in the segment
-            const similarity: number = stringSimilarity.compareTwoStrings(
-                array[i],
-                segment[j]
-            );
+            const similarity: number = stringSimilarity.compareTwoStrings(array[i], segment[j]);
             if (similarity >= SIMILARITY_TRESHOLD) {
                 // If the similarity is above the treshold, we found a
                 // matching segment
@@ -121,13 +118,7 @@ export function findNextMatchingSegment(
         startIndexA < array.length - 1 &&
         startIndexB < segment.length - 1
     ) {
-        return findNextMatchingSegment(
-            array,
-            segment,
-            startIndexA + 1,
-            startIndexB + 1,
-            true
-        );
+        return findNextMatchingSegment(array, segment, startIndexA + 1, startIndexB + 1, true);
     }
 
     return { indexA, indexB };
