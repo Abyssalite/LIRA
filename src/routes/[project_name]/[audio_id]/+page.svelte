@@ -31,8 +31,4 @@
 <TextView />
 
 <h2>{data.audio.title}</h2>
-<audio controls>
-    <source src={data.audio.audio_src} type="audio/mpeg" />
-    Your browser does not support the audio element.
-</audio>
 <div>{data.audio.description}</div>
