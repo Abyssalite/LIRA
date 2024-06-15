@@ -4,6 +4,11 @@
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration } from "$lib/audioStore";
 
+    import Play from "lucide-svelte/icons/play";
+    import FastForward from "lucide-svelte/icons/fast-forward";
+    import { Rewind } from "lucide-svelte";
+
+
     let wavesurfer: WaveSurfer;
     const socket: Socket = io("http://localhost:3000");
     // Ensure your server is running on this port
@@ -179,9 +184,9 @@ to a specific position. The user can also use the keyboard to seek to the center
     <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
 
     <div style="margin: 1em 0 2em;">
-        <button id="play" on:click={togglePlay}>Play/Pause</button>
-        <button id="backward" on:click={backward5s}>Backward 5s</button>
-        <button id="forward" on:click={forward5s}>Forward 5s</button>
+        <button id="backward" on:click={backward5s} class="rounded-full"><Rewind color="#fdfdfd"/></button>
+        <button id="play" on:click={togglePlay} class="rounded-full"><Play color="#fdfdfd"/></button>
+        <button id="forward" on:click={forward5s} class="rounded-full"><FastForward color="#fdfdfd"/></button>
     </div>
 </div>
 
