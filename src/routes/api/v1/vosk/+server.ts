@@ -101,6 +101,7 @@ export const POST: RequestHandler = async ({ request }) => {
     });
 
     ws.on("close", function close(code, reason) {
+        // Close Codes Übersicht https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent/code
         console.warn("Closed", code, reason.toString());
         fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
     });
