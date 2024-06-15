@@ -125,7 +125,7 @@
       "start" : 15.210000,
       "word" : "zusatzmaterial"
     }, {
-      "conf" : 0.986841,
+      "conf" : 0.965615,
       "end" : 16.890000,
       "start" : 16.740000,
       "word" : "es"
@@ -218,12 +218,12 @@
       "start" : 25.380000,
       "word" : "minus"
     }, {
-      "conf" : 0.833268,
+      "conf" : 0.862134,
       "end" : 26.070000,
       "start" : 25.830000,
       "word" : "v"
     }, {
-      "conf" : 0.833268,
+      "conf" : 0.862134,
       "end" : 26.400000,
       "start" : 26.070000,
       "word" : "g"
@@ -234,7 +234,7 @@
       "word" : "punkt"
     }, {
       "conf" : 1.000000,
-      "end" : 27.385232,
+      "end" : 27.385477,
       "start" : 26.940000,
       "word" : "d"
     }, {
@@ -253,14 +253,14 @@
       "start" : 29.280000,
       "word" : "flash"
     }, {
-      "conf" : 0.320586,
+      "conf" : 0.352084,
       "end" : 30.090000,
       "start" : 29.970000,
       "word" : "wie"
     }, {
-      "conf" : 0.757450,
+      "conf" : 0.767487,
       "end" : 30.600000,
-      "start" : 30.099651,
+      "start" : 30.098698,
       "word" : "kamin"
     }, {
       "conf" : 1.000000,
@@ -446,27 +446,27 @@
       "start" : 47.520000,
       "word" : "minus"
     }, {
-      "conf" : 0.822989,
+      "conf" : 0.838176,
       "end" : 48.240000,
       "start" : 48.000000,
       "word" : "v"
     }, {
-      "conf" : 0.822989,
+      "conf" : 0.838176,
       "end" : 48.540000,
       "start" : 48.240000,
       "word" : "g"
     }, {
-      "conf" : 0.997263,
+      "conf" : 0.997815,
       "end" : 48.960000,
       "start" : 48.600000,
       "word" : "punkt"
     }, {
       "conf" : 1.000000,
-      "end" : 49.383516,
+      "end" : 49.382856,
       "start" : 48.960000,
       "word" : "d"
     }, {
-      "conf" : 0.991686,
+      "conf" : 0.992421,
       "end" : 50.340000,
       "start" : 49.830000,
       "word" : "flash"
@@ -501,7 +501,7 @@
       "start" : 56.550000,
       "word" : "von"
     }, {
-      "conf" : 0.881846,
+      "conf" : 0.883587,
       "end" : 57.480000,
       "start" : 56.850000,
       "word" : "bären"
@@ -589,7 +589,7 @@
   "text" : "p s www punkt m minus v g punkt d flash link flash becoming unterstrich bulletproof von bären übers leben lernen ich bin im paradies es ist hochsommer was hier oben im norden bedeutet"
 },{
   "result" : [{
-      "conf" : 0.608998,
+      "conf" : 0.608696,
       "end" : 65.190000,
       "start" : 65.040000,
       "word" : "dass"
@@ -824,7 +824,7 @@
       "start" : 81.270000,
       "word" : "ohne"
     }, {
-      "conf" : 0.502854,
+      "conf" : 0.500434,
       "end" : 81.810000,
       "start" : 81.570000,
       "word" : "einen"
@@ -1032,7 +1032,7 @@
       "start" : 101.880000,
       "word" : "nicht"
     }, {
-      "conf" : 0.931481,
+      "conf" : 0.928206,
       "end" : 102.510000,
       "start" : 102.030000,
       "word" : "allein"
@@ -1141,18 +1141,18 @@
       "word" : "und"
     }, {
       "conf" : 1.000000,
-      "end" : 112.040911,
+      "end" : 112.040530,
       "start" : 111.480000,
       "word" : "kameras"
     }, {
-      "conf" : 0.586374,
+      "conf" : 0.594630,
       "end" : 112.260000,
-      "start" : 112.040911,
+      "start" : 112.040530,
       "word" : "sitz"
     }, {
       "conf" : 1.000000,
       "end" : 112.410000,
-      "start" : 112.272407,
+      "start" : 112.272158,
       "word" : "am"
     }, {
       "conf" : 1.000000,
@@ -1180,17 +1180,17 @@
       "start" : 113.700000,
       "word" : "rucksäcken"
     }, {
-      "conf" : 0.677464,
+      "conf" : 0.676969,
       "end" : 115.680000,
       "start" : 115.290000,
       "word" : "voran"
     }, {
-      "conf" : 0.677464,
+      "conf" : 0.676969,
       "end" : 115.830000,
       "start" : 115.680000,
       "word" : "zu"
     }, {
-      "conf" : 0.677464,
+      "conf" : 0.676969,
       "end" : 116.190000,
       "start" : 115.830000,
       "word" : "kommen"
@@ -1305,7 +1305,7 @@
       "start" : 124.440000,
       "word" : "am"
     }, {
-      "conf" : 0.655513,
+      "conf" : 0.656813,
       "end" : 124.950000,
       "start" : 124.590000,
       "word" : "fluss"
@@ -1320,12 +1320,12 @@
       "start" : 125.220000,
       "word" : "uns"
     }, {
-      "conf" : 0.984110,
+      "conf" : 0.983504,
       "end" : 126.060000,
       "start" : 125.940000,
       "word" : "die"
     }, {
-      "conf" : 0.447654,
+      "conf" : 0.446803,
       "end" : 126.480000,
       "start" : 126.060000,
       "word" : "tannenbäume"
@@ -1333,7 +1333,7 @@
   "text" : "jeweils über fünfunddreißig kilo gepäck wir tragen outdoor montur und kameras sitz am körper und in unseren rucksäcken voran zu kommen auf unserem weg ist mühsam und gleichzeitig so unbegreiflich schön die gipfel der mackenzie mountains um uns herum das wilde wasser am fluss vor uns die tannenbäume"
 },{
   "result" : [{
-      "conf" : 0.820525,
+      "conf" : 0.820161,
       "end" : 126.960000,
       "start" : 126.480000,
       "word" : "wälder"
@@ -1353,7 +1353,7 @@
       "start" : 127.410000,
       "word" : "ruhe"
     }, {
-      "conf" : 0.510786,
+      "conf" : 0.512355,
       "end" : 128.760000,
       "start" : 128.460000,
       "word" : "diese"
@@ -1364,13 +1364,13 @@
       "word" : "abwesenheit"
     }, {
       "conf" : 1.000000,
-      "end" : 129.750000,
+      "end" : 129.780000,
       "start" : 129.600000,
       "word" : "von"
     }, {
       "conf" : 1.000000,
       "end" : 130.290000,
-      "start" : 129.750000,
+      "start" : 129.780000,
       "word" : "lärm"
     }, {
       "conf" : 1.000000,
@@ -1463,7 +1463,7 @@
       "start" : 140.670000,
       "word" : "kartenmaterial"
     }, {
-      "conf" : 0.981048,
+      "conf" : 0.982351,
       "end" : 143.070000,
       "start" : 142.890000,
       "word" : "es"
@@ -1566,7 +1566,7 @@
       "start" : 148.110000,
       "word" : "wir"
     }, {
-      "conf" : 0.906339,
+      "conf" : 0.906406,
       "end" : 148.590000,
       "start" : 148.380000,
       "word" : "dass"
@@ -1576,7 +1576,7 @@
       "start" : 148.590000,
       "word" : "wir"
     }, {
-      "conf" : 0.932314,
+      "conf" : 0.931644,
       "end" : 148.830000,
       "start" : 148.711011,
       "word" : "es"
@@ -1915,7 +1915,7 @@
       "word" : "im"
     }, {
       "conf" : 1.000000,
-      "end" : 177.540000,
+      "end" : 177.510000,
       "start" : 176.490000,
       "word" : "alarmzustand"
     }, {
@@ -1974,7 +1974,7 @@
       "start" : 181.560000,
       "word" : "die"
     }, {
-      "conf" : 0.863309,
+      "conf" : 0.860643,
       "end" : 182.250000,
       "start" : 181.680000,
       "word" : "bedrohung"
@@ -2010,7 +2010,7 @@
       "word" : "uns"
     }, {
       "conf" : 1.000000,
-      "end" : 185.640000,
+      "end" : 185.610000,
       "start" : 184.830000,
       "word" : "zustürmen"
     }, {
@@ -2162,7 +2162,7 @@
       "start" : 198.660000,
       "word" : "ziehen"
     }, {
-      "conf" : 0.980663,
+      "conf" : 0.980886,
       "end" : 199.530000,
       "start" : 199.140000,
       "word" : "weißt"
@@ -2172,7 +2172,7 @@
       "start" : 199.530000,
       "word" : "du"
     }, {
-      "conf" : 0.636606,
+      "conf" : 0.636521,
       "end" : 200.190000,
       "start" : 199.920000,
       "word" : "das"
@@ -2365,7 +2365,7 @@
       "start" : 214.380000,
       "word" : "ich"
     }, {
-      "conf" : 0.927812,
+      "conf" : 0.927811,
       "end" : 214.770000,
       "start" : 214.590000,
       "word" : "dass"
@@ -2385,9 +2385,9 @@
       "start" : 215.070000,
       "word" : "lebe"
     }, {
-      "conf" : 0.563035,
+      "conf" : 0.563033,
       "end" : 215.970000,
-      "start" : 215.730000,
+      "start" : 215.760000,
       "word" : "dass"
     }, {
       "conf" : 1.000000,
@@ -2548,7 +2548,7 @@
       "start" : 228.600000,
       "word" : "zusammen"
     }, {
-      "conf" : 0.922399,
+      "conf" : 0.924015,
       "end" : 229.710000,
       "start" : 229.080000,
       "word" : "unternehme"
@@ -2766,7 +2766,7 @@
       "start" : 247.260000,
       "word" : "erst"
     }, {
-      "conf" : 0.342126,
+      "conf" : 0.347299,
       "end" : 247.920000,
       "start" : 247.530000,
       "word" : "angekauft"

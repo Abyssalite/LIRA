@@ -8,6 +8,37 @@ process.on("uncaughtException", (err) => {
     console.error("Unbehandelter Fehler:", err);
 });
 
+export const GET: RequestHandler = async ({ url }) => {
+    const { searchParams } = new URL(url);
+    const file = searchParams.get("file");
+
+    if (!file) {
+        return new Response("No file given", {
+            status: 400
+        });
+    }
+
+    let filePath = "static/" + file.replace(".wav", ".json");
+
+    if (!fs.existsSync(filePath)) {
+        return new Response("No results found", {
+            status: 404
+        });
+    }
+
+    let data = fs.readFileSync(filePath);
+    let lastEntry = JSON.parse(data.toString()).pop();
+    let lastResult = lastEntry.result.pop();
+
+    let audioLength = 244.2;
+    let percentage = Math.min((lastResult.end / audioLength) * 100, 100);
+
+    return new Response(percentage.toFixed(0) + "%", {
+        status: 200,
+        headers: { "Content-Type": "application/json" }
+    });
+};
+
 /**
  * This endpoint sends a .wav file to the Vosk server and returns the result
  *
@@ -17,20 +48,20 @@ process.on("uncaughtException", (err) => {
 export const POST: RequestHandler = async ({ request }) => {
     const body = await request.json();
 
-    if (body.file) {
+    if (!body.file) {
         return new Response("No file given", {
             status: 400
         });
     }
 
-    let filePath = "static/" + (body.file ?? "audio_short.wav");
+    let filePath = "static/" + body.file;
     let compressedFilePath = filePath.replace(".wav", "_compressed_8000.wav");
 
     if (!fs.existsSync(compressedFilePath)) {
         await convertAudio(filePath, compressedFilePath);
     }
 
-    const ws = new websocket("ws://141.57.8.206:2700/");
+    const ws = new websocket("ws://188.40.118.243:2700"); //"ws://141.57.8.206:2700"
     ws.on("open", function open() {
         console.log("Reading file");
         const readStream = fs.createReadStream(compressedFilePath);
@@ -53,19 +84,25 @@ export const POST: RequestHandler = async ({ request }) => {
         if (jsonData.partial) return;
 
         result += jsonString + ",";
+        fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
+
+        let lastResult = jsonData.result.pop();
+
+        let audioLength = 244.2;
+        let percentage = Math.min((lastResult.end / audioLength) * 100, 100);
 
         // Verarbeiten die empfangenen Daten
-        console.log(jsonData);
+        console.log(jsonData.text);
+        console.log("Fortschritt: " + percentage.toFixed(0) + "%");
     });
 
     ws.on("error", function error(err: Error) {
-        console.error("Fehler:", err.message);
+        console.error("Fehler", err.message);
     });
 
-    ws.on("close", function close() {
-        console.warn("FERTIG");
-        result = result.slice(0, -1) + "]";
-        fs.writeFileSync(filePath.replace(".wav", ".json"), result);
+    ws.on("close", function close(code, reason) {
+        console.warn("Closed", code, reason.toString());
+        fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
     });
 
     return new Response("ok", {
