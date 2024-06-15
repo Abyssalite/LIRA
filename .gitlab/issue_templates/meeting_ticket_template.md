@@ -1,6 +1,6 @@
 # Meeting Ticket
 
-This ticket represents the meeting at the title's date. 
+This ticket represents the meeting at the title's date.
 <br>
 Please assign yourself if you've participated and don't forget to track your time!
 Master student time tracking: Track the entire time that you've been present

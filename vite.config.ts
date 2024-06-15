@@ -1,9 +1,18 @@
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vitest/config';
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-	plugins: [sveltekit()],
-	test: {
-		include: ['src/**/*.{test,spec}.{js,ts}']
-	}
+    plugins: [sveltekit()],
+    test: {
+        include: ["src/**/*.{test,spec}.{js,ts}"]
+    },
+    server: {
+        proxy: {
+            "/socket.io": {
+                target: "http://localhost:3000", // Socket.io server URL
+                ws: true,
+                changeOrigin: true
+            }
+        }
+    }
 });
