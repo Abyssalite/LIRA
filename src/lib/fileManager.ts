@@ -281,6 +281,7 @@ export function deleteFileFromProject(
     projectName: string,
     fileName: string
 ): boolean {
+    if (checkForFileInProjectDir(projectName, fileName) === false) return false;
     try {
         log(`trying to delete file ${fileName} from project ${projectName}`);
 
@@ -299,15 +300,13 @@ export function deleteFileFromProject(
             JSON.stringify(projectsObject, null, 2)
         );
         log(
-            `file ${fileName} deleted from project ${projectName}
-             in projects.json`
+        `file ${fileName} deleted from project ${projectName} in projects.json`
         );
 
         return true;
     } catch (error) {
         log(
-            `Error deleting file ${fileName} from project
-             ${projectName}: ${error}`
+        `Error deleting file ${fileName} from project ${projectName}: ${error}`
         );
         return false;
     }
@@ -343,7 +342,7 @@ export function listFilesInProject(projectName: string): string[] {
  */
 export function getProject(projectName: string): ProjectDetails {
     log(`trying to get project ${projectName}`);
-    if (!checkForFileInProjectDir(projectName, "projects.json")) {
+    if (!projectsJsonExists()) {
         log(`projects.json does not exist.`);
         throw new Error("projects.json does not exist.");
     }
@@ -400,6 +399,7 @@ export function getFilesFromProjectByEnding(
         `successfully got ${matchingFiles.length} files with ending 
         ${fileEnding} from project ${projectName}`
     );
+
     return matchingFiles;
 }
 
