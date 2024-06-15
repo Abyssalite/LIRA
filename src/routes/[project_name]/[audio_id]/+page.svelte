@@ -20,7 +20,15 @@
 			description: string;
 		};
 	};
+
+    import TextView from "$lib/components/TextView.svelte";
+    import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
 </script>
+
+<h1 class="text-xl">Willkommen!!</h1>
+
+<AudioVisualizer />
+<TextView />
 
 <h2>{data.audio.title}</h2>
 <audio controls>
