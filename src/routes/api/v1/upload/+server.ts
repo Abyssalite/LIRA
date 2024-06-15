@@ -43,7 +43,6 @@ export const POST: RequestHandler = async ({ request }) => {
             );
         }
 
-
         const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
         const buffer: Buffer = Buffer.from(arrayBuffer);
 
