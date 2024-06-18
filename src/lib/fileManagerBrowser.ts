@@ -1,3 +1,9 @@
+/**
+ * Inits the fileManager by creating the uploads directory and
+ * the projects.json file if they do not exist.
+ *  Only has to be called once at the start of the application.
+ *
+ */
 export async function init() {
     await fetch("http://localhost:5173/api/v1/fileManager/init", {
         method: "GET",
@@ -6,6 +12,15 @@ export async function init() {
         }
     });
 }
+
+/**
+ * Creates a new project with the given project name.
+ *
+ * @param projectName - The name of the project to create.
+ * @returns boolean to indicate if the project was created successfully.
+ * @throws If the project already exists or an error occurs
+ * during the creation process.
+ */
 export async function createProject(projectName: string) {
     await fetch("http://localhost:5173/api/v1/fileManager/createProject", {
         method: "POST",
@@ -16,6 +31,13 @@ export async function createProject(projectName: string) {
     });
 }
 
+/**
+ * Renames a project by updating its name in the
+ *  projects.json file and renaming its directory.
+ * @param projectName - The current name of the project.
+ * @param newName - The new name for the project.
+ * @returns boolean to indicate if the project was renamed successfully.
+ */
 export async function renameProject(projectName: string, newName: string) {
     await fetch("http://localhost:5173/api/v1/fileManager/renameProject", {
         method: "POST",
