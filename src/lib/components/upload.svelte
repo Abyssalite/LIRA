@@ -2,18 +2,20 @@
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
 
-    let file: File; 
+    let file: File;
 
     onMount(async () => {
         await fm.init();
         await fm.createProject("test");
-
     });
 
     function handleDrop(event) {
         event.preventDefault();
         file = event.dataTransfer.files[0];
-        if (file && (file.type === "audio/wav" || file.type === "application/pdf")){
+        if (
+            file &&
+            (file.type === "audio/wav" || file.type === "application/pdf")
+        ) {
             uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
@@ -26,7 +28,10 @@
 
     function handleFileChange(event) {
         file = event.target.files[0];
-        if (file && (file.type === "audio/wav" || file.type === "application/pdf")){
+        if (
+            file &&
+            (file.type === "audio/wav" || file.type === "application/pdf")
+        ) {
             uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
@@ -38,21 +43,9 @@
         formData.append("file", file);
 
         try {
-            const response = await fetch(
-                //TODO get projectDir from somewhere
-                "http://localhost:5173/api/v1/upload?projectDir=test",
-                {
-                    method: "POST",
-                    body: formData
-                }
-            );
-
-            if (response.ok) {
-                alert("Datei erfolgreich hochgeladen!");
-            } else {
-                alert("Fehler beim Hochladen der Datei.");
-                console.error("Fehler:", response);
-            }
+            await fm.addFileToProject(file, "test", "testSession");
+            await new Promise(f => setTimeout(f, 5000));
+            await fm.deleteFileFromProject(file.name, "test", "testSession");
         } catch (error) {
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");

@@ -21,7 +21,7 @@ fs.mkdir(uploadDir, { recursive: true });
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const contentType: string | null = request.headers.get("content-type");
-        if (!contentType || !contentType.startsWith("multipart/form-data")) {
+        if (!contentType?.startsWith("multipart/form-data")) {
             return new Response("Content-Type muss multipart/form-data sein", {
                 status: 400
             });
