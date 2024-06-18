@@ -17,6 +17,10 @@
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
 
+    let inputHours: number = 0;
+    let inputMinutes: number = 0;
+    let inputSeconds: number = 0;
+
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
      */
@@ -174,6 +178,13 @@
 
         return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
     }
+
+    function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
+        const totalSeconds = (inputHours * 3600) + (inputMinutes * 60) + (inputSeconds);
+        currentTime.set(totalSeconds);
+        wavesurfer.seekTo(totalSeconds/ wavesurfer.getDuration());
+        updateCurrentTime();
+    }
 </script>
 
 <!--
@@ -206,9 +217,18 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"><FastForward color="#fdfdfd"/></button>
         </div>
     
-        <div class="flex items-center ml-4">
+        <div class="flex items-center ml-2">
             <Volume2 color="#a9a6a6"/>
             <input id="volume" type="range" min="0" max="2" value="1" step="0.1">
+        </div>
+
+        <div class="flex items-center">
+            <input type="number" bind:value={inputHours} min="0" placeholder="h" />
+            <span>:</span>
+            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" />
+            <span>:</span>
+            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" />
+            <button on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}> Play from Timestamp</button>
         </div>
     </div>
     
