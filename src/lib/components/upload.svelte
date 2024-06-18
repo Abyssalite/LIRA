@@ -7,15 +7,24 @@
     onMount(async () => {
         await fm.init();
         await fm.createProject("test");
+        await fm.addFile(new File([], "test1.wav"), "test", "testSession");
+        await fm.addFile(new File([], "test2.wav"), "test", "testSession2");
+        await fm.addFile(new File([], "test3.wav"), "test", "testSession3");
+        await fm.addFile(new File([], "test4.wav"), "test", "testSession4");
+        await fm.addFile(new File([], "test5.pdf"), "test", "testSession5");
+
+        console.log(await fm.getProject("test"));
+        console.log(await fm.listFiles("test"));
+        console.log(await fm.getFilesByEnding("test", ".wav"));
+        console.log(await fm.getFilesByEnding("test", ".pdf"));
+
+        await fm.addMetaData("test", "testkey", "testvalue");
     });
 
     function handleDrop(event) {
         event.preventDefault();
         file = event.dataTransfer.files[0];
-        if (
-            file &&
-            (file.type === "audio/wav" || file.type === "application/pdf")
-        ) {
+        if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
             uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
@@ -28,10 +37,7 @@
 
     function handleFileChange(event) {
         file = event.target.files[0];
-        if (
-            file &&
-            (file.type === "audio/wav" || file.type === "application/pdf")
-        ) {
+        if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
             uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
@@ -43,9 +49,7 @@
         formData.append("file", file);
 
         try {
-            await fm.addFileToProject(file, "test", "testSession");
-            await new Promise(f => setTimeout(f, 5000));
-            await fm.deleteFileFromProject(file.name, "test", "testSession");
+            await fm.addFile(file, "test", "testSession");
         } catch (error) {
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");

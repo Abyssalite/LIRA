@@ -53,15 +53,12 @@ export async function renameProject(projectName: string, newName: string) {
  * @returns An array of ProjectsObject objects.
  */
 export async function listProjects() {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/listProjects",
-        {
-            method: "GET",
-            headers: {
-                "Content-Type": "application/json"
-            }
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/listProjects", {
+        method: "GET",
+        headers: {
+            "Content-Type": "application/json"
         }
-    );
+    });
     return response.json();
 }
 
@@ -88,23 +85,16 @@ export async function deleteProject(projectName: string) {
  * @returns A promise that resolves when the file has been added to the project.
  */
 //TODO proper return values for error handling
-export async function addFile(
-    file: File,
-    projectName: string,
-    aufnahmeSession: string
-) {
+export async function addFile(file: File, projectName: string, aufnahmeSession: string) {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("projectName", projectName);
     formData.append("session", aufnahmeSession);
     try {
-        await fetch(
-            "http://localhost:5173/api/v1/fileManager/addFileToProject",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
+        await fetch("http://localhost:5173/api/v1/fileManager/addFileToProject", {
+            method: "POST",
+            body: formData
+        });
     } catch (error) {
         return error;
     }
@@ -117,17 +107,13 @@ export async function addFile(
  * @param fileName - The name of the file to be deleted.
  * @returns boolean to indicate if the file was deleted successfully.
  */
-export async function deleteFile(
-    fileName: string,
-    projectName: string, 
-    aufnahmeSession: string
-) {
+export async function deleteFile(fileName: string, projectName: string, aufnahmeSession: string) {
     await fetch("http://localhost:5173/api/v1/fileManager/deleteFile", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ fileName, projectName, aufnahmeSession})
+        body: JSON.stringify({ fileName, projectName, aufnahmeSession })
     });
 }
 
@@ -139,19 +125,15 @@ export async function deleteFile(
  * @throws An error if the project does not exist.
  */
 export async function listFiles(projectName: string) {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/listFiles",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ projectName })
-        }
-    );
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/listFiles", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName })
+    });
 
     return response.json();
-
 }
 /**
  * Retrieves the details of a project by its name.
@@ -161,16 +143,13 @@ export async function listFiles(projectName: string) {
  * @throws An error if the projects.json file does not exist.
  */
 export async function getProject(projectName: string) {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/getProject",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ projectName })
-        }
-    );
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/getProject", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName })
+    });
 
     return response.json();
 }
@@ -181,16 +160,13 @@ export async function getProject(projectName: string) {
  * @returns The names of all the files with the specified ending.
  */
 export async function getFilesByEnding(projectName: string, fileEnding: string) {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/getFilesByEnding",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ projectName, fileEnding })
-        }
-    );
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/getFilesByEnding", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName, fileEnding })
+    });
 
     return response.json();
 }
@@ -205,16 +181,13 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
  *  if the project does not exist.
  */
 export async function addMetaData(projectName: string, key: string, value: string) {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/addMetaData",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ projectName, key, value })
-        }
-    );
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/addMetaData", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName, key, value })
+    });
 
     return response.json();
 }
@@ -225,16 +198,13 @@ export async function addMetaData(projectName: string, key: string, value: strin
  * @returns a boolean to indicate if the metadata was deleted successfully
  */
 export async function deleteMetaData(projectName: string, key: string) {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/deleteMetaData",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ projectName, key })
-        }
-    );
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/deleteMetaData", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName, key })
+    });
 
     return response.json();
 }
@@ -245,16 +215,13 @@ export async function deleteMetaData(projectName: string, key: string) {
  * @throws An error if the project does not exist.
  */
 export async function getMetaData(projectName: string) {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/getMetaData",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ projectName })
-        }
-    );
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/getMetaData", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName })
+    });
 
     return response.json();
 }
@@ -265,16 +232,13 @@ export async function getMetaData(projectName: string) {
  * @throws If the project does not exist.
  */
 export async function getId(projectName: string) {
-    const response = await fetch(
-        "http://localhost:5173/api/v1/fileManager/getID",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ projectName })
-        }
-    );
+    const response = await fetch("http://localhost:5173/api/v1/fileManager/getID", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ projectName })
+    });
 
     return response.json();
 }

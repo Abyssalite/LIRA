@@ -7,11 +7,7 @@ import path from "path";
  *  file exists, otherwise false.
  */
 export function projectsJsonExists() {
-    const projectsFilePath = path.join(
-        process.cwd(),
-        "uploads",
-        "projects.json"
-    );
+    const projectsFilePath = path.join(process.cwd(), "uploads", "projects.json");
     return fs.existsSync(projectsFilePath);
 }
 
@@ -33,10 +29,7 @@ export function checkForProjectDir(projectName: string) {
  * @returns A boolean indicating whether
  *  the file exists in the project directory.
  */
-export function checkForFileInProjectDir(
-    projectName: string,
-    fileName: string
-) {
+export function checkForFileInProjectDir(projectName: string, fileName: string) {
     const filePath = path.join(process.cwd(), "uploads", projectName, fileName);
     return fs.existsSync(filePath);
 }
@@ -75,15 +68,9 @@ export function log(message: string) {
     }
 
     // Check if log file exceeds the max size
-    if (
-        fs.existsSync(logFilePath) &&
-        fs.statSync(logFilePath).size >= maxLogSize
-    ) {
+    if (fs.existsSync(logFilePath) && fs.statSync(logFilePath).size >= maxLogSize) {
         // Rotate the log file
-        const rotatedLogFilePath = path.join(
-            logDirectory,
-            `log_${timestamp}.txt`
-        );
+        const rotatedLogFilePath = path.join(logDirectory, `log_${timestamp}.txt`);
         fs.renameSync(logFilePath, rotatedLogFilePath);
     }
 
