@@ -115,7 +115,13 @@ export async function deleteFileFromProject(fileName: string, projectName: strin
     });
 }
 
-
+/**
+ * Lists all files in a project.
+ * @param projectName - The name of the project.
+ * @returns An array of strings containing the names
+ *  of the files in the project.
+ * @throws An error if the project does not exist.
+ */
 export async function listFilesInProject(projectName: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/listFiles",
