@@ -1,8 +1,38 @@
-run_lint:
+stages:
+    - checkout
+    - lint
+    - test
+    - sonarcube-check
+    - sonarqube-vulnerability-report
+    - build
+    - deploy
+
+lint:
+    stage: lint
     image: node:20.14.0-buster
     before_script:
         - npm i
-        - npm run format
     script:
-        - echo "testing Linting!"
+        - npm run format
+        - npm run lint:fix
+
+test_lint:
+    stage: test
+    image: node:20.14.0-buster
+    before_script:
+        - npm i
+    script:
         - npm run lint
+
+build:
+    stage: build
+    image: node:20.14.0-buster
+    before_script:
+        - npm i
+    script:
+        - npm run build
+
+deploy:
+    stage: deploy
+    image: alpin:latest
+    script: docker-compose up -d --build
