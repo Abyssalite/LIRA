@@ -13,10 +13,10 @@
     function handleDrop(event) {
         event.preventDefault();
         file = event.dataTransfer.files[0];
-        if (file && (file.type === "audio/wav" || file.type === "application/pdf")){
+        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav" || file.type === "application/pdf")){
             uploadFile();
         } else {
-            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+            alert("Bitte eine .wav oder .pdf Datei hochladen. 1");
         }
     }
 
@@ -26,10 +26,11 @@
 
     function handleFileChange(event) {
         file = event.target.files[0];
-        if (file && (file.type === "audio/wav" || file.type === "application/pdf")){
+        console.log(file.type);
+        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav" || file.type === "application/pdf ")){
             uploadFile();
         } else {
-            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+            alert("Bitte eine .wav oder .pdf Datei hochladen. 2");
         }
     }
 
