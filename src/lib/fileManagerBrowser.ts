@@ -79,6 +79,14 @@ export async function deleteProject(projectName: string) {
         body: JSON.stringify({ projectName })
     });
 }
+
+/**
+ * Adds a file to a project. Use await.
+ *
+ * @param file - The file to be added.
+ * @param projectName - The name of the project.
+ * @returns A promise that resolves when the file has been added to the project.
+ */
 //TODO proper return values for error handling
 export async function addFileToProject(file: File, projectName: string) {
     const formData = new FormData();
@@ -90,6 +98,13 @@ export async function addFileToProject(file: File, projectName: string) {
     });
 }
 
+/**
+ * Deletes a file from a project.
+ *
+ * @param projectName - The name of the project.
+ * @param fileName - The name of the file to be deleted.
+ * @returns boolean to indicate if the file was deleted successfully.
+ */
 export async function deleteFileFromProject(fileName: string, projectName: string) {
     await fetch("http://localhost:5173/api/v1/fileManager/deleteFile", {
         method: "POST",
