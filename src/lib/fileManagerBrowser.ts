@@ -119,14 +119,15 @@ export async function addFileToProject(
  */
 export async function deleteFileFromProject(
     fileName: string,
-    projectName: string
+    projectName: string, 
+    aufnahmeSession: string
 ) {
     await fetch("http://localhost:5173/api/v1/fileManager/deleteFile", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ fileName, projectName })
+        body: JSON.stringify({ fileName, projectName, aufnahmeSession})
     });
 }
 
