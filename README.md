@@ -1,38 +1,79 @@
-# create-svelte
+# LIRA
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/main/packages/create-svelte).
+## Starten von Webapp und Vosk
 
-## Creating a project
+### 1. Verbinde dich auf den HTWK Server
 
-If you're seeing this, you've probably already done this step. Congrats!
+Falls du noch keinen SSH Client hast, kannst du dir
+[Termius](https://termius.com/download) herunterladen. Verbinde dich mit den
+Serverdaten, die du bei Viktor, Clemens, Kimon oder Theresa erhalten kannst, auf
+den HTWK Server.
 
-```bash
-# create a new project in the current directory
-npm create svelte@latest
-
-# create a new project in my-app
-npm create svelte@latest my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+Wechsel in das Verzeichnis "buchfunk" mit dem Befehl
 
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+cd buchfunk
 ```
 
-## Building
+### 2. Lade die neusten Änderungen aus Gitlab
 
-To create a production version of your app:
+Bei Bedarf, lade die neuste Version von Gitlab über den Befehl
 
 ```bash
-npm run build
+git pull origin main
 ```
 
-You can preview the production build with `npm run preview`.
+> Falls benötigt, gib deine HTWK Email Adresse endent auf @stud.htwk-leipzig.de
+> ein sowie als Passwort den
+> [Access Token den du über Gitlab generiert hast](https://gitlab.dit.htwk-leipzig.de/-/user_settings/personal_access_tokens).
 
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+### 3.a. Falls nötig, builde das Projekt mit Docker Compose
+
+Sofern Änderungen über Gitlab geladen wurden kannst du über den folgenden Befehl
+das Projekt builden.
+
+```bash
+docker-compose up -d --build
+```
+
+> Im Anschluss sollten die Services automatisch gestartet werden.
+
+### 3.b. Falls nötig, starte die Webapp oder Vosk
+
+Starte die Webapp über folgenden Befehl
+
+```bash
+docker start buchfunk_sveltekit_1
+```
+
+Starte Vosk über folgenden Befehl
+
+```bash
+docker start buchfunk_vosk_1
+```
+
+## Überprüfen ob die Webapp und Vosk bereits laufen
+
+Nutze dazu den Befehl
+
+```bash
+docker ps
+```
+
+> Du solltest eine Tabelle sehen in der im Fall das alles läuft zwei Reihen zu
+> sehen sind. Die laufenden Services sollten "buchfunk_vosk_1" und
+> "buchfunk_sveltekit_1" sein.
+
+## Stoppen von der Webapp oder Vosk
+
+Stoppe die Webapp über folgenden Befehl
+
+```bash
+docker kill buchfunk_sveltekit_1
+```
+
+Stoppe Vosk über folgenden Befehl
+
+```bash
+docker kill buchfunk_vosk_1
+```
