@@ -1,5 +1,5 @@
-import { json } from '@sveltejs/kit';
-import { getProjectMetadata } from '$lib/fileManager';
+import { json } from "@sveltejs/kit";
+import { getProjectMetadata } from "$lib/fileManager";
 
 export async function POST({ request } : { request: Request }) {
     const { projectName } = await request.json();
