@@ -48,6 +48,10 @@ export async function renameProject(projectName: string, newName: string) {
     });
 }
 
+/**
+ * Retrieves a list of projects from the projects.json file.
+ * @returns An array of ProjectsObject objects.
+ */
 export async function listProjects() {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/listProjects",
@@ -61,6 +65,11 @@ export async function listProjects() {
     return response.json();
 }
 
+/**
+ * Deletes a project by its name.
+ * @param projectName - The name of the project to delete.
+ * @returns boolean to indicate if the project was deleted successfully.
+ */
 export async function deleteProject(projectName: string) {
     await fetch("http://localhost:5173/api/v1/fileManager/deleteProject", {
         method: "POST",
