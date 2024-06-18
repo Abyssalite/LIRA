@@ -325,6 +325,12 @@ export function deleteFileFromProject(
                 (file: string) => file !== fileName
             );
 
+        // If the session is empty after file deletion, remove the session
+        if (projectsObject.projects[projectName].files[session].length === 0) {
+            delete projectsObject.projects[projectName].files[session];
+            log(`Session "${session}" deleted from project "${projectName}" as it became empty.`);
+        }
+
         writeFileSync(
             projectsFilePath,
             JSON.stringify(projectsObject, null, 2)
