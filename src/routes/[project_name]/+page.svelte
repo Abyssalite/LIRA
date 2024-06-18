@@ -7,11 +7,15 @@
     export let data;
 </script>
 
-<h2>Projekttitel</h2>
-<p>Projekttitel: {data.project.title}</p>
-<div>Projektbeschreibung: {data.project.description}</div>
-<h2>Audios:</h2>
-
+<h2 class=" text-xl">Projekttitel:</h2>
+{data.project.title}
+<br />
+<br />
+<h2 class=" text-xl">Projektbeschreibung:</h2>
+{@html data.project.description}
+<br />
+<h2 class=" text-xl">Audios:</h2>
+<br />
 {#each data.project.audios as audio}
     <AudioButton
         audioName={audio.title}
