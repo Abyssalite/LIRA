@@ -98,7 +98,7 @@
                 if (wordElement) {
                     wordElement.scrollIntoView({
                         behavior: "smooth",
-                        block: "center"
+                        inline: "center"
                     });
                     break;
                 }
