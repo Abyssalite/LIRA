@@ -137,7 +137,13 @@ export async function listFilesInProject(projectName: string) {
     return response.json();
 
 }
-
+/**
+ * Retrieves the details of a project by its name.
+ *
+ * @param projectName - The name of the project to retrieve.
+ * @returns An object containing the details of the project.
+ * @throws An error if the projects.json file does not exist.
+ */
 export async function getProject(projectName: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/getProject",
