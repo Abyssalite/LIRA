@@ -17,7 +17,7 @@ import {
     checkForProjectDir,
     initLogger,
     log
-} from "./fileManagerHelpers";
+} from "$lib/fileManagerHelpers";
 
 interface ProjectDetails {
     name: string;
@@ -240,6 +240,7 @@ export async function addFileToProject(
 ): Promise<void> {
     log(`trying to add file ${file.name} to project ${projectName}`);
 
+    if (!projectsJsonExists()) init();
     const projectDir = path.join(uploadDir, projectName);
 
     // Check if the project exists
@@ -256,31 +257,35 @@ export async function addFileToProject(
         );
     }
 
-    const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
-    const buffer: Buffer = Buffer.from(arrayBuffer);
-    writeFileSync(path.join(projectDir, file.name), buffer);
-    log(`file ${file.name} added to project ${projectName}`);
+    try {
+        const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
+        const buffer: Buffer = Buffer.from(arrayBuffer);
+        writeFileSync(path.join(projectDir, file.name), buffer);
+        log(`file ${file.name} added to project ${projectName}`);
 
-    // Update projects.json
-    const projectsContent = readFileSync(projectsFilePath, "utf8");
-    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+        // Update projects.json
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
+        const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
-    // Ensure the files object and session array are initialized
-    if (!projectsObject.projects[projectName].files) {
-        projectsObject.projects[projectName].files = {};
+        // Ensure the files object and session array are initialized
+        if (!projectsObject.projects[projectName].files) {
+            projectsObject.projects[projectName].files = {};
+        }
+        if (!projectsObject.projects[projectName].files[session]) {
+            projectsObject.projects[projectName].files[session] = [];
+        }
+
+        // Now push the file name
+        projectsObject.projects[projectName].files[session].push(file.name);
+
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
+        log(`file ${file.name} added to project ${projectName} in projects.json`);
+    } catch (error) {
+        log(`An error occurred: ${error}`);
+        throw new Error(`Failed to add file to project: ${(error as Error).message}`);
     }
-    if (!projectsObject.projects[projectName].files[session]) {
-        projectsObject.projects[projectName].files[session] = [];
-    }
-
-    // Now push the file name
-    projectsObject.projects[projectName].files[session].push(file.name);
-
-    writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
-    log(`file ${file.name} added to project ${projectName} in projects.json`);
-
-    return;
 }
+
 
 /**
  * Deletes a file from a project.
@@ -439,7 +444,7 @@ export function getFilesFromProjectByEnding(
     return matchingFiles;
 }
 
-export function getFilesAufnameTag(
+export function getFilesbySession(
     projectName: string,
     aufnahmeSession: string
 ): string[] {
@@ -471,6 +476,22 @@ export function getFilesAufnameTag(
         `successfully got files for session ${aufnahmeSession} in project ${projectName}`
     );
     return projectsObject.projects[projectName].files[aufnahmeSession];
+}
+
+export function getAllSessions(projectName: string): string[] {
+    log(`trying to get all sessions in project ${projectName}`);
+    if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
+        throw new Error(`Project "${projectName}" does not exist.`);
+    }
+
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+
+    const sessions = Object.keys(projectsObject.projects[projectName].files);
+    log(`successfully got all sessions in project ${projectName}`);
+    return sessions;
+
 }
 
 /**
