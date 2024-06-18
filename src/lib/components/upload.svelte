@@ -2,11 +2,7 @@
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
 
-    let file;
-
-    
-
-    
+    let file: File; 
 
     onMount(async () => {
         await fm.init();
@@ -14,17 +10,13 @@
 
     });
 
-
-
-    
-
     function handleDrop(event) {
         event.preventDefault();
         file = event.dataTransfer.files[0];
-        if (file && file.type === "audio/wav") {
+        if (file && (file.type === "audio/wav" || file.type === "application/pdf")){
             uploadFile();
         } else {
-            alert("Bitte eine .wav Datei hochladen.");
+            alert("Bitte eine .wav oder .pdf Datei hochladen.");
         }
     }
 
@@ -34,10 +26,10 @@
 
     function handleFileChange(event) {
         file = event.target.files[0];
-        if (file && file.type === "audio/wav") {
+        if (file && (file.type === "audio/wav" || file.type === "application/pdf")){
             uploadFile();
         } else {
-            alert("Bitte eine .wav Datei hochladen.");
+            alert("Bitte eine .wav oder .pdf Datei hochladen.");
         }
     }
 
@@ -68,11 +60,12 @@
     }
 </script>
 
+<!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .wav Datei hierher oder
+    Ziehen Sie Ihre .wav oder .pdf Datei hierher oder
 </div>
 
-<input type="file" accept=".wav" on:change={handleFileChange} />
+<input type="file" accept=".wav, .pdf" on:change={handleFileChange} />
 
 <style>
     .drop-area {
