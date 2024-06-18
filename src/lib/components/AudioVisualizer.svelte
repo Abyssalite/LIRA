@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
     import { io, Socket } from "socket.io-client";
-    import { currentTime, duration } from "$lib/audioStore";
+    import { audioElement, currentTime, duration } from "$lib/audioStore";
 
     let wavesurfer: WaveSurfer;
     const socket: Socket = io("http://localhost:3000");
@@ -11,6 +11,10 @@
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
+
+    let inputHours: number = 0;
+    let inputMinutes: number = 0;
+    let inputSeconds: number = 0;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -154,6 +158,16 @@
 
         return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
     }
+
+
+    function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
+        const totalSeconds = (inputHours * 3600) + (inputMinutes * 60) + (inputSeconds);
+        currentTime.set(totalSeconds);
+        const newTime = totalSeconds;
+
+        wavesurfer.seekTo(newTime / wavesurfer.getDuration());
+        updateCurrentTime();
+    }
 </script>
 
 <!--
@@ -182,7 +196,17 @@ to a specific position. The user can also use the keyboard to seek to the center
         <button id="play" on:click={togglePlay}>Play/Pause</button>
         <button id="backward" on:click={backward5s}>Backward 5s</button>
         <button id="forward" on:click={forward5s}>Forward 5s</button>
+
+        <div style="margin: 1em 0 2em;">
+            <input type="number" bind:value={inputHours} min="0" placeholder="h" />
+            <span>:</span>
+            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" />
+            <span>:</span>
+            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" />
+            <button on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}> Play from Timestamp</button>
+        </div>
     </div>
+
 </div>
 
 <div class="timestamp">
