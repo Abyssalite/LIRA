@@ -88,14 +88,26 @@ export async function deleteProject(projectName: string) {
  * @returns A promise that resolves when the file has been added to the project.
  */
 //TODO proper return values for error handling
-export async function addFileToProject(file: File, projectName: string) {
+export async function addFileToProject(
+    file: File,
+    projectName: string,
+    aufnahmeSession: string
+) {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("projectName", projectName);
-    await fetch("http://localhost:5173/api/v1/fileManager/addFileToProject", {
-        method: "POST",
-        body: formData
-    });
+    formData.append("session", aufnahmeSession);
+    try {
+        await fetch(
+            "http://localhost:5173/api/v1/fileManager/addFileToProject",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+    } catch (error) {
+        return error;
+    }
 }
 
 /**
@@ -105,7 +117,10 @@ export async function addFileToProject(file: File, projectName: string) {
  * @param fileName - The name of the file to be deleted.
  * @returns boolean to indicate if the file was deleted successfully.
  */
-export async function deleteFileFromProject(fileName: string, projectName: string) {
+export async function deleteFileFromProject(
+    fileName: string,
+    projectName: string
+) {
     await fetch("http://localhost:5173/api/v1/fileManager/deleteFile", {
         method: "POST",
         headers: {
@@ -135,7 +150,6 @@ export async function listFilesInProject(projectName: string) {
     );
 
     return response.json();
-
 }
 
 export async function getProject(projectName: string) {
@@ -153,7 +167,10 @@ export async function getProject(projectName: string) {
     return response.json();
 }
 
-export async function getFilesFromProjectByEnding(projectName: string, fileEnding: string) {
+export async function getFilesFromProjectByEnding(
+    projectName: string,
+    fileEnding: string
+) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/getFilesByEnding",
         {
@@ -168,8 +185,11 @@ export async function getFilesFromProjectByEnding(projectName: string, fileEndin
     return response.json();
 }
 
-
-export async function addMetaData(projectName: string, key: string, value: string) {
+export async function addMetaData(
+    projectName: string,
+    key: string,
+    value: string
+) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/addMetaData",
         {

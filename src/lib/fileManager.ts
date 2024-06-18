@@ -21,7 +21,7 @@ import {
 
 interface ProjectDetails {
     name: string;
-    files: string[];
+    files: Record<string, string[]>;
     id: string;
     metadata: {
         created: string;
@@ -93,7 +93,7 @@ export function createNewProject(projectName: string): boolean {
         projectsObject.projects[projectName] = {
             name: projectName,
             id: uuidv4(),
-            files: [],
+            files: {},
             metadata: {
                 created: new Date().toISOString()
             }
@@ -235,18 +235,20 @@ export function deleteProject(projectName: string): boolean {
  */
 export async function addFileToProject(
     file: File,
-    projectName: string
+    projectName: string,
+    session: string
 ): Promise<void> {
     log(`trying to add file ${file.name} to project ${projectName}`);
 
     const projectDir = path.join(uploadDir, projectName);
 
-    //check if the project exists
+    // Check if the project exists
     if (!checkForProjectDir(projectName)) {
         log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
-    //check if file exists already
+
+    // Check if file exists already
     if (checkForFileInProjectDir(projectName, file.name)) {
         log(`File "${file.name}" already exists in project "${projectName}".`);
         throw new Error(
@@ -259,11 +261,21 @@ export async function addFileToProject(
     writeFileSync(path.join(projectDir, file.name), buffer);
     log(`file ${file.name} added to project ${projectName}`);
 
-    //update projects.json
-
+    // Update projects.json
     const projectsContent = readFileSync(projectsFilePath, "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
-    projectsObject.projects[projectName].files.push(file.name);
+
+    // Ensure the files object and session array are initialized
+    if (!projectsObject.projects[projectName].files) {
+        projectsObject.projects[projectName].files = {};
+    }
+    if (!projectsObject.projects[projectName].files[session]) {
+        projectsObject.projects[projectName].files[session] = [];
+    }
+
+    // Now push the file name
+    projectsObject.projects[projectName].files[session].push(file.name);
+
     writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
     log(`file ${file.name} added to project ${projectName} in projects.json`);
 
@@ -279,11 +291,14 @@ export async function addFileToProject(
  */
 export function deleteFileFromProject(
     projectName: string,
-    fileName: string
+    fileName: string,
+    session: string
 ): boolean {
     if (checkForFileInProjectDir(projectName, fileName) === false) return false;
     try {
-        log(`trying to delete file ${fileName} from project ${projectName}`);
+        log(
+            `trying to delete file ${fileName} from project ${projectName} and session ${session}`
+        );
 
         const projectDir = path.join(uploadDir, projectName);
         rmSync(path.join(projectDir, fileName));
@@ -292,21 +307,36 @@ export function deleteFileFromProject(
         // Update projects.json
         const projectsContent = readFileSync(projectsFilePath, "utf8");
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
-        projectsObject.projects[projectName].files = projectsObject.projects[
-            projectName
-        ].files.filter((file: string) => file !== fileName);
+
+        // Ensure session exists and remove file from it
+        if (
+            !projectsObject.projects[projectName].files.hasOwnProperty(session)
+        ) {
+            log(
+                `Session "${session}" does not exist in project "${projectName}".`
+            );
+            throw new Error(
+                `Session "${session}" does not exist in project "${projectName}".`
+            );
+        }
+
+        projectsObject.projects[projectName].files[session] =
+            projectsObject.projects[projectName].files[session].filter(
+                (file: string) => file !== fileName
+            );
+
         writeFileSync(
             projectsFilePath,
             JSON.stringify(projectsObject, null, 2)
         );
         log(
-        `file ${fileName} deleted from project ${projectName} in projects.json`
+            `file ${fileName} deleted from project ${projectName} in projects.json`
         );
 
         return true;
     } catch (error) {
         log(
-        `Error deleting file ${fileName} from project ${projectName}: ${error}`
+            `Error deleting file ${fileName} from project ${projectName}: ${error}`
         );
         return false;
     }
@@ -401,6 +431,40 @@ export function getFilesFromProjectByEnding(
     );
 
     return matchingFiles;
+}
+
+export function getFilesAufnameTag(
+    projectName: string,
+    aufnahmeSession: string
+): string[] {
+    log(
+        `trying to get files for session ${aufnahmeSession} in project ${projectName}`
+    );
+    if (!checkForProjectDir(projectName)) {
+        log(`Project "${projectName}" does not exist.`);
+        throw new Error(`Project "${projectName}" does not exist.`);
+    }
+
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+
+    if (
+        !projectsObject.projects[projectName].files.hasOwnProperty(
+            aufnahmeSession
+        )
+    ) {
+        log(
+            `Session "${aufnahmeSession}" does not exist in project "${projectName}".`
+        );
+        throw new Error(
+            `Session "${aufnahmeSession}" does not exist in project "${projectName}".`
+        );
+    }
+
+    log(
+        `successfully got files for session ${aufnahmeSession} in project ${projectName}`
+    );
+    return projectsObject.projects[projectName].files[aufnahmeSession];
 }
 
 /**
