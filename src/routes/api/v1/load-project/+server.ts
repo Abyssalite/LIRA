@@ -1,15 +1,13 @@
-import { error } from '@sveltejs/kit';
+import { error, type RequestEvent } from '@sveltejs/kit';
 import projekte from '../../../../../static/upload/projekte.json';
 
 
-
-/** @type {import('./$types').RequestHandler} */
-export function GET({ url }) {
-  const id = url.searchParams.get('id');
-  const name = url.searchParams.get('name');
+export function GET({ url }: RequestEvent) {
+  const id: string | null = url.searchParams.get('id');
+  const name: string | null = url.searchParams.get('name');
 
   if (id) {
-    const projekt = projekte.find((p: { id: string })=> p.id === id);
+    const projekt = projekte.find((p: { id: string }) => p.id === id);
     if (projekt) {
       return new Response(JSON.stringify(projekt), {
         headers: { 'Content-Type': 'application/json' }
@@ -20,7 +18,7 @@ export function GET({ url }) {
   }
 
   if (name) {
-    const projekt = projekte.find ((p: { name: string })=> p.name === name);
+    const projekt = projekte.find((p: { name: string }) => p.name === name);
     if (projekt) {
       return new Response(JSON.stringify(projekt), {
         headers: { 'Content-Type': 'application/json' }
