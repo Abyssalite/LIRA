@@ -1,5 +1,5 @@
 <script lang="ts">
-	import FileUpload from "$lib/components/upload.svelte";
+    import FileUpload from "$lib/components/upload.svelte";
 </script>
 
 <p>File Upload</p>
