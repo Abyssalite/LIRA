@@ -202,7 +202,12 @@ export async function addMetaData(projectName: string, key: string, value: strin
 
     return response.json();
 }
-
+/**
+ *
+ * @param projectName the name of the project
+ * @param key the name of the metadata to delete
+ * @returns a boolean to indicate if the metadata was deleted successfully
+ */
 export async function deleteMetaData(projectName: string, key: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/deleteMetaData",
@@ -217,7 +222,12 @@ export async function deleteMetaData(projectName: string, key: string) {
 
     return response.json();
 }
-
+/**
+ * Retrieves the metadata for a project.
+ * @param projectName - The name of the project.
+ * @returns An object containing the metadata for the project.
+ * @throws An error if the project does not exist.
+ */
 export async function getMetaData(projectName: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/getMetaData",
@@ -232,7 +242,12 @@ export async function getMetaData(projectName: string) {
 
     return response.json();
 }
-
+/**
+ * Retrieves the ID of a project based on its name.
+ * @param projectName - The name of the project.
+ * @returns ID of the project.
+ * @throws If the project does not exist.
+ */
 export async function getId(projectName: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/getID",
