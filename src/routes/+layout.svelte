@@ -3,7 +3,8 @@
     /**button that opens the home page*/
 </script>
 
+<LogoButton />
+
 <div class="max-w-md w-full mx-auto py-20">
-    <LogoButton />
     <slot />
 </div>
