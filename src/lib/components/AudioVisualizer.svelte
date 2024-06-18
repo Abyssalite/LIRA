@@ -209,7 +209,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
 
-    <div class="flex items-center space-x-4 mt-4"style="margin: 1em 0 2em;">
+    <div class="flex items-center space-x-4 mt-4 w-full">
 
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"><Rewind color="#fdfdfd"/></button>
@@ -217,18 +217,18 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"><FastForward color="#fdfdfd"/></button>
         </div>
     
-        <div class="flex items-center ml-2">
+        <div class="flex items-center">
             <Volume2 color="#a9a6a6"/>
             <input id="volume" type="range" min="0" max="2" value="1" step="0.1">
         </div>
 
         <div class="flex items-center">
-            <input type="number" bind:value={inputHours} min="0" placeholder="h" />
+            <input type="number" bind:value={inputHours} min="0" placeholder="h" class="w-10"/>
             <span>:</span>
-            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" />
+            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" class="w-10"/>
             <span>:</span>
-            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" />
-            <button on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}> Play from Timestamp</button>
+            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10"/>
+            <button on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)} class="rounded-full text-white"> Play from Timestamp</button>
         </div>
     </div>
     
