@@ -158,7 +158,12 @@ export async function getProject(projectName: string) {
 
     return response.json();
 }
-
+/**
+ * Retrieves all files from a project directory based on the file ending.
+ * @param projectName - The name of the project directory.
+ * @param fileEnding - The desired file ending.
+ * @returns The names of all the files with the specified ending.
+ */
 export async function getFilesFromProjectByEnding(projectName: string, fileEnding: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/getFilesByEnding",
@@ -174,7 +179,15 @@ export async function getFilesFromProjectByEnding(projectName: string, fileEndin
     return response.json();
 }
 
-
+/**
+ * Adds metadata to a project in the projects.json file.
+ * @param projectName - The name of the project.
+ * @param key - The key of the metadata.
+ * @param value - The value of the metadata.
+ * @returns boolean to indicate if the metadata was added successfully.
+ * @throws {Error} If projects.json does not exist or
+ *  if the project does not exist.
+ */
 export async function addMetaData(projectName: string, key: string, value: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/addMetaData",
