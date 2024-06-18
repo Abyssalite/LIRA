@@ -444,56 +444,6 @@ export function getFilesFromProjectByEnding(
     return matchingFiles;
 }
 
-export function getFilesbySession(
-    projectName: string,
-    aufnahmeSession: string
-): string[] {
-    log(
-        `trying to get files for session ${aufnahmeSession} in project ${projectName}`
-    );
-    if (!checkForProjectDir(projectName)) {
-        log(`Project "${projectName}" does not exist.`);
-        throw new Error(`Project "${projectName}" does not exist.`);
-    }
-
-    const projectsContent = readFileSync(projectsFilePath, "utf8");
-    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
-
-    if (
-        !projectsObject.projects[projectName].files.hasOwnProperty(
-            aufnahmeSession
-        )
-    ) {
-        log(
-            `Session "${aufnahmeSession}" does not exist in project "${projectName}".`
-        );
-        throw new Error(
-            `Session "${aufnahmeSession}" does not exist in project "${projectName}".`
-        );
-    }
-
-    log(
-        `successfully got files for session ${aufnahmeSession} in project ${projectName}`
-    );
-    return projectsObject.projects[projectName].files[aufnahmeSession];
-}
-
-export function getAllSessions(projectName: string): string[] {
-    log(`trying to get all sessions in project ${projectName}`);
-    if (!checkForProjectDir(projectName)) {
-        log(`Project "${projectName}" does not exist.`);
-        throw new Error(`Project "${projectName}" does not exist.`);
-    }
-
-    const projectsContent = readFileSync(projectsFilePath, "utf8");
-    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
-
-    const sessions = Object.keys(projectsObject.projects[projectName].files);
-    log(`successfully got all sessions in project ${projectName}`);
-    return sessions;
-
-}
-
 /**
  * Adds metadata to a project in the projects.json file.
  * @param projectName - The name of the project.
