@@ -95,14 +95,13 @@
                 const wordElement: HTMLElement | null = document.getElementById(
                     `word-${element.id}-${i}`
                 );
-            if (wordElement) {
-                wordElement.style.color = "orange";
-                wordElement.scrollIntoView({
-                    behavior: "smooth",
-                    inline: "center"
-                });
-                
-            }
+                if (wordElement) {
+                    wordElement.style.color = "orange";
+                    wordElement.scrollIntoView({
+                        behavior: "smooth",
+                        inline: "center"
+                    });
+                }
             }
         }
     }
@@ -164,6 +163,4 @@ the audio.
         white-space: nowrap;
         border-radius: 0.375rem; /* rounded-md equivalent */
     }
-
-
 </style>
