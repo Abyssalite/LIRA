@@ -163,9 +163,7 @@
     function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
         const totalSeconds = (inputHours * 3600) + (inputMinutes * 60) + (inputSeconds);
         currentTime.set(totalSeconds);
-        const newTime = totalSeconds;
-
-        wavesurfer.seekTo(newTime / wavesurfer.getDuration());
+        wavesurfer.seekTo(totalSeconds/ wavesurfer.getDuration());
         updateCurrentTime();
     }
 </script>
