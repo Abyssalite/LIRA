@@ -88,7 +88,7 @@ export async function deleteProject(projectName: string) {
  * @returns A promise that resolves when the file has been added to the project.
  */
 //TODO proper return values for error handling
-export async function addFileToProject(
+export async function addFile(
     file: File,
     projectName: string,
     aufnahmeSession: string
@@ -117,7 +117,7 @@ export async function addFileToProject(
  * @param fileName - The name of the file to be deleted.
  * @returns boolean to indicate if the file was deleted successfully.
  */
-export async function deleteFileFromProject(
+export async function deleteFile(
     fileName: string,
     projectName: string, 
     aufnahmeSession: string
@@ -138,7 +138,7 @@ export async function deleteFileFromProject(
  *  of the files in the project.
  * @throws An error if the project does not exist.
  */
-export async function listFilesInProject(projectName: string) {
+export async function listFiles(projectName: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/listFiles",
         {
@@ -180,7 +180,7 @@ export async function getProject(projectName: string) {
  * @param fileEnding - The desired file ending.
  * @returns The names of all the files with the specified ending.
  */
-export async function getFilesFromProjectByEnding(projectName: string, fileEnding: string) {
+export async function getFilesByEnding(projectName: string, fileEnding: string) {
     const response = await fetch(
         "http://localhost:5173/api/v1/fileManager/getFilesByEnding",
         {
