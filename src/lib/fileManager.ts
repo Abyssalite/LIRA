@@ -55,7 +55,7 @@ export function init(): boolean {
 
         return true;
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -82,7 +82,7 @@ export function createNewProject(projectName: string): boolean {
         ) as unknown as ProjectsObject;
 
         // Check if the project already exists
-        if (projectsObject.projects.hasOwnProperty(projectName)) {
+        if (Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
             log(`Project "${projectName}" already exists.`);
             throw new Error(`Project "${projectName}" already exists.`);
         }
@@ -100,11 +100,11 @@ export function createNewProject(projectName: string): boolean {
         };
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`Project "${projectName}" created successfully.`);
         return true;
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -131,12 +131,12 @@ export function renameProject(projectName: string, newName: string): boolean {
         ) as unknown as ProjectsObject;
 
         // Check if the project already exists
-        if (!projectsObject.projects.hasOwnProperty(projectName)) {
+        if (!Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
             log(`Project "${projectName}" does not exist.`);
             throw new Error(`Project "${projectName}" does not exist.`);
         }
         //check if the new project name already exists
-        if (projectsObject.projects.hasOwnProperty(newName)) {
+        if (Object.prototype.hasOwnProperty.call(projectsObject.projects, newName)) {
             log(`Project "${newName}" already exists.`);
             throw new Error(`Project "${newName}" already exists.`);
         }
@@ -147,7 +147,7 @@ export function renameProject(projectName: string, newName: string): boolean {
         delete projectsObject.projects[projectName];
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`Project "${projectName}" renamed to "${newName}" in projects.json.`);
 
         // Rename the project directory
@@ -155,7 +155,7 @@ export function renameProject(projectName: string, newName: string): boolean {
         log(`Project directory renamed from "${projectName}" to "${newName}".`);
         return true;
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -172,8 +172,8 @@ export function listProjects(): ProjectsObject[] | undefined {
         const projectsObject = JSON.parse(projectsContent);
         log("successfully listed all projects");
         return Object.values(projectsObject.projects);
-    } catch (error) {
-        log(`An error occurred: ${error}`);
+    } catch (error: unknown) {
+        log(`An error occurred: ${String(error)}`);
         return undefined;
     }
 }
@@ -193,7 +193,7 @@ export function deleteProject(projectName: string): boolean {
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Check if the project exists
-        if (!projectsObject.projects.hasOwnProperty(projectName)) {
+        if (!Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
             log(`Project "${projectName}" does not exist.`);
             throw new Error(`Project "${projectName}" does not exist.`);
         }
@@ -206,11 +206,11 @@ export function deleteProject(projectName: string): boolean {
         delete projectsObject.projects[projectName];
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`Project "${projectName}" deleted from projects.json.`);
         return true;
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -268,7 +268,7 @@ export async function addFileToProject(
         writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`file ${file.name} added to project ${projectName} in projects.json`);
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         throw new Error(`Failed to add file to project: ${(error as Error).message}`);
     }
 }
@@ -298,7 +298,12 @@ export function deleteFileFromProject(
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Ensure session exists and remove file from it
-        if (!projectsObject.projects[projectName].files.hasOwnProperty(session)) {
+        if (
+            !Object.prototype.hasOwnProperty.call(
+                projectsObject.projects[projectName].files,
+                session
+            )
+        ) {
             log(`Session "${session}" does not exist in project "${projectName}".`);
             throw new Error(`Session "${session}" does not exist in project "${projectName}".`);
         }
@@ -318,7 +323,7 @@ export function deleteFileFromProject(
 
         return true;
     } catch (error) {
-        log(`Error deleting file ${fileName} from project ${projectName}: ${error}`);
+        log(`Error deleting file ${fileName} from project ${projectName}: ${String(error)}`);
         return false;
     }
 }
@@ -436,7 +441,7 @@ export function addMetaDataToProject(projectName: string, key: string, value: st
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Ensure the project exists in projects.json
-        if (!projectsObject.projects.hasOwnProperty(projectName)) {
+        if (!Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
             log(`Project "${projectName}" does not exist in projects.json.`);
             throw new Error(`Project "${projectName}" does not exist in projects.json.`);
         }
@@ -446,14 +451,14 @@ export function addMetaDataToProject(projectName: string, key: string, value: st
         project.metadata[key] = value;
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(
             `metadata ${key}: ${value} added to
              project ${projectName} in projects.json`
         );
         return true;
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -481,7 +486,7 @@ export function deleteMetadataFromProject(projectName: string, key: string): boo
         const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
         // Ensure the project exists in projects.json
-        if (!projectsObject.projects.hasOwnProperty(projectName)) {
+        if (!Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
             log(`Project "${projectName}" does not exist in projects.json.`);
             throw new Error(`Project "${projectName}" does not exist in projects.json.`);
         }
@@ -491,14 +496,14 @@ export function deleteMetadataFromProject(projectName: string, key: string): boo
         delete project.metadata[key];
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); // Pretty print the JSON
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); 
         log(
             `metadata ${key} deleted from project 
             ${projectName} in projects.json`
         );
         return true;
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -522,7 +527,7 @@ export function changeMetaDataInProject(projectDir: string, key: string, newVal:
         addMetaDataToProject(projectDir, key, newVal);
         return true;
     } catch (error) {
-        log(`An error occurred: ${error}`);
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -564,7 +569,7 @@ export function getProjectMetadataValue(projectName: string, key: string): strin
     const projectsContent = readFileSync(projectsFilePath, "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
-    if (!projectsObject.projects[projectName].metadata.hasOwnProperty(key)) {
+    if (!Object.prototype.hasOwnProperty.call(projectsObject.projects[projectName].metadata, key)) {
         log(`Metadata key "${key}" does not exist for project "${projectName}".`);
         throw new Error(`Metadata key "${key}" does not exist for project "${projectName}".`);
     }
