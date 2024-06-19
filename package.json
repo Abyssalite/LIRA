@@ -15,9 +15,11 @@
         "test:integration": "playwright test",
         "test:unit": "vitest",
         "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css",
-        "prepare": "husky"
+        "prepare": "husky",
+        "test:hurl": "hurl --test --glob tests/**/*.hurl"
     },
     "devDependencies": {
+        "@orangeopensource/hurl": "^4.3.2",
         "@playwright/test": "^1.28.1",
         "@stylistic/eslint-plugin": "^2.1.0",
         "@sveltejs/adapter-auto": "^3.0.0",
