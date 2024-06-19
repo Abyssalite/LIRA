@@ -1,15 +1,21 @@
+<!-- PROJEKTANSICHT -->
+
 <script lang="ts">
-    import Beispiel from "$lib/components/beispiel.svelte";
-    import { count } from "$lib/index";
+    import ProjectButton from "$lib/components/projectButtons.svelte";
+    /**button with a project name that opens its page of audio files*/
+
+    //kit.svelte.dev/docs/load
+
+    export let data: {
+        summaries: { project_name: string; title: string; audios: string; description: string }[];
+    };
 </script>
 
-<h1 class="text-xl">Wilkommen!!</h1>
-<p>
-    Besuche <a href="https://kit.svelte.dev">kit.svelte.dev</a> und
-    <a href="https://tailwindcss.com">tailwindcss.com</a>
-</p>
+<h1 class="text-xl">Willkommen!!</h1>
+<p>Hier entsteht die Projektansicht.</p>
 
-<Beispiel />
-<button class="mt-10 bg-red-600 px-6 py-2 rounded" on:click={() => count.set($count - 1)}>
-    Zahl verringern
-</button>
+{#each data.summaries as { project_name, title }}
+    <ProjectButton projectName={title} refLink={"/" + project_name} />
+{/each}
+
+<ProjectButton projectName="Neues Projekt" refLink="/project_create" />
