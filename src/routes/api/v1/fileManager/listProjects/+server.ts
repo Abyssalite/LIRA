@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
 import { listProjects } from "$lib/fileManager";
 
-export async function GET() {
+export function GET() {
     const result = listProjects();
     return json(result);
 }

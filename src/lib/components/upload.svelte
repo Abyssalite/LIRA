@@ -19,13 +19,18 @@
         console.log(await fm.getFilesByEnding("test", ".pdf"));
 
         await fm.addMetaData("test", "testkey", "testvalue");
+        const { testkey } = await fm.getMetaData("test");
+        console.log(testkey);
+        await fm.deleteMetaData("test", "testkey");
+        const { id } = await fm.getId("test");
+        console.log(id);
     });
 
-    function handleDrop(event) {
+    async function handleDrop(event) {
         event.preventDefault();
         file = event.dataTransfer.files[0];
         if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
-            uploadFile();
+            await uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
         }
@@ -35,10 +40,10 @@
         event.preventDefault();
     }
 
-    function handleFileChange(event) {
+    async function  handleFileChange(event) {
         file = event.target.files[0];
         if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
-            uploadFile();
+            await uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
         }

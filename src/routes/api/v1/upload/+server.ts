@@ -8,12 +8,14 @@ import * as fm from "$lib/fileManager";
 
 //create the uploads directory in the root of the svelte project if it does not exist
 const uploadDir = path.join(process.cwd(), "uploads");
-fs.mkdir(uploadDir, { recursive: true });
+await fs.mkdir(uploadDir, { recursive: true });
 
 /**
  * Handles POST requests to /api/v1/upload, saves the file to the uploads/?projectDir directory.
  *
- * @example to test just send a POST request with a file attached to /api/v1/upload (e.g. curl -X POST -F "file=@/path/to/file.wav" http://localhost:5173/api/v1/upload?projectDir=foobar)
+ * @example to test just send a POST request with a file attached to /api/v1/upload
+ * (e.g. curl -X POST -F "file=@/path/to/file.wav"
+ * http://localhost:5173/api/v1/upload?projectDir=foobar&session=1234)
  *
  * @param {Request} the request sent to the server
  * @returns {Response} the response code including message from the server
@@ -36,7 +38,9 @@ export const POST: RequestHandler = async ({ request }) => {
 
         if (typeof file !== "object" || typeof file.arrayBuffer !== "function") {
             return new Response(
-                "Something went wrong, we are still investigating this issue, this might be due to the usage of MacOS, please report to one of the authors if this problem occurs to you",
+                "Something went wrong, we are still investigating this issue, " +
+                    "this might be due to the usage of MacOS," +
+                    "please report to one of the authors if this problem occurs to you",
                 { status: 400 }
             );
         }
@@ -72,28 +76,29 @@ export const POST: RequestHandler = async ({ request }) => {
                 "Die Datei ist eine .pdf, endet aber nicht auf .pdf. Überprüfe die Dateiendung",
                 { status: 400 }
             );
-        } else if (!isWavFIle && !isPdfFile) {
-            return new Response("Die Datei ist weder .wav noch .pdf", { status: 400 });
         }
 
         //check if query param projectDir is present and if the project exists
         const paramString: ParsedUrlQuery = parse(request.url, true).query;
+        const sessionParam: string | undefined = paramString.session as string;
         if (!paramString.projectDir) {
             return new Response("Projektname param fehlt", { status: 422 });
+        }
+        if (!sessionParam) {
+            return new Response("Session param fehlt", { status: 422 });
         }
         if (!checkForProjectDir(paramString.projectDir as string)) {
             return new Response("Projekt existiert nicht", { status: 422 });
         }
 
         //add the file to the project
-        await fm.addFileToProject(file, paramString.projectDir as string);
+        await fm.addFileToProject(file, paramString.projectDir as string, sessionParam);
 
         return new Response(JSON.stringify({ message: "Gespeichert" }), {
             status: 200
         });
     } catch (error) {
-        console.error("Error:", error);
-        return new Response("Internal server error", { status: 500 });
+        return new Response(String(error), { status: 500 });
     }
 };
 
@@ -103,7 +108,7 @@ export const POST: RequestHandler = async ({ request }) => {
  * @param {Request} the request sent to the server
  * @returns {Response} the response message
  */
-export const fallback: RequestHandler = async ({ request }) => {
+export const fallback: RequestHandler = ({ request }) => {
     return new Response(
         `Your ${request.method} request won't be handled. This is an API Endpoint for POST`,
         { status: 405 }
