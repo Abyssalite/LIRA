@@ -42,6 +42,9 @@ lib-cov
 coverage
 *.lcov
 
+# Ignore generated test-results
+test-results/
+
 # nyc test coverage
 .nyc_output
 
@@ -189,3 +192,6 @@ package
 .idea/
 
 # End of https://www.toptal.com/developers/gitignore/api/svelte,node,visualstudiocode,git
+
+#API endpoint upload folder 
+uploads/
