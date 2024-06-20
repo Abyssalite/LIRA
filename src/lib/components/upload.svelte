@@ -1,30 +1,9 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
+    export let projectName :string;
 
     let file: File;
-
-    onMount(async () => {
-        await fm.init();
-        await fm.createProject("test");
-        await fm.addFile(new File([], "test1.wav"), "test", "testSession");
-        await fm.addFile(new File([], "test2.wav"), "test", "testSession2");
-        await fm.addFile(new File([], "test3.wav"), "test", "testSession3");
-        await fm.addFile(new File([], "test4.wav"), "test", "testSession4");
-        await fm.addFile(new File([], "test5.pdf"), "test", "testSession5");
-
-        console.log(await fm.getProject("test"));
-        console.log(await fm.listFiles("test"));
-        console.log(await fm.getFilesByEnding("test", ".wav"));
-        console.log(await fm.getFilesByEnding("test", ".pdf"));
-
-        await fm.addMetaData("test", "testkey", "testvalue");
-        const { testkey } = await fm.getMetaData("test");
-        console.log(testkey);
-        await fm.deleteMetaData("test", "testkey");
-        const { id } = await fm.getId("test");
-        console.log(id);
-    });
 
     async function handleDrop(event) {
         event.preventDefault();
@@ -54,7 +33,7 @@
         formData.append("file", file);
 
         try {
-            await fm.addFile(file, "test", "testSession");
+            await fm.addFile(file, projectName, "testSession");
         } catch (error) {
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");
