@@ -16,9 +16,9 @@
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
 
-    let inputHours: number = 0;
-    let inputMinutes: number = 0;
-    let inputSeconds: number = 0;
+    let inputHours = 0;
+    let inputMinutes = 0;
+    let inputSeconds = 0;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
