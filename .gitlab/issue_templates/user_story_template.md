@@ -6,9 +6,9 @@ Create at least one user story for said user. An example for a user story in a c
 
 ## Acceptance Criteria
 
-- [ ] At least one user story has been created (more are better!)
-- [ ] At least one user story has been accepted after the discussion
-- [ ] Uploaded file has been linked in a comment or in the description
+-   [ ] At least one user story has been created (more are better!)
+-   [ ] At least one user story has been accepted after the discussion
+-   [ ] Uploaded file has been linked in a comment or in the description
 
 ## Instruction
 
