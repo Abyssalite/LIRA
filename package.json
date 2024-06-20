@@ -30,6 +30,7 @@
         "@types/node": "^20.12.12",
         "@types/socket.io-client": "^3.0.0",
         "@types/string-similarity": "^4.0.2",
+        "@types/uuid": "^9.0.8",
         "@types/webaudioapi": "^0.0.27",
         "@types/wav": "^1.0.4",
         "@types/ws": "^8.5.10",
@@ -71,7 +72,7 @@
         "string-similarity": "^4.0.4",
         "tailwind-merge": "^2.3.0",
         "tailwind-variants": "^0.2.1",
-        "wavefile": "^11.0.0",
+        "uuid": "^10.0.0",
         "wavesurfer.js": "^7.7.15",
         "ws": "^8.17.0"
     }
