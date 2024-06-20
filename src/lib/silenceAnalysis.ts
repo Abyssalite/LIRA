@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import pkg from 'wavefile';
-const WaveFile = require('wavefile').WaveFile;
+// const WaveFile = require('wavefile').WaveFile;
+const WaveFile = pkg.WaveFile;
 
 interface SilencePeriod {
 	start: number;
@@ -76,3 +77,4 @@ async function analyzeSilenceBuffers(
 
 	return silencePeriods;
 }
+
