@@ -202,7 +202,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 <style>
     #waveform {
         width: 100%;
-        height: 200px;
+        height: 180px;
         cursor: pointer;
     }
 

@@ -11,9 +11,6 @@
     };
 </script>
 
-<h1 class="text-xl">Willkommen!!</h1>
-<p>Hier entsteht die Projektansicht.</p>
-
 {#each data.summaries as { project_name, title }}
     <ProjectButton projectName={title} refLink={"/" + project_name} />
 {/each}
