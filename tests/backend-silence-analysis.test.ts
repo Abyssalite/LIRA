@@ -1,4 +1,4 @@
-import { assert, expect, test } from "vitest";
+import { assert, test } from "vitest";
 import { analyzeSilence } from "$lib/silenceAnalysis";
 interface SilencePeriod {
     start: number;
