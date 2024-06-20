@@ -1,6 +1,6 @@
 stages:
     - checkout
-    - lint 
+    - lint
     - test
     - sonarcube-check
     - sonarqube-vulnerability-report
@@ -37,7 +37,7 @@ deploy:
     image: ubuntu:latest
     only:
         - main
-    before_script: 
+    before_script:
         - apt-get -yq update
         - aptget -yqq install ssh
         - install -m 600 -D /dev/null ~/.ssh/id_rsa
