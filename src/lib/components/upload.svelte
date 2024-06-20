@@ -14,7 +14,7 @@
         event.preventDefault();
         file = event.dataTransfer.files[0];
         if (file && (file.type === "audio/wav" || file.type === "audio/x-wav" || file.type === "application/pdf")){
-            uploadFile();
+            checkAndUploadFile(file);
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen. Aktueller File Type: " + file.type );
         }
@@ -27,15 +27,49 @@
     function handleFileChange(event) {
         file = event.target.files[0];
         if (file && (file.type === "audio/wav" || file.type === "audio/x-wav" || file.type === "application/pdf")) {
-            uploadFile();
+            checkAndUploadFile(file);
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen. Aktueller File Type: " + file.type );
         }
     }
 
-    async function uploadFile() {
+    async function checkAndUploadFile(file) {
         const formData = new FormData();
         formData.append("file", file);
+
+        try {
+            const response = await fetch(
+                //TODO get projectDir from somewhere
+                "http://localhost:5173/api/v1/upload?projectDir=test",
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            if (response.status === 409) {
+                const result = await response.json();
+                if (confirm("Datei existiert bereits. Möchten Sie die Datei überschreiben?")) {
+                    // send request to overwrite file
+                    
+                    uploadFile(file, true);
+                }
+            } else if (response.ok) {
+                alert("Datei erfolgreich hochgeladen!");
+            } else {
+                alert("Fehler beim Hochladen der Datei!");
+                console.error("Fehler:", response);
+            }
+        } catch (error) {
+            console.error("Fehler:", error);
+            alert("Fehler beim Hochladen der Datei.");
+        }
+    }
+
+    async function uploadFile(file, overwrite = false) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("overwrite", overwrite ? "true" : "false");
 
         try {
             const response = await fetch(
