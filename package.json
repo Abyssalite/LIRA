@@ -6,7 +6,7 @@
         "dev": "vite dev",
         "build": "vite build",
         "preview": "vite preview",
-        "test": "npm run test:integration && npm run test:unit",
+        "test": "npm run test:integration && npm run test:hurl && npm run test:unit",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "prettier --check . && eslint .",
@@ -15,8 +15,11 @@
         "test:unit": "vitest",
         "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css",
         "prepare": "husky"
+        "test:hurl": "hurl --test --glob tests/**/*.hurl", 
+        "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css"
     },
     "devDependencies": {
+        "@orangeopensource/hurl": "^4.3.2",
         "@playwright/test": "^1.28.1",
         "@stylistic/eslint-plugin": "^2.1.0",
         "@sveltejs/adapter-auto": "^3.0.0",
@@ -24,10 +27,12 @@
         "@sveltejs/vite-plugin-svelte": "^3.0.0",
         "@types/eslint": "^8.56.0",
         "@types/express": "^4.17.21",
+        "@types/fluent-ffmpeg": "^2.1.24",
         "@types/node": "^20.12.12",
         "@types/socket.io-client": "^3.0.0",
         "@types/string-similarity": "^4.0.2",
         "@types/webaudioapi": "^0.0.27",
+        "@types/wav": "^1.0.4",
         "@types/ws": "^8.5.10",
         "@typescript-eslint/eslint-plugin": "^7.0.0",
         "@typescript-eslint/parser": "^7.0.0",
@@ -57,6 +62,7 @@
         "clsx": "^2.1.1",
         "cors": "^2.8.5",
         "express": "^4.19.2",
+        "fluent-ffmpeg": "^2.1.3",
         "http": "^0.0.1-security",
         "kill-port": "^2.0.1",
         "lucide-svelte": "^0.378.0",
@@ -66,6 +72,7 @@
         "string-similarity": "^4.0.4",
         "tailwind-merge": "^2.3.0",
         "tailwind-variants": "^0.2.1",
+        "wavefile": "^11.0.0",
         "wavesurfer.js": "^7.7.15",
         "ws": "^8.17.0"
     }
