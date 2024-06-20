@@ -1,4 +1,3 @@
-# Use the official Node.js image from the Docker Hub
 FROM node:20.14.0-buster 
 
 # Create and change to the app directory
@@ -14,5 +13,7 @@ COPY ../ ./
 # Expose the port the app runs on
 EXPOSE 5173
 
-# Define the command to run your app
-CMD ["npm", "start"]
+# Define the command to run app
+CMD ["node", "server.js"]
+
+
