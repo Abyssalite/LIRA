@@ -13,6 +13,7 @@
         "format": "prettier --write .",
         "test:integration": "playwright test",
         "test:unit": "vitest",
+        "prepare": "husky",
         "test:hurl": "hurl --test --glob tests/**/*.hurl",
         "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css"
     },
@@ -39,6 +40,8 @@
         "eslint-config-prettier": "^9.1.0",
         "eslint-plugin-promise": "^6.2.0",
         "eslint-plugin-svelte": "^2.35.1",
+        "husky": "^9.0.11",
+        "lint-staged": "^15.2.7",
         "postcss": "^8.4.38",
         "prettier": "^3.1.1",
         "prettier-plugin-svelte": "^3.1.2",
