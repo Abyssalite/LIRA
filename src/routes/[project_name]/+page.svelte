@@ -14,11 +14,11 @@
 {#each data.project.audios as audio}
     <AudioButton
         audioName={audio.title}
-        refLink={"/" + data.project.project_name + "/" + audio.audio_id}
+        refLink={"/" + data.project.projectName + "/" + audio.audioId}
     />
 {/each}
 
 <AudioButton
     audioName="Neuer Aufnahmetag"
-    refLink={"/" + data.project.project_name + "/create_day"}
+    refLink={"/" + data.project.projectName + "/create_day"}
 />
