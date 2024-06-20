@@ -1,17 +1,15 @@
-
 [
-        {
+    {
         "id": "0caeed98-7c83-4250-bb2b-aa9b093b5368",
         "name": "test",
         "files": ["test.wav"],
-        "metadata": {"created": "2024-06-12T14:48:45.609Z","zeit": "1718203725673"}
-                    },
+        "metadata": { "created": "2024-06-12T14:48:45.609Z", "zeit": "1718203725673" }
+    },
 
-       {
+    {
         "id": "f686a27d-55e5-4bea-877c-6a1870da9c25",
         "name": "test2",
         "files": ["test.wav"],
-        "metadata": {"created": "2024-06-12T14:48:45.623Z"}
-                    }
-      
+        "metadata": { "created": "2024-06-12T14:48:45.623Z" }
+    }
 ]

@@ -40,7 +40,7 @@
         event.preventDefault();
     }
 
-    async function  handleFileChange(event) {
+    async function handleFileChange(event) {
         file = event.target.files[0];
         if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
             await uploadFile();
