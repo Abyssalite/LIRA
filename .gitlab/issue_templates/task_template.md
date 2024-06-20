@@ -4,8 +4,8 @@ Write your task definition here.
 
 ## Acceptance Criteria
 
-- [ ] Unchecked
-- [x] Checked
+-   [ ] Unchecked
+-   [x] Checked
 
 ## Notes
 

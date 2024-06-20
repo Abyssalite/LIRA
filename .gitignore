@@ -42,12 +42,12 @@ lib-cov
 coverage
 *.lcov
 
-<<<<<<< HEAD
-=======
 # Ignore generated test-results
 test-results/
 
->>>>>>> 3568800 (Fix gitignore of test-results directory projekt-2024-b-buchfunk/buchfunk#79)
+# Ignore generated test-results
+test-results/
+
 # nyc test coverage
 .nyc_output
 
@@ -196,5 +196,5 @@ package
 
 # End of https://www.toptal.com/developers/gitignore/api/svelte,node,visualstudiocode,git
 
-# API endpoint upload folder 
+#API endpoint upload folder 
 uploads/
