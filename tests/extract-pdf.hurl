@@ -4,7 +4,7 @@ POST http://localhost:5173/api/v1/extract-pdf
 [MultipartFormData]
 file: file,data/_README.txt;
 
-# This one should return code 500 (internal server error),
+# This one should return code 400 (internal server error),
 # because we send a TXT not a PDF.
 HTTP 400
 
