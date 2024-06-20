@@ -1,6 +1,6 @@
 stages:
     - checkout
-    - lint
+    - lint 
     - test
     - sonarcube-check
     - sonarqube-vulnerability-report
