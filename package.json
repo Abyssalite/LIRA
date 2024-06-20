@@ -67,12 +67,14 @@
         "kill-port": "^2.0.1",
         "lucide-svelte": "^0.378.0",
         "multer": "^1.4.5-lts.1",
+        "pdf-parse": "https://gitlab.com/bubba2k/pdf-parse",
         "socket.io": "^4.7.5",
         "socket.io-client": "^4.7.5",
         "string-similarity": "^4.0.4",
         "tailwind-merge": "^2.3.0",
         "tailwind-variants": "^0.2.1",
         "uuid": "^10.0.0",
+        "wavefile": "^11.0.0",
         "wavesurfer.js": "^7.7.15",
         "ws": "^8.17.0"
     }
