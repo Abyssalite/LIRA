@@ -11,7 +11,7 @@ async function silencePeriodsAssertions(
     const value = await silencePeriods;
     // Expect at least three silences here
     // assert(value.length > 3);
-    value.forEach((silence: { start: number; stop: number; }) => {
+    value.forEach((silence: { start: number; stop: number }) => {
         // Expect all silences to occur inside the wave file (between 0 and 120 seconds)
         assert(silence.start >= 0 && silence.start <= 120, "Silence occurs outside wave file.");
         assert(silence.stop >= 0 && silence.stop <= 120, "Silence occurs outside wave file.");
