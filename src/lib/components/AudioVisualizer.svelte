@@ -8,7 +8,6 @@
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
 
-
     let wavesurfer: WaveSurfer;
     const socket: Socket = io("http://localhost:3000");
     // Ensure your server is running on this port
@@ -209,6 +208,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
 
+<<<<<<< src/lib/components/AudioVisualizer.svelte
     <div class="flex items-center space-x-4 mt-4 w-full">
 
         <div class="flex justify-between">
