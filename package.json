@@ -14,7 +14,7 @@
         "test:integration": "playwright test",
         "test:unit": "vitest",
         "prepare": "husky",
-        "test:hurl": "hurl --test --glob tests/**/*.hurl", 
+        "test:hurl": "hurl --test --glob tests/**/*.hurl",
         "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css"
     },
     "devDependencies": {
