@@ -85,7 +85,7 @@
             const wordStart: number | undefined = words[i]?.start;
             const wordEnd: number | undefined = words[i]?.end;
 
-            // Check if the current word is within the time range
+            // Check if the current word is within the time range.
             if (
                 wordStart !== undefined &&
                 wordEnd !== undefined &&
@@ -96,11 +96,11 @@
                     `word-${element.id}-${i}`
                 );
                 if (wordElement) {
+                    wordElement.style.color = "orange";
                     wordElement.scrollIntoView({
                         behavior: "smooth",
-                        block: "center"
+                        inline: "center"
                     });
-                    break;
                 }
             }
         }

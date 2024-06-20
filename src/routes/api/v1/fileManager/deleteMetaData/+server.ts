@@ -1,5 +1,5 @@
-import { json } from '@sveltejs/kit';
-import { deleteMetadataFromProject } from '$lib/fileManager';
+import { json } from "@sveltejs/kit";
+import { deleteMetadataFromProject } from "$lib/fileManager";
 
 export async function POST({ request }) {
     const { projectName, key } = await request.json();
