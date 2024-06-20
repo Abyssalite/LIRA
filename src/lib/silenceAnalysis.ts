@@ -12,11 +12,11 @@ interface SilencePeriod {
  * Analyzes a .wav file and returns an array of silence periods.
  *
  * @remarks
- * .wav file bitrate should be around 16kbit/s  and HAS to be mono and smaller than 2GB. 
+ * .wav file bitrate should be around 16kbit/s  and HAS to be mono and smaller than 2GB.
  * checks the amplitude of all samples, hence the mono requirement and the low bitrate requirement.
- * if the samples exceed the silenceThreshold, the sample is considered silent. 
+ * if the samples exceed the silenceThreshold, the sample is considered silent.
  * If a silence period is longer than silenceLengthThreshold, it is added to the result array.
- * performance is linearly dependent on the bitrate of the .wav file., 
+ * performance is linearly dependent on the bitrate of the .wav file.,
  * so a 16kbit/s file will be analyzed 16 times faster than a 256kbit/s file.
  *
  * @param filePath the path to the MONO(!!!) .wav file, to be analyzed
