@@ -13,7 +13,8 @@
         await createProject(projectName);
 
         // Call the addMeta function with the project name and meta data
-        await addMetaData(projectName, sprecher, projektBeschreibung);
+        await addMetaData(projectName, "sprecher", sprecher);
+        await addMetaData(projectName, "beschreibung", projektBeschreibung);
 
         await uploadFile();
 
