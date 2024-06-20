@@ -1,6 +1,6 @@
 <script lang="ts">
     import * as fm from "$lib/fileManagerBrowser";
-    export let projectName :string;
+    export let projectName: string;
 
     let file: File;
 
