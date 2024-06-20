@@ -45,6 +45,9 @@ coverage
 # Ignore generated test-results
 test-results/
 
+# Ignore generated test-results
+test-results/
+
 # nyc test coverage
 .nyc_output
 

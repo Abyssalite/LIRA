@@ -2,6 +2,7 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { onMount } from "svelte";
     export let projectName: string;
+
     let file: File;
 
     /**
