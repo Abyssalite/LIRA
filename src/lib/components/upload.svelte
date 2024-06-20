@@ -1,9 +1,8 @@
 <script lang="ts">
     import * as fm from "$lib/fileManagerBrowser";
-    export let projectName :string;
-
-    let file: File;
+    import { onMount } from "svelte";
     export let projectName: string;
+    let file: File;
 
     /**
      * Initializes file manager and creates a project on component mount.
