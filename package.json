@@ -26,6 +26,7 @@
         "@types/node": "^20.12.12",
         "@types/socket.io-client": "^3.0.0",
         "@types/string-similarity": "^4.0.2",
+        "@types/uuid": "^9.0.8",
         "@types/webaudioapi": "^0.0.27",
         "@types/ws": "^8.5.10",
         "@typescript-eslint/eslint-plugin": "^7.0.0",

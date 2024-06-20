@@ -5,6 +5,7 @@ import path from "path";
 import type { ParsedUrlQuery } from "querystring";
 import { checkForProjectDir } from "$lib/fileManagerHelpers";
 import * as fm from "$lib/fileManager";
+import * as fmh from "$lib/fileManagerHelpers";
 
 //create the uploads directory in the root of the svelte project if it does not exist
 const uploadDir = path.join(process.cwd(), "uploads");
@@ -28,6 +29,7 @@ export const POST: RequestHandler = async ({ request }) => {
         }
         const formData = await request.formData();
         const file = formData.get("file") as File;
+        const overwrite = formData.get("overwrite") === "true";
 
         //Checks if there is a file
         if (!file) {
@@ -67,6 +69,17 @@ export const POST: RequestHandler = async ({ request }) => {
         }
         if (!checkForProjectDir(paramString.projectDir as string)) {
             return new Response("Projekt existiert nicht", { status: 422 });
+        }
+
+        // define the path to save the file
+        const projectPath = path.join(uploadDir, paramString.projectDir as string);
+        const filePath = path.join(projectPath, file.name);
+
+        //check if the file already exists
+        if (!overwrite && (await fmh.checkForFileInProjectDir(file.name, projectPath))) {
+            return new Response(JSON.stringify({ message: "Datei existiert bereits", fileExists: true }), {
+                status: 409
+            });
         }
 
         //add the file to the project
