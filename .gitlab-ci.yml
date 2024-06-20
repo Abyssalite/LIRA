@@ -7,7 +7,7 @@ stages:
     - build
     - deploy
 
-lint:
+lint: # need to move to pre_commit hook
     stage: lint
     image: node:20.14.0-buster
     before_script:
@@ -34,5 +34,15 @@ build:
 
 deploy:
     stage: deploy
-    image: alpin:latest
-    script: docker-compose up -d --build
+    image: ubuntu:latest
+    only:
+        - main
+    before_script: 
+        - apt-get -yq update
+        - aptget -yqq install ssh
+        - install -m 600 -D /dev/null ~/.ssh/id_rsa
+        - ssh-keyscan -G $SSH_HOST > ~/.ssh/known_hosts
+    script:
+        - ssh $SSH_USER@$SSH_HOST "cd $WORK_DIR && git checkout $MAIN_BRNACH && git pull && exit"
+    after_script:
+        - rm -rm ~/.ssh
