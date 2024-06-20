@@ -21,7 +21,12 @@
         event.preventDefault();
         file = event.dataTransfer?.files[0];
 
-        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav" || file.type === "application/pdf")) {
+        if (
+            file &&
+            (file.type === "audio/wav" ||
+                file.type === "audio/x-wav" ||
+                file.type === "application/pdf")
+        ) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
@@ -44,7 +49,12 @@
         const input = event.target as HTMLInputElement;
         file = input.files?.[0];
 
-        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav" || file.type === "application/pdf")) {
+        if (
+            file &&
+            (file.type === "audio/wav" ||
+                file.type === "audio/x-wav" ||
+                file.type === "application/pdf")
+        ) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
@@ -72,7 +82,7 @@
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");
         }
-        
+
         // Reload the page to update the file list
         location.reload();
     }
