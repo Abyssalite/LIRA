@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
     export let projectName :string;
 

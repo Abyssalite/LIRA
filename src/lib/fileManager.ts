@@ -496,7 +496,7 @@ export function deleteMetadataFromProject(projectName: string, key: string): boo
         delete project.metadata[key];
 
         // Write the updated projects object back to the file
-        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2)); 
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(
             `metadata ${key} deleted from project 
             ${projectName} in projects.json`
