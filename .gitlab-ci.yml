@@ -24,6 +24,14 @@ test_lint:
     script:
         - npm run lint
 
+test_hurl:
+    stage: test
+    image: node:20.14.0-buster
+    before_script:
+        - npm i
+    script:
+        - npm run test:hurl
+
 build:
     stage: build
     image: node:20.14.0-buster
