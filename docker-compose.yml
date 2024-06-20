@@ -7,9 +7,17 @@ services:
             - "3000:3000"
         depends_on:
             - vosk
+            - websocket-server
 
     vosk:
         build:
             context: ./vosk
         ports:
             - "2700:2700"
+
+    websocket-server:
+        build:
+            context: .
+            dockerfile: server/Dockerfile
+        ports:
+            - "3000:3000"
