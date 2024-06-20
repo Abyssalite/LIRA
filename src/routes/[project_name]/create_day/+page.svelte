@@ -1,11 +1,11 @@
+<!-- component upload.svelte einbinden -->
 <script lang="ts">
-    import FileUpload from "$lib/components/upload.svelte";
+    import FileList from "$lib/components/fileList.svelte";
+    import Upload from "$lib/components/upload.svelte";
+    import { page } from "$app/stores";
 </script>
 
-<!-- AUFNAHMETAG ERSTELLEN-->
+<h1><strong>Hier können Sie Dateien hinzufügen</strong></h1>
 
-<h2>Hier werden Aufnahmetage erstellt.</h2>
-
-<p>File Upload</p>
-
-<FileUpload />
+<FileList projectName={$page.params.project_name} />
+<Upload projectName={$page.params.project_name} />

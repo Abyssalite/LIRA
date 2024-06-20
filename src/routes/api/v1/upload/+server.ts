@@ -24,12 +24,10 @@ export const POST: RequestHandler = async ({ request }) => {
     try {
         const contentType: string | null = request.headers.get("content-type");
         if (!contentType?.startsWith("multipart/form-data")) {
-            return new Response("Content-Type muss multipart/form-data sein", {
-                status: 400
-            });
+            return new Response("Content-Type muss multipart/form-data sein", { status: 400 });
         }
         const formData = await request.formData();
-        const file = formData.get("file") as File;
+        const file = formData.get("file") as File | undefined;
 
         //Checks if there is a file
         if (!file) {
@@ -54,28 +52,15 @@ export const POST: RequestHandler = async ({ request }) => {
             buffer.subarray(8, 12).toString() === "WAVE";
         const isPdfFile: boolean = buffer.subarray(0, 4).toString("hex") === "25504446";
 
-        if (!isWavFIle && file.name.endsWith(".wav")) {
-            return new Response("Die Datei ended auf .wav ist aber keine echte .wav", {
-                status: 400
+        if (
+            !isWavFIle &&
+            !isPdfFile &&
+            !file.name.endsWith(".pdf") &&
+            !file.name.endsWith(".wav")
+        ) {
+            return new Response("Datei muss eine PDF oder WAV Datei sein", {
+                status: 422
             });
-        } else if (!isWavFIle) {
-            return new Response("Die Datei ist keine .wav", { status: 400 });
-        } else if (isWavFIle && !file.name.endsWith(".wav")) {
-            return new Response(
-                "Die Datei ist eine .wav, endet aber nicht auf .wav. Überprüfe die Dateiendung",
-                { status: 400 }
-            );
-        } else if (!isPdfFile && file.name.endsWith(".pdf")) {
-            return new Response("Die Datei endet auf .pdf ist aber keine echte .pdf", {
-                status: 400
-            });
-        } else if (!isPdfFile) {
-            return new Response("Die Datei ist keine .pdf", { status: 400 });
-        } else if (isPdfFile && !file.name.endsWith(".pdf")) {
-            return new Response(
-                "Die Datei ist eine .pdf, endet aber nicht auf .pdf. Überprüfe die Dateiendung",
-                { status: 400 }
-            );
         }
 
         //check if query param projectDir is present and if the project exists
