@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+    sveltekit:
+        build: .
+        ports:
+            - "3000:3000"
+        depends_on:
+            - vosk
+
+    vosk:
+        build:
+            context: ./vosk
+        ports:
+            - "2700:2700"
