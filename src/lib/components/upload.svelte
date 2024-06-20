@@ -1,42 +1,90 @@
 <script lang="ts">
     import * as fm from "$lib/fileManagerBrowser";
+    import { onMount } from "svelte";
     export let projectName: string;
 
     let file: File;
 
-    async function handleDrop(event) {
+    /**
+     * Initializes file manager and creates a project on component mount.
+     */
+    onMount(async () => {
+        await fm.init();
+        await fm.createProject(projectName);
+    });
+
+    /**
+     * Handles the drop event to upload a file.
+     * @param event - The drop event.
+     */
+    async function handleDrop(event: DragEvent): Promise<void> {
         event.preventDefault();
-        file = event.dataTransfer.files[0];
-        if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
+        file = event.dataTransfer?.files[0];
+
+        if (
+            file &&
+            (file.type === "audio/wav" ||
+                file.type === "audio/x-wav" ||
+                file.type === "application/pdf")
+        ) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
         }
     }
 
-    function handleDragOver(event) {
+    /**
+     * Prevents the default behavior for drag over event.
+     * @param event - The drag over event.
+     */
+    function handleDragOver(event: DragEvent): void {
         event.preventDefault();
     }
 
-    async function handleFileChange(event) {
-        file = event.target.files[0];
-        if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
+    /**
+     * Handles the change event for file input.
+     * @param event - The change event.
+     */
+    async function handleFileChange(event: Event): Promise<void> {
+        const input = event.target as HTMLInputElement;
+        file = input.files?.[0];
+
+        if (
+            file &&
+            (file.type === "audio/wav" ||
+                file.type === "audio/x-wav" ||
+                file.type === "application/pdf")
+        ) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav oder .pdf Datei hochladen.");
         }
     }
 
-    async function uploadFile() {
+    /**
+     * Uploads the selected file to the server.
+     */
+    async function uploadFile(): Promise<void> {
         const formData = new FormData();
         formData.append("file", file);
 
+        // Check if the file already exists
+        let files = await fm.listFiles(projectName);
+        if (files.includes(file.name)) {
+            alert("Datei existiert bereits.");
+            return;
+        }
+
         try {
             await fm.addFile(file, projectName, "testSession");
+            alert("Datei erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");
         }
+
+        // Reload the page to update the file list
+        location.reload();
     }
 </script>
 
