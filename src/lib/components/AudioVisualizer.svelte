@@ -76,20 +76,18 @@
             // console.log("Finished receiving audio");
         });
 
-        
         // Volume Slider
-        const volumeInput = document.querySelector<HTMLInputElement>('#volume');
-        
+        const volumeInput = document.querySelector<HTMLInputElement>("#volume");
+
         const onChangeVolume = (e: Event) => {
-          if (e.target instanceof HTMLInputElement) {
-            wavesurfer.setVolume(Number(e.target.value));
-            console.log(e.target.value);
-          }
+            if (e.target instanceof HTMLInputElement) {
+                wavesurfer.setVolume(Number(e.target.value));
+                console.log(e.target.value);
+            }
         };
 
-        volumeInput?.addEventListener('input', onChangeVolume);
-        volumeInput?.addEventListener('change', onChangeVolume);
-
+        volumeInput?.addEventListener("input", onChangeVolume);
+        volumeInput?.addEventListener("change", onChangeVolume);
     });
     /**
      * Toggles play and pause state of WaveSurfer.
@@ -179,9 +177,9 @@
     }
 
     function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
-        const totalSeconds = (inputHours * 3600) + (inputMinutes * 60) + (inputSeconds);
+        const totalSeconds = inputHours * 3600 + inputMinutes * 60 + inputSeconds;
         currentTime.set(totalSeconds);
-        wavesurfer.seekTo(totalSeconds/ wavesurfer.getDuration());
+        wavesurfer.seekTo(totalSeconds / wavesurfer.getDuration());
         updateCurrentTime();
     }
 </script>
@@ -208,31 +206,38 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
 
-<<<<<<< src/lib/components/AudioVisualizer.svelte
     <div class="flex items-center space-x-4 mt-4 w-full">
-
         <div class="flex justify-between">
-            <button id="backward" on:click={backward5s} class="rounded-full"><Rewind color="#fdfdfd"/></button>
-            <button id="play" on:click={togglePlay} class="rounded-full"><Play color="#fdfdfd"/></button>
-            <button id="forward" on:click={forward5s} class="rounded-full"><FastForward color="#fdfdfd"/></button>
-        </div>
-    
-        <div class="flex items-center">
-            <Volume2 color="#a9a6a6"/>
-            <input id="volume" type="range" min="0" max="2" value="1" step="0.1">
+            <button id="backward" on:click={backward5s} class="rounded-full"
+                ><Rewind color="#fdfdfd" /></button
+            >
+            <button id="play" on:click={togglePlay} class="rounded-full"
+                ><Play color="#fdfdfd" /></button
+            >
+            <button id="forward" on:click={forward5s} class="rounded-full"
+                ><FastForward color="#fdfdfd" /></button
+            >
         </div>
 
         <div class="flex items-center">
-            <input type="number" bind:value={inputHours} min="0" placeholder="h" class="w-10"/>
+            <Volume2 color="#a9a6a6" />
+            <input id="volume" type="range" min="0" max="2" value="1" step="0.1" />
+        </div>
+
+        <div class="flex items-center">
+            <input type="number" bind:value={inputHours} min="0" placeholder="h" class="w-10" />
             <span>:</span>
-            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" class="w-10"/>
+            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" class="w-10" />
             <span>:</span>
-            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10"/>
-            <button on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)} class="rounded-full text-white"> Play from Timestamp</button>
+            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10" />
+            <button
+                on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
+                class="rounded-full text-white"
+            >
+                Play from Timestamp</button
+            >
         </div>
     </div>
-    
-    
 </div>
 
 <div style="margin: 1em 0 2em;" class="timestamp">
