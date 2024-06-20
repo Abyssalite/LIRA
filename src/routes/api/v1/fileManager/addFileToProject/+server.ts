@@ -5,6 +5,7 @@ export async function POST({ request }: { request: Request }) {
     const formData = await request.formData();
     const file = formData.get("file") as File;
     const projectName = formData.get("projectName") as string;
-    const result = await addFileToProject(file, projectName);
+    const aufnahmeSession = formData.get("session") as string;
+    const result = await addFileToProject(file, projectName, aufnahmeSession);
     return json({ result });
 }
