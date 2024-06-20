@@ -12,7 +12,6 @@
         await fm.init();
         files = await fm.listFiles(projectName);
     });
-
 </script>
 
 <h2>Bereits hochgeladene Dateien:</h2>
