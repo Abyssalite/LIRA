@@ -57,7 +57,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 
 
 == 4.3 User Stories
-https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/pilot-user-stories/Pilot/User%20Stories/user-stories.md[User Stories]
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Pilot/User%20Stories/user-stories.md?ref_type=heads[User Stories]
 
 == 5. Besondere Leistungen
 Extra Vorträge zu verschiedenen Themen:
