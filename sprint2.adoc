@@ -4,6 +4,10 @@
 == Dokumentations Repository
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation[Dokumentationen]
 
+== 1. Tutorial
+
+Das Tutorial zum Starten des Projektes ist https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Pilot/Tutorial/tutorial.md?ref_type=heads[hier] zu finden
+
 == 2. Gruppe
 * Anton Neumann @anton.neumann.1
 * Clemens Berkenhoff @clemens.Berkenhoff
