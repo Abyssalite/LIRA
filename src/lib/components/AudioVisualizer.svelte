@@ -9,7 +9,7 @@
     import { Rewind, Volume2 } from "lucide-svelte";
 
     let wavesurfer: WaveSurfer;
-    const socket: Socket = io("http://localhost:3000");
+    const socket: Socket = io("http://188.40.118.243:3000");
     // Ensure your server is running on this port
 
     let audioBufferList: ArrayBuffer[] = [];
@@ -247,7 +247,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 <style>
     #waveform {
         width: 100%;
-        height: 200px;
+        height: 180px;
         cursor: pointer;
     }
 
