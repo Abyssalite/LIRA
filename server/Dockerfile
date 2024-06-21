@@ -4,7 +4,7 @@ FROM node:20.14.0-buster
 WORKDIR /app/server
 
 # package.json und package-lock.json kopieren und Abhängigkeiten installieren
-COPY ./server/package*.json ./
+COPY package*.json ./
 RUN npm install
 
 # Copy the rest of the application code
