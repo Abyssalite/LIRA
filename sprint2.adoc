@@ -34,6 +34,8 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/
 
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/docker-compose.yml?ref_type=heads[docker-compose.yml]
 
+Unser Dockerfile ist als OneClick Lösung eingebunden.
+
 == 3.3 Pipeline
 [Pipeline Link]
 
