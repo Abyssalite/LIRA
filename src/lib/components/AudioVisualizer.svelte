@@ -9,7 +9,7 @@
     import { Rewind, Volume2 } from "lucide-svelte";
 
     let wavesurfer: WaveSurfer;
-    const socket: Socket = io("http://localhost:3001");
+    const socket: Socket = io("http://localhost:3000");
     // Ensure your server is running on this port
 
     let audioBufferList: ArrayBuffer[] = [];
