@@ -9,6 +9,6 @@ COPY server.js ./
 EXPOSE 3000
 
 # Define the command to run app
-CMD ["node", "server.js"]
+CMD ["node", "server.mjs"]
 
 
