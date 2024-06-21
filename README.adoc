@@ -1,6 +1,10 @@
 = Projekt B - Buchfunk (LIRA)
 :toc:
 
+== Sprint 2
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/sprint2.adoc[Sprint2.adoc]
+
+
 == Gruppe
 * Anton Neumann @anton.neumann.1
 * Clemens Berkenhoff @clemens.Berkenhoff
