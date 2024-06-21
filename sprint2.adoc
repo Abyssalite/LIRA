@@ -37,7 +37,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/
 Unser Dockerfile ist als OneClick Lösung eingebunden.
 
 == 3.3 Pipeline
-[Pipeline Link]
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/ci/editor?branch_name=main[Pipeline]
 
 == 4.1 Problemdefinition und Projektvision
 *Problemdefinition*
