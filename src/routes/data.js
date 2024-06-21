@@ -1,6 +1,6 @@
 export const projects = [
     {
-        project_name: "Projekt 1",
+        projectName: "Projekt 1",
         title: "Dummy Projekt 1",
         description:
             "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
@@ -20,7 +20,7 @@ export const projects = [
         ]
     },
     {
-        project_name: "Projekt 2",
+        projectName: "Projekt 2",
         title: "Dummy Projekt 2",
         description:
             "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",
@@ -34,7 +34,7 @@ export const projects = [
         ]
     },
     {
-        project_name: "Projekt 3",
+        projectName: "Projekt 3",
         title: "Dummy Projekt 3",
         description:
             "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.",

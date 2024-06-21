@@ -20,13 +20,13 @@ WORKDIR /app
 
 # Abhängigkeiten für Production installieren
 COPY package*.json ./
-RUN npm install --only=production
+RUN npm install
 
 # Build aus dem Build-Stage kopieren
 COPY --from=builder /app/build /app/build
 
 # Exponiere den Port
-EXPOSE 3000
+EXPOSE 5173
 
 # Startbefehl
 CMD ["node", "build"]
