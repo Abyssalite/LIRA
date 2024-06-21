@@ -1,6 +1,9 @@
 = Projekt B - Buchfunk (LIRA)
 :toc:
 
+== Dokumentations Repository
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation[Dokumentationen]
+
 == Sprint 2
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/sprint2.adoc[Sprint2.adoc]
 
