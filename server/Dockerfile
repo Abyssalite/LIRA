@@ -1,7 +1,7 @@
 FROM node:20.14.0-buster 
 
 # Create and change to the app directory
-WORKDIR /app/websocket
+WORKDIR /app
 
 RUN npm install
 
