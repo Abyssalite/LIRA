@@ -11,7 +11,7 @@ RUN npm install
 COPY ./server/server.mjs ./
 
 # Expose the port the app runs on
-EXPOSE 3000
+EXPOSE 3001
 
 # Define the command to run app
 CMD ["node", "server.mjs"]
