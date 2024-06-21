@@ -27,7 +27,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 * Victor Tofan @victor.tofan
 
 == 3.1 Pilot
-[Pilot Link]
+http://188.40.118.243/[Pilot]
 
 == 3.2 Docker
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/Dockerfile?ref_type=heads[Dockerfile]
