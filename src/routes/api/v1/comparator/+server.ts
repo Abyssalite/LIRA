@@ -105,7 +105,6 @@ function compare(
 
         // If words are above the similarity treshold, mark as 'ok'
         const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
-        const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
         if (similarity >= SIMILARITY_TRESHOLD) {
             result[i + "_" + j] = {
                 word: wordsA[i],
@@ -153,10 +152,6 @@ function compare(
                     wordsA[i + 1],
                     wordsB[j]
                 );
-                const similarityPrev: number = stringSimilarity.compareTwoStrings(
-                    wordsA[i + 1],
-                    wordsB[j]
-                );
                 if (similarityPrev >= SIMILARITY_TRESHOLD) {
                     result[i + "_" + j] = {
                         word: wordsA[i],
@@ -198,71 +193,68 @@ function compare(
                     wordsB[k] ?? ""
                 );
                 if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
-                const similarityNext: number = stringSimilarity.compareTwoStrings(
-                    wordsA[i + 1] ?? "",
-                    wordsB[k] ?? ""
-                );
-                if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
-                    // If the similarity is above the treshold, we found a
-                    // matching word and can continue the comparison
-                    j = k;
-                    break;
-                }
+                    const similarityNext: number = stringSimilarity.compareTwoStrings(
+                        wordsA[i + 1] ?? "",
+                        wordsB[k] ?? ""
+                    );
+                    if (
+                        similarity >= SIMILARITY_TRESHOLD ||
+                        similarityNext >= SIMILARITY_TRESHOLD
+                    ) {
+                        // If the similarity is above the treshold, we found a
+                        // matching word and can continue the comparison
+                        j = k;
+                        break;
+                    }
 
-                // This is used to find a new entry point for the comparison
-                // which is the next matching word or segment
-                // Can be experimted with by searching not only for one
-                // word but for a segment of words but it worked
-                // best with one word in my tests
-                const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
-                    wordsA,
-                    wordsB,
-                    i,
-                    j
-                );
-                const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
-                    wordsA,
-                    wordsB,
-                    i,
-                    j
-                );
+                    // This is used to find a new entry point for the comparison
+                    // which is the next matching word or segment
+                    // Can be experimted with by searching not only for one
+                    // word but for a segment of words but it worked
+                    // best with one word in my tests
+                    const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
+                        wordsA,
+                        wordsB,
+                        i,
+                        j
+                    );
+                    if (indexA === -1 || indexB === -1) {
+                        continue;
+                    }
 
-                if (indexA === -1 || indexB === -1) {
-                    continue;
-                }
+                    // Add the missing words in audio and skript between
+                    // the old position and the new one to the result list
+                    for (let o = i; o < indexA; o++) {
+                        result[o + "_" + j] = {
+                            word: wordsA[o],
+                            status: "extra in audio",
+                            start: voskAudioData[o].start,
+                            end: voskAudioData[o].end,
+                            vosk_confidence: voskAudioData[o].conf
+                        };
+                    }
+                    for (let k = j; k < indexB; k++) {
+                        result[i + "_" + k] = {
+                            word: wordsB[k],
+                            status: "missing in audio"
+                        };
+                    }
 
-                // Add the missing words in audio and skript between
-                // the old position and the new one to the result list
-                for (let o = i; o < indexA; o++) {
-                    result[o + "_" + j] = {
-                        word: wordsA[o],
-                        status: "extra in audio",
-                        start: voskAudioData[o].start,
-                        end: voskAudioData[o].end,
-                        vosk_confidence: voskAudioData[o].conf
-                    };
+                    // If we found a matching segment, we can continue
+                    // the comparison from there
+                    return compare(wordsA, wordsB, indexA, indexB, result);
                 }
-                for (let k = j; k < indexB; k++) {
-                    result[i + "_" + k] = {
-                        word: wordsB[k],
-                        status: "missing in audio"
-                    };
-                }
-
-                // If we found a matching segment, we can continue
-                // the comparison from there
-                return compare(wordsA, wordsB, indexA, indexB, result);
             }
         }
-    }
 
-    // Add remaining words in wordsB as 'missing in audio'
-    while (j < wordsB.length) {
-        result[wordsA.length + "_" + j] = {
-            word: wordsB[j],
-            status: "missing in audio"
-        };
-        j++;
+        // Add remaining words in wordsB as 'missing in audio'
+        while (j < wordsB.length) {
+            result[wordsA.length + "_" + j] = {
+                word: wordsB[j],
+                status: "missing in audio"
+            };
+            j++;
+        }
     }
 
     return result;
