@@ -55,11 +55,10 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 * https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projectmanagementdocuments/health_register.adoc?ref_type=heads[health_register.adoc]
 
 
-# LIRA
 
-## Starten von Webapp und Vosk
+== Starten von Webapp und Vosk
 
-### 1. Verbinde dich auf den HTWK Server
+=== 1. Verbinde dich auf den HTWK Server
 
 Falls du noch keinen SSH Client hast, kannst du dir
 [Termius](https://termius.com/download) herunterladen. Verbinde dich mit den
@@ -72,7 +71,7 @@ Wechsel in das Verzeichnis "buchfunk" mit dem Befehl
 cd buchfunk
 ```
 
-### 2. Lade die neusten Änderungen aus Gitlab
+=== 2. Lade die neusten Änderungen aus Gitlab
 
 Bei Bedarf, lade die neuste Version von Gitlab über den Befehl
 
@@ -84,7 +83,7 @@ git pull origin main
 > ein sowie als Passwort den
 > [Access Token den du über Gitlab generiert hast](https://gitlab.dit.htwk-leipzig.de/-/user_settings/personal_access_tokens).
 
-### 3.a. Falls nötig, builde das Projekt mit Docker Compose
+=== 3.a. Falls nötig, builde das Projekt mit Docker Compose
 
 Sofern Änderungen über Gitlab geladen wurden kannst du über den folgenden Befehl
 das Projekt builden.
@@ -95,7 +94,7 @@ docker-compose up -d --build
 
 > Im Anschluss sollten die Services automatisch gestartet werden.
 
-### 3.b. Falls nötig, starte die Webapp oder Vosk
+=== 3.b. Falls nötig, starte die Webapp oder Vosk
 
 Starte die Webapp über folgenden Befehl
 
@@ -109,7 +108,7 @@ Starte Vosk über folgenden Befehl
 docker start buchfunk_vosk_1
 ```
 
-## Überprüfen ob die Webapp und Vosk bereits laufen
+== Überprüfen ob die Webapp und Vosk bereits laufen
 
 Nutze dazu den Befehl
 
@@ -121,7 +120,7 @@ docker ps
 > sehen sind. Die laufenden Services sollten "buchfunk_vosk_1" und
 > "buchfunk_sveltekit_1" sein.
 
-## Stoppen von der Webapp oder Vosk
+== Stoppen von der Webapp oder Vosk
 
 Stoppe die Webapp über folgenden Befehl
 
