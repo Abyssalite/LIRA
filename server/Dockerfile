@@ -3,7 +3,7 @@ FROM node:20.14.0-buster
 # Create and change to the app directory
 WORKDIR /app
 
-COPY mserver.js ./
+COPY server.mjs ./
 
 # Expose the port the app runs on
 EXPOSE 3000
