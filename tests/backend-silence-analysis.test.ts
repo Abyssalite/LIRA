@@ -37,7 +37,7 @@ test("Read shorter silences from a wave file, changed parameters", async () => {
     const silenceLengthThreshold = 1.5;
     const silencePeriodPromise: Promise<SilencePeriod[]> = analyzeSilence(
         filePath,
-        3000,
+        3001,
         silenceLengthThreshold
     );
 

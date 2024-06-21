@@ -31,7 +31,7 @@ const io = new Server(server, {
     }
 });
 
-const PORT = 3000;
+const PORT = 3001;
 const FILE_PATH = path.join(__dirname, "static", "test.mp3"); // Passe den Pfad an deine Datei an
 const CHUNK_SIZE = 512 * 1024; // 512 KB
 
