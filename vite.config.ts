@@ -9,10 +9,11 @@ export default defineConfig({
     server: {
         proxy: {
             "/socket.io": {
-                target: "http://localhost:3000", // Socket.io server URL
+                target: "http://188.40.118.243:3000", // Socket.io server URL
                 ws: true,
                 changeOrigin: true
             }
-        }
+        },
+        port: 80
     }
 });

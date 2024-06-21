@@ -1,53 +1,49 @@
 export const projects = [
     {
-        projectName: "welcome",
-        title: "Welcome to the Aperture Science computer-aided enrichment center",
+        projectName: "Projekt 1",
+        title: "Dummy Projekt 1",
         description:
-            "<p>We hope your brief detention in the relaxation vault has been a pleasant one.</p>" +
-            "<p>Your specimen has been processed and we are now ready to begin the test proper." +
-            "</p>",
+            "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempo",
         audios: [
             {
-                audioId: "intro",
-                title: "Introduction",
+                audioId: "Aufnahmetag 1",
+                title: "Aufnahme Session Dummy Titel 1",
                 audioSrc: "https://s3-us-west-2.amazonaws.com/s.cdpn.io/858/outfoxing.mp3",
-                description: "Introduction to the project"
+                description: "ILorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam"
             },
             {
-                audioId: "test",
-                title: "Test Audio",
+                audioId: "Aufnahmetag 2",
+                title: "Aufnahme Session Dummy Titel 1",
                 audioSrc: "https://s3-us-west-2.amazonaws.com/s.cdpn.io/858/outfoxing.mp3",
-                description: "Test audio description"
+                description: "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam"
             }
         ]
     },
     {
-        projectName: "safety",
-        title: "Safety notice",
+        projectName: "Projekt 2",
+        title: "Dummy Projekt 2",
         description:
-            "<p>While safety is one of many Enrichment Center Goals," +
-            "the Aperture Science High Energy Pellet," +
-            "seen to the left of the chamber, can and has caused permanent disabilities," +
-            "such as vaporization. Please be careful.</p>",
+            "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempo",
         audios: [
             {
-                audioId: "notice",
-                title: "Safety Notice",
+                audioId: "Aufnahmetag 1",
+                title: "Aufnahme Session Dummy Titel 1",
                 audioSrc: "https://s3-us-west-2.amazonaws.com/s.cdpn.io/858/outfoxing.mp3",
-                description: "Safety notice description"
+                description: "ILorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam"
             }
         ]
     },
     {
-        projectName: "cake",
-        title: "This was a triumph",
-        description: "<p>I'm making a note here: HUGE SUCCESS.</p>",
+        projectName: "Projekt 3",
+        title: "Dummy Projekt 3",
+        description:
+            "Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempo",
         audios: [
             {
-                audioId: "success",
-                title: "Success Story",
+                audioId: "Aufnahmetag 1",
+                title: "Aufnahme Session Dummy Titel 1",
                 audioSrc: "https://s3-us-west-2.amazonaws.com/s.cdpn.io/858/outfoxing.mp3",
-                description: "Success story description"
+                description: "ILorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam"
             }
         ]
     }
