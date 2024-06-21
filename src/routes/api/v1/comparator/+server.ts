@@ -105,6 +105,7 @@ function compare(
 
         // If words are above the similarity treshold, mark as 'ok'
         const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
+        const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
         if (similarity >= SIMILARITY_TRESHOLD) {
             result[i + "_" + j] = {
                 word: wordsA[i],
@@ -152,6 +153,10 @@ function compare(
                     wordsA[i + 1],
                     wordsB[j]
                 );
+                const similarityPrev: number = stringSimilarity.compareTwoStrings(
+                    wordsA[i + 1],
+                    wordsB[j]
+                );
                 if (similarityPrev >= SIMILARITY_TRESHOLD) {
                     result[i + "_" + j] = {
                         word: wordsA[i],
@@ -193,6 +198,11 @@ function compare(
                     wordsB[k] ?? ""
                 );
                 if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
+                const similarityNext: number = stringSimilarity.compareTwoStrings(
+                    wordsA[i + 1] ?? "",
+                    wordsB[k] ?? ""
+                );
+                if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
                     // If the similarity is above the treshold, we found a
                     // matching word and can continue the comparison
                     j = k;
@@ -204,6 +214,12 @@ function compare(
                 // Can be experimted with by searching not only for one
                 // word but for a segment of words but it worked
                 // best with one word in my tests
+                const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
+                    wordsA,
+                    wordsB,
+                    i,
+                    j
+                );
                 const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
                     wordsA,
                     wordsB,

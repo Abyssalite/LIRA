@@ -10,6 +10,7 @@ node_modules
 *.config.js
 *.config.ts
 .gitlab/*
+server.mjs
 vosk/*
 src/routes/api/v1/comparator/test.ts
 pnpm-lock.yaml
