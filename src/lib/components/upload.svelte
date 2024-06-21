@@ -1,0 +1,104 @@
+<script lang="ts">
+    import * as fm from "$lib/fileManagerBrowser";
+    import { onMount } from "svelte";
+    export let projectName: string;
+
+    let file: File;
+
+    /**
+     * Initializes file manager and creates a project on component mount.
+     */
+    onMount(async () => {
+        await fm.init();
+        await fm.createProject(projectName);
+    });
+
+    /**
+     * Handles the drop event to upload a file.
+     * @param event - The drop event.
+     */
+    async function handleDrop(event: DragEvent): Promise<void> {
+        event.preventDefault();
+        file = event.dataTransfer?.files[0];
+
+        if (
+            file &&
+            (file.type === "audio/wav" ||
+                file.type === "audio/x-wav" ||
+                file.type === "application/pdf")
+        ) {
+            await uploadFile();
+        } else {
+            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+        }
+    }
+
+    /**
+     * Prevents the default behavior for drag over event.
+     * @param event - The drag over event.
+     */
+    function handleDragOver(event: DragEvent): void {
+        event.preventDefault();
+    }
+
+    /**
+     * Handles the change event for file input.
+     * @param event - The change event.
+     */
+    async function handleFileChange(event: Event): Promise<void> {
+        const input = event.target as HTMLInputElement;
+        file = input.files?.[0];
+
+        if (
+            file &&
+            (file.type === "audio/wav" ||
+                file.type === "audio/x-wav" ||
+                file.type === "application/pdf")
+        ) {
+            await uploadFile();
+        } else {
+            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+        }
+    }
+
+    /**
+     * Uploads the selected file to the server.
+     */
+    async function uploadFile(): Promise<void> {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        // Check if the file already exists
+        let files = await fm.listFiles(projectName);
+        if (files.includes(file.name)) {
+            alert("Datei existiert bereits.");
+            return;
+        }
+
+        try {
+            await fm.addFile(file, projectName, "testSession");
+            alert("Datei erfolgreich hochgeladen.");
+        } catch (error) {
+            console.error("Fehler:", error);
+            alert("Fehler beim Hochladen der Datei.");
+        }
+
+        // Reload the page to update the file list
+        location.reload();
+    }
+</script>
+
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+    Ziehen Sie Ihre .wav oder .pdf Datei hierher oder
+</div>
+
+<input type="file" accept=".wav, .pdf" on:change={handleFileChange} />
+
+<style>
+    .drop-area {
+        border: 2px dashed #ccc;
+        padding: 20px;
+        text-align: center;
+    }
+</style>
