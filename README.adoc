@@ -63,6 +63,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 
 
 
+
 == Starten von Webapp und Vosk
 
 === 1. Verbinde dich auf den HTWK Server
