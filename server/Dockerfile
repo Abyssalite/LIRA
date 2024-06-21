@@ -7,6 +7,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 
+COPY . .
+
 # Copy the rest of the application code
 COPY ./server/server.mjs ./
 
