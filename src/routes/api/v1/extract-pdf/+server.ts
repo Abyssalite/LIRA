@@ -69,12 +69,3 @@ export const POST: RequestHandler = async ({ request }) => {
         return json({ error: "Failed to process PDF file" }, { status: 500 });
     }
 };
-
-// Hinweise:
-// Fehlermedlung: Cross-site POST form submissions are forbidden mit csrf behoben
-// wenn Error, in node_modules -> pdf-parse -> index.js ändern in: let isDebugMode = false;
-// PDF Services API oder PDFTron für mehr Funktionen
-
-// Bindestrich weglassen oder Wort zusammenführen
-
-// curl -X POST -F "file=@name.pdf" http://localhost:5173/api/v1/extract-pdf (z.B. bei Linux: curl -X POST -F "file=@/home/joris/Downloads/meinePDF.pdf" http://localhost:5173/api/v1/extract-pdf)
