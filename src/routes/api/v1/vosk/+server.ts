@@ -1,13 +1,23 @@
 import type { RequestHandler } from "@sveltejs/kit";
-import websocket from "ws";
 import fs from "fs";
-import Ffmpeg from "fluent-ffmpeg";
+import Ffmpeg, { type FfprobeData } from "fluent-ffmpeg";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
+import ffprobePath from "@ffprobe-installer/ffprobe";
+import WebSocketa from "websocket";
+import { URL } from "url";
 
 process.on("uncaughtException", (err) => {
     console.error("Unbehandelter Fehler:", err);
 });
 
+const { client } = WebSocketa;
+
+/**
+ * This endpoint returns the progress of the transcription of a .wav file
+ *
+ * @param {Request} request the request sent to the server
+ * @returns {Response} the response code including message from the server
+ */
 export const GET: RequestHandler = async ({ url }) => {
     const { searchParams } = new URL(url);
     const file = searchParams.get("file");
@@ -18,7 +28,7 @@ export const GET: RequestHandler = async ({ url }) => {
         });
     }
 
-    const filePath = "static/" + file.replace(".wav", ".json");
+    const filePath = "uploads/" + file.replace(".wav", ".json");
 
     if (!fs.existsSync(filePath)) {
         return new Response("No results found", {
@@ -30,10 +40,10 @@ export const GET: RequestHandler = async ({ url }) => {
     const lastEntry = JSON.parse(data.toString()).pop();
     const lastResult = lastEntry.result.pop();
 
-    const audioLength = 244.2;
+    const audioLength = await getAudioDuration("uploads/" + file);
     const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
 
-    return new Response(percentage.toFixed(0) + "%", {
+    return new Response(percentage.toFixed(2) + "%", {
         status: 200,
         headers: { "Content-Type": "application/json" }
     });
@@ -54,56 +64,79 @@ export const POST: RequestHandler = async ({ request }) => {
         });
     }
 
-    const filePath = "static/" + body.file;
+    const filePath = "uploads/" + body.file;
     const compressedFilePath = filePath.replace(".wav", "_compressed_8000.wav");
 
     if (!fs.existsSync(compressedFilePath)) {
         await convertAudio(filePath, compressedFilePath);
+        await convertAudio(filePath, filePath.replace(".wav", ".mp3"));
     }
 
-    const ws = new websocket("ws://188.40.118.243:2700"); //"ws://141.57.8.206:2700"
-    ws.on("open", function open() {
+    const audioLength = await getAudioDuration(filePath);
+    let startTime = 0;
+    let result = "[";
+
+    const ws = new client();
+    ws.on("connect", (connection) => {
+        console.log("WebSocket client connected");
         console.log("Reading file");
+
+        const pingInterval = setInterval(function () {
+            console.log("Sending ping to server...");
+            connection.send(JSON.stringify({ type: "ping" }));
+        }, 5000); // Sende alle 5 Sekunden einen Ping
+
         const readStream = fs.createReadStream(compressedFilePath);
         readStream.on("data", function (chunk) {
-            ws.send(chunk);
+            if (connection.connected) {
+                connection.send(chunk);
+            }
         });
+
         readStream.on("end", function () {
-            ws.send(`{"eof" : 1}`);
-            console.log("All data sent");
+            if (connection.connected) {
+                connection.send(`{"eof" : 1}`);
+                console.log("All data sent");
+                startTime = new Date().getTime();
+            }
         });
-    });
 
-    // Ergebnisse zusammenfügen und in JSON Datei neben filePath speichern
-    let result = "[";
-    ws.on("message", function incoming(data: Buffer) {
-        // Konvertiert den Buffer in einen lesbaren String
-        const jsonString = data.toString("utf8");
-        const jsonData = JSON.parse(jsonString);
+        connection.on("error", function (error) {
+            console.error("WebSocket connection error:", error);
+        });
 
-        if (jsonData.partial) return;
+        connection.on("close", function () {
+            console.warn("WebSocket connection closed");
+            clearInterval(pingInterval);
+            fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
 
-        result += jsonString + ",";
-        fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
+            console.log(
+                "Transkription beendet nach " +
+                    (new Date().getTime() - startTime) / 1000 +
+                    " Sekunden"
+            );
+        });
 
-        const lastResult = jsonData.result.pop();
+        connection.on("message", (message) => {
+            if (message.type === "utf8") {
+                const jsonString = message.utf8Data;
+                const jsonData = JSON.parse(jsonString);
 
-        const audioLength = 244.2;
-        const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
+                if (jsonData.partial) return;
 
-        // Verarbeiten die empfangenen Daten
-        console.log(jsonData.text);
-        console.log("Fortschritt: " + percentage.toFixed(0) + "%");
-    });
+                result += jsonString + ",";
+                fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
 
-    ws.on("error", function error(err: Error) {
-        console.error("Fehler", err.message);
-    });
+                const lastResult = jsonData.result.pop();
 
-    ws.on("close", function close(code, reason) {
-        // Close Codes Übersicht https://developer.mozilla.org/en-US/docs/Web/API/CloseEvent/code
-        console.warn("Closed", code, reason.toString());
-        fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
+                const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
+
+                console.log(jsonData.text);
+                console.log("Fortschritt: " + percentage.toFixed(2) + "%");
+            }
+        });
+
+        ws.connect("ws://188.40.118.243:2700");
     });
 
     return new Response("ok", {
@@ -113,26 +146,67 @@ export const POST: RequestHandler = async ({ request }) => {
 };
 
 /**
+ * Converts the input audio file to a new file with a frequency of 8000 for the Vosk server.
  *
- * Converts the input audio file to a new file with the specified frequency inside the inputpath.
- * @param inputpath - The path of the input audio file.
- * @param frequency - The desired frequency of the output audio file.
- * @remarks creates a converted .wav inside the input path named after the input file+ "compressed" + frequency.
+ * @param inputPath - The path of the input audio file.
+ * @param outputPath - The path of where the converted audio file should be saved.
  */
 async function convertAudio(inputPath: string, outputPath: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-        const command = Ffmpeg(inputPath).setFfmpegPath(ffmpegPath.path);
-        //outputPath is input with _compressed_frequeny.wav appende
-        command.on("error", function (err: Error) {
-            console.log("An error occurred: " + err.message);
-            return reject("An error occurred: " + err.message);
-        });
-        command.on("end", function () {
-            console.log("Finished processing");
-            return resolve("Finished processing");
-        });
-        //converts the audio file to the desired frequency and mono channel
+    try {
+        const totalDuration = await getAudioDuration(inputPath);
+        console.log("Total duration to process: " + totalDuration);
 
-        command.audioFrequency(8000).audioChannels(1).output(outputPath).run();
+        const command = Ffmpeg(inputPath).setFfmpegPath(ffmpegPath.path);
+
+        await new Promise<void>((resolve, reject) => {
+            command
+                .on("error", function (err: Error) {
+                    console.log("An error occurred: " + err.message);
+                    reject("An error occurred: " + err.message);
+                })
+                .on("end", function () {
+                    console.log("Finished processing");
+                    resolve();
+                })
+                .on("progress", function (progress) {
+                    const currentTimeInSeconds = progress.timemark
+                        .split(":")
+                        .reduce((acc: number, time: string) => 60 * acc + +time, 0);
+                    const percent = (currentTimeInSeconds / totalDuration) * 100;
+                    console.log(`Progress: ${percent.toFixed(2)}%`);
+                });
+
+            command.addOption("-timeout", "0");
+
+            if (outputPath.endsWith(".wav")) {
+                command.audioFrequency(8000).audioChannels(1).output(outputPath).run();
+            } else {
+                command.output(outputPath).run();
+            }
+        });
+
+        return "Finished processing";
+    } catch (err) {
+        console.error("Error converting audio:", err);
+        throw err;
+    }
+}
+
+// Funktion, um die Länge der Audio herauszufinden
+function getAudioDuration(inputPath: string): Promise<number> {
+    const command = Ffmpeg(inputPath)
+        .setFfmpegPath(ffmpegPath.path)
+        .setFfprobePath(ffprobePath.path);
+
+    command.addOption("-timeout", "0");
+
+    return new Promise((resolve, reject) => {
+        command.ffprobe(function (err: Error, metadata: FfprobeData) {
+            if (err) {
+                reject(err);
+            } else {
+                resolve(metadata.format.duration ?? -1);
+            }
+        });
     });
 }

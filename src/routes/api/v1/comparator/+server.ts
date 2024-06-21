@@ -8,23 +8,13 @@ import {
     type CompareResult,
     type MatchingSegment
 } from "./helpers";
-import { testSkriptResult, voskData } from "./test";
+import fs from "fs";
 
-const textb = testSkriptResult.text;
-
-const voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
-
-let texta = "";
-for (const data of voskData.filter((data) => !data.partial)) {
-    texta += data.text + " ";
-    for (const word of data.result ?? []) {
-        voskAudioData.push(word);
-    }
-}
+let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
 
 /**
  * This endpoint compares two texts and returns a JSON of every word and its
- * comparison status which can be either 'ok', 'wrong in audio, should be ...',
+ * comparison status which can be either 'ok', 'wrong in audio',
  * 'extra in audio' or 'missing in audio'.
  *
  * @param {Request} request the request sent to the server containing the
@@ -32,23 +22,52 @@ for (const data of voskData.filter((data) => !data.partial)) {
  * @returns {Response} the response code including message from the server
  */
 export const POST: RequestHandler = async ({ request }) => {
-    const body = await request.json();
+    const body: { skript?: string; audio?: string } = await request.json();
 
     // Disabled for testing
-    /*if (!body.skript || !body.audio) {
-		return new Response('Missing skript or audio in request', 
-        { status: 400 });
-	}*/
+    if (!body.skript || !body.audio) {
+        return new Response("Missing skript or audio in request", { status: 400 });
+    }
 
-    const wordsA = textToWords(body.skript ?? texta);
-    const wordsB = textToWords(body.audio ?? textb);
+    return new Promise((resolve, reject) => {
+        fs.readFile(body.audio!, "utf8", (err, _voskData) => {
+            if (err) {
+                console.error(err);
+                return reject(new Response("Error reading audio file", { status: 500 }));
+            }
 
-    // Compare the two texts based on texta as the base and clean up the result
-    const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
+            const voskData: { partial?: string; text: string; result: [] }[] =
+                JSON.parse(_voskData);
 
-    return new Response(JSON.stringify(result), {
-        status: 200,
-        headers: { "Content-Type": "application/json" }
+            voskAudioData = [];
+
+            let voskAudioText = "";
+            for (const data of voskData.filter((data) => !data.partial)) {
+                voskAudioText += data.text + " ";
+                for (const word of data.result ?? []) {
+                    voskAudioData.push(word);
+                }
+            }
+
+            fs.readFile(body.skript!, "utf8", (err, skriptData) => {
+                if (err) {
+                    console.error(err);
+                    return reject(new Response("Error reading skript file", { status: 500 }));
+                }
+
+                const wordsA = textToWords(voskAudioText);
+                const wordsB = textToWords(skriptData);
+
+                const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
+
+                resolve(
+                    new Response(JSON.stringify(result), {
+                        status: 200,
+                        headers: { "Content-Type": "application/json" }
+                    })
+                );
+            });
+        });
     });
 };
 
@@ -73,7 +92,6 @@ function compare(
     for (let i = startIndexA; i < wordsA.length; i++) {
         // Check if we have reached the end of wordsB, if so, mark the word
         // in wordsA as 'extra in audio'
-
         if (j >= wordsB.length) {
             result[i + "_" + j] = {
                 word: wordsA[i],
@@ -180,23 +198,6 @@ function compare(
                     j = k;
                     break;
                 }
-
-                // If the similarity is below the treshold, mark the
-                // word in wordsB as 'missing in audio' and add it to the
-                // result list
-                /*if (positions.indexOf(i + '_' + j) === -1 || true) {
-						result.push({
-							word: wordsB[k],
-							status: 'missing in audio',
-							similarityA: similarity,
-							similarityB: similarityNext,
-							comparedToA: wordsA[i],
-							comparedToB: wordsA[i + 1],
-							j: k,
-							i
-						});
-						positions.push(i + '_' + k);
-					}*/
 
                 // This is used to find a new entry point for the comparison
                 // which is the next matching word or segment
