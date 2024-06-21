@@ -7,7 +7,6 @@ services:
             - "80:80"
         depends_on:
             - vosk
-            - websocket-server
 
     vosk:
         build:
@@ -20,3 +19,5 @@ services:
             context: ./server
         ports:
             - "3000:3000"
+        depends_on:
+            - sveltekit
