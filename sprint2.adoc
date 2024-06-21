@@ -65,21 +65,28 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 Extra Vorträge zu verschiedenen Themen:
 
 * GitLab - Heinrich Sobottka @heinrich.Sobottka
+
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Presentations/git_praesi?ref_type=heads[GitLab Vortrag]
 * Docker - Fabio Knöß @fabio.knoess
+
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Presentations/docker_tutorial.md?ref_type=heads[Docker Vortrag]
 * Svelte Tutorial - Kimon Neuhoff @kimon.neuhoff
 * Ausgearbeiteter Code Style - Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_christoph.Schreiter
+
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/tree/main/Guides?ref_type=heads[Style Guide],
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Research/style_guide_research_notes.md?ref_type=heads[Style Guide Notes]
 * Typescript Tutorial - Clemens Berkenhoff @clemens.Berkenhoff
+
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Presentations/typescript_exercises.md?ref_type=heads[TypeScript Aufgaben]
 * UML Erstellung und Präsentation - Theresa Artus @theresa.artus
+
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Pilot/Components.md?ref_type=heads[UML Beschreibung],
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Pilot/LIRA.drawio_2_.png?ref_type=heads[UML]
 * Einrichten der Pipeline (Prettier, ESLint, Deploy) - Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_christoph.Schreiter, Elisa Rost @elisa.Rost
+
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/the-lab[Pipeline Repo]
 * Test Tutorial / Documentation - Hans Christoph Schreiter @hans_christoph.Schreiter
+
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/79-research-testing/Guides/testing_guide.md?ref_type=heads[Test Guide]
 * Unit Test,einige dieser Tests sind schon gemerged. Manche noch nicht, die sind noch auf den Branches der Menschen, die den jeweiligen Code geschrieben haben
 * aufsetzen privater fork (kopie eines anderen forks mit bugfix) von library pdf-parse, war im offiziellen npm repo nicht vorhanden
