@@ -29,4 +29,4 @@ COPY --from=builder /app/build /app/build
 EXPOSE 80
 
 # Startbefehl
-CMD ["node", "server.js"]
+CMD ["node", "build"]
