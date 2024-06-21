@@ -1,7 +1,7 @@
 FROM node:20.14.0-buster 
 
 # Create and change to the app directory
-WORKDIR /app/server
+WORKDIR /app
 
 # package.json und package-lock.json kopieren und Abhängigkeiten installieren
 COPY package*.json ./
