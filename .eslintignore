@@ -10,7 +10,7 @@ node_modules
 *.config.js
 *.config.ts
 .gitlab/*
-server.js
+server.mjs
 
 
 # Ignore files for PNPM, NPM and YARN
