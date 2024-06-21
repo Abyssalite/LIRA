@@ -149,11 +149,11 @@ the audio.
 
     .title {
         margin: 0.25rem;
-        padding: 0.25rem 0.5rem;
+        padding: 0.25rem 0.1rem;
     }
 
     .scroll-area {
-        height: 80px;
+        height: 60px;
         overflow: auto;
     }
 

@@ -5,6 +5,6 @@
 
 <LogoButton />
 
-<div class=" w-[90%] mx-auto py-20">
+<div class=" w-[90%] mx-auto py-5">
     <slot />
 </div>
