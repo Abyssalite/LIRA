@@ -54,4 +54,4 @@ deploy:
     script:
         - ssh $SSH_USER@$SSH_HOST "cd $WORK_DIR && git checkout $MAIN_BRNACH && git pull && docker start buchfunk_sveltekit_1 && docker start buchfunk_vosk_1 && exit"
     after_script:
-        - rm -rm ~/.ssh
+        - rm -rf ~/.ssh
