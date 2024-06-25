@@ -1,0 +1,46 @@
+== Project Description
+
+LIRA - Labeling, Identification and Refinement of Audio Books
+
+=== Purpose and Expected Benefits
+
+Ziel von LIRA ist die schnellere Nachbearbeitung von Hörbuchaufnahmen durch die Automatisierung von zeitaufwändigen Teilprozessen. 
+
+=== Expected Cost and Duration
+
+Die Kosten des Projektes belaufen sich auf geschätzt 27 Arbeitswochen verteilt auf zwei Semester, vorgegeben durch den akademischen Kalender der HTWK. 
+Bei Bedarf kann zusätzliche Zeit aus der vorlesungsfreien Zeit gewonnen werden, wobei dies zum Wohl der Studierenden vermieden werden sollte. Sonst sind diese Zeiten nicht flexibel. 
+Bei einer potentiellen Erhöhung des Zeitfensters durch eine interne Fortsetzung des Projektes durch den Projektsponsor könnte der Prototyp erweitert werden um gewünschte Zusatzfunktionen. 
+
+=== Requirements and Quality Expectations
+
+Das Endprodukt soll möglichst den besprochenen Anforderungen in Form des Prototypen entsprechen. Der Fokus liegt dabei auf der Analyse von Hörbuchaufnahmen und der anschließenden Visualisierung durch die von uns entwickelte Webapp. Dabei sollen auch die Performance-Ansprüche einer klassichen Webapp erfüllt sein. Informationen über längere serverseitige Verarbeitung von Audio, welche bei den behandelten Dateigrößen unvermeidbar ist, sollen dabei transparent kommuniziert werden.
+
+
+=== Stakeholder List
+
+* Johannes Ackner - Geschäftsführer BUCHFUNK
+* Lothar Hansen - Software Lead BUCHFUNK
+* Finn Romeis - Werkstudent BUCHFUNK
+* Andreas Both - Modulverantwortlicher
+* Tobias Höppner - Modulverantwortlicher
+* Clemens Berkenhoff - Masterstudent - Scrum Master
+* Kenn Kaubukowski - Masterstudent - Product Owner
+* Theresa Artus - Masterstudentin - Technical Lead
+* Anton Neumann - Bachelorstudent
+* Elisa Rost  - Bachelorstudentin
+* Fabio Knöß  - Bachelorstudent
+* Felicitas Kühlberg  - Bachelorstudentin
+* Hans Christoph Schreiter  - Bachelorstudent
+* Heinrich Sobottka  - Bachelorstudent
+* Jonas Kluge  - Bachelorstudent
+* Joris Taschner  - Bachelorstudent
+* Julia-Robin Schuster  - Bachelorstudentin
+* Khoa Do  - Bachelorstudent
+* Kimon Neuhoff  - Bachelorstudent
+* Lukas-Anthony Gutjahr  - Bachelorstudent
+* Manita Lama  - Bachelorstudentin
+* Minh Huy Nguyen  - Bachelorstudent
+* Niklas Christmann  - Bachelorstudent
+* Ulrike Hofmann  - Bachelorstudentin
+* Victor Tofan  - Bachelorstudent
