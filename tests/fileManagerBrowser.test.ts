@@ -1,0 +1,61 @@
+// File name MUST be of format *.test.ts and file must be located in `tests` directory
+
+import { expect, test, afterEach } from "vitest";
+import * as fm from "$lib/fileManagerBrowser";
+import fs from "fs";
+import path from "path";
+import { beforeEach } from "node:test";
+// Import the functions etc you wish to test here
+// import { <...> } from <file/module>
+const uploadsDirPath = path.join(__dirname, "..", "uploads");
+
+function cleanUp() {
+    fs.rmSync(path.join(uploadsDirPath, "projects.json"), { force: true });
+    fs.rmSync(path.join(uploadsDirPath, "log.txt"), { force: true });
+    fs.rmSync(path.join(uploadsDirPath, "testProject"), { recursive: true, force: true });
+    fs.rmSync(uploadsDirPath, { recursive: true, force: true });
+}
+
+afterEach(() => {
+    cleanUp();
+});
+
+beforeEach(async () => {
+    await fm.init();
+});
+
+test("init-test", async () => {
+    expect(fm).toBeDefined();
+
+    await fm.init();
+    const projectsJsonPath = path.join(uploadsDirPath, "projects.json");
+    expect(fs.existsSync(uploadsDirPath)).toBe(true);
+    expect(fs.existsSync(projectsJsonPath)).toBe(true);
+});
+
+test("projectHandling", async () => {
+    await fm.createProject("testProject");
+    const projectFolder = path.join(uploadsDirPath, "testProject");
+    expect(fs.existsSync(projectFolder)).toBe(true);
+    await fm.renameProject("testProject", "testProject2");
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject2"))).toBe(true);
+    await fm.deleteProject("testProject2");
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject2"))).toBe(false);
+});
+
+test("file-addition-test", async () => {
+    await fm.createProject("testProject");
+    await fm.addFile(new File(["test"], "test.wav"), "testProject", "testSession");
+    const projectFolder = path.join(uploadsDirPath, "testProject", "testSession");
+    expect(fs.existsSync(projectFolder)).toBe(true);
+});
+
+test("jsonContentTest", async () => {
+    await fm.createProject("testProject");
+    const projectsJsonPath = path.join(uploadsDirPath, "projects.json");
+    const data: string = fs.readFileSync(projectsJsonPath).toString();
+    const projects = JSON.parse(data);
+    expect(projects).toHaveProperty("projects");
+
+    expect(projects.projects.testProject.name).toBe("testProject");
+});
