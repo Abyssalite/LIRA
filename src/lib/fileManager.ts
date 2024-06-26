@@ -239,7 +239,7 @@ export async function addFileToProject(
     }
 
     // Check if file exists already
-    if (checkForFileInProjectDir(projectName, file.name)) {
+    if (checkForFileInProjectDir(projectName, session, file.name)) {
         log(`File "${file.name}" already exists in project "${projectName}".`);
         throw new Error(`File "${file.name}" already exists in project "${projectName}".`);
     }
@@ -286,7 +286,7 @@ export function deleteFileFromProject(
     fileName: string,
     session: string
 ): boolean {
-    if (checkForFileInProjectDir(projectName, fileName) === false) return false;
+    if (checkForFileInProjectDir(projectName, fileName, session) === false) return false;
     try {
         log(`trying to delete file ${fileName} from project ${projectName} and session ${session}`);
 
@@ -378,12 +378,12 @@ export function getProject(projectName: string): ProjectDetails {
  * @returns A Buffer containing the content of the file.
  * @throws An error if the file does not exist in the project.
  */
-export function getProjectFile(projectName: string, fileName: string): Buffer {
+export function getProjectFile(projectName: string, session: string, fileName: string): Buffer {
     log(`trying to get file ${fileName} from project ${projectName}`);
 
     const projectDir = path.join(uploadDir, projectName);
 
-    if (!checkForFileInProjectDir(projectName, fileName)) {
+    if (!checkForFileInProjectDir(projectName, session, fileName)) {
         log(`File "${fileName}" does not exist in project "${projectName}".`);
         throw new Error(`File "${fileName}" does not exist in project "${projectName}".`);
     }
