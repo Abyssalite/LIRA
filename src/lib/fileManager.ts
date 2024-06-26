@@ -291,7 +291,7 @@ export function deleteFileFromProject(
         log(`trying to delete file ${fileName} from project ${projectName} and session ${session}`);
 
         const projectDir = path.join(uploadDir, projectName);
-        rmSync(path.join(projectDir, fileName));
+        rmSync(path.join(projectDir, session, fileName));
         log(`file ${fileName} deleted from project ${projectName}`);
 
         // Update projects.json
