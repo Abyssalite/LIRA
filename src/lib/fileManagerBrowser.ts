@@ -5,7 +5,7 @@
  *
  */
 export async function init() {
-    await fetch("http://localhost:5173/api/v1/fileManager/init", {
+    await fetch("http://localhost:80/api/v1/fileManager/init", {
         method: "GET",
         headers: {
             "Content-Type": "application/json"
@@ -22,7 +22,7 @@ export async function init() {
  * during the creation process.
  */
 export async function createProject(projectName: string) {
-    await fetch("http://localhost:5173/api/v1/fileManager/createProject", {
+    await fetch("http://localhost:80/api/v1/fileManager/createProject", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -39,7 +39,7 @@ export async function createProject(projectName: string) {
  * @returns boolean to indicate if the project was renamed successfully.
  */
 export async function renameProject(projectName: string, newName: string) {
-    await fetch("http://localhost:5173/api/v1/fileManager/renameProject", {
+    await fetch("http://localhost:80/api/v1/fileManager/renameProject", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -53,7 +53,7 @@ export async function renameProject(projectName: string, newName: string) {
  * @returns An array of ProjectsObject objects.
  */
 export async function listProjects() {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/listProjects", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/listProjects", {
         method: "GET",
         headers: {
             "Content-Type": "application/json"
@@ -68,7 +68,7 @@ export async function listProjects() {
  * @returns boolean to indicate if the project was deleted successfully.
  */
 export async function deleteProject(projectName: string) {
-    await fetch("http://localhost:5173/api/v1/fileManager/deleteProject", {
+    await fetch("http://localhost:80/api/v1/fileManager/deleteProject", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -91,7 +91,7 @@ export async function addFile(file: File, projectName: string, aufnahmeSession: 
     formData.append("projectName", projectName);
     formData.append("session", aufnahmeSession);
     try {
-        await fetch("http://localhost:5173/api/v1/fileManager/addFileToProject", {
+        await fetch("http://localhost:80/api/v1/fileManager/addFileToProject", {
             method: "POST",
             body: formData
         });
@@ -108,12 +108,12 @@ export async function addFile(file: File, projectName: string, aufnahmeSession: 
  * @returns boolean to indicate if the file was deleted successfully.
  */
 export async function deleteFile(fileName: string, projectName: string, aufnahmeSession: string) {
-    await fetch("http://localhost:5173/api/v1/fileManager/deleteFile", {
+    await fetch("http://localhost:80/api/v1/fileManager/deleteFile", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ fileName, projectName, aufnahmeSession })
+        body: JSON.stringify({ projectName, aufnahmeSession, fileName })
     });
 }
 
@@ -125,7 +125,7 @@ export async function deleteFile(fileName: string, projectName: string, aufnahme
  * @throws An error if the project does not exist.
  */
 export async function listFiles(projectName: string) {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/listFiles", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/listFiles", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -143,7 +143,7 @@ export async function listFiles(projectName: string) {
  * @throws An error if the projects.json file does not exist.
  */
 export async function getProject(projectName: string) {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/getProject", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/getProject", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -160,7 +160,7 @@ export async function getProject(projectName: string) {
  * @returns The names of all the files with the specified ending.
  */
 export async function getFilesByEnding(projectName: string, fileEnding: string) {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/getFilesByEnding", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/getFilesByEnding", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -181,7 +181,7 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
  *  if the project does not exist.
  */
 export async function addMetaData(projectName: string, key: string, value: string) {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/addMetaData", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/addMetaData", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -198,7 +198,7 @@ export async function addMetaData(projectName: string, key: string, value: strin
  * @returns a boolean to indicate if the metadata was deleted successfully
  */
 export async function deleteMetaData(projectName: string, key: string) {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/deleteMetaData", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/deleteMetaData", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -215,7 +215,7 @@ export async function deleteMetaData(projectName: string, key: string) {
  * @throws An error if the project does not exist.
  */
 export async function getMetaData(projectName: string) {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/getMetaData", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/getMetaData", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -232,7 +232,7 @@ export async function getMetaData(projectName: string) {
  * @throws If the project does not exist.
  */
 export async function getId(projectName: string) {
-    const response = await fetch("http://localhost:5173/api/v1/fileManager/getID", {
+    const response = await fetch("http://localhost:80/api/v1/fileManager/getID", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
