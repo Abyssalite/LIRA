@@ -247,7 +247,8 @@ export async function addFileToProject(
     try {
         const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
         const buffer: Buffer = Buffer.from(arrayBuffer);
-        writeFileSync(path.join(projectDir, file.name), buffer);
+        mkdirSync(path.join(projectDir, session), { recursive: true });
+        writeFileSync(path.join(projectDir, session,  file.name), buffer);
         log(`file ${file.name} added to project ${projectName}`);
 
         // Update projects.json
