@@ -286,7 +286,7 @@ export function deleteFileFromProject(
     fileName: string,
     session: string
 ): boolean {
-    if (checkForFileInProjectDir(projectName, fileName, session) === false) return false;
+    if (checkForFileInProjectDir(projectName, session, fileName) === false) return false;
     try {
         log(`trying to delete file ${fileName} from project ${projectName} and session ${session}`);
 

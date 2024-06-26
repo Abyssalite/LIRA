@@ -85,11 +85,11 @@ export async function deleteProject(projectName: string) {
  * @returns A promise that resolves when the file has been added to the project.
  */
 //TODO proper return values for error handling
-export async function addFile(file: File, projectName: string, aufnahmeSession: string) {
+export async function addFile( projectName: string, session: string, file: File) {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("projectName", projectName);
-    formData.append("session", aufnahmeSession);
+    formData.append("session", session);
     try {
         await fetch("http://localhost:80/api/v1/fileManager/addFileToProject", {
             method: "POST",
@@ -107,13 +107,13 @@ export async function addFile(file: File, projectName: string, aufnahmeSession: 
  * @param fileName - The name of the file to be deleted.
  * @returns boolean to indicate if the file was deleted successfully.
  */
-export async function deleteFile(fileName: string, projectName: string, aufnahmeSession: string) {
+export async function deleteFile(fileName: string, session: string, projectName: string) {
     await fetch("http://localhost:80/api/v1/fileManager/deleteFile", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ projectName, aufnahmeSession, fileName })
+        body: JSON.stringify({ projectName, session, fileName })
     });
 }
 

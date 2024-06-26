@@ -45,7 +45,7 @@ test("projectHandling", async () => {
 
 test("file-addition-test", async () => {
     await fm.createProject("testProject");
-    await fm.addFile(new File(["test"], "test.wav"), "testProject", "testSession");
+    await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
     const projectFolder = path.join(uploadsDirPath, "testProject", "testSession");
     expect(fs.existsSync(projectFolder)).toBe(true);
 });
