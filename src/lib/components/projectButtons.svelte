@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     /** allows for a function to run only once the DOM is ready */
 
-    export let title: string = "dummy";
+    export let title: string;
     export let refLink: string;
     export let background: boolean;
 
@@ -29,7 +29,7 @@
 <button
     bind:this={buttonElement}
     class="font-bold py-2 px-4 rounded w-full mb-1.5"
-    style="display: {isColored ? 'block' : 'none'}"
+    style="display: {isColored ? "block" : "none"}"
     on:click={() => window.open(refLink, "_self")}
 >
     {title}
