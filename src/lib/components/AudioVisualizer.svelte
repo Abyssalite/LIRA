@@ -219,7 +219,8 @@ to a specific position. The user can also use the keyboard to seek to the center
     <div class="flex items-center space-x-4 mt-4 w-full">
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
-                ><Rewind color="#fdfdfd" /></button>
+                ><Rewind color="#fdfdfd" /></button
+            >
             <button id="play" on:click={togglePlay} class="rounded-full">
                 {#if isPlaying}
                     <Pause color="#fdfdfd" />
@@ -228,7 +229,8 @@ to a specific position. The user can also use the keyboard to seek to the center
                 {/if}
             </button>
             <button id="forward" on:click={forward5s} class="rounded-full"
-                ><FastForward color="#fdfdfd" /></button>
+                ><FastForward color="#fdfdfd" /></button
+            >
         </div>
 
         <div class="flex items-center">

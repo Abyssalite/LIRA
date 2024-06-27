@@ -14,7 +14,7 @@ export default defineConfig({
                 changeOrigin: true
             }
         },
-        port: 5173
-        //80
+        port: 80
+        //Linux: 5173
     }
 });
