@@ -1,13 +1,12 @@
 import { error } from "@sveltejs/kit";
 import * as fm from "$lib/fileManagerBrowser";
-import type { ProjectDetails } from './types';
+import type { ProjectDetails } from "./types";
 
 export async function load() {
     let project: ProjectDetails[] = [];
-    try{
+    try {
         project = await fm.listProjects();
-
-    } catch(error) {
+    } catch (error) {
         console.error(error);
     }
 
