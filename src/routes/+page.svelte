@@ -2,18 +2,17 @@
 
 <script lang="ts">
     import ProjectButton from "$lib/components/projectButtons.svelte";
+
     // import { projects } from "./data";
     /**button with a project name that opens its page of audio files*/
+    export let data;
 
-    //kit.svelte.dev/docs/load
-
-    export let data: {
-        summaries: { projectName: string; title: string; audios: string; description: string }[];
-    };
 </script>
 
-{#each data.summaries as { projectName, title }}
-    <ProjectButton projectName={title} refLink={"/" + projectName} />
-{/each}
+  {#each data.project as project}
+    <ProjectButton projectName={project.name} refLink={"/" + project.name} />
+  {/each}
 
 <ProjectButton projectName="Neues Projekt" refLink="/project_create" />
+
+
