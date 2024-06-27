@@ -95,3 +95,11 @@ test("list-files-by-ending", async () => {
     expect(wavfiles).toHaveLength(3);
     expect(mp3files).toHaveLength(1);
 });
+
+test("metadata-handling", async () => {
+    await fm.createProject("testProject");
+    await fm.addMetaData("testProject", "testKey", "testValue");
+    expect((await fm.getProject("testProject")).metadata.testKey).toBe("testValue");
+    await fm.deleteMetaData("testProject", "testKey");
+    expect((await fm.getProject("testProject")).metadata.testKey).toBeUndefined();
+});
