@@ -1,12 +1,36 @@
 <script lang="ts">
-    export let projectName = "dummy";
+    import { onMount } from "svelte";
+    /** allows for a function to run only once the DOM is ready */
+
+    export let title: string;
     export let refLink: string;
+    export let background: boolean;
+
+    let buttonElement: HTMLButtonElement;
+    let isColored = false; // state to control button visibility
+
+    // decide whether button should have an orange background, then make it visible
+    function coloring(): void {
+        if (background) {
+            buttonElement.className += " bg-orange-500 hover:bg-orange-700 text-white";
+        } else {
+            buttonElement.className += " bg-white hover:bg-gray-200 text-orange-500";
+        }
+        isColored = true;
+    }
+
+    // call the coloring function after the buttonElement is defined
+    onMount(() => {
+        coloring();
+    });
 </script>
 
-<!--button that opens a project's audio file page-->
+<!-- button that opens a project's audio file page -->
 <button
-    class="bg-orange-500 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded w-full mb-1.5"
+    bind:this={buttonElement}
+    class="font-bold py-2 px-4 rounded w-full mb-1.5"
+    style="display: {isColored ? `block` : `none`}"
     on:click={() => window.open(refLink, "_self")}
 >
-    {projectName}
+    {title}
 </button>
