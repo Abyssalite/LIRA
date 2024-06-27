@@ -129,8 +129,10 @@
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
 
-            const offsetX = wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
-            const offsetY = wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
+            const offsetX =
+                wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+            const offsetY =
+                wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
 
             if (DEBUG) {
                 console.log(
@@ -143,7 +145,7 @@
 
             element.scrollTo({
                 left: element.scrollLeft + offsetX,
-                top: element.scrollTop + offsetY,
+                top: element.scrollTop + offsetY
             });
 
             if (DEBUG) {
