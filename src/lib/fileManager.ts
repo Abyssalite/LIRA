@@ -403,16 +403,28 @@ export function getProjectFile(projectName: string, session: string, fileName: s
  * @returns The names of all the files with the specified ending.
  */
 export function getFilesFromProjectByEnding(projectName: string, fileEnding: string): string[] {
-    log(
-        `trying to get files with ending ${fileEnding}
-         from project ${projectName}`
-    );
+    log(`trying to get files with ending ${fileEnding} from project ${projectName}`);
     const projectDir = path.join(uploadDir, projectName);
-    const files = readdirSync(projectDir);
-    const matchingFiles = files.filter((file) => file.endsWith(fileEnding));
+
+    const getFilesRecursively = (dir: string): string[] => {
+        const entries = readdirSync(dir, { withFileTypes: true });
+        let files: string[] = [];
+
+        for (const entry of entries) {
+            const entryPath = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                files = files.concat(getFilesRecursively(entryPath));
+            } else if (entry.isFile() && entry.name.endsWith(fileEnding)) {
+                files.push(entryPath);
+            }
+        }
+
+        return files;
+    };
+
+    const matchingFiles = getFilesRecursively(projectDir);
     log(
-        `successfully got ${matchingFiles.length} files with ending 
-        ${fileEnding} from project ${projectName}`
+    `successfully got ${matchingFiles.length} files with ending ${fileEnding}`
     );
 
     return matchingFiles;

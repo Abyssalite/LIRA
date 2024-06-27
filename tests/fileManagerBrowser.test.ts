@@ -84,3 +84,12 @@ test("getProject", async () => {
     expect(project.metadata).toBeDefined();
 });
 
+test("list-files-by-ending", async () => {
+    await fm.createProject("testProject");
+    await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
+    await fm.addFile("testProject", "testSession2", new File(["test"], "test.wav"));
+    await fm.addFile("testProject", "testSession3", new File(["test"], "test.wav"));
+
+    const files = await fm.getFilesByEnding("testProject", "wav");
+
+});
