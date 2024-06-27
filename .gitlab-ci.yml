@@ -49,7 +49,6 @@ deploy:
         - apt-get -yq update
         - apt-get -yqq install ssh
         - install -m 600 -D /dev/null ~/.ssh/id_rsa
-        - chmod 400 "$SSH_PRIVATE_KEY"
         - ssh-add < echo "$SSH_PRIVATE_KEY"
         - ssh-keyscan -G $SSH_HOST > ~/.ssh/known_hosts
     script:
