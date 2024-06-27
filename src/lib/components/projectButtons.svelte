@@ -2,7 +2,7 @@
     import { onMount } from 'svelte';
     /** allows for a function to run only once the DOM is ready */
 
-    export let projectName: string = "dummy";
+    export let title: string = "dummy";
     export let refLink: string;
     export let background: boolean;
 
@@ -32,5 +32,5 @@
     style="display: {isColored ? 'block' : 'none'}"
     on:click={() => window.open(refLink, "_self")}
 >
-    {projectName}
+    {title}
 </button>
