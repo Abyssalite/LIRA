@@ -8,7 +8,6 @@
 
     const filesObject = data.project.files;
     const arrayListNames = Object.keys(filesObject);
-
 </script>
 
 <p>Willkommen bei {data.project.name}</p>
@@ -16,13 +15,7 @@
 <h2>Audios:</h2>
 
 {#each arrayListNames as file}
-    <AudioButton
-        audioName={file}
-        refLink={"/" + data.project.name + "/" + file}
-    />
+    <AudioButton audioName={file} refLink={"/" + data.project.name + "/" + file} />
 {/each}
 
-<AudioButton
-    audioName="Neuer Aufnahmetag"
-    refLink={"/" + data.project.name + "/create_day"}
-/>
+<AudioButton audioName="Neuer Aufnahmetag" refLink={"/" + data.project.name + "/create_day"} />
