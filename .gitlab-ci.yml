@@ -29,6 +29,7 @@ test_hurl:
     image: node:20.14.0-buster
     before_script:
         - npm i
+        - npm run dev
     script:
         - npm run test:hurl
 
