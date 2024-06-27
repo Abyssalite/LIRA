@@ -5,8 +5,44 @@
 
 <!--button that opens a project's audio file page-->
 <button
-    class="bg-orange-500 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded w-full mb-1.5"
+    class:existing-project-button={projectName !== "Neues Projekt"}
+    class:new-project-button={projectName === "Neues Projekt"}
     on:click={() => window.open(refLink, "_self")}
 >
     {projectName}
 </button>
+
+<style>
+    .existing-project-button {
+        display: block;
+        width: 100%;
+        background-color: #f97316;
+        color: white;
+        font-weight: bold;
+        padding: 8px 16px;
+        border-radius: 4px;
+        margin-bottom: 6px;
+        text-align: center;
+    }
+
+    .existing-project-button:hover {
+        background-color: #c2410c;
+    }
+
+    .new-project-button {
+        display: block;
+        width: 100%;
+        background-color: white;
+        border: 2px solid #f97316;
+        color: #f97316;
+        font-weight: bold;
+        padding: 8px 16px;
+        border-radius: 4px;
+        margin-bottom: 6px;
+        text-align: center;
+    }
+
+    .new-project-button:hover {
+        background-color: rgb(233, 232, 232);
+    }
+</style>
