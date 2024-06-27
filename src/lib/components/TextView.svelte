@@ -185,7 +185,7 @@
             case "extra in audio":
                 return "green";
             case "missing in audio":
-                return "yellow";
+                return "violet";
             default:
                 return "black";
         }
@@ -210,7 +210,6 @@ the audio.
                 <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">
                     {word.word}
                 </span>
-                <!-- Leerzeichen hinzugefügt -->
             {/each}
         </div>
     </div>
@@ -224,7 +223,6 @@ the audio.
                 <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">
                     {word.word}
                 </span>
-                <!-- Leerzeichen hinzugefügt -->
             {/each}
         </div>
     </div>
@@ -244,7 +242,7 @@ the audio.
     }
 
     .scroll-area {
-        height: 60px;
+        height: 80px;
         overflow: auto;
     }
 
