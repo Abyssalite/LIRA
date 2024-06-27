@@ -8,72 +8,66 @@ import {
     type CompareResult,
     type MatchingSegment
 } from "./helpers";
+import fs from "fs";
 
-const texta = `
-Dieser Teil fehlt Bronsky,
-Pi mal Daumen Produktionsfassung
-2/250
-DER LAUCH UND DER STIEFEL
-Als ich Moni Kosinsky
-zum ersten Mal sah, hielt ich sie wahlweise für
-eine Sekretärin oder für eine Kantinenfrau, die sich verlaufen hatte. Ich
-wunderte mich noch, wie man sich derart verirren konnte: Die Mensa
-befand sich einen zehnminütigen Fußweg entfernt. Die erste Vorlesung
-in Analysis hatte vor einer Viertelstunde begonnen, und Moni stand in
-der Tür, die jämmerlich gequietscht und dadurch alle Aufmerksamkeit
-auf sich gezogen hatte. Sie trug einen roten Kunstlederrock und eine
-tief ausgeschnittene Bluse mit Leopardenmuster. Über ihrer Schulter
-hing eine blaue, knallvolle Ikea-Tasche.
-Professor Zschau hielt mitten im Satz inne, die Hand mit der Kreide in
-der Luft.
-`;
-
-const textb = `
-Bronski,
-Pie mal Daumen Produktions fassung
-2/250
-DER LAUCH UND DEs STIEFELs
-Als du ok das ist ein test lol Mohni Kosinski
-zum ersten Mahl sah, HIELT ich sie wahlweise für
-eine Sekretärin oder für eine Kantinen frau, die sich verlaufen hatte. Ich
-wunderte mich noch, wieman sich der art verirren konnte: Die Mensa
-befindet sich einen zehn minütigen Fußweg entfernt. Die erste Vorlesung
-in Analysis hatte vor einer Viertelstunde begonnen, und Moni stand in
-der Tür, die jämmerlich gequietscht und dadurch alle Aufmerksamkeit
-auf sich gezogen hatte. Sie trug einen roten Kunstlederrock und eine
-tief ausgeschnittene Bluse mit Leopardenmuster. Über ihrer Schulter
-hing eine blaue, knallvolle Ikea-Tasche.
-Professor Zschau hielt mitten im Satz inne, die Hand mit der Kreide in
-der Luft. Dieser Teil ist extra
-`;
+let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
 
 /**
  * This endpoint compares two texts and returns a JSON of every word and its
- * comparison status which can be either 'ok', 'wrong in audio, should be ...',
- * 'missing in audio' or 'extra in audio'.
+ * comparison status which can be either 'ok', 'wrong in audio',
+ * 'extra in audio' or 'missing in audio'.
  *
  * @param {Request} request the request sent to the server containing the
  * two texts to compare in the body
  * @returns {Response} the response code including message from the server
  */
 export const POST: RequestHandler = async ({ request }) => {
-    const body = await request.json();
+    const body: { skript?: string; audio?: string } = await request.json();
 
     // Disabled for testing
-    /*if (!body.skript || !body.audio) {
-		return new Response('Missing skript or audio in request', 
-        { status: 400 });
-	}*/
+    if (!body.skript || !body.audio) {
+        return new Response("Missing skript or audio in request", { status: 400 });
+    }
 
-    const wordsA = textToWords(body.skript ?? texta);
-    const wordsB = textToWords(body.audio ?? textb);
+    return new Promise((resolve, reject) => {
+        fs.readFile(body.audio!, "utf8", (err, _voskData) => {
+            if (err) {
+                console.error(err);
+                return reject(new Response("Error reading audio file", { status: 500 }));
+            }
 
-    // Compare the two texts based on texta as the base and clean up the result
-    const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
+            const voskData: { partial?: string; text: string; result: [] }[] =
+                JSON.parse(_voskData);
 
-    return new Response(JSON.stringify(result), {
-        status: 200,
-        headers: { "Content-Type": "application/json" }
+            voskAudioData = [];
+
+            let voskAudioText = "";
+            for (const data of voskData.filter((data) => !data.partial)) {
+                voskAudioText += data.text + " ";
+                for (const word of data.result ?? []) {
+                    voskAudioData.push(word);
+                }
+            }
+
+            fs.readFile(body.skript!, "utf8", (err, skriptData) => {
+                if (err) {
+                    console.error(err);
+                    return reject(new Response("Error reading skript file", { status: 500 }));
+                }
+
+                const wordsA = textToWords(voskAudioText);
+                const wordsB = textToWords(skriptData);
+
+                const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
+
+                resolve(
+                    new Response(JSON.stringify(result), {
+                        status: 200,
+                        headers: { "Content-Type": "application/json" }
+                    })
+                );
+            });
+        });
     });
 };
 
@@ -97,12 +91,14 @@ function compare(
     // Compare each word in wordsA to the corresponding word in wordsB
     for (let i = startIndexA; i < wordsA.length; i++) {
         // Check if we have reached the end of wordsB, if so, mark the word
-        // in wordsA as 'missing in audio'
-
+        // in wordsA as 'extra in audio'
         if (j >= wordsB.length) {
             result[i + "_" + j] = {
                 word: wordsA[i],
-                status: "missing in audio"
+                status: "extra in audio",
+                start: voskAudioData[i].start,
+                end: voskAudioData[i].end,
+                vosk_confidence: voskAudioData[i].conf
             };
             continue;
         }
@@ -111,75 +107,93 @@ function compare(
         const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
         if (similarity >= SIMILARITY_TRESHOLD) {
             result[i + "_" + j] = {
-                word: wordsB[j],
+                word: wordsA[i],
                 status: "ok",
                 similarity,
-                comparedTo: wordsA[i]
+                comparedTo: wordsB[j],
+                start: voskAudioData[i].start,
+                end: voskAudioData[i].end,
+                vosk_confidence: voskAudioData[i].conf
             };
             j++;
-        } else {
-            // Check if the current word in wordsA is equal to the next word
-            // in wordsB and if its within the similarity threshold
-            const similarityNext: number = !wordsB[j + 1]
-                ? 0
-                : stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j + 1]);
-            if (similarityNext >= SIMILARITY_TRESHOLD) {
-                // Only add to results if not already added, to avoid duplicates
-                // when previously stated an error with missing words in audio
-                result[i + "_" + j] = {
-                    word: wordsB[j],
-                    status: "extra in audio"
-                };
-                result[i + "_" + (j + 1)] = {
-                    word: wordsB[j + 1],
-                    status: "ok",
-                    similarity: similarityNext,
-                    comparedTo: wordsA[i]
-                };
-
-                // Skip the already processed words in wordsB
-                j = j + 2;
-                continue;
-            }
-
-            // Check if the current word in wordsB is within the similarity
-            // treshold of the next word in wordsA because it might be a missing
-            // word in audio and not a wrong word
-            if (wordsA.length > i + 1 && wordsB.length > j) {
-                const similarityPrev: number = stringSimilarity.compareTwoStrings(
-                    wordsA[i + 1],
-                    wordsB[j]
-                );
-                if (similarityPrev >= SIMILARITY_TRESHOLD) {
-                    result[i + "_" + j] = {
-                        word: wordsA[i],
-                        status: "missing in audio"
-                    };
-                    continue;
-                }
-            }
-
-            // If its not extra or missing, mark as 'wrong in audio' and
-            // add the correct word for reference
+            continue;
+        }
+        // Check if the current word in wordsA is equal to the next word
+        // in wordsB and if its within the similarity threshold
+        const similarityNext: number = !wordsB[j + 1]
+            ? 0
+            : stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j + 1]);
+        if (similarityNext >= SIMILARITY_TRESHOLD) {
+            // Only add to results if not already added, to avoid duplicates
+            // when previously stated an error with missing words in audio
             result[i + "_" + j] = {
                 word: wordsB[j],
-                status: "wrong in audio, should be " + wordsA[i],
-                similarity,
-                comparedTo: wordsA[i]
+                status: "missing in audio"
             };
-            j++;
+            result[i + "_" + (j + 1)] = {
+                word: wordsB[j + 1],
+                status: "ok",
+                similarity: similarityNext,
+                comparedTo: wordsA[i],
+                start: voskAudioData[i].start,
+                end: voskAudioData[i].end,
+                vosk_confidence: voskAudioData[i].conf
+            };
 
-            // Loop until we find a matching word in wordsB to continue
-            // the comparison
-            for (let k = j; k < wordsB.length; k++) {
-                // Similarity of the current word in wordsA to the
-                // current word in wordsB
-                const similarity: number = stringSimilarity.compareTwoStrings(
-                    wordsA[i] ?? "",
-                    wordsB[k] ?? ""
-                );
-                // Similarity of the next word in wordsA to the
-                // current word in wordsB
+            // Skip the already processed words in wordsB
+            j = j + 2;
+            continue;
+        }
+
+        // Check if the current word in wordsB is within the similarity
+        // treshold of the next word in wordsA because it might be a missing
+        // word in audio and not a wrong word
+        if (wordsA.length > i + 1 && wordsB.length > j) {
+            const similarityPrev: number = stringSimilarity.compareTwoStrings(
+                wordsA[i + 1],
+                wordsB[j]
+            );
+            if (similarityPrev >= SIMILARITY_TRESHOLD) {
+                result[i + "_" + j] = {
+                    word: wordsA[i],
+                    status: "extra in audio",
+                    start: voskAudioData[i].start,
+                    end: voskAudioData[i].end,
+                    vosk_confidence: voskAudioData[i].conf
+                };
+                continue;
+            }
+        }
+
+        // If its not extra or missing, mark as 'wrong in audio' and
+        // add the correct word for reference
+        result[i + "_" + j] = {
+            word: wordsA[i],
+            status: "wrong in audio",
+            similarity,
+            comparedTo: wordsB[j],
+            start: voskAudioData[i].start,
+            end: voskAudioData[i].end,
+            vosk_confidence: voskAudioData[i].conf
+        };
+        j++;
+
+        // Loop until we find a matching word in wordsB to continue
+        // the comparison
+        for (let k = j; k < wordsB.length; k++) {
+            // Similarity of the current word in wordsA to the
+            // current word in wordsB
+            const similarity: number = stringSimilarity.compareTwoStrings(
+                wordsA[i] ?? "",
+                wordsB[k] ?? ""
+            );
+            // Similarity of the next word in wordsA to the
+            // current word in wordsB
+            const similarityNext: number = stringSimilarity.compareTwoStrings(
+                wordsA[i + 1] ?? "",
+                wordsB[k] ?? ""
+            );
+            if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
                 const similarityNext: number = stringSimilarity.compareTwoStrings(
                     wordsA[i + 1] ?? "",
                     wordsB[k] ?? ""
@@ -190,23 +204,6 @@ function compare(
                     j = k;
                     break;
                 }
-
-                // If the similarity is below the treshold, mark the
-                // word in wordsB as 'extra in audio' and add it to the
-                // result list
-                /*if (positions.indexOf(i + '_' + j) === -1 || true) {
-						result.push({
-							word: wordsB[k],
-							status: 'extra in audio',
-							similarityA: similarity,
-							similarityB: similarityNext,
-							comparedToA: wordsA[i],
-							comparedToB: wordsA[i + 1],
-							j: k,
-							i
-						});
-						positions.push(i + '_' + k);
-					}*/
 
                 // This is used to find a new entry point for the comparison
                 // which is the next matching word or segment
@@ -219,7 +216,6 @@ function compare(
                     i,
                     j
                 );
-
                 if (indexA === -1 || indexB === -1) {
                     continue;
                 }
@@ -229,13 +225,16 @@ function compare(
                 for (let o = i; o < indexA; o++) {
                     result[o + "_" + j] = {
                         word: wordsA[o],
-                        status: "missing in audio"
+                        status: "extra in audio",
+                        start: voskAudioData[o].start,
+                        end: voskAudioData[o].end,
+                        vosk_confidence: voskAudioData[o].conf
                     };
                 }
                 for (let k = j; k < indexB; k++) {
                     result[i + "_" + k] = {
                         word: wordsB[k],
-                        status: "missing in skript"
+                        status: "missing in audio"
                     };
                 }
 
@@ -246,11 +245,11 @@ function compare(
         }
     }
 
-    // Add remaining words in wordsB as 'extra in audio'
+    // Add remaining words in wordsB as 'missing in audio'
     while (j < wordsB.length) {
         result[wordsA.length + "_" + j] = {
             word: wordsB[j],
-            status: "extra in audio"
+            status: "missing in audio"
         };
         j++;
     }
