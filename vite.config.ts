@@ -14,6 +14,7 @@ export default defineConfig({
                 changeOrigin: true
             }
         },
-        port: 80
+        port: 5173
+        //80
     }
 });
