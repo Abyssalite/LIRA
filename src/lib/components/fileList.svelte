@@ -4,6 +4,9 @@
 
     let files: string[] = [];
     export let projectName: string;
+    
+    //TODO: Add sessionName to the file list
+    export let sessionName: string;
 
     /**
      * Initializes the file manager and retrieves the list of files on component mount.
@@ -13,8 +16,6 @@
         files = await fm.listFiles(projectName);
     });
 </script>
-
-<h2>Bereits hochgeladene Dateien:</h2>
 
 <ul>
     {#each files as file}
