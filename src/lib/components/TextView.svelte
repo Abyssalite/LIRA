@@ -129,26 +129,28 @@
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
 
-            const offsetY =
-                wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
-            const offsetX =
-                wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+            const offsetX = wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+            const offsetY = wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
 
             if (DEBUG) {
                 console.log(
-                    `Before scroll: element.scrollTop=${element.scrollTop}, ` +
+                    `Before scroll: element.scrollLeft=${element.scrollLeft}, ` +
+                        `element.scrollTop=${element.scrollTop}, ` +
+                        `wordElement.offsetLeft=${wordElement.offsetLeft}, ` +
                         `wordElement.offsetTop=${wordElement.offsetTop}`
                 );
             }
-            element.scrollBy({
-                top: offsetY,
-                left: offsetX,
-                behavior: "smooth"
+
+            element.scrollTo({
+                left: element.scrollLeft + offsetX,
+                top: element.scrollTop + offsetY,
             });
+
             if (DEBUG) {
                 console.log(
-                    `After scroll: element.scrollTop=${element.scrollTop}, ` +
-                        `offsetY=${offsetY}, offsetX=${offsetX}`
+                    `After scroll: element.scrollLeft=${element.scrollLeft}, ` +
+                        `element.scrollTop=${element.scrollTop}, ` +
+                        `offsetX=${offsetX}, offsetY=${offsetY}`
                 );
             }
         } else {
@@ -210,6 +212,7 @@ the audio.
                 <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">
                     {word.word}
                 </span>
+                <span></span>
             {/each}
         </div>
     </div>
@@ -223,6 +226,7 @@ the audio.
                 <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">
                     {word.word}
                 </span>
+                <span></span>
             {/each}
         </div>
     </div>
