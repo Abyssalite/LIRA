@@ -2,7 +2,7 @@
     import { onMount } from 'svelte';
     /** allows for a function to run only once the DOM is ready */
 
-    export let projectName = "dummy";
+    export let projectName: string = "dummy";
     export let refLink: string;
     export let background: boolean;
 
