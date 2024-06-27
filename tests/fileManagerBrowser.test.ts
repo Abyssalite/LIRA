@@ -71,3 +71,16 @@ test("list-files", async () => {
     expect(files.testSession[0]).toBe("test.wav");
     expect(files.testSession2[0]).toBe("test.wav");
 });
+
+test("getProject", async () => {
+    await fm.createProject("testProject");
+    const project = await fm.getProject("testProject");
+    console.log(project);
+    expect(project).toBeDefined();
+    expect(project.name).toBe("testProject");
+    expect(project.id).toBeDefined();
+    expect(project.files).toBeDefined();
+    expect(project.files).toEqual({});
+    expect(project.metadata).toBeDefined();
+});
+
