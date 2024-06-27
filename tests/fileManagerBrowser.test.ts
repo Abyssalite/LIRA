@@ -75,7 +75,6 @@ test("list-files", async () => {
 test("getProject", async () => {
     await fm.createProject("testProject");
     const project = await fm.getProject("testProject");
-    console.log(project);
     expect(project).toBeDefined();
     expect(project.name).toBe("testProject");
     expect(project.id).toBeDefined();
@@ -89,7 +88,10 @@ test("list-files-by-ending", async () => {
     await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
     await fm.addFile("testProject", "testSession2", new File(["test"], "test.wav"));
     await fm.addFile("testProject", "testSession3", new File(["test"], "test.wav"));
+    await fm.addFile("testProject", "testSession4", new File(["test"], "test.mp3"));
 
-    const files = await fm.getFilesByEnding("testProject", "wav");
-
+    const wavfiles = await fm.getFilesByEnding("testProject", "wav");
+    const mp3files = await fm.getFilesByEnding("testProject", "mp3");
+    expect(wavfiles).toHaveLength(3);
+    expect(mp3files).toHaveLength(1);
 });

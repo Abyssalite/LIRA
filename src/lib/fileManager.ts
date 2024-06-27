@@ -423,9 +423,7 @@ export function getFilesFromProjectByEnding(projectName: string, fileEnding: str
     };
 
     const matchingFiles = getFilesRecursively(projectDir);
-    log(
-    `successfully got ${matchingFiles.length} files with ending ${fileEnding}`
-    );
+    log(`successfully got ${matchingFiles.length} files with ending ${fileEnding}`);
 
     return matchingFiles;
 }
