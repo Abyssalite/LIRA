@@ -3,6 +3,8 @@
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
 
+    const DEBUG = false; // Set to true to enable debug logging
+
     /**
      * Interface representing the structure of word data.
      */
@@ -58,17 +60,19 @@
                 const transcriptElement: HTMLElement | null = document.getElementById("transcript");
                 const manuscriptElement: HTMLElement | null = document.getElementById("manuscript");
 
-                console.log(`Current time: ${time}, Duration: ${durationValue}`);
+                if (DEBUG) {
+                    console.log(`Current time: ${time}, Duration: ${durationValue}`);
+                }
 
                 // Scroll transcript based on current time
                 if (transcriptElement && durationValue > 0) {
-                    console.log("Scrolling transcript");
+                    if (DEBUG) console.log("Scrolling transcript");
                     scrollElement(transcriptElement, filteredWords, time);
                 }
 
                 // Scroll manuscript based on current time
                 if (manuscriptElement && durationValue > 0) {
-                    console.log("Scrolling manuscript");
+                    if (DEBUG) console.log("Scrolling manuscript");
                     scrollElement(manuscriptElement, manuscriptWords, time);
                 }
             });
@@ -85,7 +89,6 @@
      * @param time - The current time in the audio.
      */
     function scrollElement(element: HTMLElement, words: WordData[], time: number): void {
-        let found = false;
         for (let i = 0; i < words.length; i++) {
             const wordStart: number | undefined = words[i]?.start;
             const wordEnd: number | undefined = words[i]?.end;
@@ -97,44 +100,75 @@
                 wordStart <= time &&
                 wordEnd >= time
             ) {
-                const wordElement: HTMLElement | null = document.getElementById(
-                    `word-${element.id}-${i}`
-                );
-                if (wordElement) {
-                    if (!found) {
-                        console.log(`Scrolling to word "${words[i].word}" at position ${i}`);
-                        
-                        // Set current word to orange
-                        wordElement.style.color = "orange";
-
-                        const parentRect = element.getBoundingClientRect();
-                        const wordRect = wordElement.getBoundingClientRect();
-
-                        const offsetY = wordRect.top - parentRect.top - (parentRect.height / 2) + (wordRect.height / 2);
-                        const offsetX = wordRect.left - parentRect.left - (parentRect.width / 2) + (wordRect.width / 2);
-                        
-                        console.log(`Before scroll: element.scrollTop=${element.scrollTop}, wordElement.offsetTop=${wordElement.offsetTop}`);
-                        element.scrollBy({
-                            top: offsetY,
-                            left: offsetX,
-                            behavior: "smooth"
-                        });
-                        console.log(`After scroll: element.scrollTop=${element.scrollTop}, offsetY=${offsetY}, offsetX=${offsetX}`);
-
-                        found = true;
-                    }
-                } else {
-                    console.error(`Word element not found: word-${element.id}-${i}`);
-                }
+                highlightWord(element, words, i);
+                break;
             } else {
-                const wordElement: HTMLElement | null = document.getElementById(
-                    `word-${element.id}-${i}`
-                );
-                if (wordElement) {
-                    // Reset color to the original color based on status
-                    wordElement.style.color = getColor(words[i].status);
-                }
+                resetWordColor(element, words, i);
             }
+        }
+    }
+
+    /**
+     * Highlights the current word and scrolls to it.
+     *
+     * @param element - The HTML element to scroll.
+     * @param words - The array of word data.
+     * @param index - The index of the current word.
+     */
+    function highlightWord(element: HTMLElement, words: WordData[], index: number) {
+        const wordElement: HTMLElement | null = document.getElementById(
+            `word-${element.id}-${index}`
+        );
+        if (wordElement) {
+            if (DEBUG) {
+                console.log(`Scrolling to word "${words[index].word}" at position ${index}`);
+            }
+
+            wordElement.style.color = "orange";
+
+            const parentRect = element.getBoundingClientRect();
+            const wordRect = wordElement.getBoundingClientRect();
+
+            const offsetY =
+                wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
+            const offsetX =
+                wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+
+            if (DEBUG) {
+                console.log(
+                    `Before scroll: element.scrollTop=${element.scrollTop}, ` +
+                        `wordElement.offsetTop=${wordElement.offsetTop}`
+                );
+            }
+            element.scrollBy({
+                top: offsetY,
+                left: offsetX,
+                behavior: "smooth"
+            });
+            if (DEBUG) {
+                console.log(
+                    `After scroll: element.scrollTop=${element.scrollTop}, ` +
+                        `offsetY=${offsetY}, offsetX=${offsetX}`
+                );
+            }
+        } else {
+            console.error(`Word element not found: word-${element.id}-${index}`);
+        }
+    }
+
+    /**
+     * Resets the color of the word to its original color based on its status.
+     *
+     * @param element - The HTML element to scroll.
+     * @param words - The array of word data.
+     * @param index - The index of the word to reset.
+     */
+    function resetWordColor(element: HTMLElement, words: WordData[], index: number) {
+        const wordElement: HTMLElement | null = document.getElementById(
+            `word-${element.id}-${index}`
+        );
+        if (wordElement) {
+            wordElement.style.color = getColor(words[index].status);
         }
     }
 
@@ -173,7 +207,10 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">{word.word} </span> <!-- Words colored by status -->
+                <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">
+                    {word.word}
+                </span>
+                <!-- Leerzeichen hinzugefügt -->
             {/each}
         </div>
     </div>
@@ -184,7 +221,10 @@ the audio.
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">{word.word} </span> <!-- Words colored by status -->
+                <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">
+                    {word.word}
+                </span>
+                <!-- Leerzeichen hinzugefügt -->
             {/each}
         </div>
     </div>
