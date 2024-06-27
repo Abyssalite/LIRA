@@ -1,9 +1,13 @@
 <script lang="ts">
     import * as fm from "$lib/fileManagerBrowser";
     import { onMount } from "svelte";
+    import { writable } from "svelte/store";
     export let projectName: string;
+    export let sessionName: string;
 
     let file: File;
+    let isLoading = writable(false);
+
 
     /**
      * Initializes file manager and creates a project on component mount.
@@ -65,6 +69,7 @@
      * Uploads the selected file to the server.
      */
     async function uploadFile(): Promise<void> {
+        isLoading.set(true);
         const formData = new FormData();
         formData.append("file", file);
 
@@ -76,11 +81,13 @@
         }
 
         try {
-            await fm.addFile(file, projectName, "testSession");
+            await fm.addFile(file, projectName, sessionName);
             alert("Datei erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");
+        } finally {
+            isLoading.set(false);
         }
 
         // Reload the page to update the file list
@@ -92,6 +99,11 @@
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
     Ziehen Sie Ihre .wav oder .pdf Datei hierher oder
 </div>
+
+{#if $isLoading}
+    <p>Lädt...</p>
+{/if}
+
 
 <input type="file" accept=".wav, .pdf" on:change={handleFileChange} />
 
