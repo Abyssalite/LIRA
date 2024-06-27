@@ -13,7 +13,7 @@
 </script>
 
 {#each data.summaries as { projectName, title }}
-    <ProjectButton title={title} refLink={"/" + projectName} background={true} />
+    <ProjectButton {title} refLink={"/" + projectName} background={true} />
 {/each}
 
 <ProjectButton title="Neues Projekt" refLink="/project_create" background={false} />

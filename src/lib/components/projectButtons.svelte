@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
+    import { onMount } from "svelte";
     /** allows for a function to run only once the DOM is ready */
 
     export let title: string = "dummy";
