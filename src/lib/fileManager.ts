@@ -56,7 +56,7 @@ export function init(): boolean {
         return true;
     } catch (error) {
         log(`An error occurred: ${String(error)}`);
-        return false;
+        throw new Error("Failed to initialize fileManager: " + String(error));
     }
 }
 
@@ -105,7 +105,7 @@ export function createNewProject(projectName: string): boolean {
         return true;
     } catch (error) {
         log(`An error occurred: ${String(error)}`);
-        return false;
+        throw new Error(`Failed to create project: ${(error as Error).message}`);
     }
 }
 

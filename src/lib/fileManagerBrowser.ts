@@ -5,12 +5,16 @@
  *
  */
 export async function init() {
-    await fetch("http://localhost:80/api/v1/fileManager/init", {
-        method: "GET",
-        headers: {
-            "Content-Type": "application/json"
-        }
-    });
+    try {
+        await fetch("http://localhost:80/api/v1/fileManager/init", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
+            }
+        });
+    } catch (error) {
+        throw new Error("An error occurred while initializing the file manager.");
+    }
 }
 
 /**
@@ -22,13 +26,17 @@ export async function init() {
  * during the creation process.
  */
 export async function createProject(projectName: string) {
-    await fetch("http://localhost:80/api/v1/fileManager/createProject", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ projectName })
-    });
+    try {
+        await fetch("http://localhost:80/api/v1/fileManager/createProject", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName })
+        });
+    } catch (error) {
+        throw new Error("An error occurred while creating the project.");
+    }
 }
 
 /**
