@@ -64,7 +64,7 @@ test("list-files", async () => {
     await fm.createProject("testProject");
     await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
     await fm.addFile("testProject", "testSession2", new File(["test"], "test.wav"));
-    const files: Record = await fm.listFiles("testProject");
+    const files = await fm.listFiles("testProject");
     expect(Object.keys(files)).toHaveLength(2);
     expect(files.testSession).toBeDefined();
     expect(files.testSession2).toBeDefined();
