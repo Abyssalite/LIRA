@@ -5,7 +5,7 @@ POST http://localhost:5173/api/v1/delete-file
 
 {
     "projektName": "testProject1"
-    "fileName": "testfile.txt"
+    "fileName": "test.txt"
 }
 
 # Erwartet HTTP 200 und eine JSON-Antwort mit success: true
@@ -14,5 +14,12 @@ Content-Type: application/json
 
 [Asserts]
 jsonpath "$.success" == true
+
+# POST request without projectName
+POST http://localhost:5173/api/v1/delete-file
+
+{
+    "fileName": "test.txt"
+}
 
 
