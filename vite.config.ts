@@ -15,5 +15,6 @@ export default defineConfig({
             }
         },
         port: 80
+        //Linux: 5173
     }
 });
