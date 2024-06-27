@@ -5,6 +5,7 @@
     import { currentTime, duration } from "$lib/audioStore";
 
     import Play from "lucide-svelte/icons/play";
+    import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
 
@@ -15,6 +16,7 @@
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
+    let isPlaying = false;
 
     let inputHours = 0;
     let inputMinutes = 0;
@@ -48,6 +50,14 @@
             const dur = wavesurfer.getDuration();
             duration.set(dur);
             formattedDuration = formatTime(dur);
+        });
+
+        // Handle play/pause state
+        wavesurfer.on("play", () => {
+            isPlaying = true;
+        });
+        wavesurfer.on("pause", () => {
+            isPlaying = false;
         });
 
         // Handle socket connection events
@@ -209,14 +219,16 @@ to a specific position. The user can also use the keyboard to seek to the center
     <div class="flex items-center space-x-4 mt-4 w-full">
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
-                ><Rewind color="#fdfdfd" /></button
-            >
-            <button id="play" on:click={togglePlay} class="rounded-full"
-                ><Play color="#fdfdfd" /></button
-            >
+                ><Rewind color="#fdfdfd" /></button>
+            <button id="play" on:click={togglePlay} class="rounded-full">
+                {#if isPlaying}
+                    <Pause color="#fdfdfd" />
+                {:else}
+                    <Play color="#fdfdfd" />
+                {/if}
+            </button>
             <button id="forward" on:click={forward5s} class="rounded-full"
-                ><FastForward color="#fdfdfd" /></button
-            >
+                ><FastForward color="#fdfdfd" /></button>
         </div>
 
         <div class="flex items-center">
