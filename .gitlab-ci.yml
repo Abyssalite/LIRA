@@ -47,11 +47,12 @@ deploy:
     only:
         - main
     before_script:
-        - apt-get -yq update
-        - apt-get -yqq install ssh
-        - install -m 600 -D /dev/null ~/.ssh/id_rsa
-        - ssh-add < echo "$SSH_PRIVATE_KEY"
-        - ssh-keyscan -G $SSH_HOST > ~/.ssh/known_hosts
+        - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
+        - eval $(ssh-agent -s)
+        - chmod 400 "$SSH_PRIVATE_KEY"
+        - ssh-add "$SSH_PRIVATE_KEY"
+        - mkdir -p ~/.ssh
+        - chmod 700 ~/.ssh
     script:
         - ssh $SSH_USER@$SSH_HOST "cd $WORK_DIR && git checkout $MAIN_BRNACH && git pull && docker start buchfunk_sveltekit_1 && docker start buchfunk_vosk_1 && exit"
     after_script:
