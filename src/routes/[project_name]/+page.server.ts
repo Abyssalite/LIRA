@@ -1,5 +1,5 @@
 import * as fm from "$lib/fileManagerBrowser";
-import type { ProjectDetails } from '../../types/types';
+import type { ProjectDetails } from '../types';
 
 export async function load({ params }) {
     let project: ProjectDetails;
