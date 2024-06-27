@@ -20,9 +20,11 @@
     //         description: string;
     //     };
     // };
+    // export let data;
 
     import TextView from "$lib/components/TextView.svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
+
 </script>
 
 <AudioVisualizer />

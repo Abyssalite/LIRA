@@ -1,15 +1,15 @@
 import { error } from "@sveltejs/kit";
-import { projects } from "../../data.js";
+import * as fm from "$lib/fileManagerBrowser";
+import type { ProjectDetails } from '../../../types/types';
 
-export function load({ params }) {
-    const project = projects.find((project) => project.projectName === params.project_name);
 
-    if (!project) throw error(404);
-
-    const audio = project.audios.find((audio) => audio.audioId === params.audio_id);
-
-    if (!audio) throw error(404);
-
+export async function load({ params }) {
+    let project: ProjectDetails 
+    let audio: ProjectDetails
+       
+    project = await fm.getProject(params.project_name);
+    audio = await fm.listFiles(params.project_name);
+    
     return {
         project,
         audio
