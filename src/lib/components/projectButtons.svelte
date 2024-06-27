@@ -1,24 +1,25 @@
 <script lang="ts">
     import { onMount } from 'svelte';
+    /** allows for a function to run only once the DOM is ready */
 
     export let projectName = "dummy";
     export let refLink: string;
     export let background: boolean;
 
     let buttonElement: HTMLButtonElement;
-    let isColored = false; // State to control button visibility
+    let isColored = false; // state to control button visibility
 
-    // Explicitly type the coloring function
+    // decide whether button should have an orange background, then make it visible
     function coloring(): void {
         if (background) {
             buttonElement.className += " bg-orange-500 hover:bg-orange-700 text-white";
         } else {
             buttonElement.className += " bg-white hover:bg-gray-200 text-orange-500";
         }
-        isColored = true; // Set state to true once coloring is done
+        isColored = true;
     }
 
-    // Use onMount to call the coloring function after the DOM is ready
+    // call the coloring function after the buttonElement is defined
     onMount(() => {
         coloring();
     });
