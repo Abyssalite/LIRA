@@ -59,3 +59,15 @@ test("jsonContentTest", async () => {
 
     expect(projects.projects.testProject.name).toBe("testProject");
 });
+
+test("list-files", async () => {
+    await fm.createProject("testProject");
+    await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
+    await fm.addFile("testProject", "testSession2", new File(["test"], "test.wav"));
+    const files: Record = await fm.listFiles("testProject");
+    expect(Object.keys(files)).toHaveLength(2);
+    expect(files.testSession).toBeDefined();
+    expect(files.testSession2).toBeDefined();
+    expect(files.testSession[0]).toBe("test.wav");
+    expect(files.testSession2[0]).toBe("test.wav");
+});
