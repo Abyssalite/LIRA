@@ -5,8 +5,8 @@ export async function load({ params }) {
     let project: ProjectDetails;
     try {
         project = await fm.getProject(params.project_name);
-    } catch(error) {
-        console.error("Error with fetching data.")
+    } catch (error) {
+        console.error("Error with fetching data.");
         project = {
             name: "",
             id: "",
