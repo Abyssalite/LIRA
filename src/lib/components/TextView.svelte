@@ -58,13 +58,17 @@
                 const transcriptElement: HTMLElement | null = document.getElementById("transcript");
                 const manuscriptElement: HTMLElement | null = document.getElementById("manuscript");
 
+                console.log(`Current time: ${time}, Duration: ${durationValue}`);
+
                 // Scroll transcript based on current time
                 if (transcriptElement && durationValue > 0) {
+                    console.log("Scrolling transcript");
                     scrollElement(transcriptElement, filteredWords, time);
                 }
 
                 // Scroll manuscript based on current time
                 if (manuscriptElement && durationValue > 0) {
+                    console.log("Scrolling manuscript");
                     scrollElement(manuscriptElement, manuscriptWords, time);
                 }
             });
@@ -81,6 +85,7 @@
      * @param time - The current time in the audio.
      */
     function scrollElement(element: HTMLElement, words: WordData[], time: number): void {
+        let found = false;
         for (let i = 0; i < words.length; i++) {
             const wordStart: number | undefined = words[i]?.start;
             const wordEnd: number | undefined = words[i]?.end;
@@ -96,13 +101,59 @@
                     `word-${element.id}-${i}`
                 );
                 if (wordElement) {
-                    wordElement.style.color = "orange";
-                    wordElement.scrollIntoView({
-                        behavior: "smooth",
-                        inline: "center"
-                    });
+                    if (!found) {
+                        console.log(`Scrolling to word "${words[i].word}" at position ${i}`);
+                        
+                        // Set current word to orange
+                        wordElement.style.color = "orange";
+
+                        const parentRect = element.getBoundingClientRect();
+                        const wordRect = wordElement.getBoundingClientRect();
+
+                        const offsetY = wordRect.top - parentRect.top - (parentRect.height / 2) + (wordRect.height / 2);
+                        const offsetX = wordRect.left - parentRect.left - (parentRect.width / 2) + (wordRect.width / 2);
+                        
+                        console.log(`Before scroll: element.scrollTop=${element.scrollTop}, wordElement.offsetTop=${wordElement.offsetTop}`);
+                        element.scrollBy({
+                            top: offsetY,
+                            left: offsetX,
+                            behavior: "smooth"
+                        });
+                        console.log(`After scroll: element.scrollTop=${element.scrollTop}, offsetY=${offsetY}, offsetX=${offsetX}`);
+
+                        found = true;
+                    }
+                } else {
+                    console.error(`Word element not found: word-${element.id}-${i}`);
+                }
+            } else {
+                const wordElement: HTMLElement | null = document.getElementById(
+                    `word-${element.id}-${i}`
+                );
+                if (wordElement) {
+                    // Reset color to the original color based on status
+                    wordElement.style.color = getColor(words[i].status);
                 }
             }
+        }
+    }
+
+    /**
+     * Get the color based on the word's status.
+     *
+     * @param status - The status of the word.
+     * @returns The color for the word.
+     */
+    function getColor(status: string): string {
+        switch (status) {
+            case "wrong in audio":
+                return "red";
+            case "extra in audio":
+                return "green";
+            case "missing in audio":
+                return "yellow";
+            default:
+                return "black";
         }
     }
 </script>
@@ -122,7 +173,7 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span id={"word-transcript-" + i}>{word.word} </span>
+                <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">{word.word} </span> <!-- Words colored by status -->
             {/each}
         </div>
     </div>
@@ -133,7 +184,7 @@ the audio.
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span id={"word-manuscript-" + i}>{word.word} </span>
+                <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">{word.word} </span> <!-- Words colored by status -->
             {/each}
         </div>
     </div>
@@ -162,5 +213,10 @@ the audio.
         border: 0px solid black;
         white-space: nowrap;
         border-radius: 0.375rem; /* rounded-md equivalent */
+    }
+
+    span {
+        display: inline-block;
+        white-space: nowrap;
     }
 </style>
