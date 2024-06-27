@@ -7,7 +7,7 @@ export async function load() {
     try {
         project = await fm.listProjects();
     } catch (error) {
-        console.error(error);
+        console.error("projects.json not found.");
     }
 
     return {
