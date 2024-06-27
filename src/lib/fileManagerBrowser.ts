@@ -85,7 +85,7 @@ export async function deleteProject(projectName: string) {
  * @returns A promise that resolves when the file has been added to the project.
  */
 //TODO proper return values for error handling
-export async function addFile( projectName: string, session: string, file: File) {
+export async function addFile(projectName: string, session: string, file: File) {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("projectName", projectName);

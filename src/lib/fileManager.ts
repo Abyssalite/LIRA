@@ -336,18 +336,21 @@ export function deleteFileFromProject(
  *  of the files in the project.
  * @throws An error if the project does not exist.
  */
-export function listFilesInProject(projectName: string): string[] {
+export function listFilesInProject(projectName: string): Record<string, string[]>{
+    //list files object from json
     log(`trying to list all files in project ${projectName}`);
     if (!checkForProjectDir(projectName)) {
         log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-    const projectDir = path.join(uploadDir, projectName);
-
-    const files = readdirSync(projectDir);
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+    const project = projectsObject.projects[projectName];
+    
+    const files = project.files 
     log(`successfully listed all files in project ${projectName}`);
-    return files;
+    return files;    
 }
 
 /**
