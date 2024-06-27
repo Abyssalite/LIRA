@@ -29,7 +29,7 @@ test_hurl:
     image: node:20.14.0-buster
     before_script:
         - npm i
-        # - npm run dev
+        #  npm run dev
     script:
         - npm run test:hurl
 
@@ -40,6 +40,7 @@ build:
         - npm i
     script:
         - npm run build
+
 deploy:
     stage: deploy
     image: ubuntu:latest
