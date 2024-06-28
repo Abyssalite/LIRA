@@ -29,8 +29,8 @@ export function checkForProjectDir(projectName: string) {
  * @returns A boolean indicating whether
  *  the file exists in the project directory.
  */
-export function checkForFileInProjectDir(projectName: string, fileName: string) {
-    const filePath = path.join(process.cwd(), "uploads", projectName, fileName);
+export function checkForFileInProjectDir(projectName: string, session: string, fileName: string) {
+    const filePath = path.join(process.cwd(), "uploads", projectName, session, fileName);
     return fs.existsSync(filePath);
 }
 /**

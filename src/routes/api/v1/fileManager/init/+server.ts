@@ -1,7 +1,11 @@
-import { json } from "@sveltejs/kit";
 import { init } from "$lib/fileManager";
+import { json } from "@sveltejs/kit";
 
 export function GET() {
-    const result = init();
-    return json({ success: result });
+    try {
+        const result = init();
+        return json({ result });
+    } catch (error) {
+        return json({ error });
+    }
 }
