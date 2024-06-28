@@ -54,7 +54,6 @@ deploy:
           git config --global user.email &&
           git checkout $MAIN_BRANCH &&
           git pull &&
-          docker start buchfunk_sveltekit_1 &&
-          docker start buchfunk_vosk_1 &&
+          docker compose up
           exit
           "
