@@ -50,12 +50,6 @@ deploy:
     script:
         - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
           cd $WORK_DIR &&
-          ls &&
-          git config --global user.name &&
-          git config --global user.email lukas-anthony.gutjahr@stud.htwk-leipzig.de &&
-          git checkout $MAIN_BRNACH &&
-          git pull &&
-          docker start buchfunk_sveltekit_1 &&
-          docker start buchfunk_vosk_1 &&
+          $START_SERVER_SCRIPT &&
           exit
           "
