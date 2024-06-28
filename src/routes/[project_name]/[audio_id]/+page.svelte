@@ -31,32 +31,39 @@
     export let sessionName: string;
 
     let progress = writable(0);
-    let interval: string | number | NodeJS.Timeout | undefined;
+    let progressSum = writable(0);
+    let counterFiles = writable(0);
 
-    // Liste der Files mit namen projectName
-    let files = fm.listFiles(projectName);
-
+    console.log("projectName: ", projectName);
 
     async function fetchProgress() {
-        try {
-            const response = await fetch(
-                "http://localhost:5173/api/v1/vosk?file=" + projectName + "/"
-            );
-            const data = await response.json();
-            progress.set(data.progress);
+        // Liste der Files mit namen projectName
+        let files = await fm.listFiles(projectName);
+        let progressFile = writable(0);
 
-            if (data.progress >= 100) {
-                clearInterval(interval);
+        // TODO Files aussortieren welche nicht zum Aufnahmetag passen, nach Session / Metadaten filtern?
+        
+        counterFiles.set(files.length);
+
+        // für jedes file in files den progress abfragen und einen gemeinsamen 
+        for (let file of files) {
+            try {
+                const response = await fetch(`http://localhost:5173/api/v1/vosk?file=${file}`);
+                const data = await response.json();
+                progressFile.set(data.progressFile);
+                progressSum.update(n => n + data.progressFile);
+            } catch (error) {
+                console.error("Fehler beim Abrufen des Fortschritts:", error);
             }
-        } catch (error) {
-            console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
     }
 
     onMount(() => {
-        interval = setInterval(fetchProgress, 1000);
         fetchProgress();
     });
+
+    $: $progress = $progressSum / $counterFiles;
+
 </script>
 
 <div class="container">
