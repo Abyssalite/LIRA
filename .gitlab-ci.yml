@@ -52,7 +52,7 @@ deploy:
           cd $WORK_DIR &&
           echo ls &&
           git checkout $MAIN_BRNACH &&
-          git pull && 
+          git pull &&
           docker start buchfunk_sveltekit_1 &&
           docker start buchfunk_vosk_1 &&
           exit
