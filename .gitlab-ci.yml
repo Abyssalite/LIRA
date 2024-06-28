@@ -45,6 +45,8 @@ deploy:
     stage: deploy
     only:
         - main
+    before_script:
+        - chmod 400 $SSH_PRIVATE_KEY
     script:
         - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
           cd $WORK_DIR && git checkout $MAIN_BRNACH &&
