@@ -49,12 +49,12 @@ deploy:
         - chmod 400 $SSH_PRIVATE_KEY
     script:
         - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
-            cd $WORK_DIR &&
-            git config --global user.name &&
-            git config --global user.email &&
-            git checkout $MAIN_BRANCH &&
-            git pull &&
-            docker start buchfunk_sveltekit_1 &&
-            docker start buchfunk_vosk_1 &&
-            exit
+          cd $WORK_DIR &&
+          git config --global user.name &&
+          git config --global user.email &&
+          git checkout $MAIN_BRANCH &&
+          git pull &&
+          docker start buchfunk_sveltekit_1 &&
+          docker start buchfunk_vosk_1 &&
+          exit
           "
