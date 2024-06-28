@@ -50,10 +50,8 @@ deploy:
     script:
         - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
           cd $WORK_DIR &&
-          git config --global user.name &&
-          git config --global user.email &&
           git checkout $MAIN_BRANCH &&
           git pull &&
-          docker compose up
+          docker compose up -d &&
           exit
           "
