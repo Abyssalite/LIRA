@@ -43,7 +43,6 @@ build:
 
 deploy:
     stage: deploy
-    image: alpine:latest
     only:
         - main
     script:
