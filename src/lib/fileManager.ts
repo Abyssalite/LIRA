@@ -56,7 +56,7 @@ export function init(): boolean {
         return true;
     } catch (error) {
         log(`An error occurred: ${String(error)}`);
-        return false;
+        throw new Error("Failed to initialize fileManager: " + String(error));
     }
 }
 
@@ -105,7 +105,7 @@ export function createNewProject(projectName: string): boolean {
         return true;
     } catch (error) {
         log(`An error occurred: ${String(error)}`);
-        return false;
+        throw new Error(`Failed to create project: ${(error as Error).message}`);
     }
 }
 
@@ -239,7 +239,7 @@ export async function addFileToProject(
     }
 
     // Check if file exists already
-    if (checkForFileInProjectDir(projectName, file.name)) {
+    if (checkForFileInProjectDir(projectName, session, file.name)) {
         log(`File "${file.name}" already exists in project "${projectName}".`);
         throw new Error(`File "${file.name}" already exists in project "${projectName}".`);
     }
@@ -247,7 +247,8 @@ export async function addFileToProject(
     try {
         const arrayBuffer: ArrayBuffer = await file.arrayBuffer();
         const buffer: Buffer = Buffer.from(arrayBuffer);
-        writeFileSync(path.join(projectDir, file.name), buffer);
+        mkdirSync(path.join(projectDir, session), { recursive: true });
+        writeFileSync(path.join(projectDir, session, file.name), buffer);
         log(`file ${file.name} added to project ${projectName}`);
 
         // Update projects.json
@@ -285,12 +286,12 @@ export function deleteFileFromProject(
     fileName: string,
     session: string
 ): boolean {
-    if (checkForFileInProjectDir(projectName, fileName) === false) return false;
+    if (checkForFileInProjectDir(projectName, session, fileName) === false) return false;
     try {
         log(`trying to delete file ${fileName} from project ${projectName} and session ${session}`);
 
         const projectDir = path.join(uploadDir, projectName);
-        rmSync(path.join(projectDir, fileName));
+        rmSync(path.join(projectDir, session, fileName));
         log(`file ${fileName} deleted from project ${projectName}`);
 
         // Update projects.json
@@ -335,16 +336,19 @@ export function deleteFileFromProject(
  *  of the files in the project.
  * @throws An error if the project does not exist.
  */
-export function listFilesInProject(projectName: string): string[] {
+export function listFilesInProject(projectName: string): Record<string, string[]> {
+    //list files object from json
     log(`trying to list all files in project ${projectName}`);
     if (!checkForProjectDir(projectName)) {
         log(`Project "${projectName}" does not exist.`);
         throw new Error(`Project "${projectName}" does not exist.`);
     }
 
-    const projectDir = path.join(uploadDir, projectName);
+    const projectsContent = readFileSync(projectsFilePath, "utf8");
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+    const project = projectsObject.projects[projectName];
 
-    const files = readdirSync(projectDir);
+    const files = project.files;
     log(`successfully listed all files in project ${projectName}`);
     return files;
 }
@@ -377,12 +381,12 @@ export function getProject(projectName: string): ProjectDetails {
  * @returns A Buffer containing the content of the file.
  * @throws An error if the file does not exist in the project.
  */
-export function getProjectFile(projectName: string, fileName: string): Buffer {
+export function getProjectFile(projectName: string, session: string, fileName: string): Buffer {
     log(`trying to get file ${fileName} from project ${projectName}`);
 
     const projectDir = path.join(uploadDir, projectName);
 
-    if (!checkForFileInProjectDir(projectName, fileName)) {
+    if (!checkForFileInProjectDir(projectName, session, fileName)) {
         log(`File "${fileName}" does not exist in project "${projectName}".`);
         throw new Error(`File "${fileName}" does not exist in project "${projectName}".`);
     }
@@ -399,17 +403,27 @@ export function getProjectFile(projectName: string, fileName: string): Buffer {
  * @returns The names of all the files with the specified ending.
  */
 export function getFilesFromProjectByEnding(projectName: string, fileEnding: string): string[] {
-    log(
-        `trying to get files with ending ${fileEnding}
-         from project ${projectName}`
-    );
+    log(`trying to get files with ending ${fileEnding} from project ${projectName}`);
     const projectDir = path.join(uploadDir, projectName);
-    const files = readdirSync(projectDir);
-    const matchingFiles = files.filter((file) => file.endsWith(fileEnding));
-    log(
-        `successfully got ${matchingFiles.length} files with ending 
-        ${fileEnding} from project ${projectName}`
-    );
+
+    const getFilesRecursively = (dir: string): string[] => {
+        const entries = readdirSync(dir, { withFileTypes: true });
+        let files: string[] = [];
+
+        for (const entry of entries) {
+            const entryPath = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                files = files.concat(getFilesRecursively(entryPath));
+            } else if (entry.isFile() && entry.name.endsWith(fileEnding)) {
+                files.push(entryPath);
+            }
+        }
+
+        return files;
+    };
+
+    const matchingFiles = getFilesRecursively(projectDir);
+    log(`successfully got ${matchingFiles.length} files with ending ${fileEnding}`);
 
     return matchingFiles;
 }
