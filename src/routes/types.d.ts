@@ -1,7 +1,8 @@
 export interface ProjectDetails {
     name: string;
-    files: Record<string, string[]>;
     id: string;
+    files: Record<string, string[]>;
+
     metadata: {
         created: string;
         sprecher: string;
