@@ -1,12 +1,15 @@
-import { projects } from "./data.js";
+import * as fm from "$lib/fileManagerBrowser";
+import type { ProjectDetails } from "./types";
 
-export function load() {
+export async function load() {
+    let project: ProjectDetails[] = [];
+    try {
+        project = await fm.listProjects();
+    } catch (error) {
+        console.error("projects.json not found.");
+    }
+
     return {
-        summaries: projects.map((projects) => ({
-            projectName: projects.projectName,
-            title: projects.title,
-            description: projects.description,
-            audios: projects.audios
-        }))
+        project
     };
 }

@@ -1,10 +1,23 @@
-import { error } from "@sveltejs/kit";
-import { projects } from "../data.js";
+import * as fm from "$lib/fileManagerBrowser";
+import type { ProjectDetails } from "../types";
 
-export function load({ params }) {
-    const project = projects.find((project) => project.projectName === params.project_name);
-
-    if (!project) throw error(404);
+export async function load({ params }) {
+    let project: ProjectDetails;
+    try {
+        project = await fm.getProject(params.project_name);
+    } catch (error) {
+        console.error("Error with fetching data.");
+        project = {
+            name: "",
+            id: "",
+            files: {},
+            metadata: {
+                created: "",
+                sprecher: "",
+                beschreibung: ""
+            }
+        };
+    }
 
     return {
         project
