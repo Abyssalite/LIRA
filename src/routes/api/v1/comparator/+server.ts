@@ -25,12 +25,17 @@ export const POST: RequestHandler = async ({ request }) => {
     const body: { skript?: string; audio?: string } = await request.json();
 
     // Disabled for testing
-    if (!body.skript || !body.audio) {
+    if (
+        !body.skript ||
+        !body.audio ||
+        fs.existsSync("uploads/" + body.audio) === false ||
+        fs.existsSync("uploads/" + body.skript) === false
+    ) {
         return new Response("Missing skript or audio in request", { status: 400 });
     }
 
     return new Promise((resolve, reject) => {
-        fs.readFile(body.audio!, "utf8", (err, _voskData) => {
+        fs.readFile("uploads/" + body.audio!, "utf8", (err, _voskData) => {
             if (err) {
                 console.error(err);
                 return reject(new Response("Error reading audio file", { status: 500 }));
@@ -49,7 +54,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 }
             }
 
-            fs.readFile(body.skript!, "utf8", (err, skriptData) => {
+            fs.readFile("uploads/" + body.skript!, "utf8", (err, skriptData) => {
                 if (err) {
                     console.error(err);
                     return reject(new Response("Error reading skript file", { status: 500 }));
@@ -246,13 +251,13 @@ function compare(
     }
 
     // Add remaining words in wordsB as 'missing in audio'
-    while (j < wordsB.length) {
+    /* while (j < wordsB.length) {
         result[wordsA.length + "_" + j] = {
             word: wordsB[j],
             status: "missing in audio"
         };
         j++;
-    }
+    }*/
 
     return result;
 }

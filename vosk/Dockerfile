@@ -11,17 +11,17 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Setze das Arbeitsverzeichnis im Container
 WORKDIR /app
 
+# Kopiere die Anwendung und das asr_server.py Skript in das Arbeitsverzeichnis
+COPY . .
+
 # Lade das Vosk-Modell herunter und entpacke es in /app/model
-RUN mkdir -p /app/model && \
-    wget -O /app/vosk-model.zip "https://alphacephei.com/vosk/models/vosk-model-de-0.21.zip" && \
-    unzip /app/vosk-model.zip -d /app/model && \
-    rm /app/vosk-model.zip
+RUN wget -O vosk-model.zip "https://alphacephei.com/vosk/models/vosk-model-de-0.21.zip" && \
+    unzip vosk-model.zip -d . && \
+    rm vosk-model.zip && \
+    mv vosk-model-de-0.21 model
 
 # Exponiere den Port, den der Vosk-Server verwenden wird (falls erforderlich)
 EXPOSE 2700
-
-# Kopiere die Anwendung und das asr_server.py Skript in das Arbeitsverzeichnis
-COPY . .
 
 # Starte den Vosk-Server beim Start des Containers
 CMD ["python3", "./asr_server.py"]
