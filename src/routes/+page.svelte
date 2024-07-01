@@ -8,8 +8,8 @@
     export let data;
 </script>
 
-{#each data.project as project}
-    <ProjectButton projectName={project.name} refLink={"/" + project.name} />
+{#each data.summaries as { projectName, title }}
+    <ProjectButton {title} refLink={"/" + projectName} background={true} />
 {/each}
 
-<ProjectButton projectName="Neues Projekt" refLink="/project_create" />
+<ProjectButton title="Neues Projekt" refLink="/project_create" background={false} />
