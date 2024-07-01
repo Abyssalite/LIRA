@@ -13,7 +13,7 @@ export async function init() {
             }
         });
     } catch (error) {
-        throw new Error("An error occurred while initializing the file manager." + error);
+        throw new Error("An error occurred while initializing the file manager." + String(error));
     }
 }
 

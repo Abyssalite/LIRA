@@ -20,7 +20,8 @@
     //         description: string;
     //     };
     // };
-    // export let data;
+    export let data;
+    console.log(data.project.name);
 
     import TextView from "$lib/components/TextView.svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";

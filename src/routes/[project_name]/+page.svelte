@@ -5,8 +5,22 @@
     /**button with an audio file name(/date) that opens its page of audio files*/
     export let data;
 
-    const { manuscript, settings, ...otherFiles } = data.project.files;
-    const arrayListNames = Object.keys(otherFiles);
+    const filterFiles = (
+        files: Record<string, string[]>,
+        keysToRemove: string[]
+    ): Record<string, string[]> => {
+        return Object.keys(files)
+            .filter((key) => !keysToRemove.includes(key))
+            .reduce(
+                (obj, key) => {
+                    obj[key] = files[key];
+                    return obj;
+                },
+                {} as Record<string, string[]>
+            );
+    };
+    const filteredFiles = filterFiles(data.project.files, ["manuscript", "settings"]);
+    const arrayListNames = Object.keys(filteredFiles);
 </script>
 
 <p>Willkommen bei {data.project.name}</p>
