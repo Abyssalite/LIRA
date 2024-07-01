@@ -1,4 +1,3 @@
-import { error } from "@sveltejs/kit";
 import * as fm from "$lib/fileManagerBrowser";
 import type { ProjectDetails } from "./types";
 
