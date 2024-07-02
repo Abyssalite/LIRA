@@ -14,7 +14,7 @@ export async function init() {
                 "Content-Type": "application/json"
             }
         });
-    } catch (error: unknown) {
+    } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while initializing the file manager: " + errorString);
     }
@@ -114,7 +114,7 @@ export async function addFile(projectName: string, session: string, file: File) 
     formData.append("projectName", projectName);
     formData.append("session", session);
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/addFileToProject", {
+        await fetch(apiURL + "/addFileToProject", {
             method: "POST",
             body: formData
         });
@@ -132,7 +132,7 @@ export async function addFile(projectName: string, session: string, file: File) 
  */
 export async function deleteFile(fileName: string, session: string, projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/deleteFile", {
+        await fetch(apiURL + "/deleteFile", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -153,7 +153,7 @@ export async function deleteFile(fileName: string, session: string, projectName:
  */
 export async function listFiles(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/listFiles", {
+        const response = await fetch(apiURL + "/listFiles", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -175,7 +175,7 @@ export async function listFiles(projectName: string) {
  */
 export async function getProject(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getProject", {
+        const response = await fetch(apiURL + "/getProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -196,7 +196,7 @@ export async function getProject(projectName: string) {
  */
 export async function getFilesByEnding(projectName: string, fileEnding: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getFilesByEnding", {
+        const response = await fetch(apiURL + "/getFilesByEnding", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
