@@ -52,7 +52,9 @@
         // für jedes file in files den progress abfragen und einen gemeinsamen
         for (let file of files) {
             try {
-                const response = await fetch(`http://localhost:5173/api/v1/vosk?file=${projectName}/${file}`);
+                const response = await fetch(
+                    `http://localhost:5173/api/v1/vosk?file=${projectName}/${file}`
+                );
                 const data = await response.json();
                 progressFile.set(data.progressFile);
                 progressSum.update((n) => n + data.progressFile);
@@ -70,21 +72,20 @@
 </script>
 
 {JSON.stringify($page.params)}
-    <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
-    </div>
+<div class="header">
+    <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
+</div>
 
-    <div class="section">
-        {#if $progress < 100}
-            <div class="progress">
-                Fortschritt: {$progress}%
-            </div>
-        {:else}
-            <AudioVisualizer />
-            <TextView />
-        {/if}
-    </div>
-
+<div class="section">
+    {#if $progress < 100}
+        <div class="progress">
+            Fortschritt: {$progress}%
+        </div>
+    {:else}
+        <AudioVisualizer />
+        <TextView />
+    {/if}
+</div>
 
 <!-- <h2>{data.audio.title}</h2>
 <div>{data.audio.description}</div> -->
