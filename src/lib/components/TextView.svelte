@@ -160,7 +160,12 @@
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span class="styletest" id={"word-transcript-" + i}>
+                <span
+                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                        word.status
+                    )}] bg-opacity-40"
+                    id={"word-transcript-" + i}
+                >
                     {word.word}
                 </span>
                 <span></span>
@@ -212,9 +217,5 @@
         display: inline-block;
         white-space: nowrap;
         padding: 0.2rem;
-    }
-
-    .styletest {
-        border: 2px solid {getColor(word.status)}; 
     }
 </style>
