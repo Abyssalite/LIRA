@@ -5,9 +5,6 @@
 
     const DEBUG = false; // Set to true to enable debug logging
 
-    /**
-     * Interface representing the structure of word data.
-     */
     interface WordData {
         word: string;
         status: string;
@@ -17,23 +14,17 @@
         end?: number;
     }
 
-    // State variables
     let filteredWords: WordData[] = [];
     let manuscriptWords: WordData[] = [];
 
-    /**
-     * Lifecycle method that runs when the component is mounted.
-     */
     onMount(async () => {
         try {
-            // Fetch word data from a JSON file
             const response: Response = await fetch("/test.json");
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
             const data: WordData[] = await response.json();
 
-            // Filter words for the transcript
             filteredWords = data.filter(
                 (item: WordData) =>
                     item.status === "ok" ||
@@ -41,7 +32,6 @@
                     item.status === "wrong in audio"
             );
 
-            // Prepare words for the manuscript
             manuscriptWords = data
                 .map((item: WordData) => {
                     if (item.status === "ok" || item.status === "wrong in audio") {
@@ -54,7 +44,6 @@
                 })
                 .filter((word) => word.word !== "");
 
-            // Subscribe to currentTime store to sync scrolling
             currentTime.subscribe((time: number) => {
                 const durationValue: number = get(duration);
                 const transcriptElement: HTMLElement | null = document.getElementById("transcript");
@@ -64,13 +53,11 @@
                     console.log(`Current time: ${time}, Duration: ${durationValue}`);
                 }
 
-                // Scroll transcript based on current time
                 if (transcriptElement && durationValue > 0) {
                     if (DEBUG) console.log("Scrolling transcript");
                     scrollElement(transcriptElement, filteredWords, time);
                 }
 
-                // Scroll manuscript based on current time
                 if (manuscriptElement && durationValue > 0) {
                     if (DEBUG) console.log("Scrolling manuscript");
                     scrollElement(manuscriptElement, manuscriptWords, time);
@@ -81,19 +68,11 @@
         }
     });
 
-    /**
-     * Scrolls the given element to the word corresponding to the current time.
-     *
-     * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
-     * @param time - The current time in the audio.
-     */
     function scrollElement(element: HTMLElement, words: WordData[], time: number): void {
         for (let i = 0; i < words.length; i++) {
             const wordStart: number | undefined = words[i]?.start;
             const wordEnd: number | undefined = words[i]?.end;
 
-            // Check if the current word is within the time range.
             if (
                 wordStart !== undefined &&
                 wordEnd !== undefined &&
@@ -108,13 +87,6 @@
         }
     }
 
-    /**
-     * Highlights the current word and scrolls to it.
-     *
-     * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
-     * @param index - The index of the current word.
-     */
     function highlightWord(element: HTMLElement, words: WordData[], index: number) {
         const wordElement: HTMLElement | null = document.getElementById(
             `word-${element.id}-${index}`
@@ -124,7 +96,7 @@
                 console.log(`Scrolling to word "${words[index].word}" at position ${index}`);
             }
 
-            wordElement.style.color = "orange";
+            wordElement.style.border = "2px solid orange";
 
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
@@ -160,28 +132,15 @@
         }
     }
 
-    /**
-     * Resets the color of the word to its original color based on its status.
-     *
-     * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
-     * @param index - The index of the word to reset.
-     */
     function resetWordColor(element: HTMLElement, words: WordData[], index: number) {
         const wordElement: HTMLElement | null = document.getElementById(
             `word-${element.id}-${index}`
         );
         if (wordElement) {
-            wordElement.style.color = getColor(words[index].status);
+            wordElement.style.border = `2px solid ${getColor(words[index].status)}`;
         }
     }
 
-    /**
-     * Get the color based on the word's status.
-     *
-     * @param status - The status of the word.
-     * @returns The color for the word.
-     */
     function getColor(status: string): string {
         switch (status) {
             case "wrong in audio":
@@ -196,22 +155,12 @@
     }
 </script>
 
-<!--
-@component
-This svelte-component synchronizes the display of transcript and manuscript texts
-with the current playback time of an audio. The texts are displayed in two separate
-scrollable areas. The transcript text is filtered to show only words that are present
-in the audio, while the manuscript text shows all words with their status. The component
-subscribes to the `currentTime` store to scroll the texts based on the current time of
-the audio.
--->
-
 <div class="transcript-container">
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">
+                <span class="styletest" id={"word-transcript-" + i}>
                     {word.word}
                 </span>
                 <span></span>
@@ -225,7 +174,7 @@ the audio.
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">
+                <span id={"word-manuscript-" + i} style="border: 2px solid {getColor(word.status)}">
                     {word.word}
                 </span>
                 <span></span>
@@ -262,5 +211,10 @@ the audio.
     span {
         display: inline-block;
         white-space: nowrap;
+        padding: 0.2rem;
+    }
+
+    .styletest {
+        border: 2px solid {getColor(word.status)}; 
     }
 </style>
