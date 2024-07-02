@@ -1,5 +1,5 @@
 # Perform a request with a txt file. This should fail.
-POST http://localhost:80/api/v1/extract-pdf
+POST http://localhost:5173/api/v1/extract-pdf
 
 [MultipartFormData]
 file: file,data/_README.txt;
@@ -10,21 +10,21 @@ HTTP 400
 
 
 # Perform a GET request without a file. This should fail.
-GET http://localhost:80/api/v1/extract-pdf
+GET http://localhost:5173/api/v1/extract-pdf
 
 # Expect method not allowed
 HTTP 405
 
 
 # Perform a POST request without a file. This should fail.
-POST http://localhost:80/api/v1/extract-pdf
+POST http://localhost:5173/api/v1/extract-pdf
 
 # Expect "bad request" code
 HTTP 400
 
 
 # Send a pdf file.
-POST http://localhost:80/api/v1/extract-pdf
+POST http://localhost:5173/api/v1/extract-pdf
 
 [MultipartFormData]
 file: file,data/PiMalDaumenProduktionsfassung.pdf;
@@ -36,7 +36,7 @@ Content-Type: application/json
 
 
 # Send another pdf file.
-POST http://localhost:80/api/v1/extract-pdf
+POST http://localhost:5173/api/v1/extract-pdf
 
 [MultipartFormData]
 file: file,data/Lesefassung_Bulletproof_Becoming_Bulletproof.pdf;
