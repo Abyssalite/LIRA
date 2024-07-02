@@ -1,8 +1,59 @@
-run_lint:
+stages:
+    - checkout
+    - lint
+    - test
+    - sonarcube-check
+    - sonarqube-vulnerability-report
+    - build
+    - deploy
+
+lint: # need to move to pre_commit hook
+    stage: lint
     image: node:20.14.0-buster
     before_script:
         - npm i
-        - npm run format
     script:
-        - echo "testing Linting!"
+        - npm run format
+        - npm run lint:fix
+
+test_lint:
+    stage: test
+    image: node:20.14.0-buster
+    before_script:
+        - npm i
+    script:
         - npm run lint
+
+test_hurl:
+    stage: test
+    image: node:20.14.0-buster
+    before_script:
+        - npm i
+    script:
+        # Dev server must run in background
+        - npm run dev &
+        - sleep 10
+        - npm run test:hurl
+
+build:
+    stage: build
+    image: node:20.14.0-buster
+    before_script:
+        - npm i
+    script:
+        - npm run build
+
+deploy:
+    stage: deploy
+    only:
+        - main
+    before_script:
+        - chmod 400 $SSH_PRIVATE_KEY
+    script:
+        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
+          cd $WORK_DIR &&
+          git checkout $MAIN_BRANCH &&
+          git pull &&
+          docker compose up -d &&
+          exit
+          "
