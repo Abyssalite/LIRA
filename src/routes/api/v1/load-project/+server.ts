@@ -14,7 +14,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
     const name: string | null = url.searchParams.get("name");
     let projects: ProjectDetails[] = [];
 
-    try{
+    try {
         projects = await fm.listProjects();
         // if "id" provided find project with matching "id", else error
         if (id) {
@@ -42,9 +42,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 
         // if neither "id", "name" provided, throw error
         throw error(400, "either name or id is required");
-
     } catch (error) {
         return new Response("projects.json not found.", { status: 404 });
     }
-
 }
