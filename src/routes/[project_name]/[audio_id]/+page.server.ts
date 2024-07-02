@@ -3,7 +3,7 @@ import type { ProjectDetails } from "../../types";
 
 export async function load({ params }) {
     let project: ProjectDetails;
-    const files = params.audio_id
+    const files = params.audio_id;
     try {
         project = await fm.getProject(params.project_name);
     } catch (error) {
