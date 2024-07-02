@@ -1,0 +1,4 @@
+[2024-07-02T14:13:34.338Z] trying to list all files in project undefined
+[2024-07-02T14:14:41.959Z] trying to list all files in project undefined
+[2024-07-02T14:40:31.002Z] trying to list all files in project Projekt 3
+[2024-07-02T14:40:31.003Z] Project "Projekt 3" does not exist.

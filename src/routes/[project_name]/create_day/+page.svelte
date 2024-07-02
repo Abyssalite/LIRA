@@ -5,6 +5,7 @@
     import { page } from "$app/stores";
 </script>
 
+{JSON.stringify($page.params)}
 <h1><strong>Hier können Sie Dateien hinzufügen</strong></h1>
 
 <FileList projectName={$page.params.project_name} />
