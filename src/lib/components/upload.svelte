@@ -19,17 +19,16 @@
      */
     async function handleDrop(event: DragEvent): Promise<void> {
         event.preventDefault();
-        file = event.dataTransfer?.files[0];
+        file = event.dataTransfer?.files[0]!;
 
         if (
             file &&
             (file.type === "audio/wav" ||
-                file.type === "audio/x-wav" ||
-                file.type === "application/pdf")
+                file.type === "audio/x-wav" )
         ) {
             await uploadFile();
         } else {
-            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+            alert("Bitte eine .wav Datei hochladen.");
         }
     }
 
@@ -47,17 +46,16 @@
      */
     async function handleFileChange(event: Event): Promise<void> {
         const input = event.target as HTMLInputElement;
-        file = input.files?.[0];
+        file = input.files?.[0]!;
 
         if (
             file &&
             (file.type === "audio/wav" ||
-                file.type === "audio/x-wav" ||
-                file.type === "application/pdf")
+                file.type === "audio/x-wav")
         ) {
             await uploadFile();
         } else {
-            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+            alert("Bitte eine .wav Datei hochladen.");
         }
     }
 
@@ -90,7 +88,7 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .wav oder .pdf Datei hierher oder
+    Ziehen Sie Ihre .wav Datei hierher. 
 </div>
 
 <input type="file" accept=".wav, .pdf" on:change={handleFileChange} />

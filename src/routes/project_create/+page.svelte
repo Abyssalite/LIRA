@@ -27,10 +27,10 @@
         const droppedFiles = event.dataTransfer?.files;
         if (droppedFiles) {
             file = droppedFiles[0];
-            if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
+            if (file && file.type === "application/pdf") {
                 await uploadFile();
             } else {
-                alert("Bitte eine .wav oder .pdf Datei hochladen.");
+                alert("Bitte eine .pdf Datei hochladen.");
             }
         }
     }
@@ -44,10 +44,10 @@
         const selectedFiles = target.files;
         if (selectedFiles) {
             file = selectedFiles[0];
-            if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
+            if (file && file.type === "application/pdf") {
                 await uploadFile();
             } else {
-                alert("Bitte eine .wav oder .pdf Datei hochladen.");
+                alert("Bitte eine .pdf Datei hochladen.");
             }
         }
     }
@@ -80,10 +80,10 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .wav oder .pdf Datei hierher oder
+    Ziehen Sie Ihre .pdf Datei hierher.
 </div>
 
-<input type="file" accept=".wav, .pdf" on:change={handleFileChange} />
+<input type="file" accept=".pdf" on:change={handleFileChange} />
 
 <!-- Add a button to trigger the project creation -->
 <div>
