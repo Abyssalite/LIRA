@@ -26,15 +26,14 @@
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
+    import { page } from "$app/stores";
 
-    export let projectName: string;
-    export let sessionName: string;
+    let projectName = $page.params.project_name;
+    let sessionName = $page.params.audio_id;
 
     let progress = writable(0);
     let progressSum = writable(0);
     let counterFiles = writable(0);
-
-    console.log("projectName: ", projectName);
 
     async function fetchProgress() {
         // Liste der Files mit namen projectName
@@ -42,16 +41,21 @@
         let progressFile = writable(0);
 
         // TODO Files aussortieren welche nicht zum Aufnahmetag passen, nach Session / Metadaten filtern?
-        
+        for (let file of files) {
+            if (!file.includes(sessionName)) {
+                files = files.filter((f) => f !== file);
+            }
+        }
+
         counterFiles.set(files.length);
 
-        // für jedes file in files den progress abfragen und einen gemeinsamen 
+        // für jedes file in files den progress abfragen und einen gemeinsamen
         for (let file of files) {
             try {
-                const response = await fetch(`http://localhost:5173/api/v1/vosk?file=${file}`);
+                const response = await fetch(`http://localhost:5173/api/v1/vosk?file=${projectName}/${file}`);
                 const data = await response.json();
                 progressFile.set(data.progressFile);
-                progressSum.update(n => n + data.progressFile);
+                progressSum.update((n) => n + data.progressFile);
             } catch (error) {
                 console.error("Fehler beim Abrufen des Fortschritts:", error);
             }
@@ -63,10 +67,9 @@
     });
 
     $: $progress = $progressSum / $counterFiles;
-
 </script>
 
-<div class="container">
+{JSON.stringify($page.params)}
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
     </div>
@@ -81,17 +84,12 @@
             <TextView />
         {/if}
     </div>
-</div>
+
 
 <!-- <h2>{data.audio.title}</h2>
 <div>{data.audio.description}</div> -->
 
 <style>
-    .container {
-        max-width: 800px;
-        margin: 0 auto;
-        padding: 1rem;
-    }
     .header {
         text-align: center;
         margin-bottom: 2rem;
