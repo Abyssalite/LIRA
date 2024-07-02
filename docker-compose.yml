@@ -4,7 +4,7 @@ services:
     sveltekit:
         build: .
         ports:
-            - "80:3000"
+            - "80:5173"
         volumes:
             - uploads:/app/uploads
         depends_on:
