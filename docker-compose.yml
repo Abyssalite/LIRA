@@ -1,14 +1,14 @@
 version: "3.3"
 
 services:
-    #sveltekit:
-    #   build: .
-    #   ports:
-    #       - "80:3000"
-    #    volumes:
-    #       - uploads:/app/uploads
-    #   depends_on:
-    #       - vosk
+    sveltekit:
+        build: .
+        ports:
+            - "80:5173"
+        volumes:
+            - uploads:/app/uploads
+        depends_on:
+            - vosk
 
     vosk:
         build:
@@ -16,16 +16,16 @@ services:
         ports:
             - "2700:2700"
 
-    #websocket-server:
-    #    build:
-    #       context: .
-    #       dockerfile: ./server/Dockerfile
-    #   ports:
-    #       - "3000:3000"
-    #   volumes:
-    #       - uploads:/app/uploads
-    #   depends_on:
-    #       - sveltekit
+    websocket-server:
+        build:
+            context: .
+            dockerfile: ./server/Dockerfile
+        ports:
+            - "3000:3000"
+        volumes:
+            - uploads:/app/uploads
+        depends_on:
+            - sveltekit
 
 volumes:
     uploads:
