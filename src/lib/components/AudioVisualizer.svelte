@@ -8,9 +8,10 @@
     import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
-
+    import { WEBSOCKET_URL } from "$lib/environment";
+    
     let wavesurfer: WaveSurfer;
-    const socket: Socket = io("http://188.40.118.243:3000");
+    const socket: Socket = io(WEBSOCKET_URL);
     // Ensure your server is running on this port
 
     let audioBufferList: ArrayBuffer[] = [];
