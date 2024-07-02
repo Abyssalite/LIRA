@@ -100,7 +100,7 @@ export async function deleteProject(projectName: string) {
         });
     } catch (error) {
         const errorString = error as string;
-        throw new Error("An error occurred while deleting the project."+ errorString);
+        throw new Error("An error occurred while deleting the project." + errorString);
     }
 }
 
@@ -230,7 +230,7 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
  */
 export async function addMetaData(projectName: string, key: string, value: string) {
     try {
-        const response = await fetch( apiURL + "/addMetaData", {
+        const response = await fetch(apiURL + "/addMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
