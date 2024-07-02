@@ -3,6 +3,8 @@
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
 
+    const DEBUG = false; // Set to true to enable debug logging
+
     /**
      * Interface representing the structure of word data.
      */
@@ -58,13 +60,19 @@
                 const transcriptElement: HTMLElement | null = document.getElementById("transcript");
                 const manuscriptElement: HTMLElement | null = document.getElementById("manuscript");
 
+                if (DEBUG) {
+                    console.log(`Current time: ${time}, Duration: ${durationValue}`);
+                }
+
                 // Scroll transcript based on current time
                 if (transcriptElement && durationValue > 0) {
+                    if (DEBUG) console.log("Scrolling transcript");
                     scrollElement(transcriptElement, filteredWords, time);
                 }
 
                 // Scroll manuscript based on current time
                 if (manuscriptElement && durationValue > 0) {
+                    if (DEBUG) console.log("Scrolling manuscript");
                     scrollElement(manuscriptElement, manuscriptWords, time);
                 }
             });
@@ -92,17 +100,98 @@
                 wordStart <= time &&
                 wordEnd >= time
             ) {
-                const wordElement: HTMLElement | null = document.getElementById(
-                    `word-${element.id}-${i}`
-                );
-                if (wordElement) {
-                    wordElement.style.color = "orange";
-                    wordElement.scrollIntoView({
-                        behavior: "smooth",
-                        inline: "center"
-                    });
-                }
+                highlightWord(element, words, i);
+                break;
+            } else {
+                resetWordColor(element, words, i);
             }
+        }
+    }
+
+    /**
+     * Highlights the current word and scrolls to it.
+     *
+     * @param element - The HTML element to scroll.
+     * @param words - The array of word data.
+     * @param index - The index of the current word.
+     */
+    function highlightWord(element: HTMLElement, words: WordData[], index: number) {
+        const wordElement: HTMLElement | null = document.getElementById(
+            `word-${element.id}-${index}`
+        );
+        if (wordElement) {
+            if (DEBUG) {
+                console.log(`Scrolling to word "${words[index].word}" at position ${index}`);
+            }
+
+            wordElement.style.color = "orange";
+
+            const parentRect = element.getBoundingClientRect();
+            const wordRect = wordElement.getBoundingClientRect();
+
+            const offsetX =
+                wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+            const offsetY =
+                wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
+
+            if (DEBUG) {
+                console.log(
+                    `Before scroll: element.scrollLeft=${element.scrollLeft}, ` +
+                        `element.scrollTop=${element.scrollTop}, ` +
+                        `wordElement.offsetLeft=${wordElement.offsetLeft}, ` +
+                        `wordElement.offsetTop=${wordElement.offsetTop}`
+                );
+            }
+
+            element.scrollTo({
+                left: element.scrollLeft + offsetX,
+                top: element.scrollTop + offsetY
+            });
+
+            if (DEBUG) {
+                console.log(
+                    `After scroll: element.scrollLeft=${element.scrollLeft}, ` +
+                        `element.scrollTop=${element.scrollTop}, ` +
+                        `offsetX=${offsetX}, offsetY=${offsetY}`
+                );
+            }
+        } else {
+            console.error(`Word element not found: word-${element.id}-${index}`);
+        }
+    }
+
+    /**
+     * Resets the color of the word to its original color based on its status.
+     *
+     * @param element - The HTML element to scroll.
+     * @param words - The array of word data.
+     * @param index - The index of the word to reset.
+     */
+    function resetWordColor(element: HTMLElement, words: WordData[], index: number) {
+        const wordElement: HTMLElement | null = document.getElementById(
+            `word-${element.id}-${index}`
+        );
+        if (wordElement) {
+            wordElement.style.color = getColor(words[index].status);
+        }
+    }
+
+    /**
+     * Get the color based on the word's status.
+     *
+     * @param status - The status of the word.
+     * @returns The color for the word.
+     */
+    function getColor(status: string): string {
+        switch (status) {
+            case "wrong in audio":
+                return "red";
+            case "extra in audio":
+                return "green";
+            case "missing in audio":
+                return "violet";
+            default:
+                return "black";
         }
     }
 </script>
@@ -122,7 +211,10 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span id={"word-transcript-" + i}>{word.word} </span>
+                <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">
+                    {word.word}
+                </span>
+                <span></span>
             {/each}
         </div>
     </div>
@@ -133,7 +225,10 @@ the audio.
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span id={"word-manuscript-" + i}>{word.word} </span>
+                <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">
+                    {word.word}
+                </span>
+                <span></span>
             {/each}
         </div>
     </div>
@@ -153,7 +248,7 @@ the audio.
     }
 
     .scroll-area {
-        height: 60px;
+        height: 80px;
         overflow: auto;
     }
 
@@ -162,5 +257,10 @@ the audio.
         border: 0px solid black;
         white-space: nowrap;
         border-radius: 0.375rem; /* rounded-md equivalent */
+    }
+
+    span {
+        display: inline-block;
+        white-space: nowrap;
     }
 </style>
