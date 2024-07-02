@@ -1,3 +1,5 @@
+const apiURL = "http://localhost:80/api/v1/fileManager";
+
 /**
  * Inits the fileManager by creating the uploads directory and
  * the projects.json file if they do not exist.
@@ -6,14 +8,15 @@
  */
 export async function init() {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/init", {
+        await fetch(apiURL + "/init", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
             }
         });
-    } catch (error) {
-        throw new Error("An error occurred while initializing the file manager." + error);
+    } catch (error: unknown) {
+        const errorString = error as string;
+        throw new Error("An error occurred while initializing the file manager: " + errorString);
     }
 }
 
@@ -27,7 +30,7 @@ export async function init() {
  */
 export async function createProject(projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/createProject", {
+        await fetch(apiURL + "/createProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -48,7 +51,7 @@ export async function createProject(projectName: string) {
  */
 export async function renameProject(projectName: string, newName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/renameProject", {
+        await fetch(apiURL + "/renameProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -66,7 +69,7 @@ export async function renameProject(projectName: string, newName: string) {
  */
 export async function listProjects() {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/listProjects", {
+        const response = await fetch(apiURL + "/listProjects", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -85,7 +88,7 @@ export async function listProjects() {
  */
 export async function deleteProject(projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/deleteProject", {
+        await fetch(apiURL + "/deleteProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
