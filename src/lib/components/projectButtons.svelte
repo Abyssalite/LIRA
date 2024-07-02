@@ -28,7 +28,7 @@
 <!-- button that opens a project's audio file page -->
 <button
     bind:this={buttonElement}
-    class="font-bold py-2 px-4 rounded w-full mb-1.5"
+    class="font-bold py-2 px-4 rounded w-full mb-1.5 border-[3px] border-orange-500"
     style="display: {isColored ? `block` : `none`}"
     on:click={() => window.open(refLink, "_self")}
 >
