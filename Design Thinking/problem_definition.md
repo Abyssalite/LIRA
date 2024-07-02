@@ -1,3 +1,0 @@
-## Problemdefinition
-
-In der Hörbuchproduktion entstehen durch ca. 6 Stunden Sprecharbeit lediglich ca. 2 Stunden geeignetes Material für die Veröffentlichung. Die Nachbearbeitung bzw. Postproduktion erfordert also mehrere Stunden Arbeit, um die Rohaufnahmen aufzubereiten und zu validieren. Innerhalb dieses Workflows lassen sich verschiedene Teilprozesse automatisieren. Zu diesen Teilprozessen gehören der Abgleich des gesprochenen Textes mit dem Skript und die Identifizierung von Problemstellen wie Übersteuerungen, Störgeräuschen und Sprechpausen. Außerdem werden bei der "Berliner Methode" auch Gesprächsfetzen aufgezeichnet, die automatisch vom Inhalt des Buches differenziert werden sollen. 
