@@ -50,8 +50,6 @@ deploy:
     script:
         - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
           cd $WORK_DIR &&
-          git config --add user.name "Lukas-Anthony Gutjahr" &&
-          git config- -add user.email "lukas-anthony.gutjahr@stud.htwk-leipzig.de" &&
           git checkout $MAIN_BRANCH &&
           git pull &&
           docker compose up -d &&
