@@ -221,7 +221,7 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
  */
 export async function addMetaData(projectName: string, key: string, value: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/addMetaData", {
+        const response = await fetch( apiURL + "/addMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -243,7 +243,7 @@ export async function addMetaData(projectName: string, key: string, value: strin
 
 export async function deleteMetaData(projectName: string, key: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/deleteMetaData", {
+        const response = await fetch(apiURL + "/deleteMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -264,7 +264,7 @@ export async function deleteMetaData(projectName: string, key: string) {
  */
 export async function getMetaData(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getMetaData", {
+        const response = await fetch(apiURL + "/getMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -285,7 +285,7 @@ export async function getMetaData(projectName: string) {
  */
 export async function getId(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getID", {
+        const response = await fetch(apiURL + "/getID", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
