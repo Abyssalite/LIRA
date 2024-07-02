@@ -5,8 +5,10 @@
     let projectName = "";
     let sprecher = "";
     let projektBeschreibung = "";
-    let file: File;
+    let file: File | null = null;
     let isCreatingProject = false;
+
+    let isButtonDisabled = true;
 
     async function handleCreateProject() {
         isCreatingProject = true; // Set to true to show feedback
@@ -16,7 +18,9 @@
         await addMetaData(projectName, "sprecher", sprecher);
         await addMetaData(projectName, "beschreibung", projektBeschreibung);
 
-        await uploadFile();
+        if(file) {
+            await uploadFile();
+        }
 
         // Add any additional logic or navigation after project creation
         isCreatingProject = false; // Set to false to hide feedback
@@ -53,6 +57,8 @@
     }
 
     async function uploadFile() {
+        if (!file) return;
+
         const formData = new FormData();
         formData.append("file", file);
 
@@ -62,6 +68,15 @@
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");
         }
+    }
+
+    // Check if the project name is valid
+    function isProjectNameValid() {
+        const trimmedName = projectName.trim();
+        console.log('Project name:', projectName, 'Trimmed name:', trimmedName); // Debugging info
+        const isValid = trimmedName !== "" && trimmedName.toLowerCase() !== "manuscript";
+        console.log('Is project name valid?', isValid); // Debugging info
+        return isValid;
     }
 </script>
 
@@ -87,16 +102,21 @@
 
 <!-- Add a button to trigger the project creation -->
 <div>
-    <button on:click={handleCreateProject} disabled={!projectName}>
+    <button on:click={handleCreateProject} disabled={isButtonDisabled}>
         {isCreatingProject ? "Creating Project..." : "Create Project"}
     </button>
 </div>
+
+{#if !isProjectNameValid() && projectName.trim() !== ""}
+    Der Projektname darf nicht "Manuscript" sein.
+{/if}
 
 <style>
     .drop-area {
         border: 2px dashed #ccc;
         padding: 20px;
         text-align: center;
+        cursor: pointer;
     }
 
     button:disabled {
