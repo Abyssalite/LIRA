@@ -1,5 +1,8 @@
 const apiURL = "http://localhost:80/api/v1/fileManager";
 
+//ProjectDetails and ProjectsObject are interface that are defined in the fileManager.ts file.
+//See there for more info
+
 /**
  * Inits the fileManager by creating the uploads directory and
  * the projects.json file if they do not exist.
