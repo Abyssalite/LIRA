@@ -5,7 +5,7 @@ stages:
     - sonarcube-check
     - sonarqube-vulnerability-report
     - build
-    # - deploy
+    - deploy
 
 lint: # need to move to pre_commit hook
     stage: lint
@@ -29,6 +29,7 @@ test_hurl:
     image: node:20.14.0-buster
     before_script:
         - npm i
+        #  npm run dev
     script:
         - npm run test:hurl
 
@@ -39,19 +40,20 @@ build:
         - npm i
     script:
         - npm run build
-# deploy:
-#     stage: deploy
-#     image: ubuntu:latest
-#     only:
-#         - main
-#     before_script:
-#         - apt-get -yq update
-#         - apt-get -yqq install ssh
-#         - install -m 600 -D /dev/null ~/.ssh/id_rsa
-#         - chmod 400 "$SSH_PRIVATE_KEY"
-#         - ssh-add "$SSH_PRIVATE_KEY"
-#         - ssh-keyscan -G $SSH_HOST > ~/.ssh/known_hosts
-#     script:
-#         - ssh $SSH_USER@$SSH_HOST "cd $WORK_DIR && git checkout $MAIN_BRNACH && git pull && docker start buchfunk_sveltekit_1 && docker start buchfunk_vosk_1 && exit"
-#     after_script:
-#         - rm -rf ~/.ssh
+
+deploy:
+    stage: deploy
+    only:
+        - main
+    before_script:
+        - chmod 400 $SSH_PRIVATE_KEY
+    script:
+        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
+          cd $WORK_DIR &&
+          git config user.name 'Lukas-Anthony Gutjahr' --add &&
+          git config user.email 'lukas-anthony.gutjahr@stud.htwk-leipzig.de' --add &&
+          git checkout $MAIN_BRANCH &&
+          git pull &&
+          docker compose up -d &&
+          exit
+          "
