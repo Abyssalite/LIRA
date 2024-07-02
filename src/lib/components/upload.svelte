@@ -21,11 +21,7 @@
         event.preventDefault();
         file = event.dataTransfer?.files[0]!;
 
-        if (
-            file &&
-            (file.type === "audio/wav" ||
-                file.type === "audio/x-wav" )
-        ) {
+        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav Datei hochladen.");
@@ -48,11 +44,7 @@
         const input = event.target as HTMLInputElement;
         file = input.files?.[0]!;
 
-        if (
-            file &&
-            (file.type === "audio/wav" ||
-                file.type === "audio/x-wav")
-        ) {
+        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav Datei hochladen.");
@@ -88,7 +80,7 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .wav Datei hierher. 
+    Ziehen Sie Ihre .wav Datei hierher.
 </div>
 
 <input type="file" accept=".wav, .pdf" on:change={handleFileChange} />

@@ -18,7 +18,7 @@
         await addMetaData(projectName, "sprecher", sprecher);
         await addMetaData(projectName, "beschreibung", projektBeschreibung);
 
-        if(file) {
+        if (file) {
             await uploadFile();
         }
 
@@ -73,9 +73,9 @@
     // Check if the project name is valid
     function isProjectNameValid() {
         const trimmedName = projectName.trim();
-        console.log('Project name:', projectName, 'Trimmed name:', trimmedName); // Debugging info
+        console.log("Project name:", projectName, "Trimmed name:", trimmedName); // Debugging info
         const isValid = trimmedName !== "" && trimmedName.toLowerCase() !== "manuscript";
-        console.log('Is project name valid?', isValid); // Debugging info
+        console.log("Is project name valid?", isValid); // Debugging info
         return isValid;
     }
 </script>
