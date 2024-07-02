@@ -5,7 +5,7 @@ stages:
     - sonarcube-check
     - sonarqube-vulnerability-report
     - build
-    #- deploy
+    - deploy
 
 lint: # need to move to pre_commit hook
     stage: lint
