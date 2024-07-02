@@ -76,6 +76,7 @@ export const POST: RequestHandler = async ({ request }) => {
     let startTime = 0;
     let result = "[";
 
+    console.log("Connecting to WebSocket server...");
     const ws = new client();
     ws.on("connect", (connection) => {
         console.log("WebSocket client connected");
@@ -135,9 +136,8 @@ export const POST: RequestHandler = async ({ request }) => {
                 console.log("Fortschritt: " + percentage.toFixed(2) + "%");
             }
         });
-
-        ws.connect("ws://188.40.118.243:2700");
     });
+    ws.connect("ws://188.40.118.243:2700");
 
     return new Response("ok", {
         status: 200,
