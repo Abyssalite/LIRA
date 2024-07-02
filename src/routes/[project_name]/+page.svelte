@@ -1,7 +1,7 @@
 <!-- AUFNAHMEÜBERSICHT -->
 
 <script lang="ts">
-    import AudioButton from "$lib/components/audioButtons.svelte";
+    import ProjectButton from "$lib/components/projectButtons.svelte";
     /**button with an audio file name(/date) that opens its page of audio files*/
 
     export let data;
@@ -12,13 +12,15 @@
 <h2>Audios:</h2>
 
 {#each data.project.audios as audio}
-    <AudioButton
-        audioName={audio.title}
+    <ProjectButton
+        title={audio.title}
         refLink={"/" + data.project.projectName + "/" + audio.audioId}
+        background={true}
     />
 {/each}
 
-<AudioButton
-    audioName="Neuer Aufnahmetag"
+<ProjectButton
+    title="Neuer Aufnahmetag"
     refLink={"/" + data.project.projectName + "/create_day"}
+    background={false}
 />
