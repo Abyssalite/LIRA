@@ -20,6 +20,8 @@
     //         description: string;
     //     };
     // };
+    export let data;
+    console.log(data.project.name);
 
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
