@@ -92,15 +92,21 @@
 <div class="eingabe">
     <div class="titles">
         Projekt Name:
-        <input type="text" bind:value={projectName} placeholder="(pflicht)" class="input"/>
+        <input type="text" bind:value={projectName} placeholder="(pflicht)" class="input" />
     </div>
     <div class="titles">
         Sprecher:
-        <input type="text" bind:value={sprecher} placeholder="(optional)" class="input"/>
+        <input type="text" bind:value={sprecher} placeholder="(optional)" class="input" />
     </div>
     <div class="titles">
         Projektbeschreibung:
-        <input type="text" bind:value={projektBeschreibung} placeholder="(optional)" class="input" style="height: 12rem;"/>
+        <input
+            type="text"
+            bind:value={projektBeschreibung}
+            placeholder="(optional)"
+            class="input"
+            style="height: 12rem;"
+        />
     </div>
 </div>
 
