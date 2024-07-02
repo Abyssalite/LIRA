@@ -76,6 +76,9 @@
         console.log("Project name:", projectName, "Trimmed name:", trimmedName); // Debugging info
         const isValid = trimmedName !== "" && trimmedName.toLowerCase() !== "manuscript";
         console.log("Is project name valid?", isValid); // Debugging info
+        if (isValid) {
+            isButtonDisabled = false;
+        }
         return isValid;
     }
 </script>
@@ -86,12 +89,20 @@
 </h2>
 
 <!-- Add an input field for the project name -->
-<div><input type="text" bind:value={projectName} placeholder="Projekt Name" /></div>
-
-<!-- Add input fields for Sprecher and Projektbeschreibung -->
-<div><input type="text" bind:value={sprecher} placeholder="Sprecher" /></div>
-
-<div><input type="text" bind:value={projektBeschreibung} placeholder="Projektbeschreibung" /></div>
+<div class="eingabe">
+    <div class="titles">
+        Projekt Name:
+        <input type="text" bind:value={projectName} placeholder="(pflicht)" class="input"/>
+    </div>
+    <div class="titles">
+        Sprecher:
+        <input type="text" bind:value={sprecher} placeholder="(optional)" class="input"/>
+    </div>
+    <div class="titles">
+        Projektbeschreibung:
+        <input type="text" bind:value={projektBeschreibung} placeholder="(optional)" class="input" style="height: 12rem;"/>
+    </div>
+</div>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
@@ -112,6 +123,29 @@
 {/if}
 
 <style>
+    .eingabe {
+        flex: auto;
+        flex-direction: column;
+    }
+
+    .input {
+        border-radius: 0.25rem /* 4px */;
+        padding-left: 1rem /* 16px */;
+        padding-right: 1rem /* 16px */;
+    }
+
+    .titles {
+        flex: auto;
+        flex-direction: row;
+        background-color: #f97316;
+        border-radius: 0.25rem /* 4px */;
+        padding-top: 0.5rem /* 8px */;
+        padding-bottom: 0.5rem /* 8px */;
+        padding-left: 1rem /* 16px */;
+        padding-right: 1rem /* 16px */;
+        margin-bottom: 0.375rem /* 6px */;
+    }
+
     .drop-area {
         border: 2px dashed #ccc;
         padding: 20px;
