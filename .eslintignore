@@ -10,10 +10,9 @@ node_modules
 *.config.js
 *.config.ts
 .gitlab/*
-server.js
-
-
-# Ignore files for PNPM, NPM and YARN
+server.mjs
+vosk/*
+src/routes/api/v1/comparator/test.ts
 pnpm-lock.yaml
 package-lock.json
 yarn.lock
