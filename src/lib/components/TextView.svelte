@@ -161,7 +161,7 @@
         <div class="content">
             {#each filteredWords as word, i}
                 <span
-                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                    class="rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
                         word.status
                     )}] bg-opacity-40"
                     id={"word-transcript-" + i}
@@ -179,9 +179,14 @@
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span id={"word-manuscript-" + i} style="border: 2px solid {getColor(word.status)}">
-                    {word.word}
-                </span>
+            <span
+            class=" rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                word.status
+            )}] bg-opacity-40"
+            id={"word-manuscript-" + i}
+        >
+            {word.word}
+        </span>
                 <span></span>
             {/each}
         </div>
