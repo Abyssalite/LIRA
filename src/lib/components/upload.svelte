@@ -19,7 +19,7 @@
      */
     async function handleDrop(event: DragEvent): Promise<void> {
         event.preventDefault();
-        file = event.dataTransfer?.files[0]!;
+        file = event.dataTransfer?.files[0];
 
         if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
             await uploadFile();
@@ -42,7 +42,7 @@
      */
     async function handleFileChange(event: Event): Promise<void> {
         const input = event.target as HTMLInputElement;
-        file = input.files?.[0]!;
+        file = input.files?.[0];
 
         if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
             await uploadFile();
