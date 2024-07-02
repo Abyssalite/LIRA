@@ -13,7 +13,8 @@ export async function init() {
             }
         });
     } catch (error) {
-        throw new Error("An error occurred while initializing the file manager." + error);
+        const errorString = error as string;
+        throw new Error("An error occurred while initializing the file manager." + errorString);
     }
 }
 
@@ -35,7 +36,8 @@ export async function createProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
     } catch (error) {
-        throw new Error("An error occurred while creating the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while creating the project." + errorString);
     }
 }
 
@@ -56,7 +58,8 @@ export async function renameProject(projectName: string, newName: string) {
             body: JSON.stringify({ projectName, newName })
         });
     } catch (error) {
-        throw new Error("An error occurred while renaming the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while renaming the project." + errorString);
     }
 }
 
@@ -74,7 +77,8 @@ export async function listProjects() {
         });
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while listing the projects.");
+        const errorString = error as string;
+        throw new Error("An error occurred while listing the projects." + errorString);
     }
 }
 
@@ -93,7 +97,8 @@ export async function deleteProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
     } catch (error) {
-        throw new Error("An error occurred while deleting the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while deleting the project."+ errorString);
     }
 }
 
@@ -116,7 +121,8 @@ export async function addFile(projectName: string, session: string, file: File) 
             body: formData
         });
     } catch (error) {
-        throw new Error("An error occurred while adding the file to the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while adding the file to the project." + errorString);
     }
 }
 
@@ -137,7 +143,8 @@ export async function deleteFile(fileName: string, session: string, projectName:
             body: JSON.stringify({ projectName, session, fileName })
         });
     } catch (error) {
-        throw new Error("An error occurred while deleting the file.");
+        const errorString = error as string;
+        throw new Error("An error occurred while deleting the file." + errorString);
     }
 }
 
@@ -160,7 +167,8 @@ export async function listFiles(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while listing the files.");
+        const errorString = error as string;
+        throw new Error("An error occurred while listing the files." + errorString);
     }
 }
 /**
@@ -182,7 +190,8 @@ export async function getProject(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the project." + errorString);
     }
 }
 /**
@@ -203,7 +212,8 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the files.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the files." + errorString);
     }
 }
 
@@ -228,7 +238,8 @@ export async function addMetaData(projectName: string, key: string, value: strin
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while adding the metadata.");
+        const errorString = error as string;
+        throw new Error("An error occurred while adding the metadata." + errorString);
     }
 }
 /**
@@ -250,7 +261,8 @@ export async function deleteMetaData(projectName: string, key: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while deleting the metadata.");
+        const errorString = error as string;
+        throw new Error("An error occurred while deleting the metadata." + errorString);
     }
 }
 /**
@@ -271,7 +283,8 @@ export async function getMetaData(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the metadata.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the metadata." + errorString);
     }
 }
 /**
@@ -292,6 +305,7 @@ export async function getId(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the ID.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the ID." + errorString);
     }
 }
