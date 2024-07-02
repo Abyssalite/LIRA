@@ -28,12 +28,11 @@
         if (
             file &&
             (file.type === "audio/wav" ||
-                file.type === "audio/x-wav" ||
-                file.type === "application/pdf")
+                file.type === "audio/x-wav")
         ) {
             await uploadFile();
         } else {
-            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+            alert("Bitte eine .wav Datei hochladen.");
         }
     }
 
@@ -56,12 +55,11 @@
         if (
             file &&
             (file.type === "audio/wav" ||
-                file.type === "audio/x-wav" ||
-                file.type === "application/pdf")
+                file.type === "audio/x-wav")
         ) {
             await uploadFile();
         } else {
-            alert("Bitte eine .wav oder .pdf Datei hochladen.");
+            alert("Bitte eine .wav Datei hochladen.");
         }
     }
 
@@ -77,6 +75,13 @@
         let files = await fm.listFiles(projectName);
         if (files.includes(file.name)) {
             alert("Datei existiert bereits.");
+            return;
+        }
+
+        // Check ob schon ein File in der Session existiert
+        files = await fm.listFiles(projectName);
+        if (files.length > 0) {
+            alert("Es existiert bereits eine Datei in der Session.");
             return;
         }
 
@@ -97,7 +102,7 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .wav oder .pdf Datei hierher oder
+    Ziehen Sie Ihre .wav Datei hierher oder
 </div>
 
 {#if $isLoading}
@@ -105,7 +110,7 @@
 {/if}
 
 
-<input type="file" accept=".wav, .pdf" on:change={handleFileChange} />
+<input type="file" accept=".wav " on:change={handleFileChange} />
 
 <style>
     .drop-area {
