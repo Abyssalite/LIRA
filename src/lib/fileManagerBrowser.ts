@@ -1,3 +1,5 @@
+const apiURL = "http://localhost:80/api/v1/fileManager";
+
 /**
  * Inits the fileManager by creating the uploads directory and
  * the projects.json file if they do not exist.
@@ -6,7 +8,7 @@
  */
 export async function init() {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/init", {
+        await fetch(apiURL + "/init", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -28,7 +30,7 @@ export async function init() {
  */
 export async function createProject(projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/createProject", {
+        await fetch(apiURL + "/createProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -50,7 +52,7 @@ export async function createProject(projectName: string) {
  */
 export async function renameProject(projectName: string, newName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/renameProject", {
+        await fetch(apiURL + "/renameProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -69,7 +71,7 @@ export async function renameProject(projectName: string, newName: string) {
  */
 export async function listProjects() {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/listProjects", {
+        const response = await fetch(apiURL + "/listProjects", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -89,7 +91,7 @@ export async function listProjects() {
  */
 export async function deleteProject(projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/deleteProject", {
+        await fetch(apiURL + "/deleteProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -116,7 +118,7 @@ export async function addFile(projectName: string, session: string, file: File) 
     formData.append("projectName", projectName);
     formData.append("session", session);
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/addFileToProject", {
+        await fetch(apiURL + "/addFileToProject", {
             method: "POST",
             body: formData
         });
@@ -135,7 +137,7 @@ export async function addFile(projectName: string, session: string, file: File) 
  */
 export async function deleteFile(fileName: string, session: string, projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/deleteFile", {
+        await fetch(apiURL + "/deleteFile", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -157,7 +159,7 @@ export async function deleteFile(fileName: string, session: string, projectName:
  */
 export async function listFiles(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/listFiles", {
+        const response = await fetch(apiURL + "/listFiles", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -180,7 +182,7 @@ export async function listFiles(projectName: string) {
  */
 export async function getProject(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getProject", {
+        const response = await fetch(apiURL + "/getProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -202,7 +204,7 @@ export async function getProject(projectName: string) {
  */
 export async function getFilesByEnding(projectName: string, fileEnding: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getFilesByEnding", {
+        const response = await fetch(apiURL + "/getFilesByEnding", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -228,7 +230,7 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
  */
 export async function addMetaData(projectName: string, key: string, value: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/addMetaData", {
+        const response = await fetch( apiURL + "/addMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -251,7 +253,7 @@ export async function addMetaData(projectName: string, key: string, value: strin
 
 export async function deleteMetaData(projectName: string, key: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/deleteMetaData", {
+        const response = await fetch(apiURL + "/deleteMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -273,7 +275,7 @@ export async function deleteMetaData(projectName: string, key: string) {
  */
 export async function getMetaData(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getMetaData", {
+        const response = await fetch(apiURL + "/getMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -295,7 +297,7 @@ export async function getMetaData(projectName: string) {
  */
 export async function getId(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getID", {
+        const response = await fetch(apiURL + "/getID", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
