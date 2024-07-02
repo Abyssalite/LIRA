@@ -5,6 +5,7 @@ import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import ffprobePath from "@ffprobe-installer/ffprobe";
 import WebSocketa from "websocket";
 import { URL } from "url";
+import { VOSK_URL } from "$lib/environment";
 
 process.on("uncaughtException", (err) => {
     console.error("Unbehandelter Fehler:", err);
@@ -137,7 +138,7 @@ export const POST: RequestHandler = async ({ request }) => {
             }
         });
     });
-    ws.connect("ws://188.40.118.243:2700");
+    ws.connect(VOSK_URL);
 
     return new Response("ok", {
         status: 200,
