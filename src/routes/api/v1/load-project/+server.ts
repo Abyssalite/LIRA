@@ -1,5 +1,6 @@
 import { error, type RequestEvent } from "@sveltejs/kit";
-import projekte from "../../../../../static/upload/projekte.json";
+import * as fm from "$lib/fileManagerBrowser";
+import type { ProjectDetails } from "../../../types";
 
 /**
  * Handles GET requests to retrieve project data based on query parameters.
@@ -7,35 +8,43 @@ import projekte from "../../../../../static/upload/projekte.json";
  * @param url - The request event object provided by SvelteKit.
  * @returns A JSON response with the project data or an error message.
  */
-export function GET({ url }: RequestEvent): Response {
+export async function GET({ url }: RequestEvent): Promise<Response> {
     //Extract "id" and "name" query parameters from the URL
     const id: string | null = url.searchParams.get("id");
     const name: string | null = url.searchParams.get("name");
+    let projects: ProjectDetails[] = [];
 
-    // if "id" provided find project with matching "id", else error
-    if (id) {
-        const projekt = projekte.find((p: { id: string }) => p.id === id);
-        if (projekt) {
-            return new Response(JSON.stringify(projekt), {
-                headers: { "Content-Type": "application/json" }
-            });
-        } else {
-            return new Response("no project found", { status: 404 });
+    try{
+        projects = await fm.listProjects();
+        // if "id" provided find project with matching "id", else error
+        if (id) {
+            const project = projects.find((p) => p.id === id);
+            if (project) {
+                return new Response(JSON.stringify(project), {
+                    headers: { "Content-Type": "application/json" }
+                });
+            } else {
+                return new Response("no project found", { status: 404 });
+            }
         }
+
+        // if "name" provided find project with matching "name", else error
+        if (name) {
+            const project = projects.find((p) => p.name === name);
+            if (project) {
+                return new Response(JSON.stringify(project), {
+                    headers: { "Content-Type": "application/json" }
+                });
+            } else {
+                return new Response("no project found", { status: 404 });
+            }
+        }
+
+        // if neither "id", "name" provided, throw error
+        throw error(400, "either name or id is required");
+
+    } catch (error) {
+        return new Response("projects.json not found.", { status: 404 });
     }
 
-    // if "name" provided find project with matching "name", else error
-    if (name) {
-        const projekt = projekte.find((p: { name: string }) => p.name === name);
-        if (projekt) {
-            return new Response(JSON.stringify(projekt), {
-                headers: { "Content-Type": "application/json" }
-            });
-        } else {
-            return new Response("no project found", { status: 404 });
-        }
-    }
-
-    // if neither "id", "name" provided, throw error
-    throw error(400, "either name or id is required");
 }
