@@ -3,7 +3,7 @@
     import * as fm from "$lib/fileManagerBrowser";
 
     let files: string[] = [];
-    let file : string;
+    let file: string;
     export let projectName: string;
 
     /**
@@ -12,7 +12,7 @@
     onMount(async () => {
         await fm.init();
         files = await fm.listFiles(projectName);
-        
+
         // check if files is an error or array and search for session name
         if (files instanceof Error) {
             console.error(files);

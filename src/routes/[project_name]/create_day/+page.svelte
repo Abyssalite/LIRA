@@ -7,6 +7,40 @@
     let sessionName = "";
 </script>
 
+{JSON.stringify($page.params)}
+
+<div class="container">
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Dateiverwaltung für {projectName} / {sessionName}</h1>
+    </div>
+
+    {#if projectName}
+        <div class="section">
+            <div class="input-group">
+                <label for="sessionName">Benennung für Aufnahmetag:</label>
+                <input
+                    type="text"
+                    id="sessionName"
+                    bind:value={sessionName}
+                    placeholder="Session Name"
+                />
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
+            <FileList {projectName} />
+        </div>
+
+        <div class="section">
+            <h2 class="text-xl font-semibold">Neue Datei hochladen</h2>
+            <Upload {projectName} {sessionName} />
+        </div>
+    {:else}
+        <p>Projektname nicht gefunden</p>
+    {/if}
+</div>
+
 <style>
     .container {
         max-width: 800px;
@@ -42,33 +76,3 @@
         border-radius: 0.25rem;
     }
 </style>
-
-{JSON.stringify($page.params)}
-
-<div class="container">
-    <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Dateiverwaltung für {projectName} / {sessionName}</h1>
-    </div>
-
-    {#if projectName}
-        <div class="section">
-            <div class="input-group">
-                <label for="sessionName">Benennung für Aufnahmetag:</label>
-                <input type="text" id="sessionName" bind:value={sessionName} placeholder="Session Name" />
-            </div>
-        </div>
-
-        <div class="section">
-            <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
-            <FileList projectName={projectName}/>
-        </div>
-        
-        <div class="section">
-            <h2 class="text-xl font-semibold">Neue Datei hochladen</h2>
-            <Upload projectName={projectName} sessionName={sessionName} />
-        </div>
-    {:else}
-        <p>Projektname nicht gefunden</p>
-    {/if}
-</div>
-
