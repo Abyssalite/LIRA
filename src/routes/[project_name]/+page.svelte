@@ -23,7 +23,6 @@
     const arrayListNames = Object.keys(filteredFiles);
 
     import { page } from "$app/stores";
-
 </script>
 
 {JSON.stringify($page.params)}

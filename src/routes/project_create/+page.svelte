@@ -27,7 +27,7 @@
         const droppedFiles = event.dataTransfer?.files;
         if (droppedFiles) {
             file = droppedFiles[0];
-            if (file && (file.type === "application/pdf")) {
+            if (file && file.type === "application/pdf") {
                 await uploadFile();
             } else {
                 alert("Bitte eine .pdf Datei hochladen.");
@@ -44,7 +44,7 @@
         const selectedFiles = target.files;
         if (selectedFiles) {
             file = selectedFiles[0];
-            if (file && (file.type === "application/pdf")) {
+            if (file && file.type === "application/pdf") {
                 await uploadFile();
             } else {
                 alert("Bitte eine .pdf Datei hochladen.");
@@ -57,7 +57,7 @@
         formData.append("file", file);
         console.log("Uploading file:", file);
         console.log("Project Name:", projectName);
-        
+
         try {
             await fm.addFile(file, projectName, "");
         } catch (error) {
