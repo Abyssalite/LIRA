@@ -21,9 +21,14 @@
     };
     const filteredFiles = filterFiles(data.project.files, ["manuscript", "settings"]);
     const arrayListNames = Object.keys(filteredFiles);
+
+    import { page } from "$app/stores";
+
 </script>
 
-<p>Willkommen bei {data.project.name}</p>
+{JSON.stringify($page.params)}
+
+<p>Willkommen bei {$page.params.project_name}</p>
 <div>{data.project.metadata.beschreibung}</div>
 <h2>Audios:</h2>
 
@@ -33,6 +38,6 @@
 
 <ProjectButton
     title="Neuer Aufnahmetag"
-    refLink={"/" + data.project + "/create_day"}
+    refLink={"/" + $page.params.project_name + "/create_day"}
     background={false}
 />

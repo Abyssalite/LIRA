@@ -13,7 +13,6 @@
      */
     onMount(async () => {
         await fm.init();
-        await fm.createProject(projectName);
     });
 
     /**
@@ -64,17 +63,17 @@
 
         // Check if the file already exists
         let files = await fm.listFiles(projectName);
+        let checkFile: string;
         if (files instanceof Error) {
             console.error(files);
         } else {
             for (let i = 0; i < files.length; i++) {
-                console.log("files" + files[i]);
+                // TODO audio id mit sessionName vergleichen?
+                if (files[i].split("_")[0] === sessionName) {
+                    checkFile = files[i];
+                    break;
+                }
             }
-        }
-
-        if (files.includes(file.name)) {
-            alert("Datei existiert bereits.");
-            return;
         }
 
         // Check if there is already a file in the session
@@ -85,6 +84,8 @@
 
         // Upload the file
         try {
+            console.log("Uploading file:", file);
+            console.log("Project Name:", projectName);
             await fm.addFile(file, projectName, sessionName);
             alert("Datei erfolgreich hochgeladen.");
         } catch (error) {
@@ -95,7 +96,7 @@
         }
 
         // Reload the page to update the file list
-        location.reload();
+        //location.reload();
     }
 </script>
 
