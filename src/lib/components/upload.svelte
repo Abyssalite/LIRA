@@ -71,8 +71,7 @@
                 console.log("files" + files[i]);
             }
         }
-        
-        
+
         if (files.includes(file.name)) {
             alert("Datei existiert bereits.");
             return;
