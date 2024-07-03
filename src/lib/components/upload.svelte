@@ -62,7 +62,7 @@
         formData.append("file", file);
 
         // Check if the file already exists
-        let files = await fm.listFiles(projectName);
+        /*let files = await fm.listFiles(projectName);
         let checkFile: string;
         if (files instanceof Error) {
             console.error(files);
@@ -81,12 +81,12 @@
             alert("Es existiert bereits eine Datei in der Session.");
             return;
         }
+        */
 
         // Upload the file
         try {
-            console.log("Uploading file:", file);
-            console.log("Project Name:", projectName);
-            await fm.addFile(file, projectName, sessionName);
+            console.log("addFile_upload1: " + projectName + " " + sessionName) + "" + file;
+            await fm.addFile(projectName, sessionName, file);
             alert("Datei erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Fehler:", error);

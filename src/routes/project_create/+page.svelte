@@ -51,7 +51,7 @@
             }
         }
     }
-
+    
     async function uploadFile() {
         const formData = new FormData();
         formData.append("file", file);
@@ -59,7 +59,7 @@
         console.log("Project Name:", projectName);
 
         try {
-            await fm.addFile(file, projectName, "");
+            await fm.addFile(projectName, "manuscript", file);
         } catch (error) {
             console.error("Fehler:", error);
             alert("Fehler beim Hochladen der Datei.");
