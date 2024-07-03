@@ -8,7 +8,6 @@
     let file: File;
     let isLoading = writable(false);
 
-
     /**
      * Initializes file manager and creates a project on component mount.
      */
@@ -25,11 +24,7 @@
         event.preventDefault();
         file = event.dataTransfer?.files[0];
 
-        if (
-            file &&
-            (file.type === "audio/wav" ||
-                file.type === "audio/x-wav")
-        ) {
+        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav Datei hochladen.");
@@ -52,11 +47,7 @@
         const input = event.target as HTMLInputElement;
         file = input.files?.[0];
 
-        if (
-            file &&
-            (file.type === "audio/wav" ||
-                file.type === "audio/x-wav")
-        ) {
+        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
             await uploadFile();
         } else {
             alert("Bitte eine .wav Datei hochladen.");
@@ -73,18 +64,27 @@
 
         // Check if the file already exists
         let files = await fm.listFiles(projectName);
+        if (files instanceof Error) {
+            console.error(files);
+        } else {
+            for (let i = 0; i < files.length; i++) {
+                console.log("files" + files[i]);
+            }
+        }
+        
+        
         if (files.includes(file.name)) {
             alert("Datei existiert bereits.");
             return;
         }
 
-        // Check ob schon ein File in der Session existiert
-        files = await fm.listFiles(projectName);
+        // Check if there is already a file in the session
         if (files.length > 0) {
             alert("Es existiert bereits eine Datei in der Session.");
             return;
         }
 
+        // Upload the file
         try {
             await fm.addFile(file, projectName, sessionName);
             alert("Datei erfolgreich hochgeladen.");
@@ -108,7 +108,6 @@
 {#if $isLoading}
     <p>Lädt...</p>
 {/if}
-
 
 <input type="file" accept=".wav " on:change={handleFileChange} />
 

@@ -3,10 +3,8 @@
     import * as fm from "$lib/fileManagerBrowser";
 
     let files: string[] = [];
+    let file : string;
     export let projectName: string;
-    
-    //TODO: Add sessionName to the file list
-    export let sessionName: string;
 
     /**
      * Initializes the file manager and retrieves the list of files on component mount.
@@ -14,11 +12,20 @@
     onMount(async () => {
         await fm.init();
         files = await fm.listFiles(projectName);
+        
+        // check if files is an error or array and search for session name
+        if (files instanceof Error) {
+            console.error(files);
+        } else {
+            for (let i = 0; i < files.length; i++) {
+                if (files[i].includes("session")) {
+                    file = files[i];
+                }
+            }
+        }
     });
 </script>
 
 <ul>
-    {#each files as file}
-        <li>{file}</li>
-    {/each}
+    {file}
 </ul>
