@@ -19,7 +19,6 @@
         allProjectFiles = await fm.listFiles(projectName);
         file = allProjectFiles[sessionName];
     }, 1000);
-
 </script>
 
 <ul>
