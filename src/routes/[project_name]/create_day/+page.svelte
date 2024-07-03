@@ -29,7 +29,7 @@
 
         <div class="section">
             <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
-            <FileList {projectName} {sessionName}/>
+            <FileList {projectName} {sessionName} />
         </div>
 
         <div class="section">
