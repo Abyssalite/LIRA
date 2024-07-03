@@ -22,12 +22,6 @@
     async function handleDrop(event: DragEvent): Promise<void> {
         event.preventDefault();
         file = event.dataTransfer?.files[0];
-
-        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
-            await uploadFile();
-        } else {
-            alert("Bitte eine .wav Datei hochladen.");
-        }
     }
 
     /**
@@ -45,47 +39,48 @@
     async function handleFileChange(event: Event): Promise<void> {
         const input = event.target as HTMLInputElement;
         file = input.files?.[0];
-
-        if (file && (file.type === "audio/wav" || file.type === "audio/x-wav")) {
-            await uploadFile();
-        } else {
-            alert("Bitte eine .wav Datei hochladen.");
-        }
     }
 
     /**
      * Uploads the selected file to the server.
      */
     async function uploadFile(): Promise<void> {
-        isLoading.set(true);
         const formData = new FormData();
         formData.append("file", file);
 
-        // Check if the file already exists
-        /*let files = await fm.listFiles(projectName);
-        let checkFile: string;
-        if (files instanceof Error) {
-            console.error(files);
-        } else {
-            for (let i = 0; i < files.length; i++) {
-                // TODO audio id mit sessionName vergleichen?
-                if (files[i].split("_")[0] === sessionName) {
-                    checkFile = files[i];
-                    break;
-                }
-            }
-        }
-
-        // Check if there is already a file in the session
-        if (files.length > 0) {
-            alert("Es existiert bereits eine Datei in der Session.");
+        // check if file is set
+        if (!file) {
+            alert("Bitte eine Datei auswählen.");
             return;
         }
-        */
+
+        // check file size
+        if (file.size > 2000000000) {
+            alert("Datei zu groß. Maximal 2 GB erlaubt.");
+            return;
+        }
+
+        // check if session name is set
+        if (!sessionName || sessionName === "") {
+            alert("Bitte geben Sie einen Session Namen ein.");
+            return;
+        }
+
+        // check if session name already exists
+        let allProjectFiles = await fm.listFiles(projectName);
+        if (allProjectFiles[sessionName]) {
+            alert("Session Name existiert bereits.\nHinweis: Es ist nur ein Upload pro Session erlaubt.");
+            return;
+        }
+
+        // check if file is a wav file
+        if (file.type !== "audio/wav" && file.type !== "audio/x-wav") {
+            alert("Bitte eine .wav Datei hochladen.");
+        }
 
         // Upload the file
         try {
-            console.log("addFile_upload1: " + projectName + " " + sessionName) + "" + file;
+            isLoading.set(true);
             await fm.addFile(projectName, sessionName, file);
             alert("Datei erfolgreich hochgeladen.");
         } catch (error) {
@@ -94,9 +89,6 @@
         } finally {
             isLoading.set(false);
         }
-
-        // Reload the page to update the file list
-        //location.reload();
     }
 </script>
 
@@ -106,15 +98,31 @@
 </div>
 
 {#if $isLoading}
-    <p>Lädt...</p>
+    <p class="loading">Lädt...</p>
 {/if}
 
 <input type="file" accept=".wav " on:change={handleFileChange} />
+<button on:click={uploadFile} class="upload-button">Hochladen</button>
 
 <style>
     .drop-area {
         border: 2px dashed #ccc;
         padding: 20px;
         text-align: center;
+    }
+    .upload-button {
+        background-color: #f97316;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        margin: 1rem 0;
+        border-radius: 4px;
+    }
+    .upload-button:hover {
+        background-color: #c2410c;
+    }
+    .loading {
+        color: #f97316;
+        font-weight: bold;
     }
 </style>

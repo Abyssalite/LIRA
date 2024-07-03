@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
 
-    let files: string[] = [];
+    let allProjectFiles: string[] = [];
     let file: string;
     export let projectName: string;
     export let sessionName: string;
@@ -12,20 +12,14 @@
      */
     onMount(async () => {
         await fm.init();
-        files = await fm.listFiles(projectName);
-        console.log(projectName);
-
-        // check if files is an error or array and search for session name (audio id)
-        if (files instanceof Error || !Array.isArray(files)) {
-            console.log("fileList: Fehler beim Laden der Dateien oder keine Dateien vorhanden");
-        } else {
-            for (let i = 0; i < files.length; i++) {
-                // TODO audio id mit sessionName vergleichen?
-                // listFiles Browser
-                // listFiles Server checken
-            }
-        }
     });
+
+    // jede sekunde die dateien neu laden
+    setInterval(async () => {
+        allProjectFiles = await fm.listFiles(projectName);
+        file = allProjectFiles[sessionName];
+    }, 1000);
+
 </script>
 
 <ul>
