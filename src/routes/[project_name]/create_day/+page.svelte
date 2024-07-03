@@ -7,8 +7,6 @@
     let sessionName = "";
 </script>
 
-{JSON.stringify($page.params)}
-
 <div class="container">
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Dateiverwaltung für {projectName} / {sessionName}</h1>
@@ -33,7 +31,7 @@
         </div>
 
         <div class="section">
-            <h2 class="text-xl font-semibold">Neue Datei hochladen</h2>
+            <h2 class="text-xl font-semibold">Neue Datei hochladen (maximal 2 GB groß)</h2>
             <Upload {projectName} {sessionName} />
         </div>
     {:else}
