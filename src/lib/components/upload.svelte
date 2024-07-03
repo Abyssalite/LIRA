@@ -69,7 +69,9 @@
         // check if session name already exists
         let allProjectFiles = await fm.listFiles(projectName);
         if (allProjectFiles[sessionName]) {
-            alert("Session Name existiert bereits.\nHinweis: Es ist nur ein Upload pro Session erlaubt.");
+            alert(
+                "Session Name existiert bereits.\nHinweis: Es ist nur ein Upload pro Session erlaubt."
+            );
             return;
         }
 
