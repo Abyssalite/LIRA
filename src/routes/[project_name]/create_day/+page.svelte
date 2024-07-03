@@ -44,6 +44,7 @@
 </style>
 
 {JSON.stringify($page.params)}
+
 <div class="container">
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Dateiverwaltung für {projectName} / {sessionName}</h1>
@@ -58,8 +59,8 @@
         </div>
 
         <div class="section">
-            <h2 class="text-xl font-semibold">Hochgeladene Dateien</h2>
-            <FileList projectName={projectName} sessionName={sessionName}/>
+            <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
+            <FileList projectName={projectName}/>
         </div>
         
         <div class="section">
