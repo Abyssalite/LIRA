@@ -13,6 +13,8 @@
     // Loading state for file upload
     let isLoading = writable(false);
 
+    let selectedFileName = writable<string | null>(null);
+
     /**
      * Initializes the file manager on component mount.
      */
@@ -30,7 +32,11 @@
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
-        file = event.dataTransfer?.files[0];
+        const dt = event.dataTransfer;
+        if (dt && dt.files.length > 0) {
+            file = dt.files[0];
+            selectedFileName.set(file.name);
+        }
     }
 
     /**
@@ -47,9 +53,11 @@
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
-        file = input.files?.[0];
+        if (input.files && input.files.length > 0) {
+            file = input.files[0];
+            selectedFileName.set(file.name);
+        }
     }
-
     /**
      * Uploads the selected file to the server.
      */
@@ -59,31 +67,19 @@
 
         // Check if project name is set
         if (!projectName || projectName === "") {
-            alert("Project name is missing.");
-            return;
-        }
-
-        // Check if speaker is set
-        if (!sprecher || sprecher === "") {
-            alert("Speaker is missing.");
-            return;
-        }
-
-        // Check if project description is set
-        if (!projektBeschreibung || projektBeschreibung === "") {
-            alert("Project description is missing.");
+            alert("Bitte geben Sie einen Projektnamen ein.");
             return;
         }
 
         // Check if file is set
         if (!file) {
-            alert("Please select a file.");
+            alert("Bitte ein Manuskript auswählen.");
             return;
         }
 
         // Check file size
         if (file.size > 2000000000) {
-            alert("File too large. Maximum allowed size is 2 GB.");
+            alert("Das Manuskript darf maximal 2 GB groß sein.");
             return;
         }
 
@@ -93,18 +89,18 @@
             allProjectFiles = await fm.listFiles(projectName);
         } catch (error) {
             console.error("Error listing files:", error);
-            alert("Error listing project files.");
+            alert("Fehler beim Auflisten der Dateien.");
             return;
         }
 
         if (allProjectFiles.manuscript > 0 || allProjectFiles.manuscript !== undefined) {
-            alert("A file has already been uploaded or the project already exists.");
+            alert("Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits.");
             return;
         }
 
         // Check if the file is a PDF
         if (file.type !== "application/pdf") {
-            alert("Please upload a .pdf file.");
+            alert("Bitte wählen Sie eine PDF-Datei aus.");
             return;
         }
 
@@ -115,10 +111,10 @@
             await fm.addMetaData(projectName, "sprecher", sprecher);
             await fm.addMetaData(projectName, "beschreibung", projektBeschreibung);
             await fm.addFile(projectName, "manuscript", file);
-            alert("Project successfully created.");
+            alert("Manuskript erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
-            alert("Error uploading the file.");
+            alert("Fehler beim Hochladen des Manuskripts.");
         } finally {
             isLoading.set(false);
         }
@@ -126,13 +122,21 @@
         // Reset file input
         const input = document.querySelector("input[type=file]")!;
         input.value = "";
+        file = null;
+        selectedFileName.set(null);
     }
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihr Manuskript (.pdf) hierhin oder
-</div>
+{#if $selectedFileName}
+    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+        <p>Ausgewähltes Manuskript : {$selectedFileName}</p>
+    </div>
+{:else}
+    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+        <p>Ziehen Sie das Manuskript (.pdf) oder</p>
+    </div>
+{/if}
 
 {#if $isLoading}
     <p class="loading">Lädt...</p>
