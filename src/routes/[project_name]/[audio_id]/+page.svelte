@@ -52,6 +52,7 @@
                 `http://localhost:5173/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
             progress = await response.text();
+            console.log("Fortschritt:", progress);
         } catch (error) {
             console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
