@@ -32,8 +32,8 @@ export const GET: RequestHandler = async ({ url }) => {
     const filePath = "uploads/" + file.replace(".wav", ".json");
 
     if (!fs.existsSync(filePath)) {
-        return new Response("No results found", {
-            status: 404
+        return new Response("0", {
+            status: 200
         });
     }
 
