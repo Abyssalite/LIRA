@@ -124,7 +124,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 const jsonString = message.utf8Data;
                 const jsonData = JSON.parse(jsonString);
 
-                if (jsonData.partial) return;
+                if (jsonData.partial || !jsonData.result || jsonData.result.length == 0) return;
 
                 result += jsonString + ",";
                 fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
