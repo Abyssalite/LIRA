@@ -15,6 +15,9 @@
     let filteredWords: WordData[] = [];
     let zoomLevel: number = 1;
 
+    /**
+     *  Method that runs when the component is mounted.
+     */
     onMount(async () => {
         try {
             const response: Response = await fetch("/test.json");
@@ -36,6 +39,12 @@
         }
     });
 
+    /**
+     * Get the color based on the word's status.
+     *
+     * @param status - The status of the word.
+     * @returns The color for the word.
+     */
     function getColor(status: string): string {
         switch (status) {
             case "extra in audio":
@@ -47,6 +56,12 @@
         }
     }
 
+    /**
+    * Draws a heatmap visualization based on the provided data.
+    * @param {WordData[]} data - The array of WordData objects to visualize.
+    * @param {number} zoom - The zoom level of the heatmap. Should be a number greater than 0.
+    * @returns {void}
+    */
     function drawHeatmap(data: WordData[], zoom: number) {
         const totalWidth = 2000 * zoom; // Adjust total width based on zoom level
         const height = 120;
@@ -77,6 +92,10 @@
             .call(xAxis);
     }
 
+    /**
+     * Zooms the Heatmp based on the slider.
+     * @param event - The input event from the zoom range slider.
+     */
     function handleZoom(event: Event) {
         const value: number = (event.target as HTMLInputElement).valueAsNumber;
         drawHeatmap(filteredWords, value);
