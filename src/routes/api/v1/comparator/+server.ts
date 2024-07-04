@@ -300,4 +300,4 @@ function compare(
     return result;
 }
 
-let first = true;
+let first = false;

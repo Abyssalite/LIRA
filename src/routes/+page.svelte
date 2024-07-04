@@ -8,7 +8,7 @@
     export let data;
 </script>
 
-{#each data.project as { name }}
+{#each data.projects as { name }}
     <ProjectButton title={name} refLink={"/" + name} background={true} />
 {/each}
 
