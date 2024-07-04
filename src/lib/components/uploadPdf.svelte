@@ -67,19 +67,19 @@
 
         // Check if project name is set
         if (!projectName || projectName === "") {
-            alert("Project name is missing.");
+            alert("Bitte geben Sie einen Projektnamen ein.");
             return;
         }
 
         // Check if file is set
         if (!file) {
-            alert("Please select a file.");
+            alert("Bitte ein Manuskript auswählen.");
             return;
         }
 
         // Check file size
         if (file.size > 2000000000) {
-            alert("File too large. Maximum allowed size is 2 GB.");
+            alert("Das Manuskript darf maximal 2 GB groß sein.");
             return;
         }
 
@@ -89,18 +89,18 @@
             allProjectFiles = await fm.listFiles(projectName);
         } catch (error) {
             console.error("Error listing files:", error);
-            alert("Error listing project files.");
+            alert("Fehler beim Auflisten der Dateien.");
             return;
         }
 
         if (allProjectFiles.manuscript > 0 || allProjectFiles.manuscript !== undefined) {
-            alert("A file has already been uploaded or the project already exists.");
+            alert("Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits.");
             return;
         }
 
         // Check if the file is a PDF
         if (file.type !== "application/pdf") {
-            alert("Please upload a .pdf file.");
+            alert("Bitte wählen Sie eine PDF-Datei aus.");
             return;
         }
 
@@ -111,10 +111,10 @@
             await fm.addMetaData(projectName, "sprecher", sprecher);
             await fm.addMetaData(projectName, "beschreibung", projektBeschreibung);
             await fm.addFile(projectName, "manuscript", file);
-            alert("Project successfully created.");
+            alert("Manuskript erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
-            alert("Error uploading the file.");
+            alert("Fehler beim Hochladen des Manuskripts.");
         } finally {
             isLoading.set(false);
         }

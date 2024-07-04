@@ -19,7 +19,7 @@
                 type="text"
                 id="projectName"
                 bind:value={projectName}
-                placeholder="Projectname"
+                placeholder="Projektname"
             />
         </div>
 
