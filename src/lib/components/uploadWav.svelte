@@ -13,6 +13,8 @@
     // Loading state for file upload
     let isLoading = writable(false);
 
+    let selectedFileName = writable<string | null>(null);
+
     // Event dispatcher for custom events
     const dispatch = createEventDispatcher();
 
@@ -33,7 +35,11 @@
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
-        file = event.dataTransfer?.files[0];
+        const dt = event.dataTransfer;
+        if (dt && dt.files.length > 0) {
+            file = dt.files[0];
+            selectedFileName.set(file.name);
+        }
     }
 
     /**
@@ -50,7 +56,10 @@
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
-        file = input.files?.[0];
+        if (input.files && input.files.length > 0) {
+            file = input.files[0];
+            selectedFileName.set(file.name);
+        }
     }
 
     /**
@@ -60,21 +69,21 @@
         const formData = new FormData();
         formData.append("file", file);
 
+        // Check if session name is set
+        if (!sessionName || sessionName === "") {
+            alert("Bitte geben Sie einen Namen für den Aufnahmetag ein.");
+            return;
+        }
+
         // Check if file is set
         if (!file) {
-            alert("Please select a file.");
+            alert("Bitte eine Aufnahme auswählen.");
             return;
         }
 
         // Check file size
         if (file.size > 2000000000) {
-            alert("File too large. Maximum allowed size is 2 GB.");
-            return;
-        }
-
-        // Check if session name is set
-        if (!sessionName || sessionName === "") {
-            alert("Please enter a session name.");
+            alert("Aufnahme ist zu groß. Maximale Größe: 2 GB.");
             return;
         }
 
@@ -84,18 +93,18 @@
             allProjectFiles = await fm.listFiles(projectName);
         } catch (error) {
             console.error("Error listing project files:", error);
-            alert("Error listing project files.");
+            alert("Fehler beim Überprüfen des Aufnahmetagsnamens.");
             return;
         }
 
         if (allProjectFiles[sessionName]) {
-            alert("Session name already exists. Only one upload per session is allowed.");
+            alert("Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein.");
             return;
         }
 
         // Check if the file is a wav file
         if (file.type !== "audio/wav" && file.type !== "audio/x-wav") {
-            alert("Please upload a .wav file.");
+            alert("Bitte wählen Sie eine .wav-Datei aus.");
             return;
         }
 
@@ -103,10 +112,10 @@
         try {
             isLoading.set(true);
             await fm.addFile(projectName, sessionName, file);
-            alert("File uploaded successfully.");
+            alert("Aufnhame erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
-            alert("Error uploading the file.");
+            alert("Fehler beim Hochladen der Aufnahme.");
         } finally {
             isLoading.set(false);
             dispatch("uploadComplete");
@@ -115,13 +124,21 @@
         // Reset file input
         const input = document.querySelector("input[type=file]")!;
         input.value = "";
+        file = null;
+        selectedFileName.set(null);
     }
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie die Aufnahme (.wav) hierhin oder
-</div>
+{#if $selectedFileName}
+    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+        <p>Ausgewählte Aufnahme: {$selectedFileName}</p>
+    </div>
+{:else}
+    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+        <p>Ziehen Sie die Aufnahme (.wav) oder</p>
+    </div>
+{/if}
 
 {#if $isLoading}
     <p class="loading">Lädt...</p>

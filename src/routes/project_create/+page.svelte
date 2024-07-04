@@ -19,14 +19,19 @@
                 type="text"
                 id="projectName"
                 bind:value={projectName}
-                placeholder="Projectname"
+                placeholder="Projektname"
             />
         </div>
 
         <!-- Input fields for Sprecher and Projektbeschreibung -->
         <div class="input-group">
-            <label for="sprecher">Sprecher/innen:</label>
-            <input type="text" id="sprecher" bind:value={sprecher} placeholder="Sprecher/innen" />
+            <label for="sprecher">Sprecher/innnen:</label>
+            <input
+                type="text"
+                id="sprecher"
+                bind:value={sprecher}
+                placeholder="Sprecher/innen (optional)"
+            />
         </div>
 
         <!-- Input field for the project description -->
@@ -36,7 +41,7 @@
                 type="text"
                 id="projektBeschreibung"
                 bind:value={projektBeschreibung}
-                placeholder="Projektbeschreibung"
+                placeholder="Projektbeschreibung (optional)"
             />
         </div>
     </div>
@@ -45,6 +50,9 @@
         <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
         <Upload {projectName} {sprecher} {projektBeschreibung} />
     </div>
+    <button class="btn-back" on:click={() => (window.location.href = "/")}>
+        Zurück zur Projektübersicht</button
+    >
 </div>
 
 <style>
@@ -80,5 +88,18 @@
         padding: 0.5rem;
         border: 1px solid #e5e7eb;
         border-radius: 0.25rem;
+    }
+
+    .btn-back {
+        background-color: #c7c6c6;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        margin: 1rem 0;
+        border-radius: 4px;
+        border-color: #f97316;
+    }
+    .btn-back:hover {
+        background-color: #f97316;
     }
 </style>
