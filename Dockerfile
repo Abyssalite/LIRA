@@ -26,9 +26,10 @@ RUN npm install
 COPY --from=builder /app/build /app/build
 
 # Exponiere den Port
-EXPOSE 3000
+EXPOSE 5173
 
 ENV NODE_ENV=production
+ENV PORT=5173
 
 # Startbefehl
 CMD ["node", "build"]

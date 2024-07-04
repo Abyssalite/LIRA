@@ -1,11 +1,73 @@
 <script lang="ts">
     import FileList from "$lib/components/fileList.svelte";
-    import Upload from "$lib/components/upload.svelte";
+    import Upload from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
+    import { writable } from "svelte/store";
 
+    // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
+
+    // Session name for the recording day
     let sessionName = "";
+
+    // Flag to trigger file list update
+    let update = false;
+
+    // Store to track if the upload is complete
+    let isUploadComplete = writable(false);
+
+    /**
+     * Triggers an update to refresh the file list and sets upload status to complete.
+     */
+    function triggerUpdate(): void {
+        update = true;
+        isUploadComplete.set(true);
+    }
 </script>
+
+<div class="container">
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Audioupload für {projectName} / {sessionName}</h1>
+    </div>
+
+    {#if projectName}
+        <div class="section">
+            <div class="input-group">
+                <label for="sessionName">Name Aufnahmetag:</label>
+                <input
+                    type="text"
+                    id="sessionName"
+                    bind:value={sessionName}
+                    placeholder="Aufnahmetag"
+                />
+            </div>
+        </div>
+
+        <div class="section">
+            <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
+            <FileList {projectName} {sessionName} {update} />
+        </div>
+
+        <div class="section">
+            <h2 class="text-xl font-semibold">Upload der Aufnhame (max 2 GB)</h2>
+            <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
+        </div>
+    {:else}
+        <p>Project name not found</p>
+    {/if}
+    <div class="button-container">
+        <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+            Zurück zur Aufnahmeübersicht
+        </button>
+        <button
+            class="btn-start"
+            on:click={() => (window.location.href = `/${projectName}/${sessionName}`)}
+            disabled={$isUploadComplete === false}
+        >
+            Starten der Transkription
+        </button>
+    </div>
+</div>
 
 <style>
     .container {
@@ -41,32 +103,37 @@
         border: 1px solid #e5e7eb;
         border-radius: 0.25rem;
     }
+
+    .button-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+    }
+
+    .btn-back {
+        background-color: #c7c6c6;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+    .btn-back:hover {
+        background-color: #f97316;
+    }
+
+    .btn-start {
+        background-color: #f97316;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+    .btn-start:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+    .btn-start:hover:enabled {
+        background-color: #c2410c;
+    }
 </style>
-
-<div class="container">
-    <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Dateiverwaltung für {projectName} / {sessionName}</h1>
-    </div>
-
-    {#if projectName}
-        <div class="section">
-            <div class="input-group">
-                <label for="sessionName">Benennung für Aufnahmetag:</label>
-                <input type="text" id="sessionName" bind:value={sessionName} placeholder="Session Name" />
-            </div>
-        </div>
-
-        <div class="section">
-            <h2 class="text-xl font-semibold">Hochgeladene Dateien</h2>
-            <FileList projectName={projectName} sessionName={sessionName}/>
-        </div>
-        
-        <div class="section">
-            <h2 class="text-xl font-semibold">Neue Datei hochladen</h2>
-            <Upload projectName={projectName} sessionName={sessionName} />
-        </div>
-    {:else}
-        <p>Projektname nicht gefunden</p>
-    {/if}
-</div>
-
