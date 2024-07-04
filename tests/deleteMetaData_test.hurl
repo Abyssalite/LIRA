@@ -26,4 +26,16 @@ HTTP 200
 [Asserts]
 jsonpath "$.success" == true
 
+# Test: Versuch, Metadaten aus einem nicht existierenden Projekt zu löschen. Dies sollte fehlschlagen.
+POST http://localhost:5173/api/v1/delete-metadata
+Content-Type: application/json
+{
+  "projectName": "nonExistingProject",
+  "key": "exampleKey"
+}
+
+HTTP 404
+[Asserts]
+jsonpath "$.error" == "Project not found"
+
 
