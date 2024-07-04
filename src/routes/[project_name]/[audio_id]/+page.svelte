@@ -73,7 +73,6 @@
     $: $progress = $progressSum / $counterFiles;
 </script>
 
-{JSON.stringify($page.params)}
 <div class="header">
     <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
 </div>
