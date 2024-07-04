@@ -2,9 +2,27 @@
 
 <script lang="ts">
     import ProjectButton from "$lib/components/projectButtons.svelte";
-    /**button with an audio file name(/date) that opens its page of audio files*/
-    export let data;
+    import { page } from "$app/stores";
 
+    /**
+     * Button with an audio file name (/date) that opens its page of audio files
+     */
+    export let data: {
+        project: {
+            name: string;
+            files: Record<string, string[]>;
+            metadata: {
+                beschreibung: string;
+            };
+        };
+    };
+
+    /**
+     * Filters out specific keys from the files object.
+     * @param files - The object containing files.
+     * @param keysToRemove - The keys to be removed from the files object.
+     * @returns The filtered files object.
+     */
     const filterFiles = (
         files: Record<string, string[]>,
         keysToRemove: string[]
@@ -19,17 +37,24 @@
                 {} as Record<string, string[]>
             );
     };
-    const filteredFiles = filterFiles(data.project.files, ["manuscript", "settings"]);
-    const arrayListNames = Object.keys(filteredFiles);
 
-    import { page } from "$app/stores";
+    // Filter out "manuscript" and "settings" from project files
+    const filteredFiles = filterFiles(data.project.files, ["manuscript", "settings"]);
+    // Create a list of file names
+    const arrayListNames = Object.keys(filteredFiles);
 </script>
 
-{JSON.stringify($page.params)}
+<div class="container">
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Projekt: {$page.params.project_name}</h1>
+    </div>
 
-<p>Willkommen bei {$page.params.project_name}</p>
-<div>{data.project.metadata.beschreibung}</div>
-<h2>Audios:</h2>
+    <div class="section">
+        <label for="projektBeschreibung">Projektbeschreibung:</label>
+        <p>{data.project.metadata.beschreibung}</p>
+        <h2 class="text-xl font-semibold">Aufnahmen</h2>
+    </div>
+</div>
 
 {#each arrayListNames as file}
     <ProjectButton title={file} refLink={"/" + data.project.name + "/" + file} background={true} />
@@ -40,3 +65,15 @@
     refLink={"/" + $page.params.project_name + "/create_day"}
     background={false}
 />
+
+<style>
+    .container {
+        padding: 1rem;
+    }
+    .header {
+        margin-bottom: 1rem;
+    }
+    .section {
+        margin-bottom: 2rem;
+    }
+</style>

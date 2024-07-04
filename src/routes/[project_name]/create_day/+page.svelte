@@ -1,21 +1,34 @@
 <script lang="ts">
     import FileList from "$lib/components/fileList.svelte";
-    import Upload from "$lib/components/upload.svelte";
+    import Upload from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
 
+    // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
+
+    // Session name for the recording day
     let sessionName = "";
+
+    // Flag to trigger file list update
+    let update = false;
+
+    /**
+     * Triggers an update to refresh the file list.
+     */
+    function triggerUpdate(): void {
+        update = true;
+    }
 </script>
 
 <div class="container">
     <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Dateiverwaltung für {projectName} / {sessionName}</h1>
+        <h1 class="text-2xl font-bold mb-4">File Management for {projectName} / {sessionName}</h1>
     </div>
 
     {#if projectName}
         <div class="section">
             <div class="input-group">
-                <label for="sessionName">Benennung für Aufnahmetag:</label>
+                <label for="sessionName">Name for recording day:</label>
                 <input
                     type="text"
                     id="sessionName"
@@ -26,16 +39,16 @@
         </div>
 
         <div class="section">
-            <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
-            <FileList {projectName} {sessionName} />
+            <h2 class="text-xl font-semibold">Uploaded Files</h2>
+            <FileList {projectName} {sessionName} {update} />
         </div>
 
         <div class="section">
-            <h2 class="text-xl font-semibold">Neue Datei hochladen (maximal 2 GB groß)</h2>
-            <Upload {projectName} {sessionName} />
+            <h2 class="text-xl font-semibold">Upload New File (max 2 GB)</h2>
+            <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
         </div>
     {:else}
-        <p>Projektname nicht gefunden</p>
+        <p>Project name not found</p>
     {/if}
 </div>
 

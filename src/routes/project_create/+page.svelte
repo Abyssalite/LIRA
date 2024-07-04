@@ -1,108 +1,84 @@
 <script lang="ts">
-    import { createProject, addMetaData } from "$lib/fileManagerBrowser";
-    import * as fm from "$lib/fileManagerBrowser";
+    import Upload from "$lib/components/uploadPdf.svelte";
 
     let projectName = "";
     let sprecher = "";
     let projektBeschreibung = "";
-    let file: File;
-    let isCreatingProject = false;
-
-    async function handleCreateProject() {
-        isCreatingProject = true; // Set to true to show feedback
-        await createProject(projectName);
-
-        // Call the addMeta function with the project name and meta data
-        await addMetaData(projectName, "sprecher", sprecher);
-        await addMetaData(projectName, "beschreibung", projektBeschreibung);
-
-        await uploadFile();
-
-        // Add any additional logic or navigation after project creation
-        isCreatingProject = false; // Set to false to hide feedback
-    }
-
-    async function handleDrop(event: DragEvent) {
-        event.preventDefault();
-        const droppedFiles = event.dataTransfer?.files;
-        if (droppedFiles) {
-            file = droppedFiles[0];
-            if (file && file.type === "application/pdf") {
-                await uploadFile();
-            } else {
-                alert("Bitte eine .pdf Datei hochladen.");
-            }
-        }
-    }
-
-    function handleDragOver(event: DragEvent) {
-        event.preventDefault();
-    }
-
-    async function handleFileChange(event: Event) {
-        const target = event.target as HTMLInputElement;
-        const selectedFiles = target.files;
-        if (selectedFiles) {
-            file = selectedFiles[0];
-            if (file && file.type === "application/pdf") {
-                await uploadFile();
-            } else {
-                alert("Bitte eine .pdf Datei hochladen.");
-            }
-        }
-    }
-
-    async function uploadFile() {
-        const formData = new FormData();
-        formData.append("file", file);
-        console.log("Uploading file:", file);
-        console.log("Project Name:", projectName);
-
-        try {
-            await fm.addFile(projectName, "manuscript", file);
-        } catch (error) {
-            console.error("Fehler:", error);
-            alert("Fehler beim Hochladen der Datei.");
-        }
-    }
 </script>
 
-<h2>
-    Hier kann ein neues Projekt erstellt werden. Projekt Name ist wichtig für Ordnerstruktur, alles
-    andere optional.
-</h2>
+<div class="container">
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Create Project</h1>
+    </div>
 
-<!-- Add an input field for the project name -->
-<div><input type="text" bind:value={projectName} placeholder="Projekt Name" /></div>
+    <div class="section">
+        <!-- Input field for the project name -->
+        <div class="input-group">
+            <label for="projectName">Project Name:</label>
+            <input
+                type="text"
+                id="projectName"
+                bind:value={projectName}
+                placeholder="Project Name"
+            />
+        </div>
 
-<!-- Add input fields for Sprecher and Projektbeschreibung -->
-<div><input type="text" bind:value={sprecher} placeholder="Sprecher" /></div>
+        <!-- Input fields for Sprecher and Projektbeschreibung -->
+        <div class="input-group">
+            <label for="sprecher">Speaker:</label>
+            <input type="text" id="sprecher" bind:value={sprecher} placeholder="Speaker" />
+        </div>
 
-<div><input type="text" bind:value={projektBeschreibung} placeholder="Projektbeschreibung" /></div>
+        <!-- Input field for the project description -->
+        <div class="input-group">
+            <label for="projektBeschreibung">Project Description:</label>
+            <input
+                type="text"
+                id="projektBeschreibung"
+                bind:value={projektBeschreibung}
+                placeholder="Project Description"
+            />
+        </div>
+    </div>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .pdf Datei hierher oder
-</div>
-
-<input type="file" accept=" .pdf " on:change={handleFileChange} />
-
-<!-- Add a button to trigger the project creation -->
-<div>
-    <button on:click={handleCreateProject} disabled={!projectName}>
-        {isCreatingProject ? "Creating Project..." : "Create Project"}
-    </button>
+    <div class="section">
+        <h2 class="text-xl font-semibold">Upload Manuscript (max 2 GB)</h2>
+        <Upload {projectName} {sprecher} {projektBeschreibung} />
+    </div>
 </div>
 
 <style>
-    .drop-area {
-        border: 2px dashed #ccc;
-        padding: 20px;
-        text-align: center;
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 1rem;
     }
-
-    button:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+    .header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .section {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        background-color: #f9fafb;
+    }
+    .section h2 {
+        margin-top: 0;
+    }
+    .input-group {
+        margin-bottom: 1rem;
+    }
+    .input-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    .input-group input {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.25rem;
     }
 </style>
