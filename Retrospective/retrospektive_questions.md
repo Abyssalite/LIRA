@@ -1,44 +1,44 @@
 ### Retrospektive - Leitfragen
 
-- 1. Aufgabenverteilung
-	- 1.1. Hat die Aufgabenverteilung für euch funktioniert?
-	- 1.2. War der Nutzen der Verteilung stets ersichtlich?
-	- 1.3. Haben wir ausreichend auf Wünsche und Anregungen reagiert?
-	- 1.4. Wart ihr unter-/überfordert oder unter-/überbelastet?
-	- 1.5. Zusätzliche Kommentare
-- 2. Vertrauen
-	- 2.1. Vertraut ihr uns als Projektmanager und seid ihr davon überzeugt, dass wir unsere Verpflichtungen erfüllen?
-	- 2.2. Vertraut ihr euch untereinander im Team und seid davon überzeugt, dass alle ihre Verpflichtungen erfüllen?
-	- 2.3. Wo ist Vertrauen noch schwierig?
-	- 2.4. Zusätzliche Kommentare 
-- 3. Zuverlässigkeit
-	- 3.1. Erfüllen wir Verpflichtungen und Zusagen konsequent?
-	- 3.2. Fließen die Informationen rechtzeitig?
-	- 3.3. Zusätzliche Kommentare 
-- 4. Hilfsbereitschaft
-	- 4.1. Bieten wir genug Hilfe als Projektmanager/Coaches an?
-	- 4.2. Findet ihr genug Hilfe untereinander?
-	- 4.3. Fühlt ihr euch sicher dabei, nach Hilfe zu fragen?
-	- 4.4. Zusätzliche Kommentare 
-- 5. Zusammenarbeit und Kommunikation
-	- 5.1. Arbeiten wir genug zusammen um unsere Ziele zu erreichen?
-	- 5.2. Ist genug Transparenz in Bezug auf Arbeitsfortschritte, Hindernisse und Risiken fördern wir stetig?
-	- 5.3. Verlaufen Diskussionen auf Augenhöhe und werden Entscheidungen als Team getroffen?
-	- 5.4. Ermutigen wir Feedback und nehmen konstruktive Kritik an?
-	- 5.5. Für die Nicht-Muttersprachler: Versteht ihr genug bzw. kommt ihr gut mit?
-	- 5.6. Zusätzliche Kommentare 
-- 6. Rollen & Verantwortlichkeiten
-	- 6.1. Gibt es Verwirrung darüber, wer für welche Aufgaben zuständig ist?
-	- 6.2. Versteht ihr eure Rolle und wird sie klar genug kommuniziert?
-	- 6.3. Zusätzliche Kommentare 
-- 7. Zielerreichung
-	- 7.1. Erreichen wir unsere angestrebten Sprintziele?
-	- 7.2. Zusätzliche Kommentare 
-- 8. Wissensverteilung
-	- 8.1. Bringt euch der Austausch von Fachwissen, Erfahrungen und Best Practices vorran?
-	- 8.2. Findet genug Know How Transfer statt?
-	- 8.3. Zusätzliche Kommentare 
-- 9. Produktqualität
-	- 9.1. Erfüllen wir die funktionalen Anforderungen mit unserer Arbeit?
-	- 9.2. Erfüllen wir die Anforderungen an Code-Qualität, Testabdeckung, Benutzerfreundlichkeit und Zuverlässigkeit?
-	- 9.3. Zusätzliche Kommentare 
+-   1. Aufgabenverteilung
+    -   1.1. Hat die Aufgabenverteilung für euch funktioniert?
+    -   1.2. War der Nutzen der Verteilung stets ersichtlich?
+    -   1.3. Haben wir ausreichend auf Wünsche und Anregungen reagiert?
+    -   1.4. Wart ihr unter-/überfordert oder unter-/überbelastet?
+    -   1.5. Zusätzliche Kommentare
+-   2. Vertrauen
+    -   2.1. Vertraut ihr uns als Projektmanager und seid ihr davon überzeugt, dass wir unsere Verpflichtungen erfüllen?
+    -   2.2. Vertraut ihr euch untereinander im Team und seid davon überzeugt, dass alle ihre Verpflichtungen erfüllen?
+    -   2.3. Wo ist Vertrauen noch schwierig?
+    -   2.4. Zusätzliche Kommentare
+-   3. Zuverlässigkeit
+    -   3.1. Erfüllen wir Verpflichtungen und Zusagen konsequent?
+    -   3.2. Fließen die Informationen rechtzeitig?
+    -   3.3. Zusätzliche Kommentare
+-   4. Hilfsbereitschaft
+    -   4.1. Bieten wir genug Hilfe als Projektmanager/Coaches an?
+    -   4.2. Findet ihr genug Hilfe untereinander?
+    -   4.3. Fühlt ihr euch sicher dabei, nach Hilfe zu fragen?
+    -   4.4. Zusätzliche Kommentare
+-   5. Zusammenarbeit und Kommunikation
+    -   5.1. Arbeiten wir genug zusammen um unsere Ziele zu erreichen?
+    -   5.2. Ist genug Transparenz in Bezug auf Arbeitsfortschritte, Hindernisse und Risiken fördern wir stetig?
+    -   5.3. Verlaufen Diskussionen auf Augenhöhe und werden Entscheidungen als Team getroffen?
+    -   5.4. Ermutigen wir Feedback und nehmen konstruktive Kritik an?
+    -   5.5. Für die Nicht-Muttersprachler: Versteht ihr genug bzw. kommt ihr gut mit?
+    -   5.6. Zusätzliche Kommentare
+-   6. Rollen & Verantwortlichkeiten
+    -   6.1. Gibt es Verwirrung darüber, wer für welche Aufgaben zuständig ist?
+    -   6.2. Versteht ihr eure Rolle und wird sie klar genug kommuniziert?
+    -   6.3. Zusätzliche Kommentare
+-   7. Zielerreichung
+    -   7.1. Erreichen wir unsere angestrebten Sprintziele?
+    -   7.2. Zusätzliche Kommentare
+-   8. Wissensverteilung
+    -   8.1. Bringt euch der Austausch von Fachwissen, Erfahrungen und Best Practices vorran?
+    -   8.2. Findet genug Know How Transfer statt?
+    -   8.3. Zusätzliche Kommentare
+-   9. Produktqualität
+    -   9.1. Erfüllen wir die funktionalen Anforderungen mit unserer Arbeit?
+    -   9.2. Erfüllen wir die Anforderungen an Code-Qualität, Testabdeckung, Benutzerfreundlichkeit und Zuverlässigkeit?
+    -   9.3. Zusätzliche Kommentare
