@@ -2,8 +2,8 @@ import { afterAll, assert, test } from "vitest";
 import { convertAudio } from "$lib/audioConversion";
 import { WaveFile } from "wavefile";
 import * as fs from "fs";
-import { afterEach, beforeEach } from "node:test";
-import { log } from "console";
+import { beforeEach } from "node:test";
+
 
 const inPath: string = __dirname + "/data/CantinaBand60.wav";
 const outPath: string = __dirname + "/data/CantinaBand60compressed8000.wav";
@@ -14,7 +14,7 @@ beforeEach(async () => {
 });
 
 //Clear out the file after the tests
-afterAll(async () => {
+afterAll(() => {
     fs.rmSync(outPath);
 });
 
@@ -28,7 +28,7 @@ test("Convert a file to 8000 Hz mono", async () => {
     assert(fs.existsSync(outPath), "Expected file does not exist!");
 });
 
-test("Check if the file is really 8000hz mono", async () => {
+test("Check if the file is really 8000hz mono", () => {
     const fileBuffer: Buffer = fs.readFileSync(outPath);
     const wav = new WaveFile(fileBuffer);
 
