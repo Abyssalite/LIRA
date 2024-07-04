@@ -97,6 +97,7 @@
             }
 
             wordElement.style.border = "2px solid orange";
+            wordElement.style.fontSize = "bold";
 
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
@@ -163,7 +164,7 @@
                 <span
                     class="rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
                         word.status
-                    )}] bg-opacity-40"
+                    )}] bg-opacity-20"
                     id={"word-transcript-" + i}
                 >
                     {word.word}
@@ -182,7 +183,7 @@
             <span
             class=" rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
                 word.status
-            )}] bg-opacity-40"
+            )}] bg-opacity-20"
             id={"word-manuscript-" + i}
         >
             {word.word}
