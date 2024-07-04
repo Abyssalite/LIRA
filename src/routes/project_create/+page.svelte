@@ -8,41 +8,41 @@
 
 <div class="container">
     <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Create Project</h1>
+        <h1 class="text-2xl font-bold mb-4">Projekt erstellen</h1>
     </div>
 
     <div class="section">
         <!-- Input field for the project name -->
         <div class="input-group">
-            <label for="projectName">Project Name:</label>
+            <label for="projectName">Projektname:</label>
             <input
                 type="text"
                 id="projectName"
                 bind:value={projectName}
-                placeholder="Project Name"
+                placeholder="Projectname"
             />
         </div>
 
         <!-- Input fields for Sprecher and Projektbeschreibung -->
         <div class="input-group">
-            <label for="sprecher">Speaker:</label>
-            <input type="text" id="sprecher" bind:value={sprecher} placeholder="Speaker" />
+            <label for="sprecher">Sprecher/innnen:</label>
+            <input type="text" id="sprecher" bind:value={sprecher} placeholder="Sprecher/innen" />
         </div>
 
         <!-- Input field for the project description -->
         <div class="input-group">
-            <label for="projektBeschreibung">Project Description:</label>
+            <label for="projektBeschreibung">Projektbeschreibung:</label>
             <input
                 type="text"
                 id="projektBeschreibung"
                 bind:value={projektBeschreibung}
-                placeholder="Project Description"
+                placeholder="Projektbeschreibung"
             />
         </div>
     </div>
 
     <div class="section">
-        <h2 class="text-xl font-semibold">Upload Manuscript (max 2 GB)</h2>
+        <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
         <Upload {projectName} {sprecher} {projektBeschreibung} />
     </div>
 </div>
