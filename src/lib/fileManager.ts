@@ -108,6 +108,7 @@ export function createNewProject(projectName: string): boolean {
             similarityThreshold: 0.6
         };
 
+        // Creats a settings.json in the Project Folder
         const settingsJsonFilePath = join(projectDir, "settings.json");
         writeFileSync(settingsJsonFilePath, JSON.stringify(settingsJsonContent, null, 2));
 
