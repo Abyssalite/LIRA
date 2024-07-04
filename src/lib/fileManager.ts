@@ -8,7 +8,7 @@ import {
     renameSync,
     readdirSync
 } from "fs";
-import path from "path";
+import path, { join } from "path";
 import { v4 as uuidv4 } from "uuid";
 
 import {
@@ -102,6 +102,15 @@ export function createNewProject(projectName: string): boolean {
         // Write the updated projects object back to the file
         writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`Project "${projectName}" created successfully.`);
+
+        // Set the standard Settings for the project
+        const settingsJsonContent = {
+            similarityThreshold: 0.6
+        };
+
+        const settingsJsonFilePath = join(projectDir, "settings.json");
+        writeFileSync(settingsJsonFilePath, JSON.stringify(settingsJsonContent, null, 2))
+
         return true;
     } catch (error) {
         log(`An error occurred: ${String(error)}`);
