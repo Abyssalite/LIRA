@@ -28,14 +28,16 @@ export const GET: RequestHandler = async ({ url }) => {
             status: 400
         });
     }
-
+    console.log(file);
     const filePath = "uploads/" + file.replace(".wav", ".json");
 
+    // TODO braucht filePath = "uploads/" + file; ?
     if (!fs.existsSync(filePath)) {
         return new Response("0", {
             status: 200
         });
     }
+    // TODO ab hier filePath.replace(".wav", ".json"); ?
 
     const data = fs.readFileSync(filePath);
     const lastEntry = JSON.parse(data.toString()).pop();
