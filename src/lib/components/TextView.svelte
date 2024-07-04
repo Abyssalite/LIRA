@@ -180,14 +180,14 @@
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-            <span
-            class=" rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
-                word.status
-            )}] bg-opacity-20"
-            id={"word-manuscript-" + i}
-        >
-            {word.word}
-        </span>
+                <span
+                    class=" rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                        word.status
+                    )}] bg-opacity-20"
+                    id={"word-manuscript-" + i}
+                >
+                    {word.word}
+                </span>
                 <span></span>
             {/each}
         </div>
