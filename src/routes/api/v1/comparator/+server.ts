@@ -10,6 +10,8 @@ import {
 } from "./helpers";
 import fs from "fs";
 
+let stopwords: string[];
+
 let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
 
 /**
@@ -32,6 +34,20 @@ export const POST: RequestHandler = async ({ request }) => {
         fs.existsSync("uploads/" + body.skript) === false
     ) {
         return new Response("Missing skript or audio in request", { status: 400 });
+    }
+
+    if (!stopwords) {
+        await new Promise((resolve, reject) => {
+            fs.readFile("src/routes/api/v1/comparator/stopwords.txt", "utf8", (err, data) => {
+                if (err) {
+                    console.error("Error reading stopwords file", err);
+                    return;
+                }
+                stopwords = data.split("\r\n");
+                //console.warn("GEFUNDENE STOPWORDS", stopwords);
+                resolve("");
+            });
+        });
     }
 
     return new Promise((resolve, reject) => {
@@ -172,43 +188,61 @@ function compare(
 
         // If its not extra or missing, mark as 'wrong in audio' and
         // add the correct word for reference
-        result[i + "_" + j] = {
-            word: wordsA[i],
-            status: "wrong in audio",
-            similarity,
-            comparedTo: wordsB[j],
-            start: voskAudioData[i].start,
-            end: voskAudioData[i].end,
-            vosk_confidence: voskAudioData[i].conf
-        };
+        if (!first) {
+            result[i + "_" + j] = {
+                word: wordsA[i],
+                status: "wrong in audio",
+                similarity,
+                comparedTo: wordsB[j],
+                start: voskAudioData[i].start,
+                end: voskAudioData[i].end,
+                vosk_confidence: voskAudioData[i].conf
+            };
+        }
         j++;
+
+        let nextBaseWordIndexA = i;
+
+        //If the current word in wordsA is a stopword, move to the next word that isnt one
+        if (stopwords.includes(wordsA[i])) {
+            for (let k = i; k < wordsA.length; k++) {
+                if (!stopwords.includes(wordsA[k]) || wordsA[k].length < 3) {
+                    nextBaseWordIndexA = k;
+                    break;
+                }
+            }
+        }
 
         // Loop until we find a matching word in wordsB to continue
         // the comparison
         for (let k = j; k < wordsB.length; k++) {
+            if (stopwords.includes(wordsB[k]) || wordsB[k].length < 3) continue;
+
             // Similarity of the current word in wordsA to the
             // current word in wordsB
             const similarity: number = stringSimilarity.compareTwoStrings(
-                wordsA[i] ?? "",
+                wordsA[nextBaseWordIndexA] ?? "",
                 wordsB[k] ?? ""
             );
             // Similarity of the next word in wordsA to the
             // current word in wordsB
             const similarityNext: number = stringSimilarity.compareTwoStrings(
-                wordsA[i + 1] ?? "",
+                wordsA[nextBaseWordIndexA + 1] ?? "",
                 wordsB[k] ?? ""
             );
             if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
-                const similarityNext: number = stringSimilarity.compareTwoStrings(
-                    wordsA[i + 1] ?? "",
+                /*const similarityNext: number = stringSimilarity.compareTwoStrings(
+                    wordsA[nextBaseWordIndexA + 1] ?? "",
                     wordsB[k] ?? ""
                 );
                 if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
                     // If the similarity is above the treshold, we found a
                     // matching word and can continue the comparison
                     j = k;
+                    //console.log("2");
+
                     break;
-                }
+                }*/
 
                 // This is used to find a new entry point for the comparison
                 // which is the next matching word or segment
@@ -216,31 +250,35 @@ function compare(
                 // word but for a segment of words but it worked
                 // best with one word in my tests
                 const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
+                    stopwords,
                     wordsA,
                     wordsB,
-                    i,
+                    nextBaseWordIndexA,
                     j
                 );
                 if (indexA === -1 || indexB === -1) {
                     continue;
                 }
 
-                // Add the missing words in audio and skript between
-                // the old position and the new one to the result list
-                for (let o = i; o < indexA; o++) {
-                    result[o + "_" + j] = {
-                        word: wordsA[o],
-                        status: "extra in audio",
-                        start: voskAudioData[o].start,
-                        end: voskAudioData[o].end,
-                        vosk_confidence: voskAudioData[o].conf
-                    };
-                }
-                for (let k = j; k < indexB; k++) {
-                    result[i + "_" + k] = {
-                        word: wordsB[k],
-                        status: "missing in audio"
-                    };
+                if (!first) {
+                    first = false;
+                    // Add the missing words in audio and skript between
+                    // the old position and the new one to the result list
+                    for (let o = nextBaseWordIndexA; o < indexA; o++) {
+                        result[o + "_" + j] = {
+                            word: wordsA[o],
+                            status: "extra in audio",
+                            start: voskAudioData[o].start,
+                            end: voskAudioData[o].end,
+                            vosk_confidence: voskAudioData[o].conf
+                        };
+                    }
+                    for (let k = j; k < indexB; k++) {
+                        result[i + "_" + k] = {
+                            word: wordsB[k],
+                            status: "missing in audio"
+                        };
+                    }
                 }
 
                 // If we found a matching segment, we can continue
@@ -261,3 +299,5 @@ function compare(
 
     return result;
 }
+
+let first: boolean = true;
