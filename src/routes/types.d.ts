@@ -1,3 +1,4 @@
+// interface for Project object
 export interface ProjectDetails {
     name: string;
     id: string;
