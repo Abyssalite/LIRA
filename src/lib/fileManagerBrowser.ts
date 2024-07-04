@@ -119,13 +119,14 @@ export async function addFile(projectName: string, session: string, file: File) 
     formData.append("session", session);
 
     try {
-        await fetch(SVELTE_URL + "/api/v1/fileManager/addFileToProject", {
+        const result = await fetch(SVELTE_URL + "/api/v1/fileManager/addFileToProject", {
             method: "POST",
             body: formData
         });
+        return result.json();
     } catch (error) {
         const errorString = error as string;
-        throw new Error("An error occurred while adding the file to the project." + errorString);
+        throw new Error("An error occurred while adding the file to the project:" + errorString);
     }
 }
 
