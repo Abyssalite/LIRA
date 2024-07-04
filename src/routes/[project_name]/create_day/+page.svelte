@@ -22,29 +22,29 @@
 
 <div class="container">
     <div class="header">
-        <h1 class="text-2xl font-bold mb-4">File Management for {projectName} / {sessionName}</h1>
+        <h1 class="text-2xl font-bold mb-4">Audioupload für {projectName} / {sessionName}</h1>
     </div>
 
     {#if projectName}
         <div class="section">
             <div class="input-group">
-                <label for="sessionName">Name for recording day:</label>
+                <label for="sessionName">Name des Aufnhametags:</label>
                 <input
                     type="text"
                     id="sessionName"
                     bind:value={sessionName}
-                    placeholder="Session Name"
+                    placeholder="Aufhnametag"
                 />
             </div>
         </div>
 
         <div class="section">
-            <h2 class="text-xl font-semibold">Uploaded Files</h2>
+            <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
             <FileList {projectName} {sessionName} {update} />
         </div>
 
         <div class="section">
-            <h2 class="text-xl font-semibold">Upload New File (max 2 GB)</h2>
+            <h2 class="text-xl font-semibold">Upload der Aufnhame (max 2 GB)</h2>
             <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
         </div>
     {:else}

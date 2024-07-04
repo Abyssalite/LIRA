@@ -120,15 +120,15 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Drag and drop your .wav file here or
+    Ziehen Sie die Aufnahme (.wav) hierhin oder
 </div>
 
 {#if $isLoading}
-    <p class="loading">Loading...</p>
+    <p class="loading">Lädt...</p>
 {/if}
 
 <input type="file" accept=".wav" on:change={handleFileChange} />
-<button on:click={uploadFile} class="upload-button">Upload</button>
+<button on:click={uploadFile} class="upload-button">Hochladen</button>
 
 <style>
     .drop-area {

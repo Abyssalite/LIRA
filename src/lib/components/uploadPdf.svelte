@@ -131,15 +131,15 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Drag and drop your .pdf file here or
+    Ziehen Sie Ihr Manuskript (.pdf) hierhin oder 
 </div>
 
 {#if $isLoading}
-    <p class="loading">Loading...</p>
+    <p class="loading">Lädt...</p>
 {/if}
 
 <input type="file" accept=".pdf " on:change={handleFileChange} />
-<button on:click={uploadFile} class="upload-button">Create Project</button>
+<button on:click={uploadFile} class="upload-button">Projekt erstellen</button>
 
 <style>
     .drop-area {
