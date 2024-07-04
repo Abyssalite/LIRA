@@ -5,8 +5,8 @@ export async function POST({ request }: { request: Request }) {
     try {
         const { projectName } = await request.json();
         createNewProject(projectName);
-        return json({ projectName });
+        return json({ result: projectName, status: 200 });
     } catch (error) {
-        return json({ error });
+        return json({ result: error, status: 500 });
     }
 }

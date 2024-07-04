@@ -30,13 +30,14 @@ export async function init() {
  */
 export async function createProject(projectName: string) {
     try {
-        await fetch(SVELTE_URL + "/api/v1/fileManager/createProject", {
+        const result = await fetch(SVELTE_URL + "/api/v1/fileManager/createProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({ projectName })
         });
+        return result.json();
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while creating the project." + errorString);
