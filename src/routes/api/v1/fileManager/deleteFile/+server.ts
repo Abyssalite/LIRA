@@ -3,6 +3,10 @@ import { deleteFileFromProject } from "$lib/fileManager";
 
 export async function POST({ request }: { request: Request }) {
     const { projectName, fileName, aufnahmeSession } = await request.json();
-    const result = deleteFileFromProject(projectName, fileName, aufnahmeSession);
-    return json({ success: result });
+    try {
+        const result = deleteFileFromProject(projectName, fileName, aufnahmeSession);
+        return json({ success: result, status: 200 });
+    } catch (error) {
+        return json({ result: error, status: 500 });
+    }
 }

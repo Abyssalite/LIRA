@@ -140,13 +140,14 @@ export async function addFile(projectName: string, session: string, file: File) 
  */
 export async function deleteFile(fileName: string, session: string, projectName: string) {
     try {
-        await fetch(SVELTE_URL + "/api/v1/fileManager/deleteFile", {
+        const result = await fetch(SVELTE_URL + "/api/v1/fileManager/deleteFile", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({ projectName, session, fileName })
         });
+        return result.json();
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while deleting the file." + errorString);
