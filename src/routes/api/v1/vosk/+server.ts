@@ -45,8 +45,7 @@ export const GET: RequestHandler = async ({ url }) => {
     const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
 
     return new Response(percentage.toString(), {
-        status: 200,
-        headers: { "Content-Type": "application/json" }
+        status: 200
     });
 };
 
