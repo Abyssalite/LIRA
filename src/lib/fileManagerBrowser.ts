@@ -53,13 +53,14 @@ export async function createProject(projectName: string) {
  */
 export async function renameProject(projectName: string, newName: string) {
     try {
-        await fetch(SVELTE_URL + "/api/v1/fileManager/renameProject", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/renameProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({ projectName, newName })
         });
+        return response.json();
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while renaming the project." + errorString);
