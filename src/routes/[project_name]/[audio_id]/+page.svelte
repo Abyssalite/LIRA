@@ -33,36 +33,27 @@
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
 
-    let progress = writable(0);
-    let progressSum = writable(0);
-    let counterFiles = writable(0);
+    let progress = "0";
 
     async function fetchProgress() {
         // Liste der Files mit namen projectName
         let files = await fm.listFiles(projectName);
-        let progressFile = writable(0);
+        let file;
 
-        // TODO Files aussortieren welche nicht zum Aufnahmetag passen, nach Session / Metadaten filtern?
-        for (let file of files) {
-            if (!file.includes(sessionName)) {
-                files = files.filter((f) => f !== file);
-            }
+        if (files[sessionName] === undefined) {
+            console.error("Session nicht gefunden");
+            return;
+        } else {
+            file = files[sessionName];
         }
 
-        counterFiles.set(files.length);
-
-        // für jedes file in files den progress abfragen und einen gemeinsamen
-        for (let file of files) {
-            try {
-                const response = await fetch(
-                    `http://localhost:5173/api/v1/vosk?file=${projectName}/${file}`
-                );
-                const data = await response.json();
-                progressFile.set(data.progressFile);
-                progressSum.update((n) => n + data.progressFile);
-            } catch (error) {
-                console.error("Fehler beim Abrufen des Fortschritts:", error);
-            }
+        try {
+            const response = await fetch(
+                `http://localhost:5173/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
+            );
+            progress = await response.text();
+        } catch (error) {
+            console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
     }
 
@@ -70,7 +61,6 @@
         fetchProgress();
     });
 
-    $: $progress = $progressSum / $counterFiles;
 </script>
 
 <div class="header">
@@ -78,9 +68,9 @@
 </div>
 
 <div class="section">
-    {#if $progress < 100}
+    {#if progress !== "100"}
         <div class="progress">
-            Fortschritt: {$progress}%
+            Fortschritt: {progress}%
         </div>
     {:else}
         <AudioVisualizer />
