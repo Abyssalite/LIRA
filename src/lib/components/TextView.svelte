@@ -139,6 +139,7 @@
         );
         if (wordElement) {
             wordElement.style.border = `2px solid ${getColor(words[index].status)}`;
+            wordElement.style.fontWeight = "normal";
         }
     }
 
@@ -162,9 +163,9 @@
         <div class="content">
             {#each filteredWords as word, i}
                 <span
-                    class="rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
                         word.status
-                    )}] bg-opacity-20"
+                    )}] bg-opacity-40"
                     id={"word-transcript-" + i}
                 >
                     {word.word}
@@ -180,12 +181,7 @@
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span
-                    class=" rounded border-2 border-[{getColor(word.status)}] bg-[{getColor(
-                        word.status
-                    )}] bg-opacity-20"
-                    id={"word-manuscript-" + i}
-                >
+                <span id={"word-manuscript-" + i} style="border: 2px solid {getColor(word.status)}">
                     {word.word}
                 </span>
                 <span></span>
