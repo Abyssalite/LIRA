@@ -25,7 +25,7 @@
 
         <!-- Input fields for Sprecher and Projektbeschreibung -->
         <div class="input-group">
-            <label for="sprecher">Sprecher/innnen:</label>
+            <label for="sprecher">Sprecher/innen:</label>
             <input type="text" id="sprecher" bind:value={sprecher} placeholder="Sprecher/innen" />
         </div>
 
