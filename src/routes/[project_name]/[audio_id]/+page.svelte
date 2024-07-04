@@ -21,7 +21,7 @@
     //     };
     // };
     export let data;
-    console.log(data.project.name);
+    console.log(data.project.files[data.files]);
 
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
