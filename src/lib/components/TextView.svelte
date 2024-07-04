@@ -97,7 +97,7 @@
             }
 
             wordElement.style.border = "2px solid orange";
-            wordElement.style.fontSize = "bold";
+            wordElement.style.fontWeight = "bold";
 
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
