@@ -57,11 +57,11 @@
     }
 
     /**
-    * Draws a heatmap visualization based on the provided data.
-    * @param {WordData[]} data - The array of WordData objects to visualize.
-    * @param {number} zoom - The zoom level of the heatmap. Should be a number greater than 0.
-    * @returns {void}
-    */
+     * Draws a heatmap visualization based on the provided data.
+     * @param {WordData[]} data - The array of WordData objects to visualize.
+     * @param {number} zoom - The zoom level of the heatmap. Should be a number greater than 0.
+     * @returns {void}
+     */
     function drawHeatmap(data: WordData[], zoom: number) {
         const totalWidth = 2000 * zoom; // Adjust total width based on zoom level
         const height = 120;
