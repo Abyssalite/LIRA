@@ -7,6 +7,7 @@ To achieve this, please abide by the following rules and guidelines.
 Feel free to suggest any changes or additions!
 
 ### Table of Contents
+
 1. [General Hints](#general-hints)
 2. [Code Formatting](#code-formatting)
 3. [Naming conventions](#naming-conventions)
@@ -21,13 +22,14 @@ Feel free to suggest any changes or additions!
 Always keep in mind: The next person reading your code will not know what you were thinking when you wrote it.
 
 So, generally:
-- **Be verbose:**
-    - Make everything painfully obvious. (Even if your code already seems obvious _as you are writing it_).
-    - Rather have a few too many comments/LOC than too few.
 
-- **Do not write 'smart' code:**
-    - Code comprehensibility is far more important than finding awesome niche ways of solving a problem.
+-   **Be verbose:**
 
+    -   Make everything painfully obvious. (Even if your code already seems obvious _as you are writing it_).
+    -   Rather have a few too many comments/LOC than too few.
+
+-   **Do not write 'smart' code:**
+    -   Code comprehensibility is far more important than finding awesome niche ways of solving a problem.
 
 ## Code Formatting
 
@@ -43,14 +45,17 @@ Always use a semicolon to terminate a line of code.
 to explicitly write them out.)
 
 **Good**:
+
 ```ts
 let name: string = "John";
 let age: number = 30;
 ```
+
 **Bad**:
+
 ```ts
-let name: string = "John"
-let age: number = 30
+let name: string = "John";
+let age: number = 30;
 ```
 
 ### Indentation and Nesting
@@ -61,11 +66,14 @@ The maximum allowed nesting/indentation level is 4.
 ```ts
 // Good
 function foo() {
-    for (;;) { // Nested 1 deep
-        while (true) { // Nested 2 deep
+    for (;;) {
+        // Nested 1 deep
+        while (true) {
+            // Nested 2 deep
             // Do stuff
-            if (true) { // Nested 3 deep
-              // Do stuff ...
+            if (true) {
+                // Nested 3 deep
+                // Do stuff ...
             }
         }
     }
@@ -73,11 +81,16 @@ function foo() {
 
 // Bad
 function foo() {
-    for (;;) { // Nested 1 deep
-        while (true) { // Nested 2 deep
-            if (true) { // Nested 3 deep
-                if (true) { // Nested 4 deep
-                    if (true) { // Nested 5 deep
+    for (;;) {
+        // Nested 1 deep
+        while (true) {
+            // Nested 2 deep
+            if (true) {
+                // Nested 3 deep
+                if (true) {
+                    // Nested 4 deep
+                    if (true) {
+                        // Nested 5 deep
                     }
                 }
             }
@@ -86,94 +99,99 @@ function foo() {
 }
 ```
 
-
 Format blocks (this also applies to functions/methods) as follows:
-- Opening curly brace of any block on _same line_, eg:
+
+-   Opening curly brace of any block on _same line_, eg:
+
 ```ts
 if (x < 3) {
     x += 3;
 }
 ```
-- For `if-else` statements, put `else` on same line as closing curly brace of previous block.
+
+-   For `if-else` statements, put `else` on same line as closing curly brace of previous block.
+
 ```ts
 if (foo) {
-  bar();
+    bar();
 } else {
-  baz();
+    baz();
 }
 ```
 
 ## String literals
 
 Use double quotes for string literals, or backticks for template strings. Do not use single quotes.
+
 ```ts
 // Good
 let foo: string = "foo";
 let bar: string = `${foo} bar`;
 
 // Bad
-let baz: string = 'baz';
+let baz: string = "baz";
 ```
-
 
 ### Maximum line width
 
 A line must have a maximum width of 80 columns.
 
 ## Naming Conventions
+
 ### Descriptive Names
 
-- Use clear and descriptive names for functions and variables
-- No obscure abbreviations or shortcuts
-- _However_: Do not encode type information in a variables name.
-Typescript already does this for us!
-
-
+-   Use clear and descriptive names for functions and variables
+-   No obscure abbreviations or shortcuts
+-   _However_: Do not encode type information in a variables name.
+    Typescript already does this for us!
 
 ### Cases
 
 Use the different cases as follows:
 
-Case    | Use for
-|----|------|
-| UpperCamelCase	| classes, interfaces, types, enums |
-| lowerCamelCase	| variables, parameters, functions, methods |
-| CONSTANT_CASE	| global constant values, enum values |
-
-
+| Case           | Use for                                   |
+| -------------- | ----------------------------------------- |
+| UpperCamelCase | classes, interfaces, types, enums         |
+| lowerCamelCase | variables, parameters, functions, methods |
+| CONSTANT_CASE  | global constant values, enum values       |
 
 ## Variable declaration and typing
 
-- _Never_ use the `var` keyword
-- Explicitly type _every_ variable
-- _Never_ use the `any` type
-- Do not rely on type inference
-- Do not declare multiple variables on a single line
+-   _Never_ use the `var` keyword
+-   Explicitly type _every_ variable
+-   _Never_ use the `any` type
+-   Do not rely on type inference
+-   Do not declare multiple variables on a single line
 
 **Good**:
+
 ```ts
 let greetings: string = "Hallo Buchfunk!";
-let year: number      = 2024;
-let eins: number      = 1;
-let zwei: number      = 2;
+let year: number = 2024;
+let eins: number = 1;
+let zwei: number = 2;
 ```
 
 **Bad**:
+
 ```ts
 var greetings = "Hallo Buchfunk!";
-let year: any = 2024; 
+let year: any = 2024;
 
-let eins: number = 1, zwei: number = 2;
+let eins: number = 1,
+    zwei: number = 2;
 ```
 
 ## Function and method declaration
-- Explicitly state type of each parameter and the return value.
-- Put opening curly brace on same line as function signature
-- Avoid high count of function parameters
-- If it is an exported function / method, provide a documentation
-comment (refer to [Documentation](##Documentation))
+
+-   Explicitly state type of each parameter and the return value.
+-   Put opening curly brace on same line as function signature
+-   Avoid high count of function parameters
+-   If it is an exported function / method, provide a documentation
+    comment (refer to [Documentation](##Documentation))
 
 **Good**:
+
 ```ts
 function add(a: number, b: number): number {
     return a + b;
@@ -181,11 +199,12 @@ function add(a: number, b: number): number {
 ```
 
 ## Comments
+
 **Generally**: Be verbose!<br> But: Avoid stating the obvious.
 
 ### Implementation comments
 
-Use single-line comments (`//`) to describe the purpose and inner workings of a function/method/variable/line(s) of code. 
+Use single-line comments (`//`) to describe the purpose and inner workings of a function/method/variable/line(s) of code.
 
 _Do not_ use block comments (`/* ... */`).
 
@@ -197,7 +216,6 @@ Use HTML comments (`<!-- ... -->`) to document Svelte components.
 
 Refer to section [Documentation](##Dcoumentation) for details.
 
-
 ## Documentation
 
 **Every (exported) element** (function, class, method, Svelte component to be reused elsewhere) **must have a dedicated documentation comment.**
@@ -206,16 +224,17 @@ Refer to section [Documentation](##Dcoumentation) for details.
 
 Use **JSDoc comments** for these elements.
 <br>(Technically we use TypeDoc, but for most purposes this does not
-matter and both use the same syntax.) 
+matter and both use the same syntax.)
 
 #### Basic syntax:
 
-- Every JSDoc comment starts with `/**` and ends with `*/`.
-- The first paragraph within such a comment (briefly) describes the function.
-- The `@param` tag describes the given parameter of a function.
-- The `@return` tag describes the return value.
+-   Every JSDoc comment starts with `/**` and ends with `*/`.
+-   The first paragraph within such a comment (briefly) describes the function.
+-   The `@param` tag describes the given parameter of a function.
+-   The `@return` tag describes the return value.
 
 Example:
+
 ```ts
 /**
  * This is a summary of the function.
@@ -223,10 +242,12 @@ Example:
  * @returns Description of the return value.
  */
 function exampleFunction(paramName: string): string {
-  return paramName.toUpperCase();
+    return paramName.toUpperCase();
 }
 ```
+
 A more concrete example:
+
 ```ts
 /**
  * Calculates the sum of two numbers.
@@ -235,17 +256,17 @@ A more concrete example:
  * @returns The sum of `a` and `b`.
  */
 function sum(a: number, b: number): number {
-  return a + b;
+    return a + b;
 }
 ```
 
 #### Summary
 
 For every function or method, **you must write a JSDoc comment** containing at least the following:
+
 1. Brief description (first paragraph)
 2. Describe parameters (`@param` tag for each parameter)
 3. Describe return value (`@return` tag)
-
 
 <br>Additionally, use of tags like [`@example`](https://typedoc.org/tags/example/) (for usage examples) or [`@remarks`](https://typedoc.org/tags/remarks/) (for extended descriptions) is encouraged if deemed necessary.
 
@@ -258,10 +279,10 @@ a `@component` tag, followed by a description of the component.
 
 [Example](https://svelte.dev/docs/faq#how-do-i-document-my-components) of a documented Svelte component:
 
-``````html
+````html
 <script>
-	/** What should we call the user? */
-	export let name = 'world';
+    /** What should we call the user? */
+    export let name = "world";
 </script>
 
 <!--
@@ -278,21 +299,22 @@ It will show up on hover.
 -->
 
 <main>
-	<h1>
-		Hello, {name}
-	</h1>
+    <h1>Hello, {name}</h1>
 </main>
-``````
+````
 
 These comments can then be parsed by the Svelte Language Server.
 
 Further reading: https://svelte.dev/docs/faq#how-do-i-document-my-components
 
 ## Supporting Technologies
+
 The following tools help enforce our rules:
- 
+
 ### Prettier
+
 Automatic code formatter enforcing the formatting rules. Run it before trying to commit anything. Instructions on this will follow!
 
 ### ESLinter
+
 Automatically checks and rejects code with poor style.
