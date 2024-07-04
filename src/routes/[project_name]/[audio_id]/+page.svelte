@@ -25,9 +25,11 @@
 
     import TextView from "$lib/components/TextView.svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
+    import Heatmap from "$lib/components/Heatmap.svelte";
 </script>
 
 <AudioVisualizer />
+<Heatmap />
 <TextView />
 
 <!-- <h2>{data.audio.title}</h2>
