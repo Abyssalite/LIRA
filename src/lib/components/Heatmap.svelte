@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
-    import { scaleLinear, axisBottom, select } from 'd3';
+    import { onMount } from "svelte";
+    import { scaleLinear, axisBottom, select } from "d3";
 
     interface WordData {
         word: string;
@@ -27,8 +27,7 @@
                 (item: WordData) =>
                     item.status === "ok" ||
                     item.status === "wrong in audio" ||
-                    item.status === "extra in audio" 
-
+                    item.status === "extra in audio"
             );
 
             drawHeatmap(filteredWords, zoomLevel);
@@ -53,37 +52,33 @@
         const height = 120;
         const barHeight = 20;
 
-        const maxEndTime = Math.max(...data.map(d => d.end || 0));
+        const maxEndTime = Math.max(...data.map((d) => d.end || 0));
 
-        const xScale = scaleLinear()
-            .domain([0, maxEndTime])
-            .range([0, totalWidth]);
+        const xScale = scaleLinear().domain([0, maxEndTime]).range([0, totalWidth]);
 
-        const svg = select('#heatmap')
-            .attr('width', totalWidth)
-            .attr('height', height);
+        const svg = select("#heatmap").attr("width", totalWidth).attr("height", height);
 
-        svg.selectAll('*').remove(); // Clear existing content
+        svg.selectAll("*").remove(); // Clear existing content
 
-        svg.selectAll('rect')
+        svg.selectAll("rect")
             .data(data)
             .enter()
-            .append('rect')
-            .attr('x', d => xScale(d.start || 0))
-            .attr('y', 50) // Adjusted to make room for the time axis
-            .attr('width', d => xScale((d.end || 0) - (d.start || 0)))
-            .attr('height', barHeight)
-            .attr('fill', d => getColor(d.status));
+            .append("rect")
+            .attr("x", (d) => xScale(d.start || 0))
+            .attr("y", 50) // Adjusted to make room for the time axis
+            .attr("width", (d) => xScale((d.end || 0) - (d.start || 0)))
+            .attr("height", barHeight)
+            .attr("fill", (d) => getColor(d.status));
 
         const xAxis = axisBottom(xScale).ticks(10);
 
-        svg.append('g')
-            .attr('transform', `translate(0, 30)`) // Adjust to position the axis correctly
+        svg.append("g")
+            .attr("transform", `translate(0, 30)`) // Adjust to position the axis correctly
             .call(xAxis);
     }
 
     function handleZoom(event: Event) {
-      const value: number = (event.target as HTMLInputElement).valueAsNumber;
+        const value: number = (event.target as HTMLInputElement).valueAsNumber;
         drawHeatmap(filteredWords, value);
     }
 </script>
@@ -94,7 +89,15 @@
 
 <div>
     <label for="zoom">Zoom: </label>
-    <input type="range" id="zoom" min="1" max="5" step="0.1" bind:value={zoomLevel} on:input={handleZoom}>
+    <input
+        type="range"
+        id="zoom"
+        min="1"
+        max="5"
+        step="0.1"
+        bind:value={zoomLevel}
+        on:input={handleZoom}
+    />
 </div>
 
 <style>
