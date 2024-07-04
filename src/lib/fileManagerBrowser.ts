@@ -92,13 +92,14 @@ export async function listProjects() {
  */
 export async function deleteProject(projectName: string) {
     try {
-        await fetch(SVELTE_URL + "/api/v1/fileManager/deleteProject", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/deleteProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({ projectName })
         });
+        return response.json();
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while deleting the project." + errorString);
