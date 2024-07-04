@@ -7,7 +7,6 @@ export async function POST({ request }: { request: Request }) {
         const success = deleteProject(projectName);
         return json({ result: success, status: 200 });
     } catch (error) {
-
         return json({ result: error, status: 500 });
     }
 }
