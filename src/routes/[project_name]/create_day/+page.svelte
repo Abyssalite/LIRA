@@ -28,7 +28,7 @@
     {#if projectName}
         <div class="section">
             <div class="input-group">
-                <label for="sessionName">Name des Aufnhametags:</label>
+                <label for="sessionName">Name des Aufnahmetags:</label>
                 <input
                     type="text"
                     id="sessionName"
