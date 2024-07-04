@@ -1,5 +1,0 @@
-npm install eslint --save-dev
-npm install eslint-plugin-promise --save-dev
-
-npm i -D @stylistic/eslint-plugin    
-npm i -D @stylistic/eslint-plugin-ts

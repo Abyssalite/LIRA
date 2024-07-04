@@ -21,7 +21,7 @@
     //     };
     // };
     export let data;
-    console.log(data.project.name);
+    console.log(data.project.files[data.files]);
 
     import TextView from "$lib/components/TextView.svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
