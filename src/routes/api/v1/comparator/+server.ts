@@ -111,6 +111,8 @@ function compare(
 
     // Compare each word in wordsA to the corresponding word in wordsB
     for (let i = startIndexA; i < wordsA.length; i++) {
+        if (i != startIndexA) showError = true;
+
         // Check if we have reached the end of wordsB, if so, mark the word
         // in wordsA as 'extra in audio'
         if (j >= wordsB.length) {
@@ -188,7 +190,7 @@ function compare(
 
         // If its not extra or missing, mark as 'wrong in audio' and
         // add the correct word for reference
-        if (!first) {
+        if (showError) {
             result[i + "_" + j] = {
                 word: wordsA[i],
                 status: "wrong in audio",
@@ -220,30 +222,26 @@ function compare(
 
             // Similarity of the current word in wordsA to the
             // current word in wordsB
-            const similarity: number = stringSimilarity.compareTwoStrings(
+            /*const similarity: number = stringSimilarity.compareTwoStrings(
                 wordsA[nextBaseWordIndexA] ?? "",
                 wordsB[k] ?? ""
-            );
+            );*/
             // Similarity of the next word in wordsA to the
             // current word in wordsB
-            const similarityNext: number = stringSimilarity.compareTwoStrings(
+            /*const similarityNext: number = stringSimilarity.compareTwoStrings(
                 wordsA[nextBaseWordIndexA + 1] ?? "",
                 wordsB[k] ?? ""
-            );
-            if (similarity < SIMILARITY_TRESHOLD && similarityNext < SIMILARITY_TRESHOLD) continue;
+            );*/
+            //if (similarity < SIMILARITY_TRESHOLD && similarityNext < SIMILARITY_TRESHOLD) continue;
 
-            /*const similarityNext: number = stringSimilarity.compareTwoStrings(
-                    wordsA[nextBaseWordIndexA + 1] ?? "",
-                    wordsB[k] ?? ""
-                );
-                if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
-                    // If the similarity is above the treshold, we found a
-                    // matching word and can continue the comparison
-                    j = k;
-                    //console.log("2");
+            /*if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
+                // If the similarity is above the treshold, we found a
+                // matching word and can continue the comparison
+                j = k;
+                //console.log("2");
 
-                    break;
-                }*/
+                break;
+            }*/
 
             // This is used to find a new entry point for the comparison
             // which is the next matching word or segment
@@ -261,19 +259,18 @@ function compare(
                 continue;
             }
 
-            if (!first) {
-                first = false;
-                // Add the missing words in audio and skript between
-                // the old position and the new one to the result list
-                for (let o = nextBaseWordIndexA; o < indexA; o++) {
-                    result[o + "_" + j] = {
-                        word: wordsA[o],
-                        status: "extra in audio",
-                        start: voskAudioData[o].start,
-                        end: voskAudioData[o].end,
-                        vosk_confidence: voskAudioData[o].conf
-                    };
-                }
+            // Add the missing words in audio and skript between
+            // the old position and the new one to the result list
+            for (let o = nextBaseWordIndexA; o < indexA; o++) {
+                result[o + "_" + j] = {
+                    word: wordsA[o],
+                    status: "extra in audio",
+                    start: voskAudioData[o].start,
+                    end: voskAudioData[o].end,
+                    vosk_confidence: voskAudioData[o].conf
+                };
+            }
+            if (showError) {
                 for (let k = j; k < indexB; k++) {
                     result[i + "_" + k] = {
                         word: wordsB[k],
@@ -300,4 +297,4 @@ function compare(
     return result;
 }
 
-let first = false;
+let showError = false;

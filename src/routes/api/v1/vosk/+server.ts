@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ url }) => {
     const file = searchParams.get("file");
 
     if (!file) {
-        return new Response("No file given", {
+        return new Response("0", {
             status: 400
         });
     }
@@ -32,8 +32,8 @@ export const GET: RequestHandler = async ({ url }) => {
     const filePath = "uploads/" + file.replace(".wav", ".json");
 
     if (!fs.existsSync(filePath)) {
-        return new Response("No results found", {
-            status: 404
+        return new Response("0", {
+            status: 200
         });
     }
 
@@ -44,9 +44,8 @@ export const GET: RequestHandler = async ({ url }) => {
     const audioLength = await getAudioDuration("uploads/" + file);
     const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
 
-    return new Response(percentage.toFixed(2) + "%", {
-        status: 200,
-        headers: { "Content-Type": "application/json" }
+    return new Response(percentage.toString(), {
+        status: 200
     });
 };
 
