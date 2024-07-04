@@ -1,5 +1,4 @@
 import stringSimilarity from "string-similarity";
-import fs from "fs";
 
 export interface CompareResult {
     word?: string;
