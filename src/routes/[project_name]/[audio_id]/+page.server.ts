@@ -1,6 +1,11 @@
 import * as fm from "$lib/fileManagerBrowser";
 import type { ProjectDetails } from "../../types";
 
+/**
+ * Load the project selected from main page.
+ * @param params The name and files of the project
+ of the pro * @returns {ProjectDetails} The project selected
+ */
 export async function load({ params }) {
     let project: ProjectDetails;
     const files = params.audio_id;
