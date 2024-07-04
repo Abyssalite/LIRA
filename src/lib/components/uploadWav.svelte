@@ -29,6 +29,26 @@
         }
     });
 
+     /**
+     * Starts the Vosk server for transcription.
+     */
+     async function startTranscription(): Promise<void> {
+        try {
+            const response = await fetch(`http://localhost:5173/api/v1/vosk?file=${projectName}/${sessionName}/${file.name}`,
+                { method: "POST" }
+            );
+        
+            if (response.ok) {
+                const data = await response.json();
+                console.log("Transcription started:", data);
+            } else {
+                console.error("Failed to start transcription:", response.statusText);
+            }
+        } catch (error) {
+            console.error("Error starting transcription:", error);
+        }
+     }
+
     /**
      * Handles the drop event to upload a file.
      * @param event - The drop event.
@@ -120,6 +140,9 @@
             isLoading.set(false);
             dispatch("uploadComplete");
         }
+
+        // Start transcription
+        startTranscription();
 
         // Reset file input
         const input = document.querySelector("input[type=file]")!;
