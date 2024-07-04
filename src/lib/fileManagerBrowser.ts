@@ -117,7 +117,7 @@ export async function addFile(projectName: string, session: string, file: File) 
     formData.append("file", file);
     formData.append("projectName", projectName);
     formData.append("session", session);
-    console.log("addFile_fileManagerBrowser: " + " " + projectName + " " + session + " " + file);
+
     try {
         await fetch(SVELTE_URL + "/api/v1/fileManager/addFileToProject", {
             method: "POST",

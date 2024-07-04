@@ -2,23 +2,49 @@
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
 
-    let allProjectFiles: string[] = [];
-    let file: string;
     export let projectName: string;
     export let sessionName: string;
+    export let update: boolean;
+
+    // List of all files of project
+    let allProjectFiles: string[] = [];
+
+    // Currently selected file
+    let file: string;
 
     /**
-     * Initializes the file manager and retrieves the list of files on component mount.
+     * Initializes the file manager and retrieves the list of files for the given project.
+     */
+    async function updateFileList(): Promise<void> {
+        try {
+            allProjectFiles = await fm.listFiles(projectName);
+            file = allProjectFiles[sessionName];
+        } catch (error) {
+            console.error("Error updating file list:", error);
+        }
+    }
+
+    /**
+     * Lifecycle function that runs after the component is mounted.
      */
     onMount(async () => {
         await fm.init();
+        await updateFileList();
     });
 
-    // jede sekunde die dateien neu laden
-    setInterval(async () => {
-        allProjectFiles = await fm.listFiles(projectName);
-        file = allProjectFiles[sessionName];
-    }, 1000);
+    /**
+     * Reactive statement that updates the file list when the update flag is set to true.
+     */
+    $: if (update === true) {
+        void (async () => {
+            try {
+                await updateFileList();
+                update = false; // Reset update to avoid infinite loop
+            } catch (error) {
+                console.error("Error in reactive statement:", error);
+            }
+        })();
+    }
 </script>
 
 <ul>

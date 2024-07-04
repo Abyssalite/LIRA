@@ -2,24 +2,36 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
+    import { createEventDispatcher } from "svelte";
+
     export let projectName: string;
     export let sessionName: string;
 
+    // File to be uploaded
     let file: File;
+
+    // Loading state for file upload
     let isLoading = writable(false);
 
+    // Event dispatcher for custom events
+    const dispatch = createEventDispatcher();
+
     /**
-     * Initializes file manager and creates a project on component mount.
+     * Initializes file manager on component mount.
      */
     onMount(async () => {
-        await fm.init();
+        try {
+            await fm.init();
+        } catch (error) {
+            console.error("Error initializing file manager:", error);
+        }
     });
 
     /**
      * Handles the drop event to upload a file.
      * @param event - The drop event.
      */
-    async function handleDrop(event: DragEvent): Promise<void> {
+    function handleDrop(event: DragEvent): void {
         event.preventDefault();
         file = event.dataTransfer?.files[0];
     }
@@ -36,7 +48,7 @@
      * Handles the change event for file input.
      * @param event - The change event.
      */
-    async function handleFileChange(event: Event): Promise<void> {
+    function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
         file = input.files?.[0];
     }
@@ -48,63 +60,75 @@
         const formData = new FormData();
         formData.append("file", file);
 
-        // check if file is set
+        // Check if file is set
         if (!file) {
-            alert("Bitte eine Datei auswählen.");
+            alert("Please select a file.");
             return;
         }
 
-        // check file size
+        // Check file size
         if (file.size > 2000000000) {
-            alert("Datei zu groß. Maximal 2 GB erlaubt.");
+            alert("File too large. Maximum allowed size is 2 GB.");
             return;
         }
 
-        // check if session name is set
+        // Check if session name is set
         if (!sessionName || sessionName === "") {
-            alert("Bitte geben Sie einen Session Namen ein.");
+            alert("Please enter a session name.");
             return;
         }
 
-        // check if session name already exists
-        let allProjectFiles = await fm.listFiles(projectName);
+        // Check if session name already exists
+        let allProjectFiles;
+        try {
+            allProjectFiles = await fm.listFiles(projectName);
+        } catch (error) {
+            console.error("Error listing project files:", error);
+            alert("Error listing project files.");
+            return;
+        }
+
         if (allProjectFiles[sessionName]) {
-            alert(
-                "Session Name existiert bereits.\nHinweis: Es ist nur ein Upload pro Session erlaubt."
-            );
+            alert("Session name already exists. Only one upload per session is allowed.");
             return;
         }
 
-        // check if file is a wav file
+        // Check if the file is a wav file
         if (file.type !== "audio/wav" && file.type !== "audio/x-wav") {
-            alert("Bitte eine .wav Datei hochladen.");
+            alert("Please upload a .wav file.");
+            return;
         }
 
         // Upload the file
         try {
             isLoading.set(true);
             await fm.addFile(projectName, sessionName, file);
-            alert("Datei erfolgreich hochgeladen.");
+            alert("File uploaded successfully.");
         } catch (error) {
-            console.error("Fehler:", error);
-            alert("Fehler beim Hochladen der Datei.");
+            console.error("Error:", error);
+            alert("Error uploading the file.");
         } finally {
             isLoading.set(false);
+            dispatch("uploadComplete");
         }
+
+        // Reset file input
+        const input = document.querySelector("input[type=file]")!;
+        input.value = "";
     }
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .wav Datei hierher oder
+    Drag and drop your .wav file here or
 </div>
 
 {#if $isLoading}
-    <p class="loading">Lädt...</p>
+    <p class="loading">Loading...</p>
 {/if}
 
-<input type="file" accept=".wav " on:change={handleFileChange} />
-<button on:click={uploadFile} class="upload-button">Hochladen</button>
+<input type="file" accept=".wav" on:change={handleFileChange} />
+<button on:click={uploadFile} class="upload-button">Upload</button>
 
 <style>
     .drop-area {

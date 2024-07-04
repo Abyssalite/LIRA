@@ -227,8 +227,6 @@ export async function addFileToProject(
     projectName: string,
     session: string
 ): Promise<void> {
-    console.log("addFileToProject_fileManager: " + " " + projectName + " " + session + " " + file);
-
     log(`trying to add file ${file.name} to project ${projectName}`);
 
     if (!projectsJsonExists()) init();
