@@ -239,7 +239,6 @@ export function findNextMatchingSegment(
         if (stopwords.includes(array[i]) || array[i].length < 3) continue;
         for (let j = startIndexB; j < segment.length; j++) {
             if (stopwords.includes(segment[j]) || segment[j].length < 3) continue;
-            console.log("not stopwords", array[i], segment[j]);
             // Compare the similarity of the current word in the
             // array to the current word in the segment
             const similarity: number = stringSimilarity.compareTwoStrings(array[i], segment[j]);
