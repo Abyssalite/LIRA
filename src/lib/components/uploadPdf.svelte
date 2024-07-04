@@ -13,6 +13,8 @@
     // Loading state for file upload
     let isLoading = writable(false);
 
+    let selectedFileName = writable<string | null>(null);
+
     /**
      * Initializes the file manager on component mount.
      */
@@ -30,7 +32,11 @@
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
-        file = event.dataTransfer?.files[0];
+        const dt = event.dataTransfer;
+        if (dt && dt.files.length > 0) {
+            file = dt.files[0];
+            selectedFileName.set(file.name);
+        }
     }
 
     /**
@@ -47,9 +53,11 @@
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
-        file = input.files?.[0];
+        if (input.files && input.files.length > 0) {
+            file = input.files[0];
+            selectedFileName.set(file.name);
+        }
     }
-
     /**
      * Uploads the selected file to the server.
      */
@@ -60,18 +68,6 @@
         // Check if project name is set
         if (!projectName || projectName === "") {
             alert("Project name is missing.");
-            return;
-        }
-
-        // Check if speaker is set
-        if (!sprecher || sprecher === "") {
-            alert("Speaker is missing.");
-            return;
-        }
-
-        // Check if project description is set
-        if (!projektBeschreibung || projektBeschreibung === "") {
-            alert("Project description is missing.");
             return;
         }
 
@@ -126,13 +122,21 @@
         // Reset file input
         const input = document.querySelector("input[type=file]")!;
         input.value = "";
+        file = null;
+        selectedFileName.set(null);
     }
 </script>
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihr Manuskript (.pdf) hierhin oder 
-</div>
+{#if $selectedFileName}
+    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+        <p>Ausgewähltes Manuskript : {$selectedFileName}</p>
+    </div>
+{:else}
+    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+        <p>Ziehen Sie das Manuskript (.pdf) oder</p>
+    </div>
+{/if}
 
 {#if $isLoading}
     <p class="loading">Lädt...</p>

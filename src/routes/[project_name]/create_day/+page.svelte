@@ -2,6 +2,7 @@
     import FileList from "$lib/components/fileList.svelte";
     import Upload from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
+    import { writable } from "svelte/store";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -12,11 +13,15 @@
     // Flag to trigger file list update
     let update = false;
 
+    // Store to track if the upload is complete
+    let isUploadComplete = writable(false);
+
     /**
-     * Triggers an update to refresh the file list.
+     * Triggers an update to refresh the file list and sets upload status to complete.
      */
     function triggerUpdate(): void {
         update = true;
+        isUploadComplete.set(true);
     }
 </script>
 
@@ -28,12 +33,12 @@
     {#if projectName}
         <div class="section">
             <div class="input-group">
-                <label for="sessionName">Name des Aufnhametags:</label>
+                <label for="sessionName">Name Aufnahmetag:</label>
                 <input
                     type="text"
                     id="sessionName"
                     bind:value={sessionName}
-                    placeholder="Aufhnametag"
+                    placeholder="Aufnahmetag"
                 />
             </div>
         </div>
@@ -50,6 +55,18 @@
     {:else}
         <p>Project name not found</p>
     {/if}
+    <div class="button-container">
+        <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+            Zurück zur Aufnahmeübersicht
+        </button>
+        <button
+            class="btn-start"
+            on:click={() => (window.location.href = `/${projectName}/${sessionName}`)}
+            disabled={$isUploadComplete === false}
+        >
+            Starten der Transkription
+        </button>
+    </div>
 </div>
 
 <style>
@@ -85,5 +102,38 @@
         padding: 0.5rem;
         border: 1px solid #e5e7eb;
         border-radius: 0.25rem;
+    }
+
+    .button-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+    }
+
+    .btn-back {
+        background-color: #c7c6c6;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+    .btn-back:hover {
+        background-color: #f97316;
+    }
+
+    .btn-start {
+        background-color: #f97316;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+    .btn-start:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+    .btn-start:hover:enabled {
+        background-color: #c2410c;
     }
 </style>
