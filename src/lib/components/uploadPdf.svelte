@@ -131,7 +131,7 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihr Manuskript (.pdf) hierhin oder 
+    Ziehen Sie Ihr Manuskript (.pdf) hierhin oder
 </div>
 
 {#if $isLoading}

@@ -109,7 +109,7 @@ export function createNewProject(projectName: string): boolean {
         };
 
         const settingsJsonFilePath = join(projectDir, "settings.json");
-        writeFileSync(settingsJsonFilePath, JSON.stringify(settingsJsonContent, null, 2))
+        writeFileSync(settingsJsonFilePath, JSON.stringify(settingsJsonContent, null, 2));
 
         return true;
     } catch (error) {
