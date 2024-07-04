@@ -4,7 +4,6 @@ import { WaveFile } from "wavefile";
 import * as fs from "fs";
 import { beforeEach } from "node:test";
 
-
 const inPath: string = __dirname + "/data/CantinaBand60.wav";
 const outPath: string = __dirname + "/data/CantinaBand60compressed8000.wav";
 
