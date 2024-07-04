@@ -24,20 +24,18 @@ export const GET: RequestHandler = async ({ url }) => {
     const file = searchParams.get("file");
 
     if (!file) {
-        return new Response("0", {
+        return new Response("10", {
             status: 400
         });
     }
-    console.log(file);
+
     const filePath = "uploads/" + file.replace(".wav", ".json");
 
-    // TODO braucht filePath = "uploads/" + file; ?
     if (!fs.existsSync(filePath)) {
-        return new Response("0", {
+        return new Response("Dieser Wert hier", {
             status: 200
         });
     }
-    // TODO ab hier filePath.replace(".wav", ".json"); ?
 
     const data = fs.readFileSync(filePath);
     const lastEntry = JSON.parse(data.toString()).pop();
