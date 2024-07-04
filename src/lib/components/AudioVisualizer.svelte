@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
+    import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.esm.js';
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration } from "$lib/audioStore";
 
@@ -40,6 +41,28 @@
             dragToSeek: true,
             height: 200
         });
+
+        // Initialize the Regions plugin
+        const wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create())
+
+        wavesurfer.on('ready', () => {
+        // Regions
+        wsRegions.addRegion({
+            start: 1,
+            end: 100,
+            drag: false,
+            resize: true,
+            color: "rgba(249, 115, 22, 0.5)"
+        })
+
+        // Markers (zero-length regions)
+        wsRegions.addRegion({
+            start: 19,
+            content: 'Marker',
+        })
+        })
+
+
 
         // Update current time during audio playback
         wavesurfer.on("audioprocess", () => {
@@ -211,13 +234,17 @@ to a specific position. The user can also use the keyboard to seek to the center
 <div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
 
 <div class="controls">
-    <label>
-        Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
-    </label>
 
-    <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+
+    <span></span>
 
     <div class="flex items-center space-x-4 mt-4 w-full">
+        <label>
+            Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
+        </label>
+        
+        <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
                 ><Rewind color="#fdfdfd" /></button
@@ -280,5 +307,11 @@ to a specific position. The user can also use the keyboard to seek to the center
         margin-right: 1em;
         font-size: 16px;
         background-color: rgb(169, 166, 166);
+    }
+
+    span {
+        display: inline-block;
+        white-space: nowrap;
+        padding: 0.2rem;
     }
 </style>
