@@ -29,9 +29,10 @@ test_hurl:
     image: node:20.14.0-buster
     before_script:
         - npm i
-        # Server has to be running on localhost
-        - npm run dev &
     script:
+        # Dev server must run in background
+        - npm run dev &
+        - sleep 10
         - npm run test:hurl
 
 build:
