@@ -29,6 +29,7 @@ COPY --from=builder /app/build /app/build
 EXPOSE 3000
 
 ENV NODE_ENV=production
+ENV PORT=5173
 
 # Startbefehl
 CMD ["node", "build"]
