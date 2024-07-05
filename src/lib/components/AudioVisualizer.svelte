@@ -46,31 +46,30 @@
         const wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
 
         let regionsDrawn = false;
-      
+
         // Set regionsDrawn to true after drawing the regions
         regionsDrawn = true;
         wavesurfer.on("audioprocess", () => {
-    if (!regionsDrawn) {
-        // Regions
-        wsRegions.addRegion({
-            start: 1,
-            end: 100,
-            drag: false,
-            resize: true,
-            color: "rgba(249, 115, 22, 0.5)"
+            if (!regionsDrawn) {
+                // Regions
+                wsRegions.addRegion({
+                    start: 1,
+                    end: 100,
+                    drag: false,
+                    resize: true,
+                    color: "rgba(249, 115, 22, 0.5)"
+                });
+
+                // Markers (zero-length regions)
+                wsRegions.addRegion({
+                    start: 19,
+                    content: "Marker"
+                });
+
+                // Set regionsDrawn to true after drawing the regions
+                regionsDrawn = true;
+            }
         });
-
-        // Markers (zero-length regions)
-        wsRegions.addRegion({
-            start: 19,
-            content: "Marker"
-        });
-
-        // Set regionsDrawn to true after drawing the regions
-        regionsDrawn = true;
-    }
-});
-
 
         // Update current time during audio playback
         wavesurfer.on("audioprocess", () => {
