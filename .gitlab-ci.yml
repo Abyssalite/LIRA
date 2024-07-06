@@ -31,6 +31,9 @@ test_hurl:
         - npm i
         #  npm run dev
     script:
+        # Dev server must run in background
+        - npm run dev &
+        - sleep 10
         - npm run test:hurl
 
 build:
