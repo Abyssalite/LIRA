@@ -124,7 +124,8 @@
                 console.log(`Scrolling to word "${words[index].word}" at position ${index}`);
             }
 
-            wordElement.style.color = "orange";
+            wordElement.style.border = "2px solid orange";
+            wordElement.style.fontWeight = "bold";
 
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
@@ -172,7 +173,8 @@
             `word-${element.id}-${index}`
         );
         if (wordElement) {
-            wordElement.style.color = getColor(words[index].status);
+            wordElement.style.border = `2px solid ${getColor(words[index].status)}`;
+            wordElement.style.fontWeight = "normal";
         }
     }
 
@@ -211,7 +213,12 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">
+                <span
+                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                        word.status
+                    )}] bg-opacity-20"
+                    id={"word-transcript-" + i}
+                >
                     {word.word}
                 </span>
                 <span></span>
@@ -225,7 +232,12 @@ the audio.
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">
+                <span
+                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                        word.status
+                    )}] bg-opacity-20"
+                    id={"word-manuscript-" + i}
+                >
                     {word.word}
                 </span>
                 <span></span>
@@ -262,5 +274,6 @@ the audio.
     span {
         display: inline-block;
         white-space: nowrap;
+        padding: 0.2rem;
     }
 </style>

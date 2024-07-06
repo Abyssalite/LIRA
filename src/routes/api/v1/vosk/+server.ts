@@ -5,6 +5,7 @@ import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import ffprobePath from "@ffprobe-installer/ffprobe";
 import WebSocketa from "websocket";
 import { URL } from "url";
+import { VOSK_URL } from "$lib/environment";
 
 process.on("uncaughtException", (err) => {
     console.error("Unbehandelter Fehler:", err);
@@ -23,7 +24,7 @@ export const GET: RequestHandler = async ({ url }) => {
     const file = searchParams.get("file");
 
     if (!file) {
-        return new Response("No file given", {
+        return new Response("0", {
             status: 400
         });
     }
@@ -31,8 +32,8 @@ export const GET: RequestHandler = async ({ url }) => {
     const filePath = "uploads/" + file.replace(".wav", ".json");
 
     if (!fs.existsSync(filePath)) {
-        return new Response("No results found", {
-            status: 404
+        return new Response("0", {
+            status: 200
         });
     }
 
@@ -43,9 +44,8 @@ export const GET: RequestHandler = async ({ url }) => {
     const audioLength = await getAudioDuration("uploads/" + file);
     const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
 
-    return new Response(percentage.toFixed(2) + "%", {
-        status: 200,
-        headers: { "Content-Type": "application/json" }
+    return new Response(percentage.toString(), {
+        status: 200
     });
 };
 
@@ -123,7 +123,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 const jsonString = message.utf8Data;
                 const jsonData = JSON.parse(jsonString);
 
-                if (jsonData.partial) return;
+                if (jsonData.partial || !jsonData.result || jsonData.result.length == 0) return;
 
                 result += jsonString + ",";
                 fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
@@ -137,7 +137,7 @@ export const POST: RequestHandler = async ({ request }) => {
             }
         });
     });
-    ws.connect("ws://188.40.118.243:2700");
+    ws.connect(VOSK_URL);
 
     return new Response("ok", {
         status: 200,

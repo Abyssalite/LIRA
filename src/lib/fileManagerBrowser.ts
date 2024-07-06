@@ -1,3 +1,5 @@
+import { SVELTE_URL } from "./environment";
+
 /**
  * Inits the fileManager by creating the uploads directory and
  * the projects.json file if they do not exist.
@@ -6,14 +8,15 @@
  */
 export async function init() {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/init", {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/init", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
             }
         });
     } catch (error) {
-        throw new Error("An error occurred while initializing the file manager." + String(error));
+        const errorString = error as string;
+        throw new Error("An error occurred while initializing the file manager." + errorString);
     }
 }
 
@@ -27,7 +30,7 @@ export async function init() {
  */
 export async function createProject(projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/createProject", {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/createProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -35,7 +38,8 @@ export async function createProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
     } catch (error) {
-        throw new Error("An error occurred while creating the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while creating the project." + errorString);
     }
 }
 
@@ -48,7 +52,7 @@ export async function createProject(projectName: string) {
  */
 export async function renameProject(projectName: string, newName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/renameProject", {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/renameProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -56,7 +60,8 @@ export async function renameProject(projectName: string, newName: string) {
             body: JSON.stringify({ projectName, newName })
         });
     } catch (error) {
-        throw new Error("An error occurred while renaming the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while renaming the project." + errorString);
     }
 }
 
@@ -66,7 +71,7 @@ export async function renameProject(projectName: string, newName: string) {
  */
 export async function listProjects() {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/listProjects", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/listProjects", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -74,7 +79,8 @@ export async function listProjects() {
         });
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while listing the projects.");
+        const errorString = error as string;
+        throw new Error("An error occurred while listing the projects." + errorString);
     }
 }
 
@@ -85,7 +91,7 @@ export async function listProjects() {
  */
 export async function deleteProject(projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/deleteProject", {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/deleteProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -93,7 +99,8 @@ export async function deleteProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
     } catch (error) {
-        throw new Error("An error occurred while deleting the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while deleting the project." + errorString);
     }
 }
 
@@ -110,13 +117,15 @@ export async function addFile(projectName: string, session: string, file: File) 
     formData.append("file", file);
     formData.append("projectName", projectName);
     formData.append("session", session);
+
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/addFileToProject", {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/addFileToProject", {
             method: "POST",
             body: formData
         });
     } catch (error) {
-        throw new Error("An error occurred while adding the file to the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while adding the file to the project." + errorString);
     }
 }
 
@@ -129,7 +138,7 @@ export async function addFile(projectName: string, session: string, file: File) 
  */
 export async function deleteFile(fileName: string, session: string, projectName: string) {
     try {
-        await fetch("http://localhost:80/api/v1/fileManager/deleteFile", {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/deleteFile", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -137,7 +146,8 @@ export async function deleteFile(fileName: string, session: string, projectName:
             body: JSON.stringify({ projectName, session, fileName })
         });
     } catch (error) {
-        throw new Error("An error occurred while deleting the file.");
+        const errorString = error as string;
+        throw new Error("An error occurred while deleting the file." + errorString);
     }
 }
 
@@ -150,7 +160,7 @@ export async function deleteFile(fileName: string, session: string, projectName:
  */
 export async function listFiles(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/listFiles", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/listFiles", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -160,7 +170,8 @@ export async function listFiles(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while listing the files.");
+        const errorString = error as string;
+        throw new Error("An error occurred while listing the files." + errorString);
     }
 }
 /**
@@ -172,7 +183,7 @@ export async function listFiles(projectName: string) {
  */
 export async function getProject(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getProject", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/getProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -182,7 +193,8 @@ export async function getProject(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the project.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the project." + errorString);
     }
 }
 /**
@@ -193,7 +205,7 @@ export async function getProject(projectName: string) {
  */
 export async function getFilesByEnding(projectName: string, fileEnding: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getFilesByEnding", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/getFilesByEnding", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -203,7 +215,8 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the files.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the files." + errorString);
     }
 }
 
@@ -218,7 +231,7 @@ export async function getFilesByEnding(projectName: string, fileEnding: string) 
  */
 export async function addMetaData(projectName: string, key: string, value: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/addMetaData", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/addMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -228,7 +241,8 @@ export async function addMetaData(projectName: string, key: string, value: strin
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while adding the metadata.");
+        const errorString = error as string;
+        throw new Error("An error occurred while adding the metadata." + errorString);
     }
 }
 /**
@@ -240,7 +254,7 @@ export async function addMetaData(projectName: string, key: string, value: strin
 
 export async function deleteMetaData(projectName: string, key: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/deleteMetaData", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/deleteMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -250,7 +264,8 @@ export async function deleteMetaData(projectName: string, key: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while deleting the metadata.");
+        const errorString = error as string;
+        throw new Error("An error occurred while deleting the metadata." + errorString);
     }
 }
 /**
@@ -261,7 +276,7 @@ export async function deleteMetaData(projectName: string, key: string) {
  */
 export async function getMetaData(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getMetaData", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/getMetaData", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -271,7 +286,8 @@ export async function getMetaData(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the metadata.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the metadata." + errorString);
     }
 }
 /**
@@ -282,7 +298,7 @@ export async function getMetaData(projectName: string) {
  */
 export async function getId(projectName: string) {
     try {
-        const response = await fetch("http://localhost:80/api/v1/fileManager/getID", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/getID", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -292,6 +308,7 @@ export async function getId(projectName: string) {
 
         return response.json();
     } catch (error) {
-        throw new Error("An error occurred while getting the ID.");
+        const errorString = error as string;
+        throw new Error("An error occurred while getting the ID." + errorString);
     }
 }

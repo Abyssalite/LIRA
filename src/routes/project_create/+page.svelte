@@ -1,106 +1,105 @@
 <script lang="ts">
-    import { createProject, addMetaData } from "$lib/fileManagerBrowser";
-    import * as fm from "$lib/fileManagerBrowser";
+    import Upload from "$lib/components/uploadPdf.svelte";
 
     let projectName = "";
     let sprecher = "";
     let projektBeschreibung = "";
-    let file: File;
-    let isCreatingProject = false;
-
-    async function handleCreateProject() {
-        isCreatingProject = true; // Set to true to show feedback
-        await createProject(projectName);
-
-        // Call the addMeta function with the project name and meta data
-        await addMetaData(projectName, "sprecher", sprecher);
-        await addMetaData(projectName, "beschreibung", projektBeschreibung);
-
-        await uploadFile();
-
-        // Add any additional logic or navigation after project creation
-        isCreatingProject = false; // Set to false to hide feedback
-    }
-
-    async function handleDrop(event: DragEvent) {
-        event.preventDefault();
-        const droppedFiles = event.dataTransfer?.files;
-        if (droppedFiles) {
-            file = droppedFiles[0];
-            if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
-                await uploadFile();
-            } else {
-                alert("Bitte eine .wav oder .pdf Datei hochladen.");
-            }
-        }
-    }
-
-    function handleDragOver(event: DragEvent) {
-        event.preventDefault();
-    }
-
-    async function handleFileChange(event: Event) {
-        const target = event.target as HTMLInputElement;
-        const selectedFiles = target.files;
-        if (selectedFiles) {
-            file = selectedFiles[0];
-            if (file && (file.type === "audio/wav" || file.type === "application/pdf")) {
-                await uploadFile();
-            } else {
-                alert("Bitte eine .wav oder .pdf Datei hochladen.");
-            }
-        }
-    }
-
-    async function uploadFile() {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        try {
-            await fm.addFile(file, projectName, "testSession");
-        } catch (error) {
-            console.error("Fehler:", error);
-            alert("Fehler beim Hochladen der Datei.");
-        }
-    }
 </script>
 
-<h2>
-    Hier kann ein neues Projekt erstellt werden. Projekt Name ist wichtig für Ordnerstruktur, alles
-    andere optional.
-</h2>
+<div class="container">
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Projekt erstellen</h1>
+    </div>
 
-<!-- Add an input field for the project name -->
-<div><input type="text" bind:value={projectName} placeholder="Projekt Name" /></div>
+    <div class="section">
+        <!-- Input field for the project name -->
+        <div class="input-group">
+            <label for="projectName">Projektname:</label>
+            <input
+                type="text"
+                id="projectName"
+                bind:value={projectName}
+                placeholder="Projektname"
+            />
+        </div>
 
-<!-- Add input fields for Sprecher and Projektbeschreibung -->
-<div><input type="text" bind:value={sprecher} placeholder="Sprecher" /></div>
+        <!-- Input fields for Sprecher and Projektbeschreibung -->
+        <div class="input-group">
+            <label for="sprecher">Sprecher/innnen:</label>
+            <input
+                type="text"
+                id="sprecher"
+                bind:value={sprecher}
+                placeholder="Sprecher/innen (optional)"
+            />
+        </div>
 
-<div><input type="text" bind:value={projektBeschreibung} placeholder="Projektbeschreibung" /></div>
+        <!-- Input field for the project description -->
+        <div class="input-group">
+            <label for="projektBeschreibung">Projektbeschreibung:</label>
+            <input
+                type="text"
+                id="projektBeschreibung"
+                bind:value={projektBeschreibung}
+                placeholder="Projektbeschreibung (optional)"
+            />
+        </div>
+    </div>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-    Ziehen Sie Ihre .wav oder .pdf Datei hierher oder
-</div>
-
-<input type="file" accept=".wav, .pdf" on:change={handleFileChange} />
-
-<!-- Add a button to trigger the project creation -->
-<div>
-    <button on:click={handleCreateProject} disabled={!projectName}>
-        {isCreatingProject ? "Creating Project..." : "Create Project"}
-    </button>
+    <div class="section">
+        <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
+        <Upload {projectName} {sprecher} {projektBeschreibung} />
+    </div>
+    <button class="btn-back" on:click={() => (window.location.href = "/")}>
+        Zurück zur Projektübersicht</button
+    >
 </div>
 
 <style>
-    .drop-area {
-        border: 2px dashed #ccc;
-        padding: 20px;
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 1rem;
+    }
+    .header {
         text-align: center;
+        margin-bottom: 2rem;
+    }
+    .section {
+        margin-bottom: 2rem;
+        padding: 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.5rem;
+        background-color: #f9fafb;
+    }
+    .section h2 {
+        margin-top: 0;
+    }
+    .input-group {
+        margin-bottom: 1rem;
+    }
+    .input-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 0.5rem;
+    }
+    .input-group input {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.25rem;
     }
 
-    button:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+    .btn-back {
+        background-color: #c7c6c6;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        margin: 1rem 0;
+        border-radius: 4px;
+        border-color: #f97316;
+    }
+    .btn-back:hover {
+        background-color: #f97316;
     }
 </style>
