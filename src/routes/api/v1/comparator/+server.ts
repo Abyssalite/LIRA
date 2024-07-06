@@ -232,7 +232,8 @@ function compare(
                 wordsA[nextBaseWordIndexA + 1] ?? "",
                 wordsB[k] ?? ""
             );*/
-            //if (similarity < SIMILARITY_TRESHOLD && similarityNext < SIMILARITY_TRESHOLD) continue;
+            //if (similarity < SIMILARITY_TRESHOLD && similarityNext
+            // < SIMILARITY_TRESHOLD) continue;
 
             /*if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
                 // If the similarity is above the treshold, we found a
