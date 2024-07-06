@@ -3,7 +3,7 @@
 <script lang="ts">
     import ProjectButton from "$lib/components/projectButtons.svelte";
     import { page } from "$app/stores";
-    import { filterFiles } from "./filterFiles";
+    import { filterFiles } from "$lib/filterFiles";
 
     /**
      * Button with an audio file name (/date) that opens its page of audio files
