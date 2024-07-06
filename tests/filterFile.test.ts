@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { filterFiles } from "../src/routes/[project_name]/filterFiles";
+import { filterFiles } from "$lib/filterFiles";
 
 describe("filterFiles", () => {
     it("should filter out specified keys from the files object", () => {
