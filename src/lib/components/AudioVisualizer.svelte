@@ -14,6 +14,17 @@
     const socket: Socket = io(SVELTE_URL);
     // Ensure your server is running on this port
 
+    /**
+     * Sync WaveSurfer with heatmap for choosing an text error.
+     */
+    $: {
+        currentTime.subscribe((time) => {
+            if (wavesurfer) {
+                wavesurfer.seekTo(time / wavesurfer.getDuration());
+            }
+        });
+    }
+
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";

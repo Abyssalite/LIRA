@@ -1,6 +1,8 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { scaleLinear, axisBottom, select } from "d3";
+    import { currentTime } from "$lib/audioStore";
+    
 
     interface WordData {
         word: string;
@@ -36,6 +38,7 @@
             drawHeatmap(filteredWords, zoomLevel);
         } catch (error) {
             console.error("Error fetching or processing data: ", error);
+            // Optionally, set a state to display an error message in the UI
         }
     });
 
@@ -83,7 +86,12 @@
             .attr("y", 50) // Adjusted to make room for the time axis
             .attr("width", (d) => xScale((d.end || 0) - (d.start || 0)))
             .attr("height", barHeight)
-            .attr("fill", (d) => getColor(d.status));
+            .attr("fill", (d) => getColor(d.status))
+            .on("click", (event, d) => {
+                if (d.start !== undefined) {
+                    currentTime.set(d.start);
+                }
+            });
 
         const xAxis = axisBottom(xScale).ticks(10);
 
@@ -122,5 +130,8 @@
 <style>
     svg {
         display: block;
+    }
+    #zoom {
+        margin-top: 10px;
     }
 </style>
