@@ -3,6 +3,7 @@
     import WaveSurfer from "wavesurfer.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration } from "$lib/audioStore";
+    import debounce from "lodash/debounce";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -17,12 +18,17 @@
     /**
      * Sync WaveSurfer with heatmap for choosing an text error.
      */
+    // Debounce the seekTo function with a delay of 100ms using lodash debounce
+    const debouncedSeekTo = debounce((time: number) => {
+        if (wavesurfer) {
+            wavesurfer.seekTo(time / wavesurfer.getDuration());
+        }
+    }, 100);
+
+    // Subscribe to currentTime changes using a derived store
     $: {
-        currentTime.subscribe((time) => {
-            if (wavesurfer) {
-                wavesurfer.seekTo(time / wavesurfer.getDuration());
-            }
-        });
+        $currentTime; // This subscribes to changes in currentTime
+        debouncedSeekTo($currentTime); // Call debouncedSeekTo with $currentTime
     }
 
     let audioBufferList: ArrayBuffer[] = [];
@@ -49,7 +55,7 @@
             barRadius: 2,
             minPxPerSec: 100,
             dragToSeek: true,
-            height: 200
+            height: 180 // reduce size to avoid collision with controls element on chrome
         });
 
         // Update current time during audio playback
@@ -278,7 +284,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 10px;
+        margin-top: 20px;
     }
 
     .timestamp {
