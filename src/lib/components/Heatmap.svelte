@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { scaleLinear, axisBottom, select } from "d3";
     import { currentTime } from "$lib/audioStore";
-    
+    import { writable } from "svelte/store";
 
     interface WordData {
         word: string;
@@ -15,7 +15,9 @@
     }
 
     let filteredWords: WordData[] = [];
-    let zoomLevel: number = 1;
+    let zoomLevel = 1;
+
+    const currentMarkerX = writable(0); // Store to hold current marker position
 
     /**
      *  Method that runs when the component is mounted.
@@ -40,6 +42,15 @@
             console.error("Error fetching or processing data: ", error);
             // Optionally, set a state to display an error message in the UI
         }
+
+        // Subscribe to currentTime changes and update marker position
+        currentTime.subscribe((time) => {
+            const xScale = scaleLinear()
+                .domain([0, Math.max(...filteredWords.map((d) => d.end ?? 0))])
+                .range([0, 2000 * zoomLevel]);
+
+            currentMarkerX.set(xScale(time));
+        });
     });
 
     /**
@@ -67,24 +78,25 @@
      */
     function drawHeatmap(data: WordData[], zoom: number) {
         const totalWidth = 2000 * zoom; // Adjust total width based on zoom level
-        const height = 120;
+        const height = 90;
         const barHeight = 20;
 
-        const maxEndTime = Math.max(...data.map((d) => d.end || 0));
-
-        const xScale = scaleLinear().domain([0, maxEndTime]).range([0, totalWidth]);
+        const xScale = scaleLinear()
+            .domain([0, Math.max(...data.map((d) => d.end ?? 0))])
+            .range([0, totalWidth]);
 
         const svg = select("#heatmap").attr("width", totalWidth).attr("height", height);
 
         svg.selectAll("*").remove(); // Clear existing content
 
+        // Draw rectangles representing time intervals (bars)
         svg.selectAll("rect")
             .data(data)
             .enter()
             .append("rect")
-            .attr("x", (d) => xScale(d.start || 0))
-            .attr("y", 50) // Adjusted to make room for the time axis
-            .attr("width", (d) => xScale((d.end || 0) - (d.start || 0)))
+            .attr("x", (d) => xScale(d.start ?? 0))
+            .attr("y", 60) // Adjusted to make room for the time axis
+            .attr("width", (d) => xScale((d.end ?? 0) - (d.start ?? 0)))
             .attr("height", barHeight)
             .attr("fill", (d) => getColor(d.status))
             .on("click", (event, d) => {
@@ -92,6 +104,21 @@
                     currentTime.set(d.start);
                 }
             });
+
+        // Add a line to indicate current time
+        const currentTimeMarker = svg
+            .append("line")
+            .attr("class", "current-time-marker")
+            .attr("y1", 30) // Adjust position relative to bars
+            .attr("y2", height)
+            .attr("stroke", "blue")
+            .attr("stroke-width", 2)
+            .attr("pointer-events", "none"); // Ensure the line doesn't interfere with mouse events
+
+        // Subscribe to currentMarkerX changes and update marker position
+        currentMarkerX.subscribe((xPos) => {
+            currentTimeMarker.attr("x1", xPos).attr("x2", xPos);
+        });
 
         const xAxis = axisBottom(xScale).ticks(10);
 
@@ -101,12 +128,13 @@
     }
 
     /**
-     * Zooms the Heatmp based on the slider.
+     * Zooms the Heatmap based on the slider.
      * @param event - The input event from the zoom range slider.
      */
     function handleZoom(event: Event) {
         const value: number = (event.target as HTMLInputElement).valueAsNumber;
-        drawHeatmap(filteredWords, value);
+        zoomLevel = value;
+        drawHeatmap(filteredWords, zoomLevel);
     }
 </script>
 
