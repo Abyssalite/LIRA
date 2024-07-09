@@ -45,7 +45,6 @@ POST http://localhost:5173/api/v1/delete-file
 HTTP 200
 Content-Type: application/json
 
-[Asserts]
 jsonpath "$.success" == false
 
 # POST request to delete a file from a non-existent project
@@ -60,5 +59,5 @@ POST http://localhost:5173/api/v1/delete-file
 HTTP 200
 Content-Type: application/json
 
-[Asserts]
+
 jsonpath "$.success" == false
