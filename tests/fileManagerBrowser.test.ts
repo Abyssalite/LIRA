@@ -103,3 +103,13 @@ test("metadata-handling", async () => {
     await fm.deleteMetaData("testProject", "testKey");
     expect((await fm.getProject("testProject")).metadata.testKey).toBeUndefined();
 });
+
+test("name-so-nice-they-did-it-twice", async () => {
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await new Promise((resolve) => setTimeout(resolve, 4859));    
+});
