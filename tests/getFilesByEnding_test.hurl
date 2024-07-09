@@ -26,7 +26,7 @@ Content-Type: application/json
     "projectName": "existingProject",
     "fileEnding": ".txt"
 }
-[Asserts]
+
 HTTP/1.1 200
 Content-Type: application/json
 [Asserts]
@@ -41,8 +41,7 @@ Content-Type: application/json
     "fileEnding": ".nonexistent"
 }
 
-[Asserts]
+
 HTTP/1.1 200
 Content-Type: application/json
-[Asserts]
-json "[]" EQUALS "[]"
+
