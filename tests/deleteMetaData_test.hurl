@@ -7,7 +7,7 @@ jsonpath "$.error" == "No project name or key provided"
 # Test: Versuch, eine Anfrage mit unvollständigen Daten zu senden. Dies sollte fehlschlagen.
 POST http://localhost:5173/api/v1/delete-metadata
 
-[Asserts]
+
 HTTP 400
 
 { "projectName": "exampleProject" }
