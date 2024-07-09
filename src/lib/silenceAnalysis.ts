@@ -33,7 +33,6 @@ export function analyzeSilence(
     return analyzeSilenceBuffers(fileBuffer, silenceThreshold, silenceLengthThreshold);
 }
 
-
 function analyzeSilenceBuffers(
     fileBuffer: Buffer,
     silenceThreshold: number,
