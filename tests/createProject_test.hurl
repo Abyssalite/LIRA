@@ -16,7 +16,7 @@ jsonpath "$.success" == true
 POST http://localhost:5173/api/v1/create-project
 
 {
-    // No projectName provided
+    
 }
 
 # Expect HTTP 400 (Bad Request)
