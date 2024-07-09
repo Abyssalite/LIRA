@@ -30,8 +30,8 @@
     onMount(async (): Promise<void> => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
-            waveColor: "rgb(200, 0, 200)",
-            progressColor: "rgb(100, 0, 100)",
+            waveColor: "rgb(227, 125, 0)",
+            progressColor: "rgb(186, 102, 0)",
             cursorColor: "#ddd5e9",
             cursorWidth: 2,
             barWidth: 2,
