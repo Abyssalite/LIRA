@@ -87,11 +87,6 @@
             if (!regionsDrawn) {
                 // Regions
 
-                // Markers (zero-length regions)
-                wsRegions.addRegion({
-                    start: 19,
-                    content: "Marker"
-                });
                 // Filter words for the regions
                 const wordsWithRegions = filteredWords.filter(
                     (word: WordData) =>
@@ -106,7 +101,7 @@
                         start: word.start ?? 0,
                         end: word.end,
                         drag: false,
-                        resize: true,
+                        resize: false,
                         color: getColorByStatus(word.status)
                     });
                 });
@@ -122,8 +117,6 @@
                             return "rgba(255, 0, 0, 0.5)";
                         case "extra in audio":
                             return "rgba(0, 255, 0, 0.5)";
-                        case "missing in audio":
-                            return "rgba(0, 0, 255, 0.5)";
                         default:
                             return "";
                     }
