@@ -51,10 +51,4 @@ deploy:
     before_script:
         - chmod 400 $SSH_PRIVATE_KEY
     script:
-        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
-          cd $WORK_DIR &&
-          git checkout $MAIN_BRANCH &&
-          git pull &&
-          docker compose up -d &&
-          exit
-          "
+        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "$START_SERVER_SCRIPT"
