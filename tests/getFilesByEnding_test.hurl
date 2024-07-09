@@ -16,3 +16,18 @@ Content-Type: application/json
 }
 [Asserts]
 HTTP/1.1 404
+
+# Perform a POST request with a valid project and file ending. This should return a list of files.
+POST http://localhost:5173/api/v1/get-files
+
+Content-Type: application/json
+
+{
+    "projectName": "existingProject",
+    "fileEnding": ".txt"
+}
+[Asserts]
+HTTP/1.1 200
+Content-Type: application/json
+[Asserts]
+jsonpath "$[*]" EXISTS
