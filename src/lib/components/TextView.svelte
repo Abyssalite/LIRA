@@ -260,7 +260,6 @@ the audio.
         margin-top: 1rem;
         border: 1px solid black;
         border-radius: 0.375rem; /* rounded-md equivalent */
-        font-size: xx-large;
     }
 
     .title {
@@ -278,6 +277,7 @@ the audio.
         border: 0px solid black;
         white-space: nowrap;
         border-radius: 0.375rem; /* rounded-md equivalent */
+        font-size: x-large;
     }
 
     span {
