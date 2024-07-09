@@ -4,7 +4,7 @@
 POST http://localhost:5173/api/v1/delete-file
 
 {
-    "projektName": "testProject1"
+    "projektName": "testProject1",
     "fileName": "test.txt"
 }
 
