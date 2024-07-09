@@ -15,7 +15,7 @@
 
     let selectedFileName = writable<string | null>(null);
 
-    // Event dispatcher for custom events
+    // Event dispatcher for "uploadComplete"
     const dispatch = createEventDispatcher();
 
     /**
