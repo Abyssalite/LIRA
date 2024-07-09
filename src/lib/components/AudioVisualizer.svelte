@@ -170,12 +170,12 @@
         volumeInput?.addEventListener("input", onChangeVolume);
         volumeInput?.addEventListener("change", onChangeVolume);
     });
-    
+
     /**
-    * Returns the color for a region based on its status.
-    * @param status - The status of the word.
-    * @returns The color string.
-    */
+     * Returns the color for a region based on its status.
+     * @param status - The status of the word.
+     * @returns The color string.
+     */
     function getColorByStatus(status: string): string {
         switch (status) {
             case "wrong in audio":
