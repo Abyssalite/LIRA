@@ -48,8 +48,8 @@
         let regionsDrawn = false;
 
         // Set regionsDrawn to true after drawing the regions
-        regionsDrawn = true;
-        wavesurfer.on("audioprocess", () => {
+  
+        wavesurfer.on("play", () => {
             if (!regionsDrawn) {
                 // Regions
                 wsRegions.addRegion({
