@@ -48,7 +48,7 @@
         let regionsDrawn = false;
 
         // Set regionsDrawn to true after drawing the regions
-  
+
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
                 // Regions
