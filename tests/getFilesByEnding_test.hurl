@@ -28,7 +28,7 @@ Content-Type: application/json
 }
 
 HTTP/1.1 404
-Content-Type: application/json
+Content-Type: <text/html>
 
 
 # Perform a POST request with a valid project and no matching file ending. This should return an empty list.
