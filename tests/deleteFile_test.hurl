@@ -12,7 +12,6 @@ POST http://localhost:5173/api/v1/delete-file
 HTTP 200
 Content-Type: application/json
 
-[Asserts]
 jsonpath "$.success" == true
 
 # POST request without projectName
