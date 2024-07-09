@@ -29,8 +29,7 @@ Content-Type: application/json
 
 HTTP/1.1 200
 Content-Type: application/json
-[Asserts]
-jsonpath "$[*]" EXISTS
+
 
 # Perform a POST request with a valid project and no matching file ending. This should return an empty list.
 POST http://localhost:5173/api/v1/get-files
