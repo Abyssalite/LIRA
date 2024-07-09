@@ -4,7 +4,7 @@
 POST http://localhost:5173/api/v1/get-files
 
 
-HTTP/1.1 400
+HTTP/1.1 404
 
 # Perform a POST request with a non-existent project. This should fail.
 POST http://localhost:5173/api/v1/get-files
