@@ -111,5 +111,5 @@ test("name-so-nice-they-did-it-twice", async () => {
     await fm.createProject("testProject");
     await fm.createProject("testProject");
     await fm.createProject("testProject");
-    await new Promise((resolve) => setTimeout(resolve, 4859));    
+    await new Promise((resolve) => setTimeout(resolve, 4859));
 });
