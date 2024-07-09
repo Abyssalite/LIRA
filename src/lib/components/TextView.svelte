@@ -212,12 +212,9 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-            <span
-            style="color: {getColor(word.status)}"
-            id={"word-transcript-" + i}
-        >
-            {word.word}
-        </span>
+                <span style="color: {getColor(word.status)}" id={"word-transcript-" + i}>
+                    {word.word}
+                </span>
                 <span></span>
             {/each}
         </div>
@@ -249,10 +246,7 @@ the audio.
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span
-                    style="color: {getColor(word.status)}"
-                    id={"word-manuscript-" + i}
-                >
+                <span style="color: {getColor(word.status)}" id={"word-manuscript-" + i}>
                     {word.word}
                 </span>
             {/each}
@@ -266,7 +260,7 @@ the audio.
         margin-top: 1rem;
         border: 1px solid black;
         border-radius: 0.375rem; /* rounded-md equivalent */
-        font-size:xx-large; 
+        font-size: xx-large;
     }
 
     .title {
