@@ -14,7 +14,7 @@ Content-Type: application/json
     "projectName": "nonExistentProject",
     "fileEnding": ".txt"
 }
-[Asserts]
+
 HTTP/1.1 404
 
 # Perform a POST request with a valid project and file ending. This should return a list of files.
