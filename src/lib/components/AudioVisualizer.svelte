@@ -43,20 +43,20 @@
         });
 
         interface WordData {
-        word: string;
-        status: string;
-        similarity?: number;
-        comparedTo?: string;
-        start?: number;
-        end?: number;
-    }
+            word: string;
+            status: string;
+            similarity?: number;
+            comparedTo?: string;
+            start?: number;
+            end?: number;
+        }
 
-    // State variables
-    let filteredWords: WordData[] = [];
+        // State variables
+        let filteredWords: WordData[] = [];
 
-    /**
-     * Lifecycle method that runs when the component is mounted.
-     */
+        /**
+         * Lifecycle method that runs when the component is mounted.
+         */
         try {
             // Fetch word data from a JSON file
             const response: Response = await fetch("/test.json");
@@ -72,13 +72,10 @@
                     item.status === "extra in audio" ||
                     item.status === "wrong in audio"
             );
-
-
         } catch (error) {
             console.error("Error loading JSON file:", error);
         }
-    
-    
+
         // Initialize the Regions plugin
         const wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
 
@@ -88,52 +85,52 @@
 
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
-            // Regions
-            
-            // Markers (zero-length regions)
-            wsRegions.addRegion({
-                start: 19,
-                content: "Marker"
-            });
-            // Filter words for the regions
-            const wordsWithRegions = filteredWords.filter(
-                (word: WordData) =>
-                    word.status === "wrong in audio" ||
-                    word.status === "extra in audio" ||
-                    word.status === "missing in audio"
-            );
+                // Regions
 
-            // Create regions for each word
-            wordsWithRegions.forEach((word: WordData) => {
+                // Markers (zero-length regions)
                 wsRegions.addRegion({
-                    start: word.start ?? 0,
-                    end: word.end,
-                    drag: false,
-                    resize: true,
-                    color: getColorByStatus(word.status)
+                    start: 19,
+                    content: "Marker"
                 });
-            });
+                // Filter words for the regions
+                const wordsWithRegions = filteredWords.filter(
+                    (word: WordData) =>
+                        word.status === "wrong in audio" ||
+                        word.status === "extra in audio" ||
+                        word.status === "missing in audio"
+                );
 
-            /**
-             * Returns the color for a region based on its status.
-             * @param status - The status of the word.
-             * @returns The color string.
-             */
-            function getColorByStatus(status: string): string {
-                switch (status) {
-                    case "wrong in audio":
-                        return "rgba(255, 0, 0, 0.5)";
-                    case "extra in audio":
-                        return "rgba(0, 255, 0, 0.5)";
-                    case "missing in audio":
-                        return "rgba(0, 0, 255, 0.5)";
-                    default:
-                        return "";
+                // Create regions for each word
+                wordsWithRegions.forEach((word: WordData) => {
+                    wsRegions.addRegion({
+                        start: word.start ?? 0,
+                        end: word.end,
+                        drag: false,
+                        resize: true,
+                        color: getColorByStatus(word.status)
+                    });
+                });
+
+                /**
+                 * Returns the color for a region based on its status.
+                 * @param status - The status of the word.
+                 * @returns The color string.
+                 */
+                function getColorByStatus(status: string): string {
+                    switch (status) {
+                        case "wrong in audio":
+                            return "rgba(255, 0, 0, 0.5)";
+                        case "extra in audio":
+                            return "rgba(0, 255, 0, 0.5)";
+                        case "missing in audio":
+                            return "rgba(0, 0, 255, 0.5)";
+                        default:
+                            return "";
+                    }
                 }
-            }
 
-            // Set regionsDrawn to true after drawing the regions
-            regionsDrawn = true;
+                // Set regionsDrawn to true after drawing the regions
+                regionsDrawn = true;
             }
         });
 
