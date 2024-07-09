@@ -106,22 +106,6 @@
                     });
                 });
 
-                /**
-                 * Returns the color for a region based on its status.
-                 * @param status - The status of the word.
-                 * @returns The color string.
-                 */
-                function getColorByStatus(status: string): string {
-                    switch (status) {
-                        case "wrong in audio":
-                            return "rgba(255, 0, 0, 0.5)";
-                        case "extra in audio":
-                            return "rgba(0, 255, 0, 0.5)";
-                        default:
-                            return "";
-                    }
-                }
-
                 // Set regionsDrawn to true after drawing the regions
                 regionsDrawn = true;
             }
@@ -186,6 +170,22 @@
         volumeInput?.addEventListener("input", onChangeVolume);
         volumeInput?.addEventListener("change", onChangeVolume);
     });
+    
+    /**
+    * Returns the color for a region based on its status.
+    * @param status - The status of the word.
+    * @returns The color string.
+    */
+    function getColorByStatus(status: string): string {
+        switch (status) {
+            case "wrong in audio":
+                return "rgba(255, 0, 0, 0.5)";
+            case "extra in audio":
+                return "rgba(0, 255, 0, 0.5)";
+            default:
+                return "";
+        }
+    }
 
     /**
      * Toggles play and pause state of WaveSurfer.
