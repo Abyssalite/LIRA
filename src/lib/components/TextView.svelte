@@ -124,7 +124,7 @@
                 console.log(`Scrolling to word "${words[index].word}" at position ${index}`);
             }
 
-            wordElement.style.border = "2px solid orange";
+            // wordElement.style.border = "2px solid orange"; //Barrierefreiheitoption
             wordElement.style.fontWeight = "bold";
 
             const parentRect = element.getBoundingClientRect();
@@ -173,7 +173,6 @@
             `word-${element.id}-${index}`
         );
         if (wordElement) {
-            wordElement.style.border = `2px solid ${getColor(words[index].status)}`;
             wordElement.style.fontWeight = "normal";
         }
     }
@@ -213,21 +212,20 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span
-                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
-                        word.status
-                    )}] bg-opacity-20"
-                    id={"word-transcript-" + i}
-                >
-                    {word.word}
-                </span>
+            <span
+            style="color: {getColor(word.status)}"
+            id={"word-transcript-" + i}
+        >
+            {word.word}
+        </span>
                 <span></span>
             {/each}
         </div>
     </div>
 </div>
 
-<div class="manuscript-container">
+<!-- Boxensetting für Barrierefreiheit:
+  <div class="manuscript-container">
     <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
@@ -244,6 +242,22 @@ the audio.
             {/each}
         </div>
     </div>
+</div>-->
+
+<div class="manuscript-container">
+    <div class="title">Manuskript</div>
+    <div class="scroll-area" id="manuscript">
+        <div class="content">
+            {#each manuscriptWords as word, i}
+                <span
+                    style="color: {getColor(word.status)}"
+                    id={"word-manuscript-" + i}
+                >
+                    {word.word}
+                </span>
+            {/each}
+        </div>
+    </div>
 </div>
 
 <style>
@@ -252,6 +266,7 @@ the audio.
         margin-top: 1rem;
         border: 1px solid black;
         border-radius: 0.375rem; /* rounded-md equivalent */
+        font-size:xx-large; 
     }
 
     .title {
