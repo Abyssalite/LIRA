@@ -18,12 +18,12 @@
     /**
      * Sync WaveSurfer with heatmap for choosing an text error.
      */
-    // Debounce the seekTo function with a delay of 100ms using lodash debounce
+    // Debounce the seekTo function with a delay of 200ms using lodash debounce
     const debouncedSeekTo = debounce((time: number) => {
         if (wavesurfer) {
             wavesurfer.seekTo(time / wavesurfer.getDuration());
         }
-    }, 100);
+    }, 200);
 
     // Subscribe to currentTime changes using a derived store
     $: {
