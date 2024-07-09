@@ -31,7 +31,7 @@ POST http://localhost:5173/api/v1/add-meta
 
 {
    
-    "key" : "metadataKey",
+    "projectName": "projectName",
     "value": "metadataValue"
 }
 
@@ -42,8 +42,8 @@ HTTP 400
 POST http://localhost:5173/api/v1/add-meta
 
 {
-    "key": "metadataKey"
-    # "value" is missing
+    "key": "metadataKey",
+    "projectName": "projectName"
 }
 
 # Expect "bad request" code
