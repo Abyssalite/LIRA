@@ -1,7 +1,19 @@
 import * as fm from "$lib/fileManagerBrowser";
 import type { ProjectDetails } from "../../types";
 
-export async function load({ params }) {
+/**
+ * Load the project selected from main page.
+ * @param params The name and files of the project
+ of the pro * @returns {ProjectDetails} The project selected
+ */
+export async function load({
+    params
+}: {
+    params: { project_name: string; audio_id: string };
+}): Promise<{
+    project: ProjectDetails;
+    files: string;
+}> {
     let project: ProjectDetails;
     try {
         project = await fm.getProject(params.project_name);
