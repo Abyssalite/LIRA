@@ -31,7 +31,7 @@ POST http://localhost:5173/api/v1/add-meta
 
 {
    
-    # "key" is missing
+    "key" is missing
     "value": "metadataValue"
 }
 
