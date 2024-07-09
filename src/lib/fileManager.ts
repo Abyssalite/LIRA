@@ -94,12 +94,11 @@ export function createNewProject(projectName: string): boolean {
                 iterationNumber = String(Number(iterationNumber) + 1);
                 newProjectName = `${projectName} (${iterationNumber})`;
             }
-            
+
             log(`Project "${projectName}" already exists. Renaming to "${newProjectName}".`);
             projectName = newProjectName;
-            projectDir = path.join(uploadDir, newProjectName);            
+            projectDir = path.join(uploadDir, newProjectName);
         }
-        
 
         // Since the project folder does not exist, proceed to create it
         mkdirSync(projectDir, { recursive: true });
