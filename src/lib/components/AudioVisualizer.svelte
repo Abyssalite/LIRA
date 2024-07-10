@@ -84,31 +84,32 @@
         // Set regionsDrawn to true after drawing the regions
 
         wavesurfer.on("play", () => {
-            if (!regionsDrawn) {
-                // Regions
+        if (!regionsDrawn) {
+            const wordsWithRegions = filteredWords.filter(
+                (word: WordData) =>
+                    word.status === "wrong in audio" ||
+                    word.status === "extra in audio" ||
+                    word.status === "missing in audio"
+            );
 
-                // Filter words for the regions
-                const wordsWithRegions = filteredWords.filter(
-                    (word: WordData) =>
-                        word.status === "wrong in audio" ||
-                        word.status === "extra in audio" ||
-                        word.status === "missing in audio"
-                );
-
-                // Create regions for each word
-                wordsWithRegions.forEach((word: WordData) => {
-                    wsRegions.addRegion({
-                        start: word.start ?? 0,
-                        end: word.end,
-                        drag: false,
-                        resize: false,
-                        color: getColorByStatus(word.status)
-                    });
+            wordsWithRegions.forEach((word: WordData) => {
+                const region = wsRegions.addRegion({
+                    start: word.start ?? 0,
+                    end: word.end,
+                    drag: false,
+                    resize: false,
+                    color: getColorByStatus(word.status)
                 });
 
-                // Set regionsDrawn to true after drawing the regions
-                regionsDrawn = true;
-            }
+                // Add click event to the region 
+                region.on('click', () => {
+                    currentTime.set(word.start ?? 0);
+                    updateCurrentTime();
+                });
+            });
+
+            regionsDrawn = true;
+          }  
         });
 
         // Update current time during audio playback
@@ -196,19 +197,6 @@
     }
 
     /**
-     * Seeks to the clicked position on the waveform.
-     * @param event - The mouse event from clicking on the waveform.
-     */
-
-    function seek(event: MouseEvent): void {
-        const target: HTMLElement | null = event.target as HTMLElement;
-        if (target) {
-            const progress: number = event.offsetX / target.clientWidth;
-            wavesurfer.seekTo(progress);
-            updateCurrentTime();
-        }
-    }
-    /**
      * Zooms the waveform based on the input range value.
      * @param event - The input event from the zoom range slider.
      */
@@ -295,7 +283,7 @@ The waveform is displayed in a canvas element. The user can click on the wavefor
 to a specific position. The user can also use the keyboard to seek to the center of the waveform.
 -->
 
-<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
+<div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
 
 <div class="controls">
     <span></span>
