@@ -19,6 +19,8 @@
 
     const currentMarkerX = writable(0); // Store to hold current marker position
 
+    let heatmapContainer: HTMLDivElement;
+
     /**
      *  Method that runs when the component is mounted.
      */
@@ -118,6 +120,7 @@
         // Subscribe to currentMarkerX changes and update marker position
         currentMarkerX.subscribe((xPos) => {
             currentTimeMarker.attr("x1", xPos).attr("x2", xPos);
+            autoCenterMarker(xPos); // Auto-center the marker
         });
 
         const xAxis = axisBottom(xScale).ticks(10);
@@ -125,6 +128,18 @@
         svg.append("g")
             .attr("transform", `translate(0, 30)`) // Adjust to position the axis correctly
             .call(xAxis);
+    }
+
+    /**
+     * Auto-centers the heatmap based on the marker position.
+     * @param {number} xPos - The x position of the marker.
+     */
+    function autoCenterMarker(xPos: number) {
+        if (heatmapContainer) {
+            const containerWidth = heatmapContainer.clientWidth;
+            const newScrollLeft = xPos - containerWidth / 2;
+            heatmapContainer.scrollLeft = newScrollLeft;
+        }
     }
 
     /**
@@ -138,7 +153,7 @@
     }
 </script>
 
-<div style="overflow-x: auto;">
+<div bind:this={heatmapContainer} style="overflow-x: auto;">
     <svg id="heatmap"></svg>
 </div>
 
