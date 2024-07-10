@@ -1,9 +1,20 @@
 <script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
+    import { writable } from "svelte/store";
 
     let projectName = "";
     let sprecher = "";
     let projektBeschreibung = "";
+
+    // Store if the project is uploaded and complete
+    let isProjectUploadComplete = writable(false);
+
+    /**
+     * Triggers an update to set upload status to complete
+     */
+    function triggerUpdate(): void {
+        isProjectUploadComplete.set(true);
+    }
 </script>
 
 <div class="container">
@@ -48,11 +59,26 @@
 
     <div class="section">
         <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
-        <Upload {projectName} {sprecher} {projektBeschreibung} />
+        <Upload
+            {projectName}
+            {sprecher}
+            {projektBeschreibung}
+            on:projectUploadComplete={triggerUpdate}
+        />
     </div>
-    <button class="btn-back" on:click={() => (window.location.href = "/")}>
-        Zurück zur Projektübersicht</button
-    >
+
+    <div class="button-container">
+        <button class="btn-back" on:click={() => (window.location.href = "/")}>
+            Zurück zur Projektübersicht</button
+        >
+        <button
+            class="btn-project"
+            on:click={() => (window.location.href = `/${projectName}`)}
+            disabled={$isProjectUploadComplete === false}
+        >
+            Zum erstellten Projekt: {projectName}
+        </button>
+    </div>
 </div>
 
 <style>
@@ -89,6 +115,12 @@
         border: 1px solid #e5e7eb;
         border-radius: 0.25rem;
     }
+    .button-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+    }
 
     .btn-back {
         background-color: #c7c6c6;
@@ -101,5 +133,22 @@
     }
     .btn-back:hover {
         background-color: #f97316;
+    }
+
+    .btn-project {
+        background-color: #f97316;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+
+    .btn-project:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+
+    .btn-project:hover:enabled {
+        background-color: #c2410c;
     }
 </style>
