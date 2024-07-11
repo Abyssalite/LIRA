@@ -20,7 +20,7 @@
     const isDev =
         process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production";
     const proxyTarget = isDev ? "http://localhost:3000" : "http://188.40.118.243:3000";
-    const socket: Socket = io(proxyTarget + "?filePath=" + filePath);
+    const socket: Socket = io(proxyTarget);
     // Ensure your server is running on this port
 
     /**
@@ -173,7 +173,7 @@
         // Handle socket connection events
         socket.on("connect", () => {
             // console.log("Connected to server");
-            void socket.emit("request-audio");
+            void socket.emit("request-audio", { filePath });
         });
 
         socket.on("disconnect", () => {
