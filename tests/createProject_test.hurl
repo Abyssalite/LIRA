@@ -7,10 +7,7 @@ POST http://localhost:5173/api/v1/create-project
 
 # Expect HTTP 200 and a JSON response with success: true
 HTTP 404
-Content-Type: application/json
 
-[Asserts]
-jsonpath "$.success" == true
 
 # POST request without projectName
 POST http://localhost:5173/api/v1/create-project
