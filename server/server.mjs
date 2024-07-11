@@ -35,7 +35,7 @@ const CHUNK_SIZE = 512 * 1024; // 512 KB
 
 io.on("connection", (socket) => {
     console.log("New client connected");
-    const _filePath = socket.handshake.query.filePath;
+    const _filePath = "uploads/" + socket.handshake.query.filePath;
 
     const streamAudioFile = (filePath) => {
         if (!filePath) {
