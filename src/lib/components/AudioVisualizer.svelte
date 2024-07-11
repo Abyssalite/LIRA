@@ -37,6 +37,7 @@
             barWidth: 2,
             barGap: 1,
             barRadius: 2,
+            barHeight: 2,
             minPxPerSec: 100,
             dragToSeek: true,
             height: 200
