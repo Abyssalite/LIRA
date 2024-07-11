@@ -1,7 +1,7 @@
 import type { RequestHandler } from "@sveltejs/kit";
 import pdfParse from "pdf-parse";
 import { json } from "@sveltejs/kit";
-// import fs from 'fs/promises';
+import fs from "fs/promises";
 
 /**
  * Processes the uploaded PDF file, removes specific pages, headers, footnotes,
@@ -62,7 +62,11 @@ export const POST: RequestHandler = async ({ request }) => {
         text = text.toLowerCase();
 
         // Save the processed text to a file
-        // fs.writeFile('/path/output.txt', text, 'utf8');
+        fs.writeFile(
+            "uploads/" + (data.get("projectName") ?? "test") + "/skript.txt",
+            text,
+            "utf8"
+        );
 
         return json({ text });
     } catch (error) {

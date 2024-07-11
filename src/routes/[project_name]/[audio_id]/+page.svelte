@@ -61,7 +61,6 @@
     onMount(() => {
         fetchProgress();
     });
-
 </script>
 
 <div class="header">

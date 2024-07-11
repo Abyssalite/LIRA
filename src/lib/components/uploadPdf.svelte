@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { SVELTE_URL } from "$lib/environment";
     import * as fm from "$lib/fileManagerBrowser";
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
@@ -107,10 +108,30 @@
         // Upload file
         try {
             isLoading.set(true);
+            console.log("!1");
             await fm.createProject(projectName);
+            console.log("!2");
+
             await fm.addMetaData(projectName, "sprecher", sprecher);
+            console.log("!3");
+
             await fm.addMetaData(projectName, "beschreibung", projektBeschreibung);
+            console.log("!4");
+
             await fm.addFile(projectName, "manuscript", file);
+            let formData = new FormData();
+            formData.append("file", file);
+            formData.append("projectName", projectName);
+
+            console.log("Converting manuscript...");
+            setTimeout(() => {
+                fetch(SVELTE_URL + "/api/v1/extract-pdf", {
+                    method: "POST",
+                    body: formData
+                });
+            }, 0);
+            console.log("Manuskript erfolgreich konvertiert.");
+
             alert("Manuskript erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
