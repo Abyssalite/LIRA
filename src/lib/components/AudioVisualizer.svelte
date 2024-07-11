@@ -84,7 +84,16 @@
          */
         try {
             // Fetch word data from a JSON file
-            const response: Response = await fetch(`${projectName}/${sessionName}/test.json`);
+            const url = SVELTE_URL+"/api/v1/fileManager/getJSON";
+                const projektName = `${projectName}`;
+                const aufnahmeTag = `${sessionName}`;
+                const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ aufnahmeTag, projektName })
+            });
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
