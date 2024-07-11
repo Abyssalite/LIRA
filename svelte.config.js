@@ -13,8 +13,7 @@ const config = {
         // If your environment is not supported, or you settled on a specific environment, switch out the adapter.
         // See https://kit.svelte.dev/docs/adapters for more information about adapters.
         adapter: adapter({
-            precompress: false,
-            maxRequestSize: 1e9
+            BODY_SIZE_LIMIT: 1e9
         }),
         //TODO: do this properly, this is just a quick fix to let test the api endpoint with curl, see https://kit.svelte.dev/docs/adapter-node
         csrf: {
