@@ -23,6 +23,8 @@
     let inputHours = 0;
     let inputMinutes = 0;
     let inputSeconds = 0;
+    let scroll = true;
+    let zoomValue = 100;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -85,9 +87,6 @@
 
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
-                // Regions
-
-                // Filter words for the regions
                 const wordsWithRegions = filteredWords.filter(
                     (word: WordData) =>
                         word.status === "wrong in audio" ||
@@ -95,18 +94,22 @@
                         word.status === "missing in audio"
                 );
 
-                // Create regions for each word
                 wordsWithRegions.forEach((word: WordData) => {
-                    wsRegions.addRegion({
+                    const region = wsRegions.addRegion({
                         start: word.start ?? 0,
                         end: word.end,
                         drag: false,
                         resize: false,
                         color: getColorByStatus(word.status)
                     });
+
+                    // Add click event to the region
+                    region.on("click", () => {
+                        currentTime.set(word.start ?? 0);
+                        updateCurrentTime();
+                    });
                 });
 
-                // Set regionsDrawn to true after drawing the regions
                 regionsDrawn = true;
             }
         });
@@ -188,6 +191,17 @@
     }
 
     /**
+     * Toggles autocenter and autoscroll of WaveSurfer.
+     */
+
+    function toggleCenter(): void {
+        void wavesurfer.setOptions({
+            autoCenter: scroll,
+            autoScroll: scroll
+        });
+    }
+
+    /**
      * Toggles play and pause state of WaveSurfer.
      */
 
@@ -195,19 +209,6 @@
         void wavesurfer.playPause();
     }
 
-    /**
-     * Seeks to the clicked position on the waveform.
-     * @param event - The mouse event from clicking on the waveform.
-     */
-
-    function seek(event: MouseEvent): void {
-        const target: HTMLElement | null = event.target as HTMLElement;
-        if (target) {
-            const progress: number = event.offsetX / target.clientWidth;
-            wavesurfer.seekTo(progress);
-            updateCurrentTime();
-        }
-    }
     /**
      * Zooms the waveform based on the input range value.
      * @param event - The input event from the zoom range slider.
@@ -295,17 +296,20 @@ The waveform is displayed in a canvas element. The user can click on the wavefor
 to a specific position. The user can also use the keyboard to seek to the center of the waveform.
 -->
 
-<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
+<div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
 
 <div class="controls">
     <span></span>
 
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
+            Zoom: <input type="range" min="1" max="1000" bind:value={zoomValue} on:input={zoom} />
         </label>
 
-        <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+        <label
+            ><input type="checkbox" bind:checked={scroll} on:change={toggleCenter} />
+            Auto center</label
+        >
 
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
