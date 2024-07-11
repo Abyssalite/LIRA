@@ -23,7 +23,7 @@
     let inputHours = 0;
     let inputMinutes = 0;
     let inputSeconds = 0;
-    let autoScroll = true;
+    let scroll = true;
     let zoomValue = 100;
 
     /**
@@ -194,10 +194,10 @@
      * Toggles autocenter and autoscroll of WaveSurfer.
      */
 
-    function toggleAutoCenter(): void {
+    function toggleCenter(): void {
         void wavesurfer.setOptions({
-            autoCenter: autoScroll,
-            autoScroll: autoScroll
+            autoCenter: scroll,
+            autoScroll: scroll
         });
     }
 
@@ -307,7 +307,8 @@ to a specific position. The user can also use the keyboard to seek to the center
         </label>
 
         <label
-            ><input type="checkbox" bind:checked={autoScroll} on:change={toggleAutoCenter} /> Auto center</label
+            ><input type="checkbox" bind:checked={scroll} on:change={toggleCenter} />
+            Auto center</label
         >
 
         <div class="flex justify-between">
