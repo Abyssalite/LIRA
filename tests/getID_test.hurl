@@ -15,7 +15,7 @@ HTTP/1.1 200
 POST http://localhost:5173/api/v1/get-project-id
 
 {
-    # "projectName" is missing
+    "" 
 }
 
 # Expect HTTP 400 (Bad Request) due to missing projectName
