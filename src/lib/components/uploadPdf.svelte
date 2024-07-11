@@ -3,6 +3,7 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
+    import { createEventDispatcher } from "svelte";
 
     export let projectName: string;
     export let sprecher: string;
@@ -14,7 +15,11 @@
     // Loading state for file upload
     let isLoading = writable(false);
 
+    // Store for selected file name
     let selectedFileName = writable<string | null>(null);
+
+    // Event dispatcher for "projectUploadComplete"
+    const dispatch = createEventDispatcher();
 
     /**
      * Initializes the file manager on component mount.
@@ -138,6 +143,7 @@
             alert("Fehler beim Hochladen des Manuskripts.");
         } finally {
             isLoading.set(false);
+            dispatch("projectUploadComplete");
         }
 
         // Reset file input
