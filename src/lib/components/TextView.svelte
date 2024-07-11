@@ -186,11 +186,11 @@
     function getColor(status: string): string {
         switch (status) {
             case "wrong in audio":
-                return "red";
+                return "#CB0700";
             case "extra in audio":
-                return "green";
+                return "#0094c6";
             case "missing in audio":
-                return "violet";
+                return "#D512A1";
             default:
                 return "black";
         }
