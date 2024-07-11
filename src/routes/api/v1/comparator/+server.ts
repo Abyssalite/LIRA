@@ -81,6 +81,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
                 const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
 
+                let projectName = body.audio!.split("/")[0];
+                let audioSessionName = body.audio!.split("/")[1];
+
+                fs.writeFileSync(
+                    "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
+                    JSON.stringify(result)
+                );
+
                 resolve(
                     new Response(JSON.stringify(result), {
                         status: 200,
