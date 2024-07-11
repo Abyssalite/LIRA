@@ -117,17 +117,9 @@ export const POST: RequestHandler = async ({ request }) => {
                     " Sekunden"
             );
 
-            let projektname = filePath.split("/")[1];
+            const projektname = filePath.split("/")[1];
 
             console.log("Sending request to comparator...");
-            console.log(
-                "data: " +
-                    filePath.replace(".wav", ".json") +
-                    " skript: " +
-                    "uploads/" +
-                    projektname +
-                    "/skript.txt"
-            );
             fetch(SVELTE_URL + "/api/v1/comparator", {
                 method: "POST",
                 headers: {
@@ -137,13 +129,7 @@ export const POST: RequestHandler = async ({ request }) => {
                     audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
                     skript: projektname + "/skript.txt"
                 })
-            })
-                .then((response) => {
-                    console.log("Response from comparator: " + JSON.stringify(response));
-                })
-                .catch((error) => {
-                    console.error("Error sending request to comparator:", error);
-                });
+            });
         });
 
         connection.on("message", (message) => {

@@ -24,11 +24,11 @@
     console.log(data.project.files[data.files]);
 
     import { onMount } from "svelte";
-    import { writable } from "svelte/store";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
+    import { SVELTE_URL } from "$lib/environment.js";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -49,7 +49,7 @@
 
         try {
             const response = await fetch(
-                `http://localhost:5173/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
+                SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
             progress = await response.text();
             console.log("Fortschritt:", progress);
