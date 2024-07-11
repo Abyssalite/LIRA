@@ -4,7 +4,6 @@
     import { currentTime } from "$lib/audioStore";
     import { writable } from "svelte/store";
 
-
     interface WordData {
         word: string;
         status: string;
@@ -54,7 +53,7 @@
 
             currentMarkerX.set(xScale(time));
         });
-        window.addEventListener('resize', redraw);
+        window.addEventListener("resize", redraw);
     });
 
     /**
@@ -150,9 +149,7 @@
         if (heatmapContainer && svgElement) {
             drawHeatmap(filteredWords);
         }
-    };
-   
-
+    }
 </script>
 
 <div bind:this={heatmapContainer} style="overflow-x: auto;">
