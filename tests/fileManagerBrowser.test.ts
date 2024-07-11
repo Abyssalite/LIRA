@@ -103,3 +103,18 @@ test("metadata-handling", async () => {
     await fm.deleteMetaData("testProject", "testKey");
     expect((await fm.getProject("testProject")).metadata.testKey).toBeUndefined();
 });
+
+test("name-so-nice-they-did-it-twice", async () => {
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    await fm.createProject("testProject");
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject"))).toBe(true);
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject (1)"))).toBe(true);
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject (2)"))).toBe(true);
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject (3)"))).toBe(true);
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject (4)"))).toBe(true);
+    expect(fs.existsSync(path.join(uploadsDirPath, "testProject (5)"))).toBe(true);
+});

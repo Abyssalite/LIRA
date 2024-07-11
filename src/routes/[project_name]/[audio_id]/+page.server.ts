@@ -15,6 +15,7 @@ export async function load({
     files: string;
 }> {
     let project: ProjectDetails;
+    const files = params.audio_id;
     try {
         project = await fm.getProject(params.project_name);
     } catch (error) {
@@ -32,6 +33,7 @@ export async function load({
     }
 
     return {
-        project
+        project,
+        files
     };
 }

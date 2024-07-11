@@ -124,7 +124,8 @@
                 console.log(`Scrolling to word "${words[index].word}" at position ${index}`);
             }
 
-            wordElement.style.color = "orange";
+            // wordElement.style.border = "2px solid orange"; //Barrierefreiheitoption
+            wordElement.style.fontWeight = "bold";
 
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
@@ -172,7 +173,7 @@
             `word-${element.id}-${index}`
         );
         if (wordElement) {
-            wordElement.style.color = getColor(words[index].status);
+            wordElement.style.fontWeight = "normal";
         }
     }
 
@@ -211,7 +212,7 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span id={"word-transcript-" + i} style="color: {getColor(word.status)}">
+                <span style="color: {getColor(word.status)}" id={"word-transcript-" + i}>
                     {word.word}
                 </span>
                 <span></span>
@@ -220,15 +221,34 @@ the audio.
     </div>
 </div>
 
+<!-- Boxensetting für Barrierefreiheit:
+  <div class="manuscript-container">
+    <div class="title">Manuskript</div>
+    <div class="scroll-area" id="manuscript">
+        <div class="content">
+            {#each manuscriptWords as word, i}
+                <span
+                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
+                        word.status
+                    )}] bg-opacity-20"
+                    id={"word-manuscript-" + i}
+                >
+                    {word.word}
+                </span>
+                <span></span>
+            {/each}
+        </div>
+    </div>
+</div>-->
+
 <div class="manuscript-container">
     <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span id={"word-manuscript-" + i} style="color: {getColor(word.status)}">
+                <span style="color: {getColor(word.status)}" id={"word-manuscript-" + i}>
                     {word.word}
                 </span>
-                <span></span>
             {/each}
         </div>
     </div>
@@ -257,10 +277,12 @@ the audio.
         border: 0px solid black;
         white-space: nowrap;
         border-radius: 0.375rem; /* rounded-md equivalent */
+        font-size: x-large;
     }
 
     span {
         display: inline-block;
         white-space: nowrap;
+        padding: 0.2rem;
     }
 </style>
