@@ -6,7 +6,11 @@ import type { ProjectDetails } from "../types";
  * @param params The name of the project
  of the pro * @returns {ProjectDetails} The project selected
  */
-export async function load({ params }) {
+ export async function load({
+    params
+}: {
+    params: { project_name: string; audio_id: string };
+}): Promise<{ project: ProjectDetails; }> {
     let project: ProjectDetails;
     try {
         project = await fm.getProject(params.project_name);
