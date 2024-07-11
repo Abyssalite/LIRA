@@ -154,11 +154,11 @@
         </div>
     {:else if progressInt < 98 && viewButton === true}
         <AudioVisualizer {projectName} {sessionName} />
-        <Heatmap {projectName} {sessionName}/>
+        <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
     {:else}
         <AudioVisualizer {projectName} {sessionName} />
-        <Heatmap {projectName} {sessionName}/>
+        <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
     {/if}
 </div>
