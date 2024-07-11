@@ -26,7 +26,6 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                 });
             } catch (error) {
                 return new Response(JSON.stringify({ error: "Fehler beim Lesen oder Parsen der Datei" }), {
-                    status: 404,
                     headers: { "contentType": "application/json" }
                 });
             }
@@ -43,14 +42,13 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                 });
             } catch (error) {
                 return new Response(JSON.stringify({ error: "Fehler beim Lesen oder Parsen der Datei" }), {
-                    status: 404,
                     headers: { "contentType": "application/json" }
                 });
             }
         }
 
         // if neither "id" nor "name" provided, throw error
-        throw svelteKitError(400, "either name or id is required");
+        throw Error("either name or id is required");
     } catch (error) {
         return new Response("settings.json not found.", { status: 404 });
     }
