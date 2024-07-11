@@ -40,6 +40,8 @@
     let inputHours = 0;
     let inputMinutes = 0;
     let inputSeconds = 0;
+    let scroll = true;
+    let zoomValue = 100;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -206,6 +208,17 @@
     }
 
     /**
+     * Toggles autocenter and autoscroll of WaveSurfer.
+     */
+
+    function toggleCenter(): void {
+        void wavesurfer.setOptions({
+            autoCenter: scroll,
+            autoScroll: scroll
+        });
+    }
+
+    /**
      * Toggles play and pause state of WaveSurfer.
      */
 
@@ -307,10 +320,13 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
+            Zoom: <input type="range" min="1" max="1000" bind:value={zoomValue} on:input={zoom} />
         </label>
 
-        <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+        <label
+            ><input type="checkbox" bind:checked={scroll} on:change={toggleCenter} />
+            Auto center</label
+        >
 
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
