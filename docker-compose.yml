@@ -9,7 +9,6 @@ services:
             - uploads:/app/uploads
         depends_on:
             - vosk
-        network_mode: "host"
 
     vosk:
         build:
