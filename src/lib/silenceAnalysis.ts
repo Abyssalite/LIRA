@@ -67,7 +67,7 @@ function analyzeSilenceBuffers(
         } else if (isSilent && sample > silenceThreshold) {
             isSilent = false;
             if (silenceStart !== null && currentTime - silenceStart >= silenceLengthThreshold) {
-                silencePeriods.push({ start: silenceStart, end: currentTime, status: "silence"});
+                silencePeriods.push({ start: silenceStart, end: currentTime, status: "silence" });
             }
             silenceStart = null;
         }
