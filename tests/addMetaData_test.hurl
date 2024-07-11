@@ -62,10 +62,9 @@ POST http://localhost:5173/api/v1/add-meta
 # Expect JSON response with success: true.
 HTTP 200
 Content-Type: application/json
-[Asserts]
-jsonpath "$.success" == true
-
-
+{
+    "success": true
+}
 
 
 
