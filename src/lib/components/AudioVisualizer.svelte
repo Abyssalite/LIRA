@@ -66,7 +66,7 @@
                 method: "POST",
                 body: JSON.stringify({
                     skript: "projektname/skript.txt",
-                    audio: "projektname/aufnahmetag/audio.json",
+                    audio: "projektname/aufnahmetag/audio.json"
                 }),
                 headers: {
                     "Content-Type": "application/json"
