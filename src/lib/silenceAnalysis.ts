@@ -37,7 +37,7 @@ function analyzeSilenceBuffers(
     silenceThreshold: number,
     silenceLengthThreshold: number
 ): Promise<SilencePeriod[]> {
-    const wav = new waveFile(fileBuffer);
+    const wav = new WaveFile(fileBuffer);
     const silencePeriods: SilencePeriod[] = [];
     //@ts-expect-error WaveFile package does not have a type definition
     const sampleRate: number = wav.fmt.sampleRate;
