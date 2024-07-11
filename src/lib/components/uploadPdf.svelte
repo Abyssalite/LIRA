@@ -168,17 +168,32 @@
 {/if}
 
 {#if $isLoading}
-    <p class="loading">Lädt...</p>
+    <div class="loader-container">
+        <p class="loading">Lädt...</p>
+        <div class="loader"></div>
+    </div>
 {/if}
-
-<input type="file" accept=".pdf " on:change={handleFileChange} />
-<button on:click={uploadFile} class="upload-button">Projekt erstellen</button>
+<div class="button-container">
+    <input type="file" accept=".pdf " on:change={handleFileChange} />
+    <div class="upload-button-container">
+        <button on:click={uploadFile} class="upload-button">Projekt erstellen</button>
+    </div>
+</div>
 
 <style>
     .drop-area {
         border: 2px dashed #ccc;
         padding: 20px;
         text-align: center;
+    }
+
+    .button-container {
+        display: flex;
+        margin-top: 1rem;
+    }
+
+    .upload-button-container {
+        margin-left: auto;
     }
     .upload-button {
         background-color: #f97316;
@@ -194,5 +209,32 @@
     .loading {
         color: #f97316;
         font-weight: bold;
+    }
+
+    .loader-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 1rem 0;
+        gap: 10px;
+    }
+
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>
