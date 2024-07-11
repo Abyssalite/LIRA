@@ -24,7 +24,7 @@
         if (wavesurfer) {
             wavesurfer.seekTo(time / wavesurfer.getDuration());
         }
-    }, 200);
+    }, 500);
 
     // Subscribe to currentTime changes using a derived store
     $: {
@@ -41,7 +41,7 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
-    let zoomValue = 100;
+    let zoomValue = 50;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -325,7 +325,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input type="range" min="1" max="1000" bind:value={zoomValue} on:input={zoom} />
+            Zoom: <input type="range" min="1" max="170" bind:value={zoomValue} on:input={zoom} />
         </label>
 
         <label
