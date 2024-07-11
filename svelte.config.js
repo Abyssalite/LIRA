@@ -14,7 +14,7 @@ const config = {
         // See https://kit.svelte.dev/docs/adapters for more information about adapters.
         adapter: adapter({
             precompress: false,
-            maxRequestSize: Infinity // or a very large number
+            maxRequestSize: 1e9
         }),
         //TODO: do this properly, this is just a quick fix to let test the api endpoint with curl, see https://kit.svelte.dev/docs/adapter-node
         csrf: {
