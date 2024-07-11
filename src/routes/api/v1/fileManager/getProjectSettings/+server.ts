@@ -1,73 +1,64 @@
 import type { RequestEvent } from "../$types";
 import type { ProjectDetails } from "../../../../types";
-import * as fs from 'fs/promises';  // Use the promises version of fs
+import * as fs from 'fs/promises';
 import * as path from 'path';
-import * as fm from "$lib/fileManagerBrowser";
 import { readFileSync } from "fs";
 import { log } from "console";
+import { error } from "@sveltejs/kit";
 
 interface ProjectsObject {
     projects: Record<string, ProjectDetails>;
 }
 
 export async function GET({ url }: RequestEvent): Promise<Response> {
-    const id: string | null = url.searchParams.get("id");
+    let id: string | null = url.searchParams.get("id");
     let name: string | null = url.searchParams.get("name");
-    const basisPfad: string = "./uploads/";
+    let basisPfad: string = "./uploads/";
 
     try {
         if (name) {
-            const settingsPfad: string = path.join(basisPfad, name, "settings.json");
+            let settingsPfad: string = path.join(basisPfad, name, "settings.json");
 
             try {
-                const data = await fs.readFile(settingsPfad, "utf-8");
-                const jsonData = JSON.parse(data);
+                let data: string = await fs.readFile(settingsPfad, "utf-8");
+                let jsonData : ProjectDetails = JSON.parse(data);
                 return new Response(JSON.stringify(jsonData), {
-                    status: 200,
-                    headers: { 'Content-Type': 'application/json' }
+                    headers: { "Content-Type": "application/json" }
                 });
-            } catch (err) {
-                console.error("Fehler beim Lesen oder Parsen der Datei:", err);
+            } catch (error) {
+                console.error("Fehler beim Lesen oder Parsen der Datei:", error);
                 return new Response(JSON.stringify({ error: "Fehler beim Lesen oder Parsen der Datei" }), {
                     status: 500,
-                    headers: { 'Content-Type': 'application/json' }
+                    headers: { "Content-Type": "application/json" }
                 });
             }
         }
 
         if (id) {
             name= getProjectName(id);
-            const settingsPfad: string = path.join(basisPfad, name, "settings.json");
+            let settingsPfad: string = path.join(basisPfad, name, "settings.json");
             try {
-                const data = await fs.readFile(settingsPfad, "utf-8");
-                const jsonData = JSON.parse(data);
+                let data : string = await fs.readFile(settingsPfad, "utf-8");
+                let jsonData : ProjectDetails= JSON.parse(data);
                 return new Response(JSON.stringify(jsonData), {
-                    status: 200,
-                    headers: { 'Content-Type': 'application/json' }
+                    headers: { "Content-Type": "application/json" }
                 });
-            } catch (err) {
-                console.error("Fehler beim Lesen oder Parsen der Datei:", err);
+            } catch (error) {
+                console.error("Fehler beim Lesen oder Parsen der Datei:", error);
                 return new Response(JSON.stringify({ error: "Fehler beim Lesen oder Parsen der Datei" }), {
                     status: 500,
-                    headers: { 'Content-Type': 'application/json' }
+                    headers: { "Content-Type": "application/json" }
                 });
             }
 
 
         }
 
+        // if neither "id", "name" provided, throw error
+        throw error(400, "either name or id is required");
     } catch (error) {
-        console.error('Fehler beim Verarbeiten der Anfrage:', error);
-        return new Response(JSON.stringify({ error: "Fehler beim Verarbeiten der Anfrage" }), {
-            status: 500,
-            headers: { 'Content-Type': 'application/json' }
-        });
+        return new Response("settings.json not found.", { status: 404 });
     }
-
-    return new Response(JSON.stringify({ error: "Ungültige Anfrage" }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' }
-    });
 }
 
 
@@ -81,10 +72,10 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 function getProjectName(projectId: string): string {
     log(`Versuche, den Namen für das Projekt mit der ID "${projectId}" zu erhalten.`);
     
-    const projectsContent = readFileSync("./uploads/projects.json", "utf8");
-    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+    let projectsContent : string = readFileSync("./uploads/projects.json", "utf8");
+    let projectsObject: ProjectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
-    const projectEntry = Object.entries(projectsObject.projects).find(
+    let projectEntry : [string, ProjectDetails] | undefined = Object.entries(projectsObject.projects).find(
         ([, project]) => project.id === projectId
     );
 
