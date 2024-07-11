@@ -2,7 +2,6 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import { SVELTE_URL } from "$lib/environment";
     export let projectName: string = "";
     export let sessionName: string = "";
 
