@@ -3,7 +3,8 @@ import { WaveFile } from "wavefile";
 
 interface SilencePeriod {
     start: number;
-    stop: number;
+    end: number;
+    status: string;
 }
 
 /**
@@ -66,7 +67,7 @@ function analyzeSilenceBuffers(
         } else if (isSilent && sample > silenceThreshold) {
             isSilent = false;
             if (silenceStart !== null && currentTime - silenceStart >= silenceLengthThreshold) {
-                silencePeriods.push({ start: silenceStart, stop: currentTime });
+                silencePeriods.push({ start: silenceStart, end: currentTime, status: "silence"});
             }
             silenceStart = null;
         }
@@ -75,7 +76,7 @@ function analyzeSilenceBuffers(
     if (isSilent && silenceStart !== null) {
         const finalTime: number = wav.chunkSize / byteRate;
         if (finalTime - silenceStart >= 1) {
-            silencePeriods.push({ start: silenceStart, stop: finalTime });
+            silencePeriods.push({ start: silenceStart, end: finalTime, status: "silence" });
         }
     }
 
