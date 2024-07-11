@@ -230,7 +230,6 @@
         background-color: #c2410c;
     }
 
-    /* Loader Container */
     .loader-container {
         display: flex;
         align-items: center;
@@ -238,7 +237,6 @@
         gap: 10px;
     }
 
-    /* Loader */
     .loader {
         border: 4px solid #f3f3f3;
         border-top: 4px solid #f97316;
