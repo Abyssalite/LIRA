@@ -29,7 +29,7 @@ POST http://localhost:5173/api/v1/get-project-id
 }
 
 # Expect HTTP 200 and a JSON response with id: null
-HTTP/1.1 200 OK
+HTTP/1.1 200
 Content-Type: application/json
 
 {
