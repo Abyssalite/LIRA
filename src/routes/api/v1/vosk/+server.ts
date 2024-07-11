@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ url }) => {
     const file = searchParams.get("file");
 
     if (!file) {
-        return new Response("0", {
+        return new Response("10", {
             status: 400
         });
     }

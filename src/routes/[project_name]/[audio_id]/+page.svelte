@@ -28,6 +28,7 @@
     import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
+    import Heatmap from "$lib/components/Heatmap.svelte";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -151,11 +152,13 @@
             </button>
         </div>
     {:else if progressInt < 98 && viewButton === true}
-        <AudioVisualizer {projectName} {sessionName} />
+        <AudioVisualizer {projectName} {sessionName}/>
+        <Heatmap />
         <TextView {projectName} {sessionName} />
     {:else}
         <div>progress: {progress} progressInt: {progressInt} viewButton: {viewButton}</div>
-        <AudioVisualizer {projectName} {sessionName} />
+        <AudioVisualizer {projectName} {sessionName}/>
+        <Heatmap />
         <TextView {projectName} {sessionName} />
     {/if}
 </div>
