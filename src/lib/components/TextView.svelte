@@ -30,10 +30,10 @@
     onMount(async () => {
         try {
             // Fetch word data from a JSON file
-            const url = SVELTE_URL+"/api/v1/fileManager/getJSON";
-                const projektName = `${projectName}`;
-                const aufnahmeTag = `${sessionName}`;
-                const response = await fetch(url, {
+            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
+            const projektName = `${projectName}`;
+            const aufnahmeTag = `${sessionName}`;
+            const response = await fetch(url, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
