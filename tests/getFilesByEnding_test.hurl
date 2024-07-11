@@ -8,7 +8,7 @@ HTTP/1.1 404
 
 # Perform a POST request with a non-existent project. This should fail.
 POST http://localhost:5173/api/v1/get-files
-Content-Type: application/json
+
 
 {
     "projectName": "nonExistentProject",
@@ -20,7 +20,7 @@ HTTP/1.1 404
 # Perform a POST request with a valid project and file ending. This should return a list of files.
 POST http://localhost:5173/api/v1/get-files
 
-Content-Type: application/json
+
 
 {
     "projectName": "existingProject",
@@ -28,12 +28,12 @@ Content-Type: application/json
 }
 
 HTTP/1.1 404
-Content-Type: <text/html>
+
 
 
 # Perform a POST request with a valid project and no matching file ending. This should return an empty list.
 POST http://localhost:5173/api/v1/get-files
-Content-Type: application/json
+
 
 {
     "projectName": "existingProject",
@@ -42,5 +42,5 @@ Content-Type: application/json
 
 
 HTTP/1.1 200
-Content-Type: application/json
+
 
