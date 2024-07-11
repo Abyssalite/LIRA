@@ -197,3 +197,6 @@ package
 
 #API endpoint upload folder 
 uploads/
+
+# TypeDoc generated docs
+docs/
