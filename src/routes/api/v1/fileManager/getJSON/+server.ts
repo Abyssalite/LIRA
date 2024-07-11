@@ -44,7 +44,6 @@ export async function POST({ request }: { request: Request }) {
                 "Content-Type": "application/json"
             }
         });
-
     } catch (error) {
         return new Response("Error", { status: 500 });
     }
