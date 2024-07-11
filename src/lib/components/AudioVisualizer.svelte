@@ -84,32 +84,32 @@
         // Set regionsDrawn to true after drawing the regions
 
         wavesurfer.on("play", () => {
-        if (!regionsDrawn) {
-            const wordsWithRegions = filteredWords.filter(
-                (word: WordData) =>
-                    word.status === "wrong in audio" ||
-                    word.status === "extra in audio" ||
-                    word.status === "missing in audio"
-            );
+            if (!regionsDrawn) {
+                const wordsWithRegions = filteredWords.filter(
+                    (word: WordData) =>
+                        word.status === "wrong in audio" ||
+                        word.status === "extra in audio" ||
+                        word.status === "missing in audio"
+                );
 
-            wordsWithRegions.forEach((word: WordData) => {
-                const region = wsRegions.addRegion({
-                    start: word.start ?? 0,
-                    end: word.end,
-                    drag: false,
-                    resize: false,
-                    color: getColorByStatus(word.status)
+                wordsWithRegions.forEach((word: WordData) => {
+                    const region = wsRegions.addRegion({
+                        start: word.start ?? 0,
+                        end: word.end,
+                        drag: false,
+                        resize: false,
+                        color: getColorByStatus(word.status)
+                    });
+
+                    // Add click event to the region
+                    region.on("click", () => {
+                        currentTime.set(word.start ?? 0);
+                        updateCurrentTime();
+                    });
                 });
 
-                // Add click event to the region 
-                region.on('click', () => {
-                    currentTime.set(word.start ?? 0);
-                    updateCurrentTime();
-                });
-            });
-
-            regionsDrawn = true;
-          }  
+                regionsDrawn = true;
+            }
         });
 
         // Update current time during audio playback

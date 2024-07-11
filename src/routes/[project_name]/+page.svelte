@@ -30,11 +30,11 @@
     </div>
 
     <!--{#if data.project.metadata.beschreibung != ""}-->
-        <div class="section">
-            <label for="projektBeschreibung">Projektbeschreibung:</label>
-            <p>{data.project.metadata.beschreibung}</p>
-            <h2 class="text-xl font-semibold">Aufnahmen</h2>
-        </div>
+    <div class="section">
+        <label for="projektBeschreibung">Projektbeschreibung:</label>
+        <p>{data.project.metadata.beschreibung}</p>
+        <h2 class="text-xl font-semibold">Aufnahmen</h2>
+    </div>
     <!--{/if}-->
 </div>
 
