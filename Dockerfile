@@ -29,5 +29,7 @@ COPY --from=builder /app/build /app/build
 # Exponiere den Port
 EXPOSE 5173
 
+ENV PORT=5173
+
 # Startbefehl
 CMD ["node", "build"]

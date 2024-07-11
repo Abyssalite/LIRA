@@ -3,6 +3,8 @@
     import Upload from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
     import { writable } from "svelte/store";
+    import * as fm from "$lib/fileManagerBrowser";
+    import { SVELTE_URL } from "$lib/environment";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -22,6 +24,38 @@
     function triggerUpdate(): void {
         update = true;
         isUploadComplete.set(true);
+    }
+
+    /**
+     * Starts the Vosk server for transcription.
+     */
+    async function startTranscription(): Promise<void> {
+        let files = await fm.listFiles(projectName);
+        let file = files[sessionName];
+        console.log("files", files);
+        console.log("file", file);
+
+        try {
+            const myHeaders = new Headers();
+            myHeaders.append("Content-Type", "application/json");
+
+            const raw = JSON.stringify({
+                file: `${projectName}/${sessionName}/${file}`
+            });
+
+            const requestOptions = {
+                method: "POST",
+                headers: myHeaders,
+                body: raw,
+                redirect: "follow"
+            };
+
+            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
+                console.error("Error in fetch:", error);
+            });
+        } catch (error) {
+            console.error("Error starting transcription:", error);
+        }
     }
 </script>
 
@@ -61,7 +95,13 @@
         </button>
         <button
             class="btn-start"
-            on:click={() => (window.location.href = `/${projectName}/${sessionName}`)}
+            on:click={async () => {
+                try {
+                    await startTranscription();
+                } catch (error) {
+                    console.error("Error starting transcription:", error);
+                }
+            }}
             disabled={$isUploadComplete === false}
         >
             Starten der Transkription
