@@ -24,7 +24,7 @@
         if (wavesurfer) {
             wavesurfer.seekTo(time / wavesurfer.getDuration());
         }
-    }, 500);
+    }, 200);
 
     // Subscribe to currentTime changes using a derived store
     $: {
@@ -41,6 +41,7 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
+    let minZoom = 5.5;
     let zoomValue = 50;
 
     /**
@@ -192,7 +193,19 @@
 
         volumeInput?.addEventListener("input", onChangeVolume);
         volumeInput?.addEventListener("change", onChangeVolume);
+        limitLength();
+        window.addEventListener("resize", limitLength);
     });
+
+    /**
+     * Limit the length of WaveSurfer "5" minutes .
+     */
+    function limitLength() {
+        if (wavesurfer.getDuration() > 300) {
+            minZoom = window.innerWidth / 350;
+            wavesurfer.zoom(minZoom);
+        }
+    }
 
     /**
      * Returns the color for a region based on its status.
@@ -325,7 +338,14 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input type="range" min="1" max="170" bind:value={zoomValue} on:input={zoom} />
+            Zoom: <input
+                type="range"
+                min={minZoom}
+                max="162"
+                bind:value={zoomValue}
+                on:input={zoom}
+                step="0.5"
+            />
         </label>
 
         <label
