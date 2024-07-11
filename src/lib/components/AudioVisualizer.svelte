@@ -1,8 +1,10 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
+    import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration } from "$lib/audioStore";
+    import debounce from "lodash/debounce";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -10,9 +12,28 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { SVELTE_URL } from "$lib/environment";
 
+    export let projectName;
+    export let sessionName;
+
     let wavesurfer: WaveSurfer;
     const socket: Socket = io(SVELTE_URL);
     // Ensure your server is running on this port
+
+    /**
+     * Sync WaveSurfer with heatmap for choosing an text error.
+     */
+    // Debounce the seekTo function with a delay of 200ms using lodash debounce
+    const debouncedSeekTo = debounce((time: number) => {
+        if (wavesurfer) {
+            wavesurfer.seekTo(time / wavesurfer.getDuration());
+        }
+    }, 500);
+
+    // Subscribe to currentTime changes using a derived store
+    $: {
+        $currentTime; // This subscribes to changes in currentTime
+        debouncedSeekTo($currentTime); // Call debouncedSeekTo with $currentTime
+    }
 
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
@@ -22,23 +43,107 @@
     let inputHours = 0;
     let inputMinutes = 0;
     let inputSeconds = 0;
+    let scroll = true;
+    let zoomValue = 50;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
      */
-    onMount((): void => {
+    onMount(async (): Promise<void> => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
-            waveColor: "rgb(200, 0, 200)",
-            progressColor: "rgb(100, 0, 100)",
-            cursorColor: "#ddd5e9",
+            waveColor: "rgb(227, 125, 0)",
+            progressColor: "rgb(186, 102, 0)",
+            cursorColor: "rgb(169,166,166)",
             cursorWidth: 2,
             barWidth: 2,
             barGap: 1,
             barRadius: 2,
+            barHeight: 2,
             minPxPerSec: 100,
             dragToSeek: true,
-            height: 200
+            height: 200,
+            autoScroll: true,
+            autoCenter: true
+        });
+
+        interface WordData {
+            word: string;
+            status: string;
+            similarity?: number;
+            comparedTo?: string;
+            start?: number;
+            end?: number;
+        }
+
+        // State variables
+        let filteredWords: WordData[] = [];
+
+        /**
+         * Lifecycle method that runs when the component is mounted.
+         */
+        try {
+            // Fetch word data from a JSON file
+            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
+            const projektName = `${projectName}`;
+            const aufnahmeTag = `${sessionName}`;
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ aufnahmeTag, projektName })
+            });
+            if (!response.ok) {
+                throw new Error("Network response was not ok");
+            }
+            const data: WordData[] = await response.json();
+
+            // Filter words for the transcript
+            filteredWords = data.filter(
+                (item: WordData) =>
+                    item.status === "ok" ||
+                    item.status === "extra in audio" ||
+                    item.status === "wrong in audio"
+            );
+        } catch (error) {
+            console.error("Error loading JSON file:", error);
+        }
+
+        // Initialize the Regions plugin
+        const wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
+
+        let regionsDrawn = false;
+
+        // Set regionsDrawn to true after drawing the regions
+
+        wavesurfer.on("play", () => {
+            if (!regionsDrawn) {
+                const wordsWithRegions = filteredWords.filter(
+                    (word: WordData) =>
+                        word.status === "wrong in audio" ||
+                        word.status === "extra in audio" ||
+                        word.status === "missing in audio"
+                );
+
+                wordsWithRegions.forEach((word: WordData) => {
+                    const region = wsRegions.addRegion({
+                        start: word.start ?? 0,
+                        end: word.end,
+                        drag: false,
+                        resize: false,
+                        color: getColorByStatus(word.status)
+                    });
+
+                    // Add click event to the region
+                    region.on("click", () => {
+                        currentTime.set(word.start ?? 0);
+                        updateCurrentTime();
+                    });
+                });
+
+                regionsDrawn = true;
+            }
         });
 
         // Update current time during audio playback
@@ -100,6 +205,36 @@
         volumeInput?.addEventListener("input", onChangeVolume);
         volumeInput?.addEventListener("change", onChangeVolume);
     });
+
+    /**
+     * Returns the color for a region based on its status.
+     * @param status - The status of the word.
+     * @returns The color string.
+     */
+    function getColorByStatus(status: string): string {
+        switch (status) {
+            case "wrong in audio":
+                return "rgba(161, 7, 2, 0.5)";
+            case "extra in audio":
+                return "rgba(0, 148, 198, 0.5)";
+            case "silence":
+                return "rgba(86, 56, 93, 0.5)";
+            default:
+                return "";
+        }
+    }
+
+    /**
+     * Toggles autocenter and autoscroll of WaveSurfer.
+     */
+
+    function toggleCenter(): void {
+        void wavesurfer.setOptions({
+            autoCenter: scroll,
+            autoScroll: scroll
+        });
+    }
+
     /**
      * Toggles play and pause state of WaveSurfer.
      */
@@ -108,19 +243,6 @@
         void wavesurfer.playPause();
     }
 
-    /**
-     * Seeks to the clicked position on the waveform.
-     * @param event - The mouse event from clicking on the waveform.
-     */
-
-    function seek(event: MouseEvent): void {
-        const target: HTMLElement | null = event.target as HTMLElement;
-        if (target) {
-            const progress: number = event.offsetX / target.clientWidth;
-            wavesurfer.seekTo(progress);
-            updateCurrentTime();
-        }
-    }
     /**
      * Zooms the waveform based on the input range value.
      * @param event - The input event from the zoom range slider.
@@ -208,16 +330,21 @@ The waveform is displayed in a canvas element. The user can click on the wavefor
 to a specific position. The user can also use the keyboard to seek to the center of the waveform.
 -->
 
-<div id="waveform" role="button" tabindex="0" on:click={seek} on:keydown={handleKey}></div>
+<div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
 
 <div class="controls">
-    <label>
-        Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
-    </label>
-
-    <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+    <span></span>
 
     <div class="flex items-center space-x-4 mt-4 w-full">
+        <label>
+            Zoom: <input type="range" min="1" max="170" bind:value={zoomValue} on:input={zoom} />
+        </label>
+
+        <label
+            ><input type="checkbox" bind:checked={scroll} on:change={toggleCenter} />
+            Auto center</label
+        >
+
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
                 ><Rewind color="#fdfdfd" /></button
@@ -267,7 +394,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 10px;
+        margin-top: 20px;
     }
 
     .timestamp {
@@ -280,5 +407,11 @@ to a specific position. The user can also use the keyboard to seek to the center
         margin-right: 1em;
         font-size: 16px;
         background-color: rgb(169, 166, 166);
+    }
+
+    span {
+        display: inline-block;
+        white-space: nowrap;
+        padding: 0.2rem;
     }
 </style>

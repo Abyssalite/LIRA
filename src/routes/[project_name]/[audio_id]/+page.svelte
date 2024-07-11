@@ -5,6 +5,7 @@
     import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
+    import Heatmap from "$lib/components/Heatmap.svelte";
 
     // Get project name and session name from URL
     let projectName = $page.params.project_name;
@@ -151,11 +152,14 @@
             </button>
         </div>
     {:else if progressInt < 98 && viewButton === true}
-        <AudioVisualizer />
-        <TextView />
+        <AudioVisualizer {projectName} {sessionName} />
+        <Heatmap />
+        <TextView {projectName} {sessionName} />
     {:else}
-        <AudioVisualizer />
-        <TextView />
+        <div>progress: {progress} progressInt: {progressInt} viewButton: {viewButton}</div>
+        <AudioVisualizer {projectName} {sessionName} />
+        <Heatmap />
+        <TextView {projectName} {sessionName} />
     {/if}
 </div>
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
