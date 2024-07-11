@@ -23,6 +23,8 @@
     let inputHours = 0;
     let inputMinutes = 0;
     let inputSeconds = 0;
+    let autoScroll = true;
+    let zoomValue = 100;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -84,32 +86,32 @@
         // Set regionsDrawn to true after drawing the regions
 
         wavesurfer.on("play", () => {
-        if (!regionsDrawn) {
-            const wordsWithRegions = filteredWords.filter(
-                (word: WordData) =>
-                    word.status === "wrong in audio" ||
-                    word.status === "extra in audio" ||
-                    word.status === "missing in audio"
-            );
+            if (!regionsDrawn) {
+                const wordsWithRegions = filteredWords.filter(
+                    (word: WordData) =>
+                        word.status === "wrong in audio" ||
+                        word.status === "extra in audio" ||
+                        word.status === "missing in audio"
+                );
 
-            wordsWithRegions.forEach((word: WordData) => {
-                const region = wsRegions.addRegion({
-                    start: word.start ?? 0,
-                    end: word.end,
-                    drag: false,
-                    resize: false,
-                    color: getColorByStatus(word.status)
+                wordsWithRegions.forEach((word: WordData) => {
+                    const region = wsRegions.addRegion({
+                        start: word.start ?? 0,
+                        end: word.end,
+                        drag: false,
+                        resize: false,
+                        color: getColorByStatus(word.status)
+                    });
+
+                    // Add click event to the region
+                    region.on("click", () => {
+                        currentTime.set(word.start ?? 0);
+                        updateCurrentTime();
+                    });
                 });
 
-                // Add click event to the region 
-                region.on('click', () => {
-                    currentTime.set(word.start ?? 0);
-                    updateCurrentTime();
-                });
-            });
-
-            regionsDrawn = true;
-          }  
+                regionsDrawn = true;
+            }
         });
 
         // Update current time during audio playback
@@ -186,6 +188,17 @@
             default:
                 return "";
         }
+    }
+
+    /**
+     * Toggles autocenter and autoscroll of WaveSurfer.
+     */
+
+    function toggleAutoCenter(): void {
+        void wavesurfer.setOptions({
+            autoCenter: autoScroll,
+            autoScroll: autoScroll
+        });
     }
 
     /**
@@ -290,10 +303,12 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input type="range" min="1" max="1000" value="100" on:input={zoom} />
+            Zoom: <input type="range" min="1" max="1000" bind:value={zoomValue} on:input={zoom} />
         </label>
 
-        <label><input type="checkbox" checked value="autoCenter" /> Auto center</label>
+        <label
+            ><input type="checkbox" bind:checked={autoScroll} on:change={toggleAutoCenter} /> Auto center</label
+        >
 
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
