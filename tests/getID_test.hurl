@@ -4,7 +4,7 @@ POST http://localhost:5173/api/v1/get-project-id
     "projectName": "testProject1"
 }
 # Expect HTTP 200 and a JSON response with the project ID
-HTTP/1.1 404 
+HTTP/1.1 200 
 
 # Replace "expectedProjectId" with the actual expected ID
 {
