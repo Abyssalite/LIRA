@@ -46,9 +46,9 @@
     background={false}
 />
 <div class="button-container">
-<button class="btn-back" on:click={() => (window.location.href = "/")}>
-    Zurück zur Projektübersicht</button
->
+    <button class="btn-back" on:click={() => (window.location.href = "/")}>
+        Zurück zur Projektübersicht</button
+    >
 </div>
 
 <style>
