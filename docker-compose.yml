@@ -7,25 +7,25 @@ services:
             - "80:5173"
         volumes:
             - uploads:/app/uploads
-    #    depends_on:
-    #        - vosk
+        depends_on:
+            - vosk
 
-    #vosk:
-    #    build:
-    #        context: ./vosk
-    #    ports:
-    #        - "2700:2700"
+    vosk:
+        build:
+            context: ./vosk
+        ports:
+            - "2700:2700"
 
-    #websocket-server:
-    #    build:
-    #        context: .
-    #        dockerfile: ./server/Dockerfile
-    #    ports:
-    #        - "3000:3000"
-    #    volumes:
-    #        - uploads:/app/uploads
-    #    depends_on:
-    #        - sveltekit
+    websocket-server:
+        build:
+            context: .
+            dockerfile: ./server/Dockerfile
+        ports:
+            - "3000:3000"
+        volumes:
+            - uploads:/app/uploads
+        depends_on:
+            - sveltekit
 
 volumes:
     uploads:
