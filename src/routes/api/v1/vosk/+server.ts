@@ -32,7 +32,7 @@ export const GET: RequestHandler = async ({ url }) => {
     const filePath = "uploads/" + file.replace(".wav", ".json");
 
     if (!fs.existsSync(filePath)) {
-        return new Response("Dieser Wert hier", {
+        return new Response("0", {
             status: 200
         });
     }
