@@ -6,7 +6,6 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import cors from "cors";
-import queryString from "query-string";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,12 +30,6 @@ const io = new Server(server, {
         credentials: true
     }
 });
-
-// Function to resolve the file path from the URL parameter
-const resolveFilePath = (url) => {
-    const parsed = queryString.parseUrl(url);
-    return parsed.query.filePath ? path.join(__dirname, "uploads", parsed.query.filePath) : null;
-};
 
 const CHUNK_SIZE = 512 * 1024; // 512 KB
 
@@ -68,10 +61,10 @@ io.on("connection", (socket) => {
         });
     };
 
-    socket.on("request-audio", (url) => {
+    socket.on("request-audio", (data) => {
         console.log("Received request for audio file");
-        console.log("URL:", url);
-        const filePath = resolveFilePath(url);
+        console.log("data:", data);
+        const filePath = path.join(__dirname, "uploads", data.filePath);
         streamAudioFile(filePath);
     });
 
