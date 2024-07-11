@@ -4,6 +4,7 @@
     import { page } from "$app/stores";
     import { writable } from "svelte/store";
     import * as fm from "$lib/fileManagerBrowser";
+    import { SVELTE_URL } from "$lib/environment";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -49,7 +50,7 @@
                 redirect: "follow"
             };
 
-            await fetch("http://localhost:5173/api/v1/vosk", requestOptions).catch((error) => {
+            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
                 console.error("Error in fetch:", error);
             });
         } catch (error) {

@@ -88,7 +88,7 @@
                 redirect: "follow"
             };
 
-            await fetch("http://localhost:5173/api/v1/vosk", requestOptions).catch((error) => {
+            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
                 console.error("Error in fetch:", error);
             });
         } catch (error) {
