@@ -129,7 +129,9 @@
             formData.append("projectName", projectName);
 
             console.log("Converting manuscript...");
+            // TODO gleiches Problem wie bei der Projektliste usw. mit setTimeout und fetch
             setTimeout(() => {
+                // eslint-disable-next-line @typescript-eslint/no-floating-promises
                 fetch(SVELTE_URL + "/api/v1/extract-pdf", {
                     method: "POST",
                     body: formData
