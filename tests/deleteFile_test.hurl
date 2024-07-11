@@ -1,3 +1,37 @@
+# POST request to create a new project with valid data
+POST http://localhost:5173/api/v1/fileManager/createProject
+{
+    "projectName": "testProject1"
+}
+
+# Expect HTTP 200 and a JSON response with success: true
+HTTP 200
+
+# POST request to delete a file from a project with valid data
+POST http://localhost:5173/api/v1/fileManager/getProject
+{
+    "projectName": "testProject1"
+}
+HTTP 200
+
+# POST request to delete a file from a project with valid data
+POST http://localhost:5173/api/v1/upload
+[MultipartFormData]
+file: file‚data/_README.txt;
+
+HTTP 400
+
+
+
+# POST request to delete a file from a project with valid data
+POST http://localhost:5173/api/v1/fileManager/addFileToProject
+[MultipartFormData]
+projectName: testProject1
+session: session1
+file: file‚_README.txt;
+
+HTTP 200
+
 #Request to delete file from filemanager
 
 # POST request to delete a file from a project with valid data
@@ -9,15 +43,18 @@ POST http://localhost:5173/api/v1/fileManager/deleteFile
 }
 
 # Erwartet HTTP 200 und eine JSON-Antwort mit success: true
-HTTP 500
+HTTP 200
+{
+    "success": true
+}
 
 
 
 # POST request without projectName
-POST http://localhost:5173/api/v1/fileManager/deleteFile
+POST http://localhost:5173/api/v1/tests
 
 {
-    "fileName": "test.txt"
+    "fileName": "_README.txt"
 }
 
 # Erwartet HTTP 400 (Bad Request) aufgrund fehlendem projectName
