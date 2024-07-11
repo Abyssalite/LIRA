@@ -3,6 +3,7 @@
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
+    import { SVELTE_URL } from "$lib/environment";
 
     export let projectName: string;
     export let sessionName: string;
