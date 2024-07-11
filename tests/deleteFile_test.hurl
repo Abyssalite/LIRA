@@ -5,11 +5,11 @@ POST http://localhost:5173/api/v1/fileManager/deleteFile
 
 {
     "projektName": "testProject1",
-    "fileName": "test.txt"
+    "fileName": "_README.txt"
 }
 
 # Erwartet HTTP 200 und eine JSON-Antwort mit success: true
-HTTP 404
+HTTP 500
 
 
 

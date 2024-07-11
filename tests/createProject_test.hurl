@@ -6,7 +6,7 @@ POST http://localhost:5173/api/v1/fileManager/createProject
 }
 
 # Expect HTTP 200 and a JSON response with success: true
-HTTP 404
+HTTP 200
 
 
 # POST request without projectName

@@ -6,7 +6,7 @@ file: file,data/_README.txt;
 
 # This one should return code 500 (internal server error),
 # because we send a TXT not a PDF.
-HTTP 404
+HTTP 500
 
 # Perform a GET request. This should fail.
 GET http://localhost:5173/api/v1/fileManager/addMetaData
