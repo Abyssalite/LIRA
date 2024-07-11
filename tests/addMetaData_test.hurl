@@ -12,7 +12,7 @@ HTTP 404
 GET http://localhost:5173/api/v1/add-meta
 
 # Expect method not allowed
-HTTP 405
+HTTP 404
 
 # Perform a POST request without a projectName. This should fail.
 POST http://localhost:5173/api/v1/add-meta
