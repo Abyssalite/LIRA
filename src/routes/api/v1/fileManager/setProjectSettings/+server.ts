@@ -2,7 +2,7 @@ import type { RequestEvent } from "../$types";
 import type { ProjectDetails } from "../../../../types";
 import * as fs from "fs/promises"; // Use the promises version of fs
 import * as path from "path";
-import * as fm from "$lib/fileManagerBrowser";
+//import * as fm from "$lib/fileManagerBrowser";
 import { readFileSync } from "fs";
 import { log } from "console";
 
@@ -10,7 +10,7 @@ interface ProjectsObject {
     projects: Record<string, ProjectDetails>;
 }
 
-export async function POST({ url, request }: RequestEvent): Promise<Response> {
+export async function POST({ url }: RequestEvent): Promise<Response> {
     try {
         const id: string | null = url.searchParams.get("id");
         const name: string | null = url.searchParams.get("name");
@@ -36,7 +36,7 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
             );
         }
 
-        const basisPfad: string = "./uploads/";
+        const basisPfad= "./uploads/";
         let settingsPfad: string;
 
         if (name) {
