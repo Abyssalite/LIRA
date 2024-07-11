@@ -20,18 +20,17 @@
     //         description: string;
     //     };
     // };
-    
+
     import { page } from "$app/stores";
     import TextView from "$lib/components/TextView.svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
-    
+
     export let data;
 
     let audioFilePath = "/uploads" + $page.url.pathname + "/" + data.project.files[data.files][0];
-  
 </script>
 
-<AudioVisualizer {audioFilePath}/>
+<AudioVisualizer {audioFilePath} />
 <TextView />
 
 <!-- <h2>{data.audio.title}</h2>

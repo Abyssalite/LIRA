@@ -53,7 +53,7 @@ io.on("connection", (socket) => {
         });
 
         readStream.on("data", (chunk) => {
-            console.log(currentPath)
+            console.log(currentPath);
             socket.emit("audio-chunk", chunk);
         });
 
