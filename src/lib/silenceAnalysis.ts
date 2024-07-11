@@ -37,17 +37,19 @@ function analyzeSilenceBuffers(
     silenceThreshold: number,
     silenceLengthThreshold: number
 ): Promise<SilencePeriod[]> {
-    const wav = new WaveFile(fileBuffer);
+    const wav = new waveFile(fileBuffer);
     const silencePeriods: SilencePeriod[] = [];
-
+    //@ts-expect-error WaveFile package does not have a type definition
     const sampleRate: number = wav.fmt.sampleRate;
+    //@ts-expect-error WaveFile package does not have a type definition
     const byteRate: number = wav.byteRate;
 
     let isSilent = false;
     let silenceStart: number | null = null;
 
-    //check if the file is stereo , if it is, throw an error
-    if (wav.fmt.numChannels === 2) {
+    //@ts-expect-error WaveFile package does not have a type definition
+    const numChannels = wav.fmt.numChannels;
+    if (numChannels === 2) {
         throw new Error("Stereo files are not supported");
     }
 
@@ -77,5 +79,5 @@ function analyzeSilenceBuffers(
         }
     }
 
-    return silencePeriods;
+    return Promise.resolve(silencePeriods);
 }

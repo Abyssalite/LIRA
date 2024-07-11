@@ -21,12 +21,12 @@ export async function init() {
 }
 
 /**
- * Creates a new project with the given project name.
+ * Creates a new project with the given project name. D
+ * Duplicate Names will be suffixed with a (number).
  *
  * @param projectName - The name of the project to create.
  * @returns boolean to indicate if the project was created successfully.
- * @throws If the project already exists or an error occurs
- * during the creation process.
+ * @throws If an error occurs during the creation process.
  */
 export async function createProject(projectName: string) {
     try {
