@@ -11,7 +11,7 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { SVELTE_URL } from "$lib/environment";
 
-    export let audioFilePath : string;
+    export let audioFilePath: string;
 
     let wavesurfer: WaveSurfer;
     const socket: Socket = io(SVELTE_URL);
@@ -27,7 +27,6 @@
     let inputSeconds = 0;
     let scroll = true;
     let zoomValue = 100;
-    
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
