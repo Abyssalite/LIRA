@@ -36,7 +36,7 @@ export async function POST({ url }: RequestEvent): Promise<Response> {
             );
         }
 
-        const basisPfad= "./uploads/";
+        const basisPfad = "./uploads/";
         let settingsPfad: string;
 
         if (name) {

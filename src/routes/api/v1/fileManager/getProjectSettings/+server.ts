@@ -15,7 +15,7 @@ interface ProjectsObject {
 
 /**
  * Handles GET requests to fetch project settings based on "id" or "name" query parameters.
- * 
+ *
  * @param event - The request event.
  * @returns - A promise that resolves to the response object.
  */
@@ -37,15 +37,18 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                     headers: { "content-type": "application/json" }
                 });
             } catch (error) {
-                return new Response(JSON.stringify({ error: "Error reading or parsing the file" }), {
-                    headers: { "content-type": "application/json" }
-                });
+                return new Response(
+                    JSON.stringify({ error: "Error reading or parsing the file" }),
+                    {
+                        headers: { "content-type": "application/json" }
+                    }
+                );
             }
         }
 
         // if "id" provided find project settings with matching "id", else error
         if (id) {
-            const name : string = getProjectName(id);
+            const name: string = getProjectName(id);
             const settingsPath: string = path.join(basePath, name, "settings.json");
             try {
                 const data: string = await fs.readFile(settingsPath, "utf-8");
@@ -54,9 +57,12 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                     headers: { "content-type": "application/json" }
                 });
             } catch (error) {
-                return new Response(JSON.stringify({ error: "Error reading or parsing the file" }), {
-                    headers: { "content-type": "application/json" }
-                });
+                return new Response(
+                    JSON.stringify({ error: "Error reading or parsing the file" }),
+                    {
+                        headers: { "content-type": "application/json" }
+                    }
+                );
             }
         }
 
@@ -71,14 +77,13 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 
 /**
  * Retrieves the name of a project based on its ID.
- * 
+ *
  * @param projectId - The ID of the project.
  * @returns - The name of the project.
  * @throws - If the project does not exist.
  */
 
 function getProjectName(projectId: string): string {
-
     const projectsContent = readFileSync("./uploads/projects.json", "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
