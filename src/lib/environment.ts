@@ -1,5 +1,5 @@
 export const SVELTE_URL: string =
-    process.env.NODE_ENV === "development"
+    process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test"
         ? "http://localhost:5173"
         : process.env.NODE_ENV === "local-production"
           ? "http://localhost"
