@@ -2,8 +2,8 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    export let projectName: string = "";
-    export let sessionName: string = "";
+    export let projectName;
+    export let sessionName;
 
     const DEBUG = false; // Set to true to enable debug logging
 

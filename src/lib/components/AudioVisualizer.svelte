@@ -11,8 +11,8 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { SVELTE_URL } from "$lib/environment";
 
-    export let projectName: string = "";
-    export let sessionName: string = "";
+    export let projectName;
+    export let sessionName;
 
     let wavesurfer: WaveSurfer;
     const socket: Socket = io(SVELTE_URL);
