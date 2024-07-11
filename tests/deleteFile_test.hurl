@@ -10,7 +10,7 @@ POST http://localhost:5173/api/v1/delete-file
 
 # Erwartet HTTP 200 und eine JSON-Antwort mit success: true
 HTTP 404
-Content-Type: <text/html>
+
 
 
 # POST request without projectName
@@ -43,7 +43,9 @@ POST http://localhost:5173/api/v1/delete-file
 
 # Erwartet HTTP 200 und eine JSON-Antwort mit success: false
 HTTP 200
-Content-Type: application/json
+{
+    "success": false
+}
 
 # POST request to delete a file from a non-existent project
 POST http://localhost:5173/api/v1/delete-file
@@ -55,4 +57,6 @@ POST http://localhost:5173/api/v1/delete-file
 
 # Erwartet HTTP 200 und eine JSON-Antwort mit success: false
 HTTP 200
-Content-Type: application/json
+{
+    "success": false
+}
