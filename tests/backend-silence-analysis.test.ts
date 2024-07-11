@@ -20,6 +20,9 @@ async function silencePeriodsAssertions(
     });
 }
 
+test("always true", () => {
+    assert(true);
+});
 test("Read silence from a wave file at default parameters", async () => {
     const filePath = __dirname + "/data/compressed_test_120sec.wav";
     const silenceLengthThreshold = 3;
@@ -56,17 +59,16 @@ test("Attempt to read silences of length 0", async () => {
     await silencePeriodsAssertions(silencePeriodPromise, silenceLengthThreshold);
 });
 
-// test("Read silence at impossible threshold", () => {
-//     const filePath = __dirname + "/data/compressed_test_120sec.wav";
-//     const silenceLengthThreshold = 3;
-//     const silencePeriodPromise: Promise<SilencePeriod[]> = analyzeSilence(
-//         filePath,
-//         999999,
-//         silenceLengthThreshold
-//     );
+test("Read silence at impossible threshold", async () => {
+    const filePath = __dirname + "/data/compressed_test_120sec.wav";
+    const silenceLengthThreshold = 3;
+    const silencePeriodPromise: Promise<SilencePeriod[]> = analyzeSilence(
+        filePath,
+        999999,
+        silenceLengthThreshold
+    );
 
-//     // At this threshold, there should not be any silences.
-//     silencePeriodPromise.then((value) => {
-//         assert(value.length == 0);
-//     });
-// });
+    // At this threshold, there should not be any silences.
+    const value = await silencePeriodPromise;
+    assert(value.length == 0);
+});
