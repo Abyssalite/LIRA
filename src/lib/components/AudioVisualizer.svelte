@@ -11,6 +11,9 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { SVELTE_URL } from "$lib/environment";
 
+    export let projectName: string = '';
+    export let sessionName: string = '';
+
     let wavesurfer: WaveSurfer;
     const socket: Socket = io(SVELTE_URL);
     // Ensure your server is running on this port
@@ -25,6 +28,7 @@
     let inputSeconds = 0;
     let scroll = true;
     let zoomValue = 100;
+    
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -61,17 +65,7 @@
          */
         try {
             // Fetch word data from a JSON file
-            // const response: Response = await fetch("/test.json"); For testing
-            const response: Response = await fetch(SVELTE_URL + "/api/v1/comparator", {
-                method: "POST",
-                body: JSON.stringify({
-                    skript: "projektname/skript.txt",
-                    audio: "projektname/aufnahmetag/audio.json"
-                }),
-                headers: {
-                    "Content-Type": "application/json"
-                }
-            });
+            const response: Response = await fetch(`${projectName}/${sessionName}/test.json`);
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }

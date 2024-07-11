@@ -49,7 +49,7 @@
         </div>
 
         <div class="section">
-            <h2 class="text-xl font-semibold">Upload der Aufnhame (max 2 GB)</h2>
+            <h2 class="text-xl font-semibold">Upload der Aufnahme (max 2 GB)</h2>
             <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
         </div>
     {:else}
