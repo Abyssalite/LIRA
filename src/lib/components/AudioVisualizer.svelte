@@ -185,6 +185,8 @@
                 return "rgba(161, 7, 2, 0.5)";
             case "extra in audio":
                 return "rgba(0, 148, 198, 0.5)";
+            case "silence":
+                return "rgba(86, 56, 93, 0.5)";
             default:
                 return "";
         }
