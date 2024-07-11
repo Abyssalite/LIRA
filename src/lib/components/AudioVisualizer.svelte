@@ -61,7 +61,17 @@
          */
         try {
             // Fetch word data from a JSON file
-            const response: Response = await fetch("/test.json");
+            // const response: Response = await fetch("/test.json"); For testing
+            const response: Response = await fetch(SVELTE_URL + "/api/v1/comparator", {
+                method: "POST",
+                body: JSON.stringify({
+                    skript: "projektname/skript.txt",
+                    audio: "projektname/aufnahmetag/audio.json",
+                }),
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
