@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
+    import { SVELTE_URL } from "$lib/environment";
 
     const DEBUG = false; // Set to true to enable debug logging
 
@@ -27,7 +28,17 @@
     onMount(async () => {
         try {
             // Fetch word data from a JSON file
-            const response: Response = await fetch("/test.json");
+            // const response: Response = await fetch("/test.json"); For Test
+            const response: Response = await fetch(SVELTE_URL + "/api/v1/comparator", {
+                method: "POST",
+                body: JSON.stringify({
+                    skript: "projektname/skript.txt",
+                    audio: "projektname/aufnahmetag/audio.json",
+                }),
+                headers: {
+                    "Content-Type": "application/json"
+                }
+            });
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
