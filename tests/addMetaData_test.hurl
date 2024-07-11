@@ -1,5 +1,5 @@
 #Perform a request with a txt file. This should fail.
-POST http://localhost:5173/api/v1/add-meta
+POST http://localhost:5173/api/v1/fileManager/addMetaData
 
 [MultipartFormData]
 file: file,data/_README.txt;
@@ -9,13 +9,13 @@ file: file,data/_README.txt;
 HTTP 404
 
 # Perform a GET request. This should fail.
-GET http://localhost:5173/api/v1/add-meta
+GET http://localhost:5173/api/v1/fileManager/addMetaData
 
 # Expect method not allowed
 HTTP 404
 
 # Perform a POST request without a projectName. This should fail.
-POST http://localhost:5173/api/v1/add-meta
+POST http://localhost:5173/api/v1/fileManager/addMetaData
 
 {
   
@@ -27,7 +27,7 @@ POST http://localhost:5173/api/v1/add-meta
 HTTP 400
 
 # Perform a POST request without a key. This should fail.
-POST http://localhost:5173/api/v1/add-meta
+POST http://localhost:5173/api/v1/fileManager/addMetaData
 
 {
    
@@ -39,7 +39,7 @@ POST http://localhost:5173/api/v1/add-meta
 HTTP 400
 
 # Perform a POST request without a value. This should fail.
-POST http://localhost:5173/api/v1/add-meta
+POST http://localhost:5173/api/v1/fileManager/addMetaData
 
 {
     "key": "metadataKey",
@@ -50,7 +50,7 @@ POST http://localhost:5173/api/v1/add-meta
 HTTP 400
 
 # Perform a valid POST request to add metadata. This should succeed.
-POST http://localhost:5173/api/v1/add-meta
+POST http://localhost:5173/api/v1/fileManager/addMetaData
 
 {
 

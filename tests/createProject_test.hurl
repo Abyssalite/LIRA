@@ -1,5 +1,5 @@
 # POST request to create a new project with valid data
-POST http://localhost:5173/api/v1/create-project
+POST http://localhost:5173/api/v1/fileManager/createProject
 
 {
     "projectName": "testProject1"
@@ -10,7 +10,7 @@ HTTP 404
 
 
 # POST request without projectName
-POST http://localhost:5173/api/v1/create-project
+POST http://localhost:5173/api/v1/fileManager/createProject
 
 {
     
@@ -20,7 +20,7 @@ POST http://localhost:5173/api/v1/create-project
 HTTP 400
 
 # POST request to create a project with an existing projectName
-POST http://localhost:5173/api/v1/create-project
+POST http://localhost:5173/api/v1/fileManager/createProject
 
 {
     "projectName": "existingProject"

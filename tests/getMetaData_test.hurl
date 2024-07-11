@@ -1,5 +1,5 @@
 # Request to get project metadata with valid projectName
-POST http://localhost:5173/api/v1/get-project-metadata
+POST http://localhost:5173/api/v1/fileManager/getMetaData
 {
     "projectName": "testProject1"
 }
@@ -13,7 +13,7 @@ HTTP/1.1 200
     "key2": "value2"
 }
 # Request to get project metadata without projectName
-POST http://localhost:5173/api/v1/get-project-metadata
+POST http://localhost:5173/api/v1/fileManager/getMetaData
 {
     "projectName": "missing"
 }
@@ -21,7 +21,7 @@ POST http://localhost:5173/api/v1/get-project-metadata
 HTTP/1.1 400
 
 # Request to get project metadata with a non-existent projectName
-POST http://localhost:5173/api/v1/get-project-metadata
+POST http://localhost:5173/api/v1/fileManager/getMetaData
 {
     "projectName": "nonExistentProject"
 }

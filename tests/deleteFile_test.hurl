@@ -1,7 +1,7 @@
 #Request to delete file from filemanager
 
 # POST request to delete a file from a project with valid data
-POST http://localhost:5173/api/v1/delete-file
+POST http://localhost:5173/api/v1/fileManager/deleteFile
 
 {
     "projektName": "testProject1",
@@ -14,7 +14,7 @@ HTTP 404
 
 
 # POST request without projectName
-POST http://localhost:5173/api/v1/delete-file
+POST http://localhost:5173/api/v1/fileManager/deleteFile
 
 {
     "fileName": "test.txt"
@@ -24,7 +24,7 @@ POST http://localhost:5173/api/v1/delete-file
 HTTP 400
 
 # POST request without fileName
-POST http://localhost:5173/api/v1/delete-file
+POST http://localhost:5173/api/v1/fileManager/deleteFile
 
 {
     "projectName": "testProject1"
@@ -48,7 +48,7 @@ HTTP 200
 }
 
 # POST request to delete a file from a non-existent project
-POST http://localhost:5173/api/v1/delete-file
+POST http://localhost:5173/api/v1/fileManager/deleteFile
 
 {
     "projectName": "nonExistentProject",

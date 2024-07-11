@@ -1,5 +1,5 @@
 # Request to get project ID with valid projectName
-POST http://localhost:5173/api/v1/get-project-id
+POST http://localhost:5173/api/v1/fileManager/getID
 {
     "projectName": "testProject1"
 }
@@ -12,7 +12,7 @@ HTTP/1.1 200
 }
 
 # Request to get project ID without projectName
-POST http://localhost:5173/api/v1/get-project-id
+POST http://localhost:5173/api/v1/fileManager/getID
 
 {
     "projectName": "missing"
@@ -22,7 +22,7 @@ POST http://localhost:5173/api/v1/get-project-id
 HTTP/1.1 400
 
 # Request to get project ID with a non-existent projectName
-POST http://localhost:5173/api/v1/get-project-id
+POST http://localhost:5173/api/v1/fileManager/getID
 
 {
     "projectName": "nonExistentProject"
