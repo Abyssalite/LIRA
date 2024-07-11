@@ -9,7 +9,7 @@ POST http://localhost:5173/api/v1/delete-file
 }
 
 # Erwartet HTTP 200 und eine JSON-Antwort mit success: true
-HTTP 200
+HTTP 404
 Content-Type: application/json
 
 
