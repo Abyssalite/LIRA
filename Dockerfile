@@ -32,4 +32,4 @@ EXPOSE 5173
 ENV PORT=5173
 
 # Startbefehl
-CMD ["node", "build"]
+CMD ["sh", "-c", "BODY_SIZE_LIMIT=Infinity node build"]

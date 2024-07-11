@@ -9,6 +9,7 @@ import {
     type MatchingSegment
 } from "./helpers";
 import fs from "fs";
+import { SVELTE_URL } from "$lib/environment";
 
 let stopwords: string[];
 
@@ -37,16 +38,17 @@ export const POST: RequestHandler = async ({ request }) => {
     }
 
     if (!stopwords) {
-        await new Promise((resolve) => {
-            fs.readFile("src/routes/api/v1/comparator/stopwords.txt", "utf8", (err, data) => {
-                if (err) {
-                    console.error("Error reading stopwords file", err);
-                    return;
-                }
-                stopwords = data.split("\r\n");
-                //console.warn("GEFUNDENE STOPWORDS", stopwords);
-                resolve("");
-            });
+        await new Promise(async (resolve) => {
+            const data = await fetch(SVELTE_URL + "/stopwords.txt");
+            if (!data || !data.ok) {
+                console.error("Error reading stopwords file");
+                return;
+            }
+
+            stopwords = (await data.text()).split("\r\n");
+
+            //console.warn("GEFUNDENE STOPWORDS", stopwords);
+            resolve("");
         });
     }
 
