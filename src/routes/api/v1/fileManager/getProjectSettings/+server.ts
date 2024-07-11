@@ -3,7 +3,6 @@ import type { ProjectDetails } from "../../../../types";
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { readFileSync } from "fs";
-import { log } from "console";
 import { error } from "@sveltejs/kit";
 
 interface ProjectsObject {
@@ -26,9 +25,8 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                     headers: { "Content-Type": "application/json" }
                 });
             } catch (error) {
-                console.error("Fehler beim Lesen oder Parsen der Datei:", error);
                 return new Response(JSON.stringify({ error: "Fehler beim Lesen oder Parsen der Datei" }), {
-                    status: 500,
+                    status: 404,
                     headers: { "Content-Type": "application/json" }
                 });
             }
@@ -44,9 +42,8 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                     headers: { "Content-Type": "application/json" }
                 });
             } catch (error) {
-                console.error("Fehler beim Lesen oder Parsen der Datei:", error);
                 return new Response(JSON.stringify({ error: "Fehler beim Lesen oder Parsen der Datei" }), {
-                    status: 500,
+                    status: 404,
                     headers: { "Content-Type": "application/json" }
                 });
             }
@@ -70,7 +67,6 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
  */
  
 function getProjectName(projectId: string): string {
-    log(`Versuche, den Namen für das Projekt mit der ID "${projectId}" zu erhalten.`);
     
     let projectsContent : string = readFileSync("./uploads/projects.json", "utf8");
     let projectsObject: ProjectsObject = JSON.parse(projectsContent) as ProjectsObject;
@@ -80,11 +76,9 @@ function getProjectName(projectId: string): string {
     );
 
     if (!projectEntry) {
-        log(`Projekt mit der ID "${projectId}" existiert nicht.`);
         throw new Error(`Projekt mit der ID "${projectId}" existiert nicht.`);
     }
 
     const projectName = projectEntry[0];
-    log(`Erfolgreich den Namen für das Projekt mit der ID "${projectId}" erhalten: ${projectName}`);
     return projectName;
 }
