@@ -174,8 +174,6 @@
         volumeInput?.addEventListener("change", onChangeVolume);
     });
 
-    
-
     /**
      * Returns the color for a region based on its status.
      * @param status - The status of the word.
