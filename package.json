@@ -4,8 +4,8 @@
     "private": true,
     "scripts": {
         "dev": "vite dev",
-        "build": "BODY_SIZE_LIMIT=0 vite build",
-        "build-local-production": "BODY_SIZE_LIMIT=0 NODE_ENV=local-production vite build",
+        "build": "BODY_SIZE_LIMIT=Infinity vite build",
+        "build-local-production": "BODY_SIZE_LIMIT=Infinity NODE_ENV=local-production vite build",
         "preview": "vite preview",
         "test": "npm run test:integration && npm run test:hurl && npm run test:unit",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
