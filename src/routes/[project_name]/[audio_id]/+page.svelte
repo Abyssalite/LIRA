@@ -23,6 +23,8 @@
     // Boolean to show the transcription even if it is not finished
     let viewButton = false;
 
+    let filePath: string;
+
     /**
      * Fetches the progress of the transcription.
      */
@@ -35,6 +37,7 @@
             return;
         } else {
             file = files[sessionName];
+            filePath = `${projectName}/${sessionName}/${file}`;
         }
 
         try {
@@ -67,6 +70,7 @@
                 return;
             } else {
                 file = files[sessionName];
+                filePath = `${projectName}/${sessionName}/${file}`;
             }
 
             if (file === undefined) {
@@ -153,11 +157,11 @@
             </button>
         </div>
     {:else if progressInt < 98 && viewButton === true}
-        <AudioVisualizer {projectName} {sessionName} />
+        <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
     {:else}
-        <AudioVisualizer {projectName} {sessionName} />
+        <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
     {/if}
