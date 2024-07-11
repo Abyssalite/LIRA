@@ -48,10 +48,9 @@
                 redirect: "follow"
             };
 
-            fetch("http://localhost:5173/api/v1/vosk", requestOptions)
-                .then((response) => response.text())
-                .then((result) => console.log(result))
-                .catch((error) => console.error(error));
+            await fetch("http://localhost:5173/api/v1/vosk", requestOptions).catch((error) => {
+                console.error("Error in fetch:", error);
+            });
         } catch (error) {
             console.error("Error starting transcription:", error);
         }
@@ -150,7 +149,9 @@
         }
 
         // Start transcription
-        startTranscription();
+        await startTranscription().catch((error) => {
+            console.error("Error starting transcription:", error);
+        });
 
         // Reset file input
         const input = document.querySelector("input[type=file]")!;
