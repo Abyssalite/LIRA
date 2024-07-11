@@ -1,7 +1,6 @@
 import { readFileSync } from "fs";
 import { WaveFile } from "wavefile";
 
-
 interface SilencePeriod {
     start: number;
     stop: number;
