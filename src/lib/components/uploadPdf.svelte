@@ -14,6 +14,7 @@
     // Loading state for file upload
     let isLoading = writable(false);
 
+    // Store for selected file name
     let selectedFileName = writable<string | null>(null);
 
     // Event dispatcher for "projectUploadComplete"
