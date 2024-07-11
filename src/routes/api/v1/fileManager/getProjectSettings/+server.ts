@@ -1,7 +1,8 @@
 import type { RequestEvent } from "../$types";
 import type { ProjectDetails } from "../../../../types";
-import * as fs from 'fs/promises';
-import * as path from 'path';
+import * as fs from "fs/promises"; // Use the promises version of fs
+import * as path from "path";
+import * as fm from "$lib/fileManagerBrowser";
 import { readFileSync } from "fs";
 import { error as svelteKitError } from "@sveltejs/kit";
 
@@ -46,8 +47,8 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 
         // if "id" provided find project settings with matching "id", else error
         if (id) {
-            const projectName = getProjectName(id);
-            const settingsPath: string = path.join(basePath, projectName, "settings.json");
+            name = getProjectName(id);
+            const settingsPfad: string = path.join(basisPfad, name, "settings.json");
             try {
                 const data: string = await fs.readFile(settingsPath, "utf-8");
                 const jsonData: ProjectDetails = JSON.parse(data);
@@ -64,8 +65,17 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
         // if neither "id", "name" provided, throw error
         throw Error("either name or id is required");
     } catch (error) {
-        return new Response("settings.json not found.", { status: 404 });
+        console.error("Fehler beim Verarbeiten der Anfrage:", error);
+        return new Response(JSON.stringify({ error: "Fehler beim Verarbeiten der Anfrage" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json" }
+        });
     }
+
+    return new Response(JSON.stringify({ error: "Ungültige Anfrage" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+    });
 }
 
 /**
@@ -75,13 +85,16 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
  * @returns - The name of the project.
  * @throws - If the project does not exist.
  */
-function getProjectName(projectId: string): string {
-    const projectsContent: string = readFileSync("./uploads/projects.json", "utf8");
-    const projectsObject: ProjectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
-    const projectEntry: [string, ProjectDetails] | undefined = Object.entries(projectsObject.projects).find(
-        ([, project]) => project.id === projectId
-    );
+function getProjectName(projectId: string): string {
+    log(`Versuche, den Namen für das Projekt mit der ID "${projectId}" zu erhalten.`);
+
+    const projectsContent = readFileSync("./uploads/projects.json", "utf8");
+    const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+
+    const projectEntry: [string, ProjectDetails] | undefined = Object.entries(
+        projectsObject.projects
+    ).find(([, project]) => project.id === projectId);
 
     if (!projectEntry) {
         throw new Error(`Project with the ID "${projectId}" does not exist.`);
