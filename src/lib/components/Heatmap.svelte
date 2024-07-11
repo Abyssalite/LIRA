@@ -4,6 +4,7 @@
     import { currentTime } from "$lib/audioStore";
     import { writable } from "svelte/store";
 
+
     interface WordData {
         word: string;
         status: string;
@@ -15,14 +16,14 @@
     }
 
     let filteredWords: WordData[] = [];
-    let zoomLevel = 1;
 
     const currentMarkerX = writable(0); // Store to hold current marker position
 
     let heatmapContainer: HTMLDivElement;
+    let svgElement: SVGSVGElement;
 
     /**
-     *  Method that runs when the component is mounted.
+     * Method that runs when the component is mounted.
      */
     onMount(async () => {
         try {
@@ -39,7 +40,7 @@
                     item.status === "extra in audio"
             );
 
-            drawHeatmap(filteredWords, zoomLevel);
+            drawHeatmap(filteredWords);
         } catch (error) {
             console.error("Error fetching or processing data: ", error);
             // Optionally, set a state to display an error message in the UI
@@ -49,10 +50,11 @@
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
                 .domain([0, Math.max(...filteredWords.map((d) => d.end ?? 0))])
-                .range([0, 2000 * zoomLevel]);
+                .range([0, heatmapContainer.clientWidth]);
 
             currentMarkerX.set(xScale(time));
         });
+        window.addEventListener('resize', redraw);
     });
 
     /**
@@ -78,8 +80,9 @@
      * @param {number} zoom - The zoom level of the heatmap. Should be a number greater than 0.
      * @returns {void}
      */
-    function drawHeatmap(data: WordData[], zoom: number) {
-        const totalWidth = 2000 * zoom; // Adjust total width based on zoom level
+    function drawHeatmap(data: WordData[]) {
+        const containerWidth = heatmapContainer.clientWidth;
+        const totalWidth = containerWidth;
         const height = 90;
         const barHeight = 20;
 
@@ -87,7 +90,7 @@
             .domain([0, Math.max(...data.map((d) => d.end ?? 0))])
             .range([0, totalWidth]);
 
-        const svg = select("#heatmap").attr("width", totalWidth).attr("height", height);
+        const svg = select(svgElement).attr("width", totalWidth).attr("height", height);
 
         svg.selectAll("*").remove(); // Clear existing content
 
@@ -142,39 +145,22 @@
         }
     }
 
-    /**
-     * Zooms the Heatmap based on the slider.
-     * @param event - The input event from the zoom range slider.
-     */
-    function handleZoom(event: Event) {
-        const value: number = (event.target as HTMLInputElement).valueAsNumber;
-        zoomLevel = value;
-        drawHeatmap(filteredWords, zoomLevel);
-    }
+    // Update heatmap size when the container size changes
+    function redraw() {
+        if (heatmapContainer && svgElement) {
+            drawHeatmap(filteredWords);
+        }
+    };
+   
+
 </script>
 
 <div bind:this={heatmapContainer} style="overflow-x: auto;">
-    <svg id="heatmap"></svg>
-</div>
-
-<div>
-    <label for="zoom">Zoom: </label>
-    <input
-        type="range"
-        id="zoom"
-        min="1"
-        max="5"
-        step="0.1"
-        bind:value={zoomLevel}
-        on:input={handleZoom}
-    />
+    <svg bind:this={svgElement} id="heatmap"></svg>
 </div>
 
 <style>
     svg {
         display: block;
-    }
-    #zoom {
-        margin-top: 10px;
     }
 </style>
