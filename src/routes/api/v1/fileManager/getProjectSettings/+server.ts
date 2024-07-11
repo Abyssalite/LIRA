@@ -86,9 +86,9 @@ function getProjectName(projectId: string): string {
     const projectsContent = readFileSync("./uploads/projects.json", "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 
-    const projectEntry: [string, ProjectDetails] | undefined = Object.entries(projectsObject.projects).find(
-        ([, project]) => project.id === projectId
-    );
+    const projectEntry: [string, ProjectDetails] | undefined = Object.entries(
+        projectsObject.projects
+    ).find(([, project]) => project.id === projectId);
 
     if (!projectEntry) {
         throw new Error(`Projekt mit der ID "${projectId}" existiert nicht.`);
