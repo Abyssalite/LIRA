@@ -119,7 +119,12 @@
 </div>
 
 <div class="section">
-    {#if progressInt < 98 && viewButton === false}
+    {#if progressInt === 0 && viewButton === false}
+    <div class="loader-container">
+        <div class="progress-section">Konvertierung läuft. Transkription wird gleich gestartet.</div>
+        <div class="loader"></div>
+    </div>
+    {:else if progressInt < 98 && viewButton === false}
         <div class="progress-section">
             Fortschritt Transkription:
             <div class="progress-bar">
@@ -221,5 +226,29 @@
     }
     .btn-view:hover {
         background-color: #c2410c;
+    }
+
+     /* Loader Container */
+     .loader-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    /* Loader */
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316; 
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
     }
 </style>
