@@ -34,14 +34,17 @@
             container: "#waveform",
             waveColor: "rgb(227, 125, 0)",
             progressColor: "rgb(186, 102, 0)",
-            cursorColor: "#ddd5e9",
+            cursorColor: "rgb(169,166,166)",
             cursorWidth: 2,
             barWidth: 2,
             barGap: 1,
             barRadius: 2,
+            barHeight: 2,
             minPxPerSec: 100,
             dragToSeek: true,
-            height: 200
+            height: 200,
+            autoScroll: true,
+            autoCenter: true
         });
 
         interface WordData {
@@ -182,9 +185,11 @@
     function getColorByStatus(status: string): string {
         switch (status) {
             case "wrong in audio":
-                return "rgba(255, 0, 0, 0.5)";
+                return "rgba(161, 7, 2, 0.5)";
             case "extra in audio":
-                return "rgba(0, 255, 0, 0.5)";
+                return "rgba(0, 148, 198, 0.5)";
+            case "silence":
+                return "rgba(86, 56, 93, 0.5)";
             default:
                 return "";
         }
