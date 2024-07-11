@@ -6,6 +6,7 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
+    import { SVELTE_URL } from "$lib/environment.js";
 
     // Get project name and session name from URL
     let projectName = $page.params.project_name;
@@ -37,8 +38,8 @@
         }
 
         try {
-            const response: Response = await fetch(
-                `http://localhost:5173/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
+            const response = await fetch(
+                SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
             progress = await response.text();
             progressInt = parseInt(progress);
