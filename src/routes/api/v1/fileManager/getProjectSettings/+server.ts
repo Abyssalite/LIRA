@@ -1,10 +1,8 @@
 import type { RequestEvent } from "../$types";
 import type { ProjectDetails } from "../../../../types";
-import * as fs from "fs/promises"; // Use the promises version of fs
+import * as fs from "fs/promises";
 import * as path from "path";
-import * as fm from "$lib/fileManagerBrowser";
 import { readFileSync } from "fs";
-import { error as svelteKitError } from "@sveltejs/kit";
 
 /**
  * Interface to define the structure of the projects object.
@@ -47,8 +45,8 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 
         // if "id" provided find project settings with matching "id", else error
         if (id) {
-            name = getProjectName(id);
-            const settingsPfad: string = path.join(basisPfad, name, "settings.json");
+            const name : string = getProjectName(id);
+            const settingsPath: string = path.join(basePath, name, "settings.json");
             try {
                 const data: string = await fs.readFile(settingsPath, "utf-8");
                 const jsonData: ProjectDetails = JSON.parse(data);
@@ -65,17 +63,10 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
         // if neither "id", "name" provided, throw error
         throw Error("either name or id is required");
     } catch (error) {
-        console.error("Fehler beim Verarbeiten der Anfrage:", error);
-        return new Response(JSON.stringify({ error: "Fehler beim Verarbeiten der Anfrage" }), {
-            status: 500,
+        return new Response(JSON.stringify({ error: "Error processing the request" }), {
             headers: { "Content-Type": "application/json" }
         });
     }
-
-    return new Response(JSON.stringify({ error: "Ungültige Anfrage" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" }
-    });
 }
 
 /**
@@ -87,7 +78,6 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
  */
 
 function getProjectName(projectId: string): string {
-    log(`Versuche, den Namen für das Projekt mit der ID "${projectId}" zu erhalten.`);
 
     const projectsContent = readFileSync("./uploads/projects.json", "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
