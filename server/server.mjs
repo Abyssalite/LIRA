@@ -12,6 +12,8 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const server = http.createServer(app);
 
+let currentPath = "";
+
 // Set up CORS middleware for Express
 app.use(
     cors({
@@ -38,12 +40,20 @@ const CHUNK_SIZE = 512 * 1024; // 512 KB
 io.on("connection", (socket) => {
     console.log("New client connected");
 
-    const streamAudioFile = () => {
-        const readStream = fs.createReadStream(FILE_PATH, {
+    const streamAudioFile = (filePath) => {
+        currentPath = path.join(__dirname, "..", filePath);
+        console.log(currentPath);
+        console.log(FILE_PATH);
+        if (!fs.existsSync(currentPath)) {
+            socket.emit("audio-error", "File not found");
+            return;
+        }
+        const readStream = fs.createReadStream(currentPath, {
             highWaterMark: CHUNK_SIZE
         });
 
         readStream.on("data", (chunk) => {
+            console.log(currentPath)
             socket.emit("audio-chunk", chunk);
         });
 
@@ -57,8 +67,8 @@ io.on("connection", (socket) => {
         });
     };
 
-    socket.on("request-audio", () => {
-        streamAudioFile();
+    socket.on("request-audio", (currentPath) => {
+        streamAudioFile(currentPath);
     });
 
     socket.on("disconnect", () => {
