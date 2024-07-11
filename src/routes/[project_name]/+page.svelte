@@ -29,13 +29,13 @@
         <h1 class="text-2xl font-bold mb-4">Projekt: {$page.params.project_name}</h1>
     </div>
 
-    <!--{#if data.project.metadata.beschreibung != ""}-->
     <div class="section">
-        <label for="projektBeschreibung">Projektbeschreibung:</label>
-        <p>{data.project.metadata.beschreibung}</p>
+        {#if data.project.metadata.beschreibung != ""}
+            <label for="projektBeschreibung">Projektbeschreibung:</label>
+            <p>{data.project.metadata.beschreibung}</p>
+        {/if}
         <h2 class="text-xl font-semibold">Aufnahmen</h2>
     </div>
-    <!--{/if}-->
 </div>
 
 {#each arrayListNames as file}
