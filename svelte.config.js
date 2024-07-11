@@ -12,7 +12,10 @@ const config = {
         // adapter-auto only supports some environments, see https://kit.svelte.dev/docs/adapter-auto for a list.
         // If your environment is not supported, or you settled on a specific environment, switch out the adapter.
         // See https://kit.svelte.dev/docs/adapters for more information about adapters.
-        adapter: adapter(),
+        adapter: adapter({
+            precompress: false,
+            maxRequestSize: Infinity // or a very large number
+        }),
         //TODO: do this properly, this is just a quick fix to let test the api endpoint with curl, see https://kit.svelte.dev/docs/adapter-node
         csrf: {
             checkOrigin: false
