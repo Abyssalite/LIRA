@@ -69,6 +69,8 @@ io.on("connection", (socket) => {
     };
 
     socket.on("request-audio", (url) => {
+        console.log("Received request for audio file");
+        console.log("URL:", url);
         const filePath = resolveFilePath(url);
         streamAudioFile(filePath);
     });
