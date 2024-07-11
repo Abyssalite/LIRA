@@ -152,7 +152,7 @@
         </div>
     {:else if progressInt < 98 && viewButton === true}
         <AudioVisualizer />
-        <TextView  />
+        <TextView />
     {:else}
         <div>progress: {progress} progressInt: {progressInt} viewButton: {viewButton}</div>
         <AudioVisualizer />
