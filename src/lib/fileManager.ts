@@ -61,18 +61,18 @@ export function init(): boolean {
 }
 
 /**
- * Creates a new project with the given project name.
+ * Creates a new project with the given project name. D
+ * Duplicate Names will be suffixed with a (number).
  *
  * @param projectName - The name of the project to create.
  * @returns boolean to indicate if the project was created successfully.
- * @throws If the project already exists or an error occurs
- * during the creation process.
+ * @throws If an error occurs during the creation process.
  */
 export function createNewProject(projectName: string): boolean {
     log(`trying to create new project with name ${projectName}`);
     if (!projectsJsonExists()) init();
     try {
-        const projectDir = path.join(uploadDir, projectName);
+        let projectDir = path.join(uploadDir, projectName);
 
         // Read the projects.json file to check if the project already exists
 
@@ -81,10 +81,23 @@ export function createNewProject(projectName: string): boolean {
             projectsContent
         ) as unknown as ProjectsObject;
 
-        // Check if the project already exists
+        //Check if the project already exists
         if (Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
             log(`Project "${projectName}" already exists.`);
-            throw new Error(`Project "${projectName}" already exists.`);
+            // throw new Error(`Project "${projectName}" already exists.`);
+            let iterationNumber = projectDir.match(/\((\d+)\)$/)?.[1] ?? "0";
+            iterationNumber = String(Number(iterationNumber) + 1);
+            let newProjectName = `${projectName} (${iterationNumber})`;
+            //check if the new project name already exists
+            while (Object.prototype.hasOwnProperty.call(projectsObject.projects, newProjectName)) {
+                iterationNumber = newProjectName.match(/\((\d+)\)$/)?.[1] ?? "0";
+                iterationNumber = String(Number(iterationNumber) + 1);
+                newProjectName = `${projectName} (${iterationNumber})`;
+            }
+
+            log(`Project "${projectName}" already exists. Renaming to "${newProjectName}".`);
+            projectName = newProjectName;
+            projectDir = path.join(uploadDir, newProjectName);
         }
 
         // Since the project folder does not exist, proceed to create it
