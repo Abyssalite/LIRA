@@ -156,7 +156,7 @@
     {:else}
         <div>progress: {progress} progressInt: {progressInt} viewButton: {viewButton}</div>
         <AudioVisualizer {projectName} {sessionName} />
-        <TextView {projectName} {sessionName}/>
+        <TextView {projectName} {sessionName} />
     {/if}
 </div>
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
