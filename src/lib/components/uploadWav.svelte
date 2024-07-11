@@ -14,9 +14,10 @@
     // Loading state for file upload
     let isLoading = writable(false);
 
+    // Store for selected file name
     let selectedFileName = writable<string | null>(null);
 
-    // Event dispatcher for custom events
+    // Event dispatcher for "uploadComplete"
     const dispatch = createEventDispatcher();
 
     /**
@@ -151,7 +152,9 @@
         }
 
         // Start transcription
-        startTranscription();
+        await startTranscription().catch((error) => {
+            console.error("Error starting transcription:", error);
+        });
 
         // Reset file input
         const input = document.querySelector("input[type=file]")!;
