@@ -5,4 +5,4 @@ yarn.lock
 .gitlab/*
 vosk/*
 environment.ts
-routes/*/*/+page.server.ts
++page.server.ts
