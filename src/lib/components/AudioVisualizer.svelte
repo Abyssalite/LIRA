@@ -4,6 +4,7 @@
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration } from "$lib/audioStore";
+    import debounce from "lodash/debounce";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -15,6 +16,22 @@
     const socket: Socket = io(SVELTE_URL);
     // Ensure your server is running on this port
 
+    /**
+     * Sync WaveSurfer with heatmap for choosing an text error.
+     */
+    // Debounce the seekTo function with a delay of 200ms using lodash debounce
+    const debouncedSeekTo = debounce((time: number) => {
+        if (wavesurfer) {
+            wavesurfer.seekTo(time / wavesurfer.getDuration());
+        }
+    }, 500);
+
+    // Subscribe to currentTime changes using a derived store
+    $: {
+        $currentTime; // This subscribes to changes in currentTime
+        debouncedSeekTo($currentTime); // Call debouncedSeekTo with $currentTime
+    }
+
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
@@ -24,7 +41,7 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
-    let zoomValue = 100;
+    let zoomValue = 50;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -308,7 +325,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input type="range" min="1" max="1000" bind:value={zoomValue} on:input={zoom} />
+            Zoom: <input type="range" min="1" max="170" bind:value={zoomValue} on:input={zoom} />
         </label>
 
         <label
@@ -365,7 +382,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 10px;
+        margin-top: 20px;
     }
 
     .timestamp {
