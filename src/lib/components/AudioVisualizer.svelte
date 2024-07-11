@@ -16,7 +16,10 @@
     export let sessionName;
 
     let wavesurfer: WaveSurfer;
-    const socket: Socket = io(SVELTE_URL);
+    const isDev =
+        process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production";
+    const proxyTarget = isDev ? "http://localhost:3000" : "http://188.40.118.243:3000";
+    const socket: Socket = io(proxyTarget);
     // Ensure your server is running on this port
 
     /**
