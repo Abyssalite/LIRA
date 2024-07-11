@@ -1,7 +1,6 @@
 import { readFileSync } from "fs";
+
 const waveFile = (await import("wavefile")).WaveFile;
-
-
 interface SilencePeriod {
     start: number;
     end: number;
@@ -42,14 +41,14 @@ function analyzeSilenceBuffers(
     const wav = new waveFile(fileBuffer);
     const silencePeriods: SilencePeriod[] = [];
 
-    const sampleRate: number = wav.fmt.sampleRate;
-    // //@ts-expect-error WaveFile package does not have a type definition
-    const byteRate: number = wav.byteRate;
+    const sampleRate: number = (wav.fmt as { sampleRate: number }).sampleRate;
+
+    const byteRate: number = (wav as unknown as { byteRate: number }).byteRate;
 
     let isSilent = false;
     let silenceStart: number | null = null;
 
-    const numChannels = wav.fmt.numChannels;
+    const numChannels = (wav.fmt as { numChannels: number }).numChannels;
     if (numChannels === 2) {
         throw new Error("Stereo files are not supported");
     }
