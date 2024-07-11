@@ -179,9 +179,9 @@
     function getColorByStatus(status: string): string {
         switch (status) {
             case "wrong in audio":
-                return "rgba(255, 0, 0, 0.5)";
+                return "rgba(161, 7, 2, 0.5)";
             case "extra in audio":
-                return "rgba(0, 255, 0, 0.5)";
+                return "rgba(0, 148, 198, 0.5)";
             default:
                 return "";
         }
