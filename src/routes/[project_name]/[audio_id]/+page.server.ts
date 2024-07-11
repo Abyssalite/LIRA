@@ -6,12 +6,12 @@ import type { ProjectDetails } from "../../types";
  * @param params The name and files of the project
  of the pro * @returns {ProjectDetails} The project selected
  */
-export async function load({ params }: { params: { project_name: string; audio_id: string } }) {
-    //return removed because it kept fucking up the linter :
-    //     Promise<{
-    //     project: ProjectDetails;
-    //     files: string;
-    // }>
+export async function load({
+    params
+}: {
+    params: { project_name: string; audio_id: string };
+}): Promise<{ project: ProjectDetails; files: string }> {
+    
     let project: ProjectDetails;
     const files = params.audio_id;
     try {
