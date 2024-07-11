@@ -32,7 +32,7 @@
             container: "#waveform",
             waveColor: "rgb(227, 125, 0)",
             progressColor: "rgb(186, 102, 0)",
-            cursorColor: "#ddd5e9",
+            cursorColor: "rgb(169,166,166)",
             cursorWidth: 2,
             barWidth: 2,
             barGap: 1,
@@ -40,7 +40,9 @@
             barHeight: 2,
             minPxPerSec: 100,
             dragToSeek: true,
-            height: 200
+            height: 200,
+            autoScroll: true,
+            autoCenter: true
         });
 
         interface WordData {

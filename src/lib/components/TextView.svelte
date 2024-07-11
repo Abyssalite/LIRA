@@ -190,7 +190,7 @@
             case "extra in audio":
                 return "#0094c6";
             case "missing in audio":
-                return "#D512A1";
+                return "#E312AB";
             default:
                 return "black";
         }
