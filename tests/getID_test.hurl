@@ -19,7 +19,7 @@ POST http://localhost:5173/api/v1/get-project-id
 }
 
 # Expect HTTP 400 (Bad Request) due to missing projectName
-HTTP/1.1 400 Bad Request
+HTTP/1.1 400
 
 # Request to get project ID with a non-existent projectName
 POST http://localhost:5173/api/v1/get-project-id
