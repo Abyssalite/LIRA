@@ -5,6 +5,8 @@
     import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
+    import Heatmap from "$lib/components/Heatmap.svelte";
+    import { SVELTE_URL } from "$lib/environment.js";
 
     // Get project name and session name from URL
     let projectName = $page.params.project_name;
@@ -36,8 +38,8 @@
         }
 
         try {
-            const response: Response = await fetch(
-                `http://localhost:5173/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
+            const response = await fetch(
+                SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
             progress = await response.text();
             progressInt = parseInt(progress);
@@ -151,11 +153,14 @@
             </button>
         </div>
     {:else if progressInt < 98 && viewButton === true}
-        <AudioVisualizer />
-        <TextView />
+        <AudioVisualizer {projectName} {sessionName} />
+        <Heatmap />
+        <TextView {projectName} {sessionName} />
     {:else}
-        <AudioVisualizer />
-        <TextView />
+        <div>progress: {progress} progressInt: {progressInt} viewButton: {viewButton}</div>
+        <AudioVisualizer {projectName} {sessionName} />
+        <Heatmap />
+        <TextView {projectName} {sessionName} />
     {/if}
 </div>
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>

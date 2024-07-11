@@ -1,8 +1,8 @@
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vitest/config";
 
-// const isDev = process.env.NODE_ENV === "development";
-// const proxyTarget = isDev ? "http://localhost:3000" : "http://localhost:3000";
+const isDev = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production";
+const proxyTarget = isDev ? "http://localhost:3000" : "http://188.40.118.243:3000";
 
 export default defineConfig({
     plugins: [sveltekit()],
@@ -12,7 +12,7 @@ export default defineConfig({
     server: {
         proxy: {
             "/socket.io": {
-                target: "http://localhost:3000",
+                target: proxyTarget,
                 ws: true,
                 changeOrigin: true
             }
