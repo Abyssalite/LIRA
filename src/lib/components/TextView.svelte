@@ -227,7 +227,6 @@ the audio.
                 <span style="color: {getColor(word.status)}" id={"word-transcript-" + i}>
                     {word.word}
                 </span>
-                <span></span>
             {/each}
         </div>
     </div>
