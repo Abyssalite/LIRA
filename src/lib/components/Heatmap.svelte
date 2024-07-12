@@ -69,7 +69,7 @@
             case "wrong in audio":
                 return "red";
             default:
-                return "white";
+                return "#f9fafb";
         }
     }
 

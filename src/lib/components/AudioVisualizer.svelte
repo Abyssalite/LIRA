@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { onDestroy, onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
@@ -21,7 +21,7 @@
      */
     // Debounce the seekTo function with a delay of 200ms using lodash debounce
     const debouncedSeekTo = debounce((time: number) => {
-        if (wavesurfer) {
+        if (wavesurfer.getDuration()) {
             wavesurfer.seekTo(time / wavesurfer.getDuration());
         }
     }, 200);
@@ -42,7 +42,8 @@
     let inputSeconds = 0;
     let scroll = true;
     let minZoom = 5.5;
-    let zoomValue = 50;
+    let maxZoom = 165.5;
+    let zoomValue = 20;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -58,7 +59,7 @@
             barGap: 1,
             barRadius: 2,
             barHeight: 2,
-            minPxPerSec: 100,
+            minPxPerSec: 20,
             dragToSeek: true,
             height: 200,
             autoScroll: true,
@@ -197,13 +198,19 @@
         window.addEventListener("resize", limitLength);
     });
 
+    onDestroy(() => {
+        window.removeEventListener("resize", limitLength);
+    });
+
     /**
-     * Limit the length of WaveSurfer "5" minutes .
+     * Limit the length of WaveSurfer "5" minutes and "10 seconds".
      */
     function limitLength() {
-        if (wavesurfer.getDuration() > 300) {
-            minZoom = window.innerWidth / 350;
-            wavesurfer.zoom(minZoom);
+        if (wavesurfer.getDuration()) {
+            if (wavesurfer.getDuration() > 300) {
+                minZoom = window.innerWidth / 340;
+            }
+            maxZoom = window.innerWidth / 11;
         }
     }
 
@@ -249,9 +256,8 @@
      * @param event - The input event from the zoom range slider.
      */
 
-    function zoom(event: Event): void {
-        const value: number = (event.target as HTMLInputElement).valueAsNumber;
-        wavesurfer.zoom(value);
+    function zoom(): void {
+        wavesurfer.zoom(zoomValue);
     }
     /**
      * Handles keyboard events for seeking.
@@ -341,7 +347,7 @@ to a specific position. The user can also use the keyboard to seek to the center
             Zoom: <input
                 type="range"
                 min={minZoom}
-                max="162"
+                max={maxZoom}
                 bind:value={zoomValue}
                 on:input={zoom}
                 step="0.5"
@@ -402,7 +408,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 20px;
+        margin-top: 10px;
     }
 
     .timestamp {
