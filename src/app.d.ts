@@ -1,3 +1,6 @@
+/// <reference types="@sveltepress/vite/types" />
+/// <reference types="@sveltepress/theme-default/types" />
+
 // See https://kit.svelte.dev/docs/types#app
 // for information about these interfaces
 
