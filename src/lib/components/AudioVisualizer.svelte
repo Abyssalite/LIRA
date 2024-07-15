@@ -16,22 +16,6 @@
     const socket: Socket = io(SVELTE_URL);
     // Ensure your server is running on this port
 
-    /**
-     * Sync WaveSurfer with heatmap for choosing an text error.
-     */
-    // Debounce the seekTo function with a delay of 200ms using lodash debounce
-    const debouncedSeekTo = debounce((time: number) => {
-        if (wavesurfer.getDuration()) {
-            wavesurfer.seekTo(time / wavesurfer.getDuration());
-        }
-    }, 200);
-
-    // Subscribe to currentTime changes using a derived store
-    $: {
-        $currentTime; // This subscribes to changes in currentTime
-        debouncedSeekTo($currentTime); // Call debouncedSeekTo with $currentTime
-    }
-
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
@@ -41,9 +25,9 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
-    let minZoom = 5.5;
-    let maxZoom = 165.5;
-    let zoomValue = 20;
+    let minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
+    let maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
+    let zoomValue = minZoom;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -59,7 +43,7 @@
             barGap: 1,
             barRadius: 2,
             barHeight: 2,
-            minPxPerSec: 20,
+            minPxPerSec: minZoom,
             dragToSeek: true,
             height: 200,
             autoScroll: true,
@@ -192,6 +176,15 @@
             }
         };
 
+        // Subscribe to currentTime to Sync WaveSurfer with heatmap for choosing an text error.
+        currentTime.subscribe(
+            debounce((time: number) => {
+                if (wavesurfer.getDuration()) {
+                    wavesurfer.seekTo(time / wavesurfer.getDuration());
+                }
+            }, 200)
+        );
+
         volumeInput?.addEventListener("input", onChangeVolume);
         volumeInput?.addEventListener("change", onChangeVolume);
         limitLength();
@@ -203,15 +196,19 @@
     });
 
     /**
-     * Limit the length of WaveSurfer "5" minutes and "10 seconds".
+     * Limit the length of WaveSurfer max "5" minutes and min "10 seconds".
      */
     function limitLength() {
         if (wavesurfer.getDuration()) {
             if (wavesurfer.getDuration() > 300) {
-                minZoom = window.innerWidth / 340;
+                minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
             }
-            maxZoom = window.innerWidth / 11;
+            maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
         }
+        zoomValue = minZoom;
+        wavesurfer.setOptions({
+            minPxPerSec: minZoom
+        });
     }
 
     /**
@@ -290,6 +287,7 @@
         const duration = wavesurfer.getDuration();
         const newTime = Math.min(duration, current + 5);
         wavesurfer.seekTo(newTime / duration);
+
         updateCurrentTime();
     }
     /**
