@@ -3,7 +3,7 @@
     import WaveSurfer from "wavesurfer.js";
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
-    import { currentTime, duration } from "$lib/audioStore";
+    import { currentTime, duration, writeBack } from "$lib/audioStore";
     import debounce from "lodash/debounce";
 
     import Play from "lucide-svelte/icons/play";
@@ -89,47 +89,57 @@
 
         let regionsDrawn = false;
 
+        // Subscribe to writeBack to check if heatmap is seeking.
+        writeBack.subscribe(
+            debounce((write: boolean) => {
+                if (write) {
+                    wavesurfer.seekTo($currentTime / wavesurfer.getDuration());
+                    updateCurrentTime();
+                    writeBack.set(false);
+                }
+            }, 1)
+        );
+
         // Set regionsDrawn to true after drawing the regions
 
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
+                // Filter words for the regions
                 const wordsWithRegions = filteredWords.filter(
                     (word: WordData) =>
                         word.status === "wrong in audio" ||
                         word.status === "extra in audio" ||
                         word.status === "missing in audio"
                 );
-
+                // Create regions for each word
                 wordsWithRegions.forEach((word: WordData) => {
-                    const region = wsRegions.addRegion({
+                    wsRegions.addRegion({
                         start: word.start ?? 0,
                         end: word.end,
                         drag: false,
                         resize: false,
                         color: getColorByStatus(word.status)
                     });
-
-                    // Add click event to the region
-                    region.on("click", () => {
-                        currentTime.set(word.start ?? 0);
-                        updateCurrentTime();
-                    });
                 });
-
+                // Set regionsDrawn to true after drawing the regions
                 regionsDrawn = true;
             }
         });
 
         // Update current time during audio playback
         wavesurfer.on("audioprocess", () => {
+            if (!$writeBack) updateCurrentTime();
+        });
+
+        wavesurfer.on("seeking", () => {
             updateCurrentTime();
         });
 
         // Set duration when audio is ready
         wavesurfer.on("ready", () => {
-            const dur = wavesurfer.getDuration();
-            duration.set(dur);
-            formattedDuration = formatTime(dur);
+            const waveduration = wavesurfer.getDuration();
+            duration.set(waveduration);
+            formattedDuration = formatTime(waveduration);
         });
 
         // Handle play/pause state
@@ -175,15 +185,6 @@
                 console.log(e.target.value);
             }
         };
-
-        // Subscribe to currentTime to Sync WaveSurfer with heatmap for choosing an text error.
-        currentTime.subscribe(
-            debounce((time: number) => {
-                if (wavesurfer.getDuration()) {
-                    wavesurfer.seekTo(time / wavesurfer.getDuration());
-                }
-            }, 200)
-        );
 
         volumeInput?.addEventListener("input", onChangeVolume);
         volumeInput?.addEventListener("change", onChangeVolume);
@@ -275,8 +276,9 @@
      */
     function backward5s(): void {
         const current = wavesurfer.getCurrentTime();
+        const waveduration = wavesurfer.getDuration();
         const newTime = Math.max(0, current - 5);
-        wavesurfer.seekTo(newTime / wavesurfer.getDuration());
+        wavesurfer.seekTo(newTime / waveduration);
         updateCurrentTime();
     }
     /**
@@ -284,9 +286,9 @@
      */
     function forward5s(): void {
         const current = wavesurfer.getCurrentTime();
-        const duration = wavesurfer.getDuration();
-        const newTime = Math.min(duration, current + 5);
-        wavesurfer.seekTo(newTime / duration);
+        const waveduration = wavesurfer.getDuration();
+        const newTime = Math.min(waveduration, current + 5);
+        wavesurfer.seekTo(newTime / waveduration);
 
         updateCurrentTime();
     }
@@ -294,9 +296,9 @@
      * Updates the current time and formatted current time.
      */
     function updateCurrentTime(): void {
-        const current = wavesurfer.getCurrentTime();
-        currentTime.set(current);
-        formattedCurrentTime = formatTime(current);
+        const waveduration = wavesurfer.getCurrentTime();
+        currentTime.set(waveduration);
+        formattedCurrentTime = formatTime(waveduration);
     }
     /**
      * Formats time in seconds to HH:MM:SS format.
@@ -316,8 +318,9 @@
 
     function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
         const totalSeconds = inputHours * 3600 + inputMinutes * 60 + inputSeconds;
+        const waveduration = wavesurfer.getDuration();
         currentTime.set(totalSeconds);
-        wavesurfer.seekTo(totalSeconds / wavesurfer.getDuration());
+        wavesurfer.seekTo(totalSeconds / waveduration);
         updateCurrentTime();
     }
 </script>
