@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { scaleLinear, axisBottom, select } from "d3";
-    import { currentTime } from "$lib/audioStore";
+    import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
 
     interface WordData {
@@ -105,6 +105,7 @@
             .attr("fill", (d) => getColor(d.status))
             .on("click", (event, d) => {
                 if (d.start !== undefined) {
+                    writeBack.set(true);
                     currentTime.set(d.start);
                 }
             });
