@@ -120,7 +120,7 @@ export const POST: RequestHandler = async ({ request }) => {
             const projektname = filePath.split("/")[1];
 
             console.log("Sending request to comparator...");
-            fetch(SVELTE_URL + "/api/v1/comparator", {
+            void fetch(SVELTE_URL + "/api/v1/comparator", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
