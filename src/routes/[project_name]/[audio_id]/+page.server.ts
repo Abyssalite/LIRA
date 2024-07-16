@@ -11,9 +11,9 @@ export async function load({
 }: {
     params: { project_name: string; audio_id: string };
 }): Promise<{
-        project: ProjectDetails;
-        files: string;
-    }> {
+    project: ProjectDetails;
+    files: string;
+}> {
     let project: ProjectDetails;
     const files = params.audio_id;
     try {
