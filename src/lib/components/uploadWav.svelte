@@ -69,7 +69,8 @@
 
     /**
      * Uploads the selected file to the server.
-     * Performs various checks before uploading, such as file type, file size, and session name uniqueness.
+     * Performs various checks before uploading,
+     * such as file type, file size, and session name uniqueness.
      * @returns {Promise<void>} - A promise that resolves when the file is uploaded.
      * @throws {Error} - An error if the file cannot be uploaded.
      * @fires isLoading

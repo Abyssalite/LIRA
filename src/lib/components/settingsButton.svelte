@@ -3,10 +3,10 @@
     export let title: string;
 
     let url = "http://localhost:5173/api/v1/fileManager/getProjectSettings?name=" + title;
-    let projectData: any = null;
+    let projectData = null;
     let similarityThreshold: number | null = null;
     let error: string | null = null;
-    let newSimilarityThreshold: string = "";
+    let newSimilarityThreshold = "";
 
     onMount(async () => {
         try {
