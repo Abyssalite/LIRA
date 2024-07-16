@@ -37,8 +37,8 @@ export const POST: RequestHandler = async ({ request }) => {
         if (typeof file !== "object" || typeof file.arrayBuffer !== "function") {
             return new Response(
                 "Something went wrong, we are still investigating this issue, " +
-                "this might be due to the usage of MacOS," +
-                "please report to one of the authors if this problem occurs to you",
+                    "this might be due to the usage of MacOS," +
+                    "please report to one of the authors if this problem occurs to you",
                 { status: 400 }
             );
         }

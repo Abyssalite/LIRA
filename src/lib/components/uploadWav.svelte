@@ -140,13 +140,11 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 {#if $selectedFileName}
-
     <!-- Displays drop area with selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
         <p>Ausgewählte Aufnahme: {$selectedFileName}</p>
     </div>
 {:else}
-
     <!-- Displays drop area without selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
         <p>Ziehen Sie die Aufnahme (.wav) oder</p>
@@ -160,7 +158,6 @@
         <div class="loader"></div>
     </div>
 {/if}
-
 
 <div class="button-container">
     <!-- File input -->
