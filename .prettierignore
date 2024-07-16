@@ -6,3 +6,5 @@ yarn.lock
 vosk/*
 environment.ts
 +page.server.ts
+# Ignore HTML templates for doc generation
+genDocs/*.html
