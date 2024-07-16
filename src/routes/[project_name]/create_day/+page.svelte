@@ -73,7 +73,6 @@
 
     <!-- Sections -->
     {#if projectName}
-
         <!-- Insert session name -->
         <div class="section">
             <div class="input-group">
@@ -104,7 +103,6 @@
 
     <!-- Buttons-->
     <div class="button-container">
-
         <!-- Back to audios button -->
         <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
             Zurück zur Aufnahmeübersicht

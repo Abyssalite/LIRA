@@ -55,7 +55,6 @@
      * @throws {Error} - Error fetching progress
      */
     async function fetchProgress(): Promise<void> {
-
         // Get the file path with fileManager
         let files: Record<string, string> = await fm.listFiles(projectName);
         let file: string;
@@ -92,7 +91,6 @@
      */
     async function startTranscription(): Promise<void> {
         try {
-
             // Get the file path with fileManager
             let files: Record<string, string> = await fm.listFiles(projectName);
             let file: string;
@@ -160,7 +158,6 @@
 
 <!-- Sections -->
 <div class="section">
-
     <!-- If file is converting -->
     {#if progressInt === 0 && viewButton === false}
         <div class="loader-container">
@@ -169,7 +166,7 @@
             </div>
             <div class="loader"></div>
         </div>
-    <!-- Progress bar of transcription -->
+        <!-- Progress bar of transcription -->
     {:else if progressInt < 98 && viewButton === false}
         <div class="progress-section">
             Fortschritt Transkription:
@@ -178,7 +175,6 @@
             </div>
         </div>
         <div class="button-container">
-
             <!-- Button to restart transcription -->
             <button
                 class="btn-reboot"
@@ -199,13 +195,13 @@
             </button>
         </div>
 
-    <!-- Show transcription if "btn-view" is clicked and viewButton is true -->
+        <!-- Show transcription if "btn-view" is clicked and viewButton is true -->
     {:else if progressInt < 98 && viewButton === true}
         <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
-    
-    <!-- Show AudioVisualizer if transcription is complete-->
+
+        <!-- Show AudioVisualizer if transcription is complete-->
     {:else}
         <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />

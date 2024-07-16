@@ -37,7 +37,11 @@
             return;
         }
 
-        const postUrl = "http://localhost:5173/api/v1/fileManager/setProjectSettings?name="+title+"&similarityThreshold="+thresholdValue;
+        const postUrl =
+            "http://localhost:5173/api/v1/fileManager/setProjectSettings?name=" +
+            title +
+            "&similarityThreshold=" +
+            thresholdValue;
         try {
             const response = await fetch(postUrl, { method: "POST" });
 
@@ -53,19 +57,6 @@
         }
     }
 </script>
-
-<style>
-    .box {
-        border: 1px solid #ccc;
-        padding: 1em;
-        margin: 1em 0;
-        border-radius: 8px;
-        background-color: #f9f9f9;
-    }
-    .error {
-        color: red;
-    }
-</style>
 
 {#if error}
     <div class="box error">
@@ -85,3 +76,16 @@
         <p>Loading...</p>
     </div>
 {/if}
+
+<style>
+    .box {
+        border: 1px solid #ccc;
+        padding: 1em;
+        margin: 1em 0;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+    }
+    .error {
+        color: red;
+    }
+</style>
