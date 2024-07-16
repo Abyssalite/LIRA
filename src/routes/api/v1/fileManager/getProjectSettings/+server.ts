@@ -98,4 +98,3 @@ function getProjectName(projectId: string): string {
     const projectName: string = projectEntry[0];
     return projectName;
 }
-
