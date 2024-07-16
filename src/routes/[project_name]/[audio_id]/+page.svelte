@@ -50,8 +50,13 @@
 
     /**
      * Fetches the progress of the transcription.
+     * is called recursively every 3 seconds.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error fetching progress
      */
     async function fetchProgress(): Promise<void> {
+
+        // Get the file path with fileManager
         let files: Record<string, string> = await fm.listFiles(projectName);
         let file: string;
 
@@ -82,9 +87,13 @@
 
     /**
      * Starts the Vosk server for transcription.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error starting transcription
      */
     async function startTranscription(): Promise<void> {
         try {
+
+            // Get the file path with fileManager
             let files: Record<string, string> = await fm.listFiles(projectName);
             let file: string;
 
@@ -137,17 +146,22 @@
     /**
      * Sets the viewButton to true.
      * This is used to show the transcription even if it is not finished.
+     * @returns {void}
      */
     function setViewButtonTrue(): void {
         viewButton = true;
     }
 </script>
 
+<!-- Header -->
 <div class="header">
     <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
 </div>
 
+<!-- Sections -->
 <div class="section">
+
+    <!-- If file is converting -->
     {#if progressInt === 0 && viewButton === false}
         <div class="loader-container">
             <div class="progress-section">
@@ -155,6 +169,7 @@
             </div>
             <div class="loader"></div>
         </div>
+    <!-- Progress bar of transcription -->
     {:else if progressInt < 98 && viewButton === false}
         <div class="progress-section">
             Fortschritt Transkription:
@@ -163,6 +178,8 @@
             </div>
         </div>
         <div class="button-container">
+
+            <!-- Button to restart transcription -->
             <button
                 class="btn-reboot"
                 on:click={async () => {
@@ -175,20 +192,28 @@
             >
                 Neustart Transkription
             </button>
+
+            <!-- Button to show AudioVisualizer etc. -->
             <button class="btn-view" on:click={() => setViewButtonTrue()}>
                 Transkription trotzdem anzeigen
             </button>
         </div>
+
+    <!-- Show transcription if "btn-view" is clicked and viewButton is true -->
     {:else if progressInt < 98 && viewButton === true}
         <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
+    
+    <!-- Show AudioVisualizer if transcription is complete-->
     {:else}
         <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
     {/if}
 </div>
+
+<!-- Back button -->
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
     Zurück zur Aufnahmeübersicht
 </button>

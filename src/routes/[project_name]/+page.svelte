@@ -50,6 +50,8 @@
     refLink={"/" + $page.params.project_name + "/create_day"}
     background={false}
 />
+
+<!-- Back button -->
 <div class="button-container">
     <button class="btn-back" on:click={() => (window.location.href = "/")}>
         Zurück zur Projektübersicht</button
@@ -81,6 +83,7 @@
         padding: 0.5rem;
         border-radius: 4px;
     }
+
     .btn-back:hover {
         background-color: #f97316;
     }

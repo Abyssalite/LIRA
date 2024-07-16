@@ -4,6 +4,7 @@
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
 
+    // Exported properties
     export let projectName: string;
     export let sessionName: string;
 
@@ -33,6 +34,7 @@
     /**
      * Handles the drop event to upload a file.
      * @param event - The drop event.
+     * @returns {void}
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
@@ -46,6 +48,7 @@
     /**
      * Prevents the default behavior for drag over event.
      * @param event - The drag over event.
+     * @returns {void}
      */
     function handleDragOver(event: DragEvent): void {
         event.preventDefault();
@@ -54,6 +57,7 @@
     /**
      * Handles the change event for file input.
      * @param event - The change event.
+     * @returns {void}
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
@@ -65,6 +69,11 @@
 
     /**
      * Uploads the selected file to the server.
+     * Performs various checks before uploading, such as file type, file size, and session name uniqueness.
+     * @returns {Promise<void>} - A promise that resolves when the file is uploaded.
+     * @throws {Error} - An error if the file cannot be uploaded.
+     * @fires isLoading
+     * @fires alert
      */
     async function uploadFile(): Promise<void> {
         const formData = new FormData();
@@ -97,7 +106,6 @@
             alert("Fehler beim Überprüfen des Aufnahmetagsnamens.");
             return;
         }
-
         if (allProjectFiles[sessionName]) {
             alert("Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein.");
             return;
@@ -132,15 +140,20 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 {#if $selectedFileName}
+
+    <!-- Displays drop area with selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
         <p>Ausgewählte Aufnahme: {$selectedFileName}</p>
     </div>
 {:else}
+
+    <!-- Displays drop area without selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
         <p>Ziehen Sie die Aufnahme (.wav) oder</p>
     </div>
 {/if}
 
+<!-- Displays loader animation while uploading -->
 {#if $isLoading}
     <div class="loader-container">
         <p class="loading">Lädt...</p>
@@ -148,9 +161,12 @@
     </div>
 {/if}
 
+
 <div class="button-container">
+    <!-- File input -->
     <input type="file" accept=".wav " on:change={handleFileChange} />
     <div class="upload-button-container">
+        <!-- Upload button -->
         <button on:click={uploadFile} class="upload-button">Hochladen</button>
     </div>
 </div>
