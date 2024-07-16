@@ -2,6 +2,7 @@
 
 <script lang="ts">
     import ProjectButton from "$lib/components/projectButtons.svelte";
+    import SettingsButton from "$lib/components/settingsButton.svelte";
     import { page } from "$app/stores";
     import { filterFiles } from "$lib/filterFiles";
 
@@ -37,6 +38,8 @@
         <h2 class="text-xl font-semibold">Aufnahmen</h2>
     </div>
 </div>
+
+<SettingsButton title={$page.params.project_name} />
 
 {#each arrayListNames as file}
     <ProjectButton title={file} refLink={"/" + data.project.name + "/" + file} background={true} />
