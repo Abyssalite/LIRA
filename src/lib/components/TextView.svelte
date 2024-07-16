@@ -2,6 +2,9 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
+    import { SVELTE_URL } from "$lib/environment";
+    export let projectName;
+    export let sessionName;
 
     const DEBUG = false; // Set to true to enable debug logging
 
@@ -27,7 +30,16 @@
     onMount(async () => {
         try {
             // Fetch word data from a JSON file
-            const response: Response = await fetch("/test.json");
+            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
+            const projektName = `${projectName}`;
+            const aufnahmeTag = `${sessionName}`;
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ aufnahmeTag, projektName })
+            });
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
@@ -124,7 +136,7 @@
                 console.log(`Scrolling to word "${words[index].word}" at position ${index}`);
             }
 
-            wordElement.style.border = "2px solid orange";
+            // wordElement.style.border = "2px solid orange"; //Barrierefreiheitoption
             wordElement.style.fontWeight = "bold";
 
             const parentRect = element.getBoundingClientRect();
@@ -173,7 +185,6 @@
             `word-${element.id}-${index}`
         );
         if (wordElement) {
-            wordElement.style.border = `2px solid ${getColor(words[index].status)}`;
             wordElement.style.fontWeight = "normal";
         }
     }
@@ -187,11 +198,11 @@
     function getColor(status: string): string {
         switch (status) {
             case "wrong in audio":
-                return "red";
+                return "#CB0700";
             case "extra in audio":
-                return "green";
+                return "#0094c6";
             case "missing in audio":
-                return "violet";
+                return "#E312AB";
             default:
                 return "black";
         }
@@ -213,21 +224,16 @@ the audio.
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each filteredWords as word, i}
-                <span
-                    class="border-2 border-[{getColor(word.status)}] bg-[{getColor(
-                        word.status
-                    )}] bg-opacity-20"
-                    id={"word-transcript-" + i}
-                >
+                <span style="color: {getColor(word.status)}" id={"word-transcript-" + i}>
                     {word.word}
                 </span>
-                <span></span>
             {/each}
         </div>
     </div>
 </div>
 
-<div class="manuscript-container">
+<!-- Boxensetting für Barrierefreiheit:
+  <div class="manuscript-container">
     <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
@@ -241,6 +247,19 @@ the audio.
                     {word.word}
                 </span>
                 <span></span>
+            {/each}
+        </div>
+    </div>
+</div>-->
+
+<div class="manuscript-container">
+    <div class="title">Manuskript</div>
+    <div class="scroll-area" id="manuscript">
+        <div class="content">
+            {#each manuscriptWords as word, i}
+                <span style="color: {getColor(word.status)}" id={"word-manuscript-" + i}>
+                    {word.word}
+                </span>
             {/each}
         </div>
     </div>
@@ -269,6 +288,7 @@ the audio.
         border: 0px solid black;
         white-space: nowrap;
         border-radius: 0.375rem; /* rounded-md equivalent */
+        font-size: x-large;
     }
 
     span {

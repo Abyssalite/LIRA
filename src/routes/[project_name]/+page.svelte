@@ -3,6 +3,7 @@
 <script lang="ts">
     import ProjectButton from "$lib/components/projectButtons.svelte";
     import { page } from "$app/stores";
+    import { filterFiles } from "$lib/filterFiles";
 
     /**
      * Button with an audio file name (/date) that opens its page of audio files
@@ -17,27 +18,6 @@
         };
     };
 
-    /**
-     * Filters out specific keys from the files object.
-     * @param files - The object containing files.
-     * @param keysToRemove - The keys to be removed from the files object.
-     * @returns The filtered files object.
-     */
-    const filterFiles = (
-        files: Record<string, string[]>,
-        keysToRemove: string[]
-    ): Record<string, string[]> => {
-        return Object.keys(files)
-            .filter((key) => !keysToRemove.includes(key))
-            .reduce(
-                (obj, key) => {
-                    obj[key] = files[key];
-                    return obj;
-                },
-                {} as Record<string, string[]>
-            );
-    };
-
     // Filter out "manuscript" and "settings" from project files
     const filteredFiles = filterFiles(data.project.files, ["manuscript", "settings"]);
     // Create a list of file names
@@ -50,8 +30,10 @@
     </div>
 
     <div class="section">
-        <label for="projektBeschreibung">Projektbeschreibung:</label>
-        <p>{data.project.metadata.beschreibung}</p>
+        {#if data.project.metadata.beschreibung != ""}
+            <label for="projektBeschreibung">Projektbeschreibung:</label>
+            <p>{data.project.metadata.beschreibung}</p>
+        {/if}
         <h2 class="text-xl font-semibold">Aufnahmen</h2>
     </div>
 </div>
@@ -65,6 +47,11 @@
     refLink={"/" + $page.params.project_name + "/create_day"}
     background={false}
 />
+<div class="button-container">
+    <button class="btn-back" on:click={() => (window.location.href = "/")}>
+        Zurück zur Projektübersicht</button
+    >
+</div>
 
 <style>
     .container {
@@ -75,5 +62,23 @@
     }
     .section {
         margin-bottom: 2rem;
+    }
+
+    .button-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+    }
+
+    .btn-back {
+        background-color: #c7c6c6;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+    .btn-back:hover {
+        background-color: #f97316;
     }
 </style>
