@@ -85,7 +85,7 @@ function extractBlockInfo(block, source) {
 
 export function parseComments(source) {
     let blockInfos = [];
-    
+
     let parsed = parse(source);
     parsed.forEach((block) => blockInfos.push(extractBlockInfo(block, source)));
 
