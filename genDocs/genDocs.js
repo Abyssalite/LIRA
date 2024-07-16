@@ -1,7 +1,6 @@
 import fs from "fs";
 import { parseComments, printBlockInfo } from "./parse.js";
 
-
 const templateHeadPath = "./genDocs/template_head.html";
 const templateHead = fs.readFileSync(templateHeadPath).toString();
 
@@ -21,8 +20,9 @@ function buildBlockHTML(blockInfo) {
 
     // Replace all the placeholders with the actual values
     // found in the blockInfo struct
-    return html.replaceAll("{FunctionName}", blockInfo.signature)
-               .replaceAll("{Description}", blockInfo.description);
+    return html
+        .replaceAll("{FunctionName}", blockInfo.signature)
+        .replaceAll("{Description}", blockInfo.description);
 }
 
 function buildHTML(blockInfos) {
@@ -30,7 +30,7 @@ function buildHTML(blockInfos) {
     let html = templateHead + "\n    <body>\n";
 
     // Now paste the html block for each comment
-    blockInfos.forEach((block) => html += buildBlockHTML(block));
+    blockInfos.forEach((block) => (html += buildBlockHTML(block)));
 
     // Done, close html and return.
     html = html + "\n    </body>\n</html>\n";
