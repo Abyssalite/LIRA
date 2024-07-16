@@ -23,7 +23,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
     //Extract "id" and "name" query parameters from the URL
     const id: string | null = url.searchParams.get("id");
     const name: string | null = url.searchParams.get("name");
-    const basePath: string = "./uploads/";
+    const basePath = "./uploads/";
 
     try {
         // if "name" provided find project settings with matching "name", else error
