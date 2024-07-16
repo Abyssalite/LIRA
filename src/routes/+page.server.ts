@@ -1,15 +1,19 @@
 import * as fm from "$lib/fileManagerBrowser";
 import type { ProjectDetails } from "./types";
 
+/**
+ * Load a list of projects from filemanager.
+ * @returns {ProjectDetails} The project list received
+ */
 export async function load() {
-    let project: ProjectDetails[] = [];
+    let projects: ProjectDetails[] = [];
     try {
-        project = await fm.listProjects();
+        projects = await fm.listProjects();
     } catch (error) {
-        console.error("projects.json not found.");
+        console.error("projects.json not found.", error);
     }
 
     return {
-        project
+        projects
     };
 }
