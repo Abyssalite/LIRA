@@ -12,6 +12,8 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { SVELTE_URL } from "$lib/environment";
 
+    export let audioFilePath: string;
+
     let wavesurfer: WaveSurfer;
     const socket: Socket = io(SVELTE_URL);
     // Ensure your server is running on this port
@@ -153,7 +155,8 @@
         // Handle socket connection events
         socket.on("connect", () => {
             // console.log("Connected to server");
-            void socket.emit("request-audio");
+            console.log(audioFilePath);
+            void socket.emit("request-audio", audioFilePath);
         });
 
         socket.on("disconnect", () => {

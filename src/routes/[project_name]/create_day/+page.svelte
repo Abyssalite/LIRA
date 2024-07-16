@@ -23,6 +23,12 @@
         update = true;
         isUploadComplete.set(true);
     }
+    /**
+     * Validates the session name to remove any spaces.
+     */
+    function validateSessionName(): void {
+        sessionName = sessionName.replace(/\s+/g, "");
+    }
 </script>
 
 <div class="container">
@@ -39,6 +45,7 @@
                     id="sessionName"
                     bind:value={sessionName}
                     placeholder="Aufnahmetag"
+                    on:input={validateSessionName}
                 />
             </div>
         </div>
