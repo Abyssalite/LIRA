@@ -10,7 +10,7 @@ interface ProjectsObject {
     projects: Record<string, ProjectDetails>;
 }
 
-export async function POST({ url}: RequestEvent): Promise<Response> {
+export async function POST({ url }: RequestEvent): Promise<Response> {
     try {
         const id = url.searchParams.get("id");
         const name = url.searchParams.get("name");
