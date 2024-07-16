@@ -1,38 +1,67 @@
-import { afterAll, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { convertAudio } from "$lib/audioConversion";
-import { WaveFile } from "wavefile";
 import * as fs from "fs";
-import { beforeEach } from "node:test";
+import Ffmpeg from "fluent-ffmpeg";
+import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 
-const inPath: string = __dirname + "/data/CantinaBand60.wav";
-const outPath: string = __dirname + "/data/CantinaBand60compressed8000.wav";
+// Hilfsfunktion zum Abrufen der Audiodateidetails
+function getAudioDetails(
+    filePath: string
+): Promise<{ sample_rate: number; channels: number } | undefined> {
+    return new Promise((resolve, reject) => {
+        Ffmpeg.setFfmpegPath(ffmpegPath.path);
+        Ffmpeg.ffprobe(filePath, (err, metadata) => {
+            if (err) {
+                return reject(err);
+            }
+            const stream = metadata.streams.find((s) => s.codec_type === "audio");
+            if (!stream) {
+                return reject(new Error("No audio stream found"));
+            }
+            const sampleRate = parseInt(stream.sample_rate, 10);
+            const channels = stream.channels ?? 0; // Default to 0 if channels is undefined
+            resolve({
+                sample_rate: sampleRate,
+                channels: channels
+            });
+        });
+    });
+}
 
-// Convert a wave file, then check whether the resulting file
-beforeEach(async () => {
-    await convertAudio(inPath, 8000);
-});
-
-//Clear out the file after the tests
-afterAll(() => {
-    fs.rmSync(outPath);
-});
-
-// Convert a wave file, then check whether the resulting file
-// has the right format.
-
+// Test, um eine Datei zu 8000 Hz mono zu konvertieren und ihre Existenz zu überprüfen
 test("Convert a file to 8000 Hz mono", async () => {
+    const inPath = __dirname + "/data/CantinaBand60.wav";
+    const outPath = __dirname + "/data/CantinaBand60compressed8000.wav";
+
+    console.log("Input path:", inPath);
+    console.log("Output path:", outPath);
+
     await convertAudio(inPath, 8000);
 
-    // Check whether the file exists:
+    // Überprüfen, ob die Datei existiert:
     assert(fs.existsSync(outPath), "Expected file does not exist!");
 });
 
-test("Check if the file is really 8000hz mono", () => {
-    const fileBuffer: Buffer = fs.readFileSync(outPath);
-    const wav = new WaveFile(fileBuffer);
+// Test, um zu überprüfen, ob die Datei im 8000 Hz mono-Format vorliegt
+test("Check if the file is in 8000 Hz mono format", async () => {
+    const outPath = __dirname + "/data/CantinaBand60compressed8000.wav";
 
-    assert(wav.fmt.sampleRate === 8000, "Sample rate is not 8000 Hz!");
-    assert(wav.fmt.numChannels === 1, "Number of channels is not 1!");
+    console.log("Checking file:", outPath);
 
-    // Check the duration of the file:
+    const details = await getAudioDetails(outPath).catch((err) => {
+        console.error("Error getting audio details:", err);
+        return undefined;
+    });
+
+    if (details) {
+        console.log("Audio details:", details);
+        assert.equal(
+            details.sample_rate,
+            8000,
+            `Expected sample rate to be 8000 Hz, but got ${details.sample_rate}`
+        );
+        assert.equal(details.channels, 1, `Expected 1 audio channel, but got ${details.channels}`);
+    } else {
+        assert.fail("Failed to retrieve audio details");
+    }
 });
