@@ -1,10 +1,10 @@
 import { readFileSync } from "fs";
-import pkg from "wavefile";
-const waveFile = pkg.WaveFile;
 
+const waveFile = (await import("wavefile")).WaveFile;
 interface SilencePeriod {
     start: number;
-    stop: number;
+    end: number;
+    status: string;
 }
 
 /**
@@ -40,16 +40,15 @@ function analyzeSilenceBuffers(
 ): Promise<SilencePeriod[]> {
     const wav = new waveFile(fileBuffer);
     const silencePeriods: SilencePeriod[] = [];
-    //@ts-expect-error WaveFile package does not have a type definition
-    const sampleRate: number = wav.fmt.sampleRate;
-    //@ts-expect-error WaveFile package does not have a type definition
-    const byteRate: number = wav.byteRate;
+
+    const sampleRate: number = (wav.fmt as { sampleRate: number }).sampleRate;
+
+    const byteRate: number = (wav as unknown as { byteRate: number }).byteRate;
 
     let isSilent = false;
     let silenceStart: number | null = null;
 
-    //@ts-expect-error WaveFile package does not have a type definition
-    const numChannels = wav.fmt.numChannels;
+    const numChannels = (wav.fmt as { numChannels: number }).numChannels;
     if (numChannels === 2) {
         throw new Error("Stereo files are not supported");
     }
@@ -67,7 +66,7 @@ function analyzeSilenceBuffers(
         } else if (isSilent && sample > silenceThreshold) {
             isSilent = false;
             if (silenceStart !== null && currentTime - silenceStart >= silenceLengthThreshold) {
-                silencePeriods.push({ start: silenceStart, stop: currentTime });
+                silencePeriods.push({ start: silenceStart, end: currentTime, status: "silence" });
             }
             silenceStart = null;
         }
@@ -76,7 +75,7 @@ function analyzeSilenceBuffers(
     if (isSilent && silenceStart !== null) {
         const finalTime: number = wav.chunkSize / byteRate;
         if (finalTime - silenceStart >= 1) {
-            silencePeriods.push({ start: silenceStart, stop: finalTime });
+            silencePeriods.push({ start: silenceStart, end: finalTime, status: "silence" });
         }
     }
 
