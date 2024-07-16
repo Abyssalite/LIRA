@@ -8,7 +8,7 @@ import {
     renameSync,
     readdirSync
 } from "fs";
-import path , { join }from "path";
+import path, { join } from "path";
 import { v4 as uuidv4 } from "uuid";
 
 import {
@@ -115,7 +115,7 @@ export function createNewProject(projectName: string): boolean {
         // Write the updated projects object back to the file
         writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`Project "${projectName}" created successfully.`);
-      
+
         // Set the standard Settings for the project
         const settingsJsonContent = {
             similarityThreshold: 0.6
@@ -125,7 +125,6 @@ export function createNewProject(projectName: string): boolean {
         const settingsJsonFilePath: string = join(projectDir, "settings.json");
         writeFileSync(settingsJsonFilePath, JSON.stringify(settingsJsonContent, null, 2));
 
-
         projectsObject.projects[projectName] = {
             name: projectName,
             id: uuidv4(),
@@ -134,10 +133,6 @@ export function createNewProject(projectName: string): boolean {
                 created: new Date().toISOString()
             }
         };
-
-
-
-
 
         return true;
     } catch (error) {
