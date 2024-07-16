@@ -192,3 +192,31 @@ docker-compose up
 === Verwaltung der Container
 
 Die Verwaltung erfolgt über Docker Desktop. Dort kannst du die Container auch starten, stoppen, neustarten und die Logs einsehen.
+
+
+== Starten von Webapp, Websocket und Vosk OHNE Docker lokal auf deinem Computer 
+
+=== 1. Öffne ein Terminal im Verzeichnis des Projektbeschreibung
+
+=== 2. Starte die Webapp
+
+Verwende dazu den Befehl
+
+```bash
+npm run dev
+```
+
+=== 2. Starte die Websocket
+
+Öffne ein neues Terminal
+
+Verwende dazu die Befehle
+
+```bash
+cd server
+node server.mjs
+```
+
+=== Stoppen von Webapp und Websocket
+
+Schließe einfach das entsprechende Terminal oder verwende den Shortcut STRG + C.
