@@ -66,6 +66,6 @@ export const POST: RequestHandler = async ({ request }) => {
 
         return json({ text });
     } catch (error) {
-        return json({ error: "Failed to process PDF file" }, { status: 500 });
+        return json({ error: "Failed to process PDF file" }, { status: 400 });
     }
 };

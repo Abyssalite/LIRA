@@ -29,9 +29,11 @@ test_hurl:
     image: node:20.14.0-buster
     before_script:
         - npm i
+        #  npm run dev
     script:
         # Dev server must run in background
         - npm run dev &
+        - sleep 10
         - npm run test:hurl
 
 build:
@@ -49,10 +51,4 @@ deploy:
     before_script:
         - chmod 400 $SSH_PRIVATE_KEY
     script:
-        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "
-          cd $WORK_DIR &&
-          git checkout $MAIN_BRANCH &&
-          git pull &&
-          docker compose up -d &&
-          exit
-          "
+        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "$START_SERVER_SCRIPT"
