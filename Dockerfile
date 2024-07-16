@@ -10,7 +10,8 @@ RUN npm install
 
 # Den Rest der App kopieren und bauen
 COPY . .
-RUN npm run build
+ARG BUILD_COMMAND=build
+RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local-production; else npm run build; fi
 
 # Schritt 2: Production stage
 FROM node:20.14.0-buster
@@ -28,8 +29,7 @@ COPY --from=builder /app/build /app/build
 # Exponiere den Port
 EXPOSE 5173
 
-ENV NODE_ENV=production
 ENV PORT=5173
 
 # Startbefehl
-CMD ["node", "build"]
+CMD ["sh", "-c", "BODY_SIZE_LIMIT=Infinity node build"]
