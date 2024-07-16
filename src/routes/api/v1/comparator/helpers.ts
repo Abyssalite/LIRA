@@ -21,7 +21,7 @@ export interface MatchingSegment {
     indexB: number;
 }
 
-export const SIMILARITY_TRESHOLD = 0.4;
+export const SIMILARITY_TRESHOLD = 0.6;
 
 const numberWords = [
     "null",
@@ -163,6 +163,8 @@ function replaceNumbersWithWords(text: string) {
  */
 export function textToWords(text: string): string[] {
     return replaceNumbersWithWords(text)
+        .replace(/\\n/g, "")
+        .replace(/\\r/g, "")
         .replace(/[^a-zA-ZäöüÄÖÜß\s]/g, "")
         .toLowerCase()
         .split(/\s+/)
@@ -216,6 +218,7 @@ export function cleanUpResult(
  * @returns The indexes of the next matching segment
  */
 export function findNextMatchingSegment(
+    stopwords: string[],
     array: string[],
     segment: string[],
     startIndexA: number,
@@ -225,9 +228,17 @@ export function findNextMatchingSegment(
     let indexA = -1;
     let indexB = -1;
 
+    for (let j = startIndexB; j < segment.length; j++) {
+        if (stopwords.includes(segment[j]) || segment[j].length < 3) continue;
+        startIndexB = j;
+        break;
+    }
+
     // Loop through the array and segment to find the next matching segment
     for (let i = startIndexA; i < array.length; i++) {
+        if (stopwords.includes(array[i]) || array[i].length < 3) continue;
         for (let j = startIndexB; j < segment.length; j++) {
+            if (stopwords.includes(segment[j]) || segment[j].length < 3) continue;
             // Compare the similarity of the current word in the
             // array to the current word in the segment
             const similarity: number = stringSimilarity.compareTwoStrings(array[i], segment[j]);
@@ -252,7 +263,14 @@ export function findNextMatchingSegment(
         startIndexA < array.length - 1 &&
         startIndexB < segment.length - 1
     ) {
-        return findNextMatchingSegment(array, segment, startIndexA + 1, startIndexB + 1, true);
+        return findNextMatchingSegment(
+            stopwords,
+            array,
+            segment,
+            startIndexA + 1,
+            startIndexB + 1,
+            true
+        );
     }
 
     return { indexA, indexB };
