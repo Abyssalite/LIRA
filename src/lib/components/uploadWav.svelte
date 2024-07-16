@@ -13,6 +13,7 @@
     // Loading state for file upload
     let isLoading = writable(false);
 
+    // Store for selected file name
     let selectedFileName = writable<string | null>(null);
 
     // Event dispatcher for "uploadComplete"
@@ -28,33 +29,6 @@
             console.error("Error initializing file manager:", error);
         }
     });
-
-    /**
-     * Starts the Vosk server for transcription.
-     */
-    async function startTranscription(): Promise<void> {
-        try {
-            const myHeaders = new Headers();
-            myHeaders.append("Content-Type", "application/json");
-
-            const raw = JSON.stringify({
-                file: `${projectName}/${sessionName}/${file.name}`
-            });
-
-            const requestOptions = {
-                method: "POST",
-                headers: myHeaders,
-                body: raw,
-                redirect: "follow"
-            };
-
-            await fetch("http://localhost:5173/api/v1/vosk", requestOptions).catch((error) => {
-                console.error("Error in fetch:", error);
-            });
-        } catch (error) {
-            console.error("Error starting transcription:", error);
-        }
-    }
 
     /**
      * Handles the drop event to upload a file.
@@ -148,11 +122,6 @@
             dispatch("uploadComplete");
         }
 
-        // Start transcription
-        await startTranscription().catch((error) => {
-            console.error("Error starting transcription:", error);
-        });
-
         // Reset file input
         const input = document.querySelector("input[type=file]")!;
         input.value = "";
@@ -173,11 +142,18 @@
 {/if}
 
 {#if $isLoading}
-    <p class="loading">Lädt...</p>
+    <div class="loader-container">
+        <p class="loading">Lädt...</p>
+        <div class="loader"></div>
+    </div>
 {/if}
 
-<input type="file" accept=".wav" on:change={handleFileChange} />
-<button on:click={uploadFile} class="upload-button">Hochladen</button>
+<div class="button-container">
+    <input type="file" accept=".wav " on:change={handleFileChange} />
+    <div class="upload-button-container">
+        <button on:click={uploadFile} class="upload-button">Hochladen</button>
+    </div>
+</div>
 
 <style>
     .drop-area {
@@ -185,6 +161,16 @@
         padding: 20px;
         text-align: center;
     }
+
+    .button-container {
+        display: flex;
+        margin-top: 1rem;
+    }
+
+    .upload-button-container {
+        margin-left: auto;
+    }
+
     .upload-button {
         background-color: #f97316;
         color: white;
@@ -199,5 +185,32 @@
     .loading {
         color: #f97316;
         font-weight: bold;
+    }
+
+    .loader-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 1rem 0;
+        gap: 10px;
+    }
+
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>

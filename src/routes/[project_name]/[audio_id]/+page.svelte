@@ -29,41 +29,54 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
+    import { SVELTE_URL } from "$lib/environment.js";
 
+    // Get project name and session name from URL
     let projectName = $page.params.project_name;
+
+    // Get audio id from URL
     let sessionName = $page.params.audio_id;
 
+    // Progress of transcription as string
     let progress = "0";
+
+    // Progress of transcription as integer
     let progressInt = 0;
+
+    // Boolean to show the transcription even if it is not finished
     let viewButton = false;
 
-    async function fetchProgress() {
-        // Liste der Files mit namen projectName
-        let files = await fm.listFiles(projectName);
-        let file;
+    let filePath: string;
+
+    /**
+     * Fetches the progress of the transcription.
+     */
+    async function fetchProgress(): Promise<void> {
+        let files: Record<string, string> = await fm.listFiles(projectName);
+        let file: string;
 
         if (files[sessionName] === undefined) {
             console.error("Session nicht gefunden");
             return;
         } else {
             file = files[sessionName];
+            filePath = `${projectName}/${sessionName}/${file}`;
         }
 
         try {
             const response = await fetch(
-                `http://localhost:5173/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
+                SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
             progress = await response.text();
-            // string progress to int
             progressInt = parseInt(progress);
             console.log("Fortschritt:", progress);
         } catch (error) {
             console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
 
-        setTimeout(function () {
-            // eslint-disable-next-line @typescript-eslint/no-floating-promises
-            fetchProgress();
+        setTimeout(() => {
+            // eslint-disable-next-line promise/prefer-await-to-then
+            fetchProgress().catch((error) => console.error("Error fetching progress:", error));
         }, 3000);
     }
 
@@ -72,36 +85,37 @@
      */
     async function startTranscription(): Promise<void> {
         try {
-            // Liste der Files mit namen projectName
-            let files = await fm.listFiles(projectName);
-            let file;
+            let files: Record<string, string> = await fm.listFiles(projectName);
+            let file: string;
 
             if (files[sessionName] === undefined) {
                 console.error("Session nicht gefunden");
                 return;
             } else {
                 file = files[sessionName];
+                filePath = `${projectName}/${sessionName}/${file}`;
             }
 
             if (file === undefined) {
                 console.error("File nicht gefunden");
                 return;
             }
-            const myHeaders = new Headers();
+
+            const myHeaders: Headers = new Headers();
             myHeaders.append("Content-Type", "application/json");
 
-            const raw = JSON.stringify({
+            const raw: string = JSON.stringify({
                 file: `${projectName}/${sessionName}/${file}`
             });
 
-            const requestOptions = {
+            const requestOptions: RequestInit = {
                 method: "POST",
                 headers: myHeaders,
                 body: raw,
                 redirect: "follow"
             };
 
-            await fetch("http://localhost:5173/api/v1/vosk", requestOptions).catch((error) => {
+            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
                 console.error("Error in fetch:", error);
             });
         } catch (error) {
@@ -109,6 +123,9 @@
         }
     }
 
+    /**
+     * Fetches the progress of the transcription when the page is loaded.
+     */
     onMount(async () => {
         try {
             await fetchProgress();
@@ -117,7 +134,11 @@
         }
     });
 
-    function setViewButtonTrue() {
+    /**
+     * Sets the viewButton to true.
+     * This is used to show the transcription even if it is not finished.
+     */
+    function setViewButtonTrue(): void {
         viewButton = true;
     }
 </script>
@@ -127,7 +148,14 @@
 </div>
 
 <div class="section">
-    {#if progressInt < 98 && viewButton === false}
+    {#if progressInt === 0 && viewButton === false}
+        <div class="loader-container">
+            <div class="progress-section">
+                Konvertierung läuft. Transkription wird gleich gestartet.
+            </div>
+            <div class="loader"></div>
+        </div>
+    {:else if progressInt < 98 && viewButton === false}
         <div class="progress-section">
             Fortschritt Transkription:
             <div class="progress-bar">
@@ -145,29 +173,25 @@
                     }
                 }}
             >
-                Neustart Transpriktion
+                Neustart Transkription
             </button>
             <button class="btn-view" on:click={() => setViewButtonTrue()}>
                 Transkription trotzdem anzeigen
             </button>
         </div>
     {:else if progressInt < 98 && viewButton === true}
-        <AudioVisualizer />
-        <Heatmap />
-        <TextView />
+        <AudioVisualizer {projectName} {sessionName} {filePath} />
+        <Heatmap {projectName} {sessionName} />
+        <TextView {projectName} {sessionName} />
     {:else}
-        <div>progress: {progress} progressInt: {progressInt} viewButton: {viewButton}</div>
-        <AudioVisualizer />
-        <Heatmap />
-        <TextView />
+        <AudioVisualizer {projectName} {sessionName} {filePath} />
+        <Heatmap {projectName} {sessionName} />
+        <TextView {projectName} {sessionName} />
     {/if}
 </div>
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
     Zurück zur Aufnahmeübersicht
 </button>
-
-<!-- <h2>{data.audio.title}</h2>
-<div>{data.audio.description}</div> -->
 
 <style>
     .header {
@@ -185,7 +209,6 @@
         text-align: center;
         font-size: 1.5rem;
     }
-
     .progress-bar {
         background-color: #e8e7e7;
         margin: 1rem 0;
@@ -209,13 +232,11 @@
     .btn-back:hover {
         background-color: #f97316;
     }
-
     .button-container {
         display: flex;
         justify-content: end;
         margin-top: 1rem;
     }
-
     .btn-reboot {
         background-color: #f97316;
         color: white;
@@ -228,7 +249,6 @@
     .btn-reboot:hover {
         background-color: #c2410c;
     }
-
     .btn-view {
         background-color: #f97316;
         color: white;
@@ -237,8 +257,33 @@
         margin: 1rem 0;
         border-radius: 4px;
     }
-
     .btn-view:hover {
         background-color: #c2410c;
+    }
+
+    .loader-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>

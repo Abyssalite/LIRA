@@ -5,7 +5,7 @@ import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import ffprobePath from "@ffprobe-installer/ffprobe";
 import WebSocketa from "websocket";
 import { URL } from "url";
-import { VOSK_URL } from "$lib/environment";
+import { SVELTE_URL, VOSK_URL } from "$lib/environment";
 
 process.on("uncaughtException", (err) => {
     console.error("Unbehandelter Fehler:", err);
@@ -116,6 +116,20 @@ export const POST: RequestHandler = async ({ request }) => {
                     (new Date().getTime() - startTime) / 1000 +
                     " Sekunden"
             );
+
+            const projektname = filePath.split("/")[1];
+
+            console.log("Sending request to comparator...");
+            void fetch(SVELTE_URL + "/api/v1/comparator", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
+                    skript: projektname + "/skript.txt"
+                })
+            });
         });
 
         connection.on("message", (message) => {

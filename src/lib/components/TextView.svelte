@@ -2,6 +2,9 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
+    import { SVELTE_URL } from "$lib/environment";
+    export let projectName;
+    export let sessionName;
 
     const DEBUG = false; // Set to true to enable debug logging
 
@@ -27,7 +30,16 @@
     onMount(async () => {
         try {
             // Fetch word data from a JSON file
-            const response: Response = await fetch("/test.json");
+            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
+            const projektName = `${projectName}`;
+            const aufnahmeTag = `${sessionName}`;
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ aufnahmeTag, projektName })
+            });
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
@@ -215,7 +227,6 @@ the audio.
                 <span style="color: {getColor(word.status)}" id={"word-transcript-" + i}>
                     {word.word}
                 </span>
-                <span></span>
             {/each}
         </div>
     </div>

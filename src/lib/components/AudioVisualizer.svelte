@@ -12,10 +12,15 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { SVELTE_URL } from "$lib/environment";
 
-    export let audioFilePath: string;
+    export let projectName;
+    export let sessionName;
+    export let filePath;
 
     let wavesurfer: WaveSurfer;
-    const socket: Socket = io(SVELTE_URL);
+    const isDev =
+        process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production";
+    const proxyTarget = isDev ? "http://localhost:3000" : "http://188.40.118.243:3000";
+    const socket: Socket = io(proxyTarget + "?filePath=" + filePath);
     // Ensure your server is running on this port
 
     let audioBufferList: ArrayBuffer[] = [];
@@ -69,7 +74,16 @@
          */
         try {
             // Fetch word data from a JSON file
-            const response: Response = await fetch("/test.json");
+            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
+            const projektName = `${projectName}`;
+            const aufnahmeTag = `${sessionName}`;
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ aufnahmeTag, projektName })
+            });
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
@@ -155,8 +169,7 @@
         // Handle socket connection events
         socket.on("connect", () => {
             // console.log("Connected to server");
-            console.log(audioFilePath);
-            void socket.emit("request-audio", audioFilePath);
+            void socket.emit("request-audio");
         });
 
         socket.on("disconnect", () => {
