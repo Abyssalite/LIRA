@@ -169,7 +169,8 @@
         // Handle socket connection events
         socket.on("connect", () => {
             // console.log("Connected to server");
-            void socket.emit("request-audio");
+            console.log(audioFilePath);
+            void socket.emit("request-audio", audioFilePath);
         });
 
         socket.on("disconnect", () => {

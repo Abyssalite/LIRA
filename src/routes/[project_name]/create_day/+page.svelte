@@ -73,6 +73,7 @@
                     id="sessionName"
                     bind:value={sessionName}
                     placeholder="Aufnahmetag"
+                    on:input={validateSessionName}
                 />
             </div>
         </div>

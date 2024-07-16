@@ -12,6 +12,8 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const server = http.createServer(app);
 
+let currentPath = "";
+
 // Set up CORS middleware for Express
 app.use(
     cors({
@@ -48,6 +50,7 @@ io.on("connection", (socket) => {
         });
 
         readStream.on("data", (chunk) => {
+            console.log(currentPath);
             socket.emit("audio-chunk", chunk);
         });
 
