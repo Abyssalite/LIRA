@@ -23,6 +23,7 @@
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
+     * @returns {void}
      */
     function triggerUpdate(): void {
         update = true;
@@ -31,6 +32,8 @@
 
     /**
      * Starts the Vosk server for transcription.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error starting transcription
      */
     async function startTranscription(): Promise<void> {
         let files = await fm.listFiles(projectName);
@@ -63,11 +66,15 @@
 </script>
 
 <div class="container">
+    <!-- Header -->
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Audioupload für {projectName} / {sessionName}</h1>
     </div>
 
+    <!-- Sections -->
     {#if projectName}
+
+        <!-- Insert session name -->
         <div class="section">
             <div class="input-group">
                 <label for="sessionName">Name Aufnahmetag:</label>
@@ -80,11 +87,13 @@
             </div>
         </div>
 
+        <!-- File list -->
         <div class="section">
             <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
             <FileList {projectName} {sessionName} {update} />
         </div>
 
+        <!-- Upload -->
         <div class="section">
             <h2 class="text-xl font-semibold">Upload der Aufnahme (max 2 GB)</h2>
             <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
@@ -92,13 +101,21 @@
     {:else}
         <p>Projektname nicht gefunden</p>
     {/if}
+
+    <!-- Buttons-->
     <div class="button-container">
+
+        <!-- Back to audios button -->
         <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
             Zurück zur Aufnahmeübersicht
         </button>
+
+        <!-- Loaderanimation -->
         {#if $isLoading}
             <div class="loader"></div>
         {/if}
+
+        <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
