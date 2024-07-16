@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { scaleLinear, axisBottom, select } from "d3";
-    import { currentTime } from "$lib/audioStore";
+    import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
     import { SVELTE_URL } from "$lib/environment";
     export let projectName;
@@ -84,7 +84,7 @@
             case "missing in audio":
                 return "#E312AB";
             default:
-                return "white";
+                return "#f9fafb";
         }
     }
 
@@ -120,6 +120,7 @@
             .attr("fill", (d) => getColor(d.status))
             .on("click", (event, d) => {
                 if (d.start !== undefined) {
+                    writeBack.set(true);
                     currentTime.set(d.start);
                 }
             });
