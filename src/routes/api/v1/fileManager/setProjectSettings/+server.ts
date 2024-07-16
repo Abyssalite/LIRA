@@ -1,7 +1,7 @@
 import type { RequestEvent } from "../$types";
 import type { ProjectDetails } from "../../../../types";
-import * as fs from 'fs/promises';  // Use the promises version of fs
-import * as path from 'path';
+import * as fs from "fs/promises"; // Use the promises version of fs
+import * as path from "path";
 import * as fm from "$lib/fileManagerBrowser";
 import { readFileSync } from "fs";
 import { log } from "console";
@@ -19,16 +19,21 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
         if (similarityThreshold === null) {
             return new Response(JSON.stringify({ error: "similarityThreshold ist erforderlich" }), {
                 status: 400,
-                headers: { 'Content-Type': 'application/json' }
+                headers: { "Content-Type": "application/json" }
             });
         }
 
         const thresholdValue = parseFloat(similarityThreshold);
         if (isNaN(thresholdValue) || thresholdValue < 0 || thresholdValue > 1) {
-            return new Response(JSON.stringify({ error: "similarityThreshold muss ein Wert zwischen 0 und 1 sein" }), {
-                status: 400,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return new Response(
+                JSON.stringify({
+                    error: "similarityThreshold muss ein Wert zwischen 0 und 1 sein"
+                }),
+                {
+                    status: 400,
+                    headers: { "Content-Type": "application/json" }
+                }
+            );
         }
 
         const basisPfad: string = "./uploads/";
@@ -42,7 +47,7 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
         } else {
             return new Response(JSON.stringify({ error: "id oder name ist erforderlich" }), {
                 status: 400,
-                headers: { 'Content-Type': 'application/json' }
+                headers: { "Content-Type": "application/json" }
             });
         }
 
@@ -56,22 +61,28 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
             // Schreibe die Änderungen zurück in die Datei
             await fs.writeFile(settingsPfad, JSON.stringify(jsonData, null, 2), "utf-8");
 
-            return new Response(JSON.stringify({ message: "similarityThreshold erfolgreich aktualisiert" }), {
-                status: 200,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return new Response(
+                JSON.stringify({ message: "similarityThreshold erfolgreich aktualisiert" }),
+                {
+                    status: 200,
+                    headers: { "Content-Type": "application/json" }
+                }
+            );
         } catch (err) {
             console.error("Fehler beim Lesen oder Schreiben der Datei:", err);
-            return new Response(JSON.stringify({ error: "Fehler beim Lesen oder Schreiben der Datei" }), {
-                status: 500,
-                headers: { 'Content-Type': 'application/json' }
-            });
+            return new Response(
+                JSON.stringify({ error: "Fehler beim Lesen oder Schreiben der Datei" }),
+                {
+                    status: 500,
+                    headers: { "Content-Type": "application/json" }
+                }
+            );
         }
     } catch (error) {
-        console.error('Fehler beim Verarbeiten der Anfrage:', error);
+        console.error("Fehler beim Verarbeiten der Anfrage:", error);
         return new Response(JSON.stringify({ error: "Fehler beim Verarbeiten der Anfrage" }), {
             status: 500,
-            headers: { 'Content-Type': 'application/json' }
+            headers: { "Content-Type": "application/json" }
         });
     }
 }
@@ -84,7 +95,7 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
  */
 function getProjectName(projectId: string): string {
     log(`Versuche, den Namen für das Projekt mit der ID "${projectId}" zu erhalten.`);
-    
+
     const projectsContent = readFileSync("./uploads/projects.json", "utf8");
     const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
 

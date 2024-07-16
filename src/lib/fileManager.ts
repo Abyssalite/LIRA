@@ -120,11 +120,11 @@ export function createNewProject(projectName: string): boolean {
         const settingsJsonContent = {
             similarityThreshold: 0.6
         };
-        
+
         // Creats a settings.json in the Project Folder
         const settingsJsonFilePath: string = join(projectDir, "settings.json");
         writeFileSync(settingsJsonFilePath, JSON.stringify(settingsJsonContent, null, 2));
-        
+
         return true;
     } catch (error) {
         log(`An error occurred: ${String(error)}`);

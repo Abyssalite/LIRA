@@ -75,9 +75,6 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
     }
 }
 
-
-
-
 /**
  * Retrieves the name of a project based on its ID.
  *
@@ -101,4 +98,3 @@ function getProjectName(projectId: string): string {
     const projectName: string = projectEntry[0];
     return projectName;
 }
-
