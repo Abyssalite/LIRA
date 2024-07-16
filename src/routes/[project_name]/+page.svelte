@@ -37,9 +37,7 @@
     </div>
 </div>
 
-<SettingsButton 
-    title={$page.params.project_name}
-/>
+<SettingsButton title={$page.params.project_name} />
 
 {#each arrayListNames as file}
     <ProjectButton title={file} refLink={"/" + data.project.name + "/" + file} background={true} />

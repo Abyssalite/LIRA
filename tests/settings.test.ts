@@ -15,7 +15,7 @@ vi.mock("fs", () => ({
 // Helper function to create a mock RequestEvent
 function createMockRequestEvent(queryParams: Record<string, string | null>): RequestEvent {
     const url = new URL("http://localhost");
-    Object.keys(queryParams).forEach(key => {
+    Object.keys(queryParams).forEach((key) => {
         if (queryParams[key] !== null) {
             url.searchParams.append(key, queryParams[key]!);
         }
@@ -47,7 +47,10 @@ describe("GET function tests", () => {
         const response = await GET(event);
         const json = await response.json();
 
-        expect(fs.readFile).toHaveBeenCalledWith(path.join("./uploads/", "test-project", "settings.json"), "utf-8");
+        expect(fs.readFile).toHaveBeenCalledWith(
+            path.join("./uploads/", "test-project", "settings.json"),
+            "utf-8"
+        );
         expect(json).toEqual(mockProjectSettings);
         expect(response.headers.get("content-type")).toBe("application/json");
     });
@@ -60,7 +63,10 @@ describe("GET function tests", () => {
         const response = await GET(event);
         const json = await response.json();
 
-        expect(fs.readFile).toHaveBeenCalledWith(path.join("./uploads/", "test-project", "settings.json"), "utf-8");
+        expect(fs.readFile).toHaveBeenCalledWith(
+            path.join("./uploads/", "test-project", "settings.json"),
+            "utf-8"
+        );
         expect(json).toEqual(mockProjectSettings);
         expect(response.headers.get("content-type")).toBe("application/json");
     });
@@ -92,7 +98,10 @@ describe("GET function tests", () => {
         const response = await GET(event);
         const json = await response.json();
 
-        expect(fs.readFile).toHaveBeenCalledWith(path.join("./uploads/", "invalid-name", "settings.json"), "utf-8");
+        expect(fs.readFile).toHaveBeenCalledWith(
+            path.join("./uploads/", "invalid-name", "settings.json"),
+            "utf-8"
+        );
         expect(json.error).toBe("Error reading or parsing the file");
         expect(response.headers.get("content-type")).toBe("application/json");
     });
