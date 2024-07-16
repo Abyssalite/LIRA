@@ -1,5 +1,28 @@
 <!-- HAUPTSEITE -->
 <script lang="ts">
+    //kit.svelte.dev/docs/load
+    //export let data: {
+    //    project: {
+    //        project_name: string;
+    //        title: string;
+    //        description: string;
+    //        audios: {
+    //            audio_id: string;
+    //            title: string;
+    //            audio_src: string;
+    //            description: string;
+    //        }[];
+    //    };
+    //    audio: {
+    //        audio_id: string;
+    //        title: string;
+    //        audio_src: string;
+    //        description: string;
+    //    };
+    //};
+    export let data;
+    console.log(data.project.files[data.files]);
+
     import { onMount } from "svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";

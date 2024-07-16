@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { onMount } from "svelte";
+    import { onDestroy, onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
-    import { currentTime, duration } from "$lib/audioStore";
+    import { currentTime, duration, writeBack } from "$lib/audioStore";
     import debounce from "lodash/debounce";
 
     import Play from "lucide-svelte/icons/play";
@@ -23,22 +23,6 @@
     const socket: Socket = io(proxyTarget + "?filePath=" + filePath);
     // Ensure your server is running on this port
 
-    /**
-     * Sync WaveSurfer with heatmap for choosing an text error.
-     */
-    // Debounce the seekTo function with a delay of 200ms using lodash debounce
-    const debouncedSeekTo = debounce((time: number) => {
-        if (wavesurfer) {
-            wavesurfer.seekTo(time / wavesurfer.getDuration());
-        }
-    }, 200);
-
-    // Subscribe to currentTime changes using a derived store
-    $: {
-        $currentTime; // This subscribes to changes in currentTime
-        debouncedSeekTo($currentTime); // Call debouncedSeekTo with $currentTime
-    }
-
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
@@ -48,8 +32,9 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
-    let minZoom = 5.5;
-    let zoomValue = 50;
+    let minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
+    let maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
+    let zoomValue = minZoom;
 
     /**
      * Initializes WaveSurfer and socket.io connection on mount.
@@ -65,7 +50,7 @@
             barGap: 1,
             barRadius: 2,
             barHeight: 2,
-            minPxPerSec: 100,
+            minPxPerSec: minZoom,
             dragToSeek: true,
             height: 200,
             autoScroll: true,
@@ -120,47 +105,57 @@
 
         let regionsDrawn = false;
 
+        // Subscribe to writeBack to check if heatmap is seeking.
+        writeBack.subscribe(
+            debounce((write: boolean) => {
+                if (write) {
+                    wavesurfer.seekTo($currentTime / wavesurfer.getDuration());
+                    updateCurrentTime();
+                    writeBack.set(false);
+                }
+            }, 1)
+        );
+
         // Set regionsDrawn to true after drawing the regions
 
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
+                // Filter words for the regions
                 const wordsWithRegions = filteredWords.filter(
                     (word: WordData) =>
                         word.status === "wrong in audio" ||
                         word.status === "extra in audio" ||
                         word.status === "missing in audio"
                 );
-
+                // Create regions for each word
                 wordsWithRegions.forEach((word: WordData) => {
-                    const region = wsRegions.addRegion({
+                    wsRegions.addRegion({
                         start: word.start ?? 0,
                         end: word.end,
                         drag: false,
                         resize: false,
                         color: getColorByStatus(word.status)
                     });
-
-                    // Add click event to the region
-                    region.on("click", () => {
-                        currentTime.set(word.start ?? 0);
-                        updateCurrentTime();
-                    });
                 });
-
+                // Set regionsDrawn to true after drawing the regions
                 regionsDrawn = true;
             }
         });
 
         // Update current time during audio playback
         wavesurfer.on("audioprocess", () => {
+            if (!$writeBack) updateCurrentTime();
+        });
+
+        wavesurfer.on("seeking", () => {
             updateCurrentTime();
         });
 
         // Set duration when audio is ready
         wavesurfer.on("ready", () => {
-            const dur = wavesurfer.getDuration();
-            duration.set(dur);
-            formattedDuration = formatTime(dur);
+            const waveduration = wavesurfer.getDuration();
+            duration.set(waveduration);
+            formattedDuration = formatTime(waveduration);
         });
 
         // Handle play/pause state
@@ -213,14 +208,24 @@
         window.addEventListener("resize", limitLength);
     });
 
+    onDestroy(() => {
+        window.removeEventListener("resize", limitLength);
+    });
+
     /**
-     * Limit the length of WaveSurfer "5" minutes .
+     * Limit the length of WaveSurfer max "5" minutes and min "10 seconds".
      */
     function limitLength() {
-        if (wavesurfer.getDuration() > 300) {
-            minZoom = window.innerWidth / 350;
-            wavesurfer.zoom(minZoom);
+        if (wavesurfer.getDuration()) {
+            if (wavesurfer.getDuration() > 300) {
+                minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
+            }
+            maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
         }
+        zoomValue = minZoom;
+        wavesurfer.setOptions({
+            minPxPerSec: minZoom
+        });
     }
 
     /**
@@ -265,9 +270,8 @@
      * @param event - The input event from the zoom range slider.
      */
 
-    function zoom(event: Event): void {
-        const value: number = (event.target as HTMLInputElement).valueAsNumber;
-        wavesurfer.zoom(value);
+    function zoom(): void {
+        wavesurfer.zoom(zoomValue);
     }
     /**
      * Handles keyboard events for seeking.
@@ -288,8 +292,9 @@
      */
     function backward5s(): void {
         const current = wavesurfer.getCurrentTime();
+        const waveduration = wavesurfer.getDuration();
         const newTime = Math.max(0, current - 5);
-        wavesurfer.seekTo(newTime / wavesurfer.getDuration());
+        wavesurfer.seekTo(newTime / waveduration);
         updateCurrentTime();
     }
     /**
@@ -297,18 +302,19 @@
      */
     function forward5s(): void {
         const current = wavesurfer.getCurrentTime();
-        const duration = wavesurfer.getDuration();
-        const newTime = Math.min(duration, current + 5);
-        wavesurfer.seekTo(newTime / duration);
+        const waveduration = wavesurfer.getDuration();
+        const newTime = Math.min(waveduration, current + 5);
+        wavesurfer.seekTo(newTime / waveduration);
+
         updateCurrentTime();
     }
     /**
      * Updates the current time and formatted current time.
      */
     function updateCurrentTime(): void {
-        const current = wavesurfer.getCurrentTime();
-        currentTime.set(current);
-        formattedCurrentTime = formatTime(current);
+        const waveduration = wavesurfer.getCurrentTime();
+        currentTime.set(waveduration);
+        formattedCurrentTime = formatTime(waveduration);
     }
     /**
      * Formats time in seconds to HH:MM:SS format.
@@ -328,8 +334,9 @@
 
     function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
         const totalSeconds = inputHours * 3600 + inputMinutes * 60 + inputSeconds;
+        const waveduration = wavesurfer.getDuration();
         currentTime.set(totalSeconds);
-        wavesurfer.seekTo(totalSeconds / wavesurfer.getDuration());
+        wavesurfer.seekTo(totalSeconds / waveduration);
         updateCurrentTime();
     }
 </script>
@@ -357,7 +364,7 @@ to a specific position. The user can also use the keyboard to seek to the center
             Zoom: <input
                 type="range"
                 min={minZoom}
-                max="162"
+                max={maxZoom}
                 bind:value={zoomValue}
                 on:input={zoom}
                 step="0.5"
@@ -418,7 +425,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 20px;
+        margin-top: 10px;
     }
 
     .timestamp {
