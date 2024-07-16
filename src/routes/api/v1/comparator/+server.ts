@@ -9,6 +9,7 @@ import {
     type MatchingSegment
 } from "./helpers";
 import fs from "fs";
+import { SVELTE_URL } from "$lib/environment";
 
 let stopwords: string[];
 
@@ -37,17 +38,12 @@ export const POST: RequestHandler = async ({ request }) => {
     }
 
     if (!stopwords) {
-        await new Promise((resolve) => {
-            fs.readFile("src/routes/api/v1/comparator/stopwords.txt", "utf8", (err, data) => {
-                if (err) {
-                    console.error("Error reading stopwords file", err);
-                    return;
-                }
-                stopwords = data.split("\r\n");
-                //console.warn("GEFUNDENE STOPWORDS", stopwords);
-                resolve("");
-            });
-        });
+        const data = await fetch(SVELTE_URL + "/stopwords.txt");
+        if (!data?.ok) {
+            console.error("Error reading stopwords file");
+        } else {
+            stopwords = (await data.text()).split("\r\n");
+        }
     }
 
     return new Promise((resolve, reject) => {
@@ -80,6 +76,14 @@ export const POST: RequestHandler = async ({ request }) => {
                 const wordsB = textToWords(skriptData);
 
                 const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
+
+                const projectName = body.audio!.split("/")[0];
+                const audioSessionName = body.audio!.split("/")[1];
+
+                fs.writeFileSync(
+                    "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
+                    JSON.stringify(result)
+                );
 
                 resolve(
                     new Response(JSON.stringify(result), {

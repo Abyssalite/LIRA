@@ -3,6 +3,9 @@
     import { scaleLinear, axisBottom, select } from "d3";
     import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
+    import { SVELTE_URL } from "$lib/environment";
+    export let projectName;
+    export let sessionName;
 
     interface WordData {
         word: string;
@@ -26,7 +29,17 @@
      */
     onMount(async () => {
         try {
-            const response: Response = await fetch("/test.json");
+            // Fetch word data from a JSON file
+            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
+            const projektName = `${projectName}`;
+            const aufnahmeTag = `${sessionName}`;
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ aufnahmeTag, projektName })
+            });
             if (!response.ok) {
                 throw new Error("Network response was not ok");
             }
@@ -64,10 +77,12 @@
      */
     function getColor(status: string): string {
         switch (status) {
-            case "extra in audio":
-                return "green";
             case "wrong in audio":
-                return "red";
+                return "#CB0700";
+            case "extra in audio":
+                return "#0094c6";
+            case "missing in audio":
+                return "#E312AB";
             default:
                 return "#f9fafb";
         }
