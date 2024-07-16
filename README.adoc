@@ -64,20 +64,22 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 
 
 
-== Starten von Webapp und Vosk
+== Starten von Webapp, Websocket und Vosk auf dem Server
 
-=== 1. Verbinde dich auf den HTWK Server
+
+=== 1. Verbinde dich auf den Server
 
 Falls du noch keinen SSH Client hast, kannst du dir
 [Termius](https://termius.com/download) herunterladen. Verbinde dich mit den
 Serverdaten, die du bei Viktor, Clemens, Kimon oder Theresa erhalten kannst, auf
-den HTWK Server.
+den Server.
 
 Wechsel in das Verzeichnis "buchfunk" mit dem Befehl
 
 ```bash
 cd buchfunk
 ```
+
 
 === 2. Lade die neusten Änderungen aus Gitlab
 
@@ -91,6 +93,7 @@ git pull origin main
 > ein sowie als Passwort den
 > [Access Token den du über Gitlab generiert hast](https://gitlab.dit.htwk-leipzig.de/-/user_settings/personal_access_tokens).
 
+
 === 3.a. Falls nötig, builde das Projekt mit Docker Compose
 
 Sofern Änderungen über Gitlab geladen wurden kannst du über den folgenden Befehl
@@ -102,7 +105,8 @@ docker-compose up -d --build
 
 > Im Anschluss sollten die Services automatisch gestartet werden.
 
-=== 3.b. Falls nötig, starte die Webapp oder Vosk
+
+=== 3.b. Falls nötig, starte die Webapp, den Websocket oder Vosk
 
 Starte die Webapp über folgenden Befehl
 
@@ -116,7 +120,14 @@ Starte Vosk über folgenden Befehl
 docker start buchfunk_vosk_1
 ```
 
-== Überprüfen ob die Webapp und Vosk bereits laufen
+Starte die Websocket über folgenden Befehl
+
+```bash
+docker start buchfunk_websocket_server_1
+```
+
+
+=== Überprüfen ob die Webapp und Vosk bereits laufen
 
 Nutze dazu den Befehl
 
@@ -128,7 +139,8 @@ docker ps
 > sehen sind. Die laufenden Services sollten "buchfunk_vosk_1" und
 > "buchfunk_sveltekit_1" sein.
 
-== Stoppen von der Webapp oder Vosk
+
+=== Stoppen von der Webapp, der Websocket oder Vosk
 
 Stoppe die Webapp über folgenden Befehl
 
@@ -141,3 +153,70 @@ Stoppe Vosk über folgenden Befehl
 ```bash
 docker kill buchfunk_vosk_1
 ```
+
+Stoppe die Websocket über folgenden Befehl
+
+```bash
+docker kill buchfunk_websocket_server_1
+```
+
+
+== Starten von Webapp, Websocket und Vosk mit Docker lokal auf deinem Computer
+
+
+=== 1. Starte Docker Desktop
+
+> Wenn du Docker Desktop noch nicht hast kannst du es [hier](https://www.docker.com/products/docker-desktop) herunterladen.
+
+Öffne Docker Desktop und stelle sicher das die Docker Engine ausgeführt wird.
+
+
+=== 2. Builde die Docker Images
+
+Verwende dazu den Befehl
+
+```bash
+docker-compose build --build-arg BUILD_COMMAND=build-local-production
+```
+
+
+=== 3. Starte die Container
+
+Verwende dazu den Befehl
+
+```bash
+docker-compose up
+```
+
+
+=== Verwaltung der Container
+
+Die Verwaltung erfolgt über Docker Desktop. Dort kannst du die Container auch starten, stoppen, neustarten und die Logs einsehen.
+
+
+== Starten von Webapp, Websocket und Vosk OHNE Docker lokal auf deinem Computer 
+
+=== 1. Öffne ein Terminal im Verzeichnis des Projektbeschreibung
+
+=== 2. Starte die Webapp
+
+Verwende dazu den Befehl
+
+```bash
+npm run dev
+```
+
+=== 2. Starte die Websocket
+
+Öffne ein neues Terminal
+
+Verwende dazu die Befehle
+
+```bash
+cd server
+node server.mjs
+```
+
+=== Stoppen von Webapp und Websocket
+
+Schließe einfach das entsprechende Terminal oder verwende den Shortcut STRG + C.
