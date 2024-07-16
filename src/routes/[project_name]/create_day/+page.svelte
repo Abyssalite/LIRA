@@ -18,6 +18,9 @@
     // Store to track if the upload is complete
     let isUploadComplete = writable(false);
 
+    // Loading state for file upload
+    let isLoading = writable(false);
+
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
@@ -87,17 +90,23 @@
             <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
         </div>
     {:else}
-        <p>Project name not found</p>
+        <p>Projektname nicht gefunden</p>
     {/if}
     <div class="button-container">
         <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
             Zurück zur Aufnahmeübersicht
         </button>
+        {#if $isLoading}
+            <div class="loader"></div>
+        {/if}
         <button
             class="btn-start"
             on:click={async () => {
                 try {
+                    isLoading.set(true);
+                    window.location.href = `/${projectName}/${sessionName}`;
                     await startTranscription();
+                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
@@ -175,5 +184,24 @@
     }
     .btn-start:hover:enabled {
         background-color: #c2410c;
+    }
+
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>
