@@ -1,9 +1,9 @@
+// This tool is a work in progress and not integrated yet.
+
 import fs from "fs";
 import * as template from "./templates.js";
 import { parseComments, printBlockInfo } from "./parse.js";
 import { glob } from "glob";
-
-const sourcePath = "src/lib/fileManagerHelpers.ts";
 
 const allSourceFiles = await glob("src/**/*.ts");
 
@@ -65,7 +65,7 @@ function buildBlockHTML(blockInfo) {
 // Build HTML code for one source file.
 function buildFileHTML(sourcePath) {
     let blockInfos = parseComments(sourcePath);
-    if(blockInfos.length == 0) return "";
+    if (blockInfos.length == 0) return "";
 
     let html = template.templateFileHead;
     // Now paste the html block for each comment
