@@ -1,7 +1,6 @@
 // Keeping all snippets and bits of templates here for easy
 // access.
 
-
 // Head of entire HTML document. Contains CSS info.
 export const templateHead = `
 <!doctype html>
