@@ -68,8 +68,8 @@ function extractBlockInfo(block, source, sourcePath) {
     // bloat and trim it down.
     const signature = source
         .split("\n")
-        [lineNumber + 1].replaceAll(/{|function|export|async/gi, "")
-        .trim();
+        [lineNumber + 1]
+        .replaceAll(/export|{/gi, "").trim();
     // Get description of function.
     const description = block.description;
     // Get all tags of block.

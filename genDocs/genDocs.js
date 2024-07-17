@@ -1,13 +1,11 @@
 import fs from "fs";
 import * as template from "./templates.js";
 import { parseComments, printBlockInfo } from "./parse.js";
+import { glob } from "glob";
 
 const sourcePath = "src/lib/fileManagerHelpers.ts";
 
-let blocks = parseComments(sourcePath);
-
-// blocks.forEach((block) => printBlockInfo(block));
-// console.log(blocks);
+const allSourceFiles = await glob("src/**/*.ts");
 
 function buildBlockHTML(blockInfo) {
     let html = template.templateBlockHead + "";
@@ -65,21 +63,33 @@ function buildBlockHTML(blockInfo) {
 }
 
 // Build HTML code for one source file.
-function buildFileHTML(blockInfos, sourceFile) {
-    // Prepare the head of the html file...
-    let html = template.templateHead + "";
+function buildFileHTML(sourcePath) {
+    let blockInfos = parseComments(sourcePath);
+    if(blockInfos.length == 0) return "";
 
-    html += template.templateFileHead;
+    let html = template.templateFileHead;
     // Now paste the html block for each comment
     blockInfos.forEach((block) => (html += buildBlockHTML(block)));
 
     html += template.templateFileFoot;
 
-    html = html.replaceAll("{sourceFile}", sourceFile);
+    html = html.replaceAll("{sourceFile}", sourcePath);
+
+    return html;
+}
+
+function buildHTML() {
+    // Prepare the head of the html document
+    let html = template.templateHead;
+
+    allSourceFiles.forEach((sourcePath) => {
+        html += buildFileHTML(sourcePath);
+    });
+
     // Done, close html and return.
     html += template.templateFoot;
 
     return html;
 }
 
-console.log(buildFileHTML(blocks, sourcePath));
+console.log(buildHTML());
