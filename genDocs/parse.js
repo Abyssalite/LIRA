@@ -1,4 +1,5 @@
 import { parse } from "comment-parser";
+import fs from "fs";
 
 function printTag(tag) {
     switch (tag.tag) {
@@ -20,26 +21,31 @@ function printTag(tag) {
 function extractTagInfo(tag) {
     let tagInfo = {
         type: "",
+        name: "",
         description: ""
     };
     switch (tag.tag) {
         case "returns":
             tagInfo.type = "Returns";
-            tagInfo.description = `${tag.name} ${tag.description}`;
+            tagInfo.name = tag.name;
+            tagInfo.description = tag.description;
             break;
         case "throws":
             tagInfo.type = "Throws";
-            tagInfo.description = `${tag.name} ${tag.description}`;
+            tagInfo.name = tag.name;
+            tagInfo.description = tag.description;
             break;
         case "param":
             tagInfo.type = "Param";
-            tagInfo.description = `${tag.name} ${tag.description}`;
+            tagInfo.name = tag.name;
+            tagInfo.description = tag.description;
             break;
         default:
-            // Handle all others generiacally for now... Probably
-            // will not need them at all.
+            // Handle all others tag types generically for now... 
+            // Probably will not need them at all.
             tagInfo.type = tag.tag;
-            tagInfo.description = `${tag.name} ${tag.description}`;
+            tagInfo.name = tag.name;
+            tagInfo.description = tag.description;
             break;
     }
 
@@ -53,7 +59,7 @@ export function printBlockInfo(blockInfo) {
     console.log("\n");
 }
 
-function extractBlockInfo(block, source) {
+function extractBlockInfo(block, source, sourcePath) {
     // Get name / signature of function
     // First, get the line that contains the signature (first line
     // after end of comment)
@@ -74,20 +80,26 @@ function extractBlockInfo(block, source) {
     let blockInfo = {
         signature: "",
         description: "",
-        tags: []
+        tags: [],
+        sourceFile: "",
+        lineNumber: 0
     };
     blockInfo.signature = signature;
     blockInfo.description = description;
     blockInfo.tags = tags;
+    blockInfo.lineNumber = lineNumber + 2; // The magic number
+    blockInfo.sourceFile = sourcePath;
 
     return blockInfo;
 }
 
-export function parseComments(source) {
+export function parseComments(sourcePath) {
+    let source = fs.readFileSync(sourcePath).toString();
+
     let blockInfos = [];
 
-    let parsed = parse(source);
-    parsed.forEach((block) => blockInfos.push(extractBlockInfo(block, source)));
+    let parsed = parse(source, sourcePath);
+    parsed.forEach((block) => blockInfos.push(extractBlockInfo(block, source, sourcePath)));
 
     return blockInfos;
 }
