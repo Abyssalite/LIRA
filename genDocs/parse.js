@@ -41,7 +41,7 @@ function extractTagInfo(tag) {
             tagInfo.description = tag.description;
             break;
         default:
-            // Handle all others tag types generically for now... 
+            // Handle all others tag types generically for now...
             // Probably will not need them at all.
             tagInfo.type = tag.tag;
             tagInfo.name = tag.name;
