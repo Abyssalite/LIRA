@@ -17,7 +17,8 @@
         "test:unit": "vitest",
         "prepare": "husky",
         "test:hurl": "hurl --test --glob tests/**/*.hurl",
-        "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css"
+        "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css",
+        "build-docs": "mkdir -p docs; node genDocs/genDocs.js > docs/index.html"
     },
     "devDependencies": {
         "@orangeopensource/hurl": "^4.3.2",
