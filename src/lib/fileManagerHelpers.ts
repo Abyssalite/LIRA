@@ -55,7 +55,7 @@ export function initLogger() {
  */
 export function log(message: string) {
     //only log in dev environment
-    if (process.env.NODE_ENV !== "development") return;
+    if (import.meta.env.MODE !== "development") return;
     const logDirectory = path.join(process.cwd(), "uploads");
     const logFilePath = path.join(logDirectory, "log.txt");
     const maxLogSize = 25 * 1024 * 1024; // 25MB in bytes
