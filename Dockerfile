@@ -11,6 +11,7 @@ RUN npm install
 # Den Rest der App kopieren und bauen
 COPY . .
 ARG BUILD_COMMAND=build
+RUN echo "The value of BUILD_COMMAND is ${BUILD_COMMAND}"
 RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local-production; else npm run build; fi
 
 # Schritt 2: Production stage

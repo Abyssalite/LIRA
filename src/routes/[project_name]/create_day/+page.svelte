@@ -36,6 +36,7 @@
      * @throws {Error} - Error starting transcription
      */
     async function startTranscription(): Promise<void> {
+        console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
         let files = await fm.listFiles(projectName);
         let file = files[sessionName];
         console.log("files", files);
