@@ -1,5 +1,4 @@
 <script lang="ts">
-    
     import { onMount } from "svelte";
     export let title: string;
 
@@ -7,7 +6,7 @@
     let projectData: number | null = null;
     let similarityThreshold: number | null = null;
     let error: string | null = null;
-    let newSimilarityThreshold: string= "";
+    let newSimilarityThreshold: string = "";
     let showSettings: boolean = false;
 
     onMount(async () => {
@@ -39,7 +38,11 @@
             return;
         }
 
-        const postUrl = "http://localhost:5173/api/v1/fileManager/setProjectSettings?name=" + title + "&similarityThreshold=" + thresholdValue;
+        const postUrl =
+            "http://localhost:5173/api/v1/fileManager/setProjectSettings?name=" +
+            title +
+            "&similarityThreshold=" +
+            thresholdValue;
         try {
             const response = await fetch(postUrl, { method: "POST" });
 
@@ -55,6 +58,40 @@
         }
     }
 </script>
+
+<div>
+    <!-- svelte-ignore a11y-click-events-have-key-events -->
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
+    <span class="settings-icon" on:click={() => (showSettings = !showSettings)}> ⚙️</span>
+    {#if showSettings}
+        <div class="settings-menu box">
+            {#if error}
+                <div class="error">
+                    <p>{error}</p>
+                </div>
+            {:else if projectData}
+                <div>
+                    <p>similarityThreshold: {similarityThreshold}</p>
+                    <label>
+                        Edit similarityThreshold:
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="1"
+                            bind:value={newSimilarityThreshold}
+                        />
+                    </label>
+                    <button on:click={saveThreshold}>Save</button>
+                </div>
+            {:else}
+                <div>
+                    <p>Loading...</p>
+                </div>
+            {/if}
+        </div>
+    {/if}
+</div>
 
 <style>
     .box {
@@ -83,32 +120,3 @@
         z-index: 1000;
     }
 </style>
-
-<div>
-    <!-- svelte-ignore a11y-click-events-have-key-events -->
-    <!-- svelte-ignore a11y-no-static-element-interactions -->
-    <span class="settings-icon" on:click={() => showSettings = !showSettings}>
-        ⚙️</span>
-    {#if showSettings}
-        <div class="settings-menu box">
-            {#if error}
-                <div class="error">
-                    <p>{error}</p>
-                </div>
-            {:else if projectData}
-                <div>
-                    <p>similarityThreshold: {similarityThreshold}</p>
-                    <label>
-                        Edit similarityThreshold:
-                        <input type="number" step="0.01" min="0" max="1" bind:value={newSimilarityThreshold} />
-                    </label>
-                    <button on:click={saveThreshold}>Save</button>
-                </div>
-            {:else}
-                <div>
-                    <p>Loading...</p>
-                </div>
-            {/if}
-        </div>
-    {/if}
-</div>
