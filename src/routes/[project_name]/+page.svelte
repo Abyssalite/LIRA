@@ -25,7 +25,6 @@
     const arrayListNames = Object.keys(filteredFiles);
 </script>
 
-
 <SettingsButton title={$page.params.project_name} />
 
 <div class="container">
