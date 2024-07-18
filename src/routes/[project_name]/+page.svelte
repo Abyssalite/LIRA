@@ -25,6 +25,9 @@
     const arrayListNames = Object.keys(filteredFiles);
 </script>
 
+
+<SettingsButton title={$page.params.project_name} />
+
 <div class="container">
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Projekt: {$page.params.project_name}</h1>
@@ -36,8 +39,6 @@
         <h2 class="text-xl font-semibold">Aufnahmen</h2>
     </div>
 </div>
-
-<SettingsButton title={$page.params.project_name} />
 
 {#each arrayListNames as file}
     <ProjectButton title={file} refLink={"/" + data.project.name + "/" + file} background={true} />
