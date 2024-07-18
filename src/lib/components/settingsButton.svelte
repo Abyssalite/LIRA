@@ -1,12 +1,13 @@
 <script lang="ts">
+    
     import { onMount } from "svelte";
     export let title: string;
 
     let url = "http://localhost:5173/api/v1/fileManager/getProjectSettings?name=" + title;
-    let projectData: any = null;
+    let projectData: number | null = null;
     let similarityThreshold: number | null = null;
     let error: string | null = null;
-    let newSimilarityThreshold: string = "";
+    let newSimilarityThreshold: string= "";
     let showSettings: boolean = false;
 
     onMount(async () => {
@@ -16,7 +17,7 @@
 
             if (response.ok) {
                 projectData = data;
-                similarityThreshold = data.similarityThreshold ?? 0;
+                similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
             } else {
                 error = data.error || "An error occurred while fetching the data.";
