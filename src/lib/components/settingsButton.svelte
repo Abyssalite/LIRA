@@ -6,8 +6,8 @@
     let projectData: number | null = null;
     let similarityThreshold: number | null = null;
     let error: string | null = null;
-    let newSimilarityThreshold: string = "";
-    let showSettings: boolean = false;
+    let newSimilarityThreshold = "";
+    let showSettings = false;
 
     onMount(async () => {
         try {
