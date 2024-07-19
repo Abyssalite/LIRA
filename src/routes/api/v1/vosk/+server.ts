@@ -113,8 +113,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
             console.log(
                 "Transkription beendet nach " +
-                (new Date().getTime() - startTime) / 1000 +
-                " Sekunden"
+                    (new Date().getTime() - startTime) / 1000 +
+                    " Sekunden"
             );
 
             const projektname = filePath.split("/")[1];

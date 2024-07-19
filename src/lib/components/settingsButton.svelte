@@ -39,7 +39,8 @@
             return;
         }
 
-        const postUrl = `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${title}&similarityThreshold=${thresholdValue}`;
+        const postUrl = `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=
+                            ${title}&similarityThreshold=${thresholdValue}`;
         try {
             const response = await fetch(postUrl, { method: "POST" });
 

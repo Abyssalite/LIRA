@@ -197,3 +197,5 @@ package
 
 #API endpoint upload folder 
 uploads/
+
+docs/
