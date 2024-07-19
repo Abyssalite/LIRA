@@ -1,5 +1,3 @@
-version: "3.3"
-
 services:
     sveltekit:
         build: .
@@ -22,6 +20,17 @@ services:
             dockerfile: ./server/Dockerfile
         ports:
             - "3000:3000"
+        volumes:
+            - uploads:/app/uploads
+        depends_on:
+            - sveltekit
+
+    docs:
+        build:
+            context: .
+            dockerfile: ./genDocs/Dockerfile
+        ports:
+            - "7070:7070"
         volumes:
             - uploads:/app/uploads
         depends_on:

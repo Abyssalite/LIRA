@@ -1,17 +1,25 @@
 export const SVELTE_URL: string = (() => {
+    console.log(import.meta.env.MODE);
     //restructured because npm run format keeps fucking it up
-    if (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") {
+    if (import.meta.env.MODE === "development" || import.meta.env.MODE === "test") {
         return "http://localhost:5173";
-    } else if (process.env.NODE_ENV === "local-production") {
-        return "http://localhost";
+    } else if (import.meta.env.MODE === "local-production") {
+        return "http://localhost:5173";
     } else {
         return "http://188.40.118.243";
     }
 })();
 
-export const VOSK_URL = "ws://188.40.118.243:2700";
+export const VOSK_URL: string = (() => {
+    if (import.meta.env.MODE === "local-production") {
+        return "ws://buchfunk-vosk-1:2700";
+    }
+    else {
+        return "ws://188.40.118.243:2700"
+    }
+})();
 
 export const WEBSOCKET_URL: string =
-    process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production"
+    import.meta.env.MODE === "development" || import.meta.env.MODE === "local-production"
         ? "http://localhost:3000"
         : "http://188.40.118.243:3000";

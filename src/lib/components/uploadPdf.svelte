@@ -5,6 +5,7 @@
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
 
+    // Exported properties
     export let projectName: string;
     export let sprecher: string;
     export let projektBeschreibung: string;
@@ -35,6 +36,7 @@
     /**
      * Handles the drop event to upload a file.
      * @param event - The drop event.
+     * @returns {void}
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
@@ -48,6 +50,7 @@
     /**
      * Prevents the default behavior for drag over event.
      * @param event - The drag over event.
+     * @returns {void}
      */
     function handleDragOver(event: DragEvent): void {
         event.preventDefault();
@@ -56,6 +59,7 @@
     /**
      * Handles the change event for file input.
      * @param event - The change event.
+     * @returns {void}
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
@@ -66,6 +70,10 @@
     }
     /**
      * Uploads the selected file to the server.
+     * Performs various checks before uploading the file.
+     * @returns {Promise<void>} - A promise that resolves when the file is uploaded.
+     * @throws {Error} - An error if the file cannot be uploaded.
+     * @fires alert
      */
     async function uploadFile(): Promise<void> {
         const formData = new FormData();
@@ -98,7 +106,6 @@
             alert("Fehler beim Auflisten der Dateien.");
             return;
         }
-
         if (allProjectFiles.manuscript > 0 || allProjectFiles.manuscript !== undefined) {
             alert("Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits.");
             return;
@@ -158,24 +165,30 @@
 
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 {#if $selectedFileName}
+    <!-- Displays drop area with selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
         <p>Ausgewähltes Manuskript : {$selectedFileName}</p>
     </div>
 {:else}
+    <!-- Displays drop area without selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
         <p>Ziehen Sie das Manuskript (.pdf) oder</p>
     </div>
 {/if}
 
+<!-- Displays loader animation while uploading -->
 {#if $isLoading}
     <div class="loader-container">
         <p class="loading">Lädt...</p>
         <div class="loader"></div>
     </div>
 {/if}
+
 <div class="button-container">
+    <!-- File input -->
     <input type="file" accept=".pdf " on:change={handleFileChange} />
     <div class="upload-button-container">
+        <!-- Upload button -->
         <button on:click={uploadFile} class="upload-button">Projekt erstellen</button>
     </div>
 </div>

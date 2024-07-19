@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
 
+    // Exported properties
     export let projectName: string;
     export let sessionName: string;
     export let update: boolean;
@@ -14,6 +15,8 @@
 
     /**
      * Initializes the file manager and retrieves the list of files for the given project.
+     * @returns {Promise<void>} - A promise that resolves when the file list is updated.
+     * @throws {Error} - An error if the file list cannot be updated.
      */
     async function updateFileList(): Promise<void> {
         try {
@@ -26,6 +29,7 @@
 
     /**
      * Lifecycle function that runs after the component is mounted.
+     * Initializes the file manager and updates the file list.
      */
     onMount(async () => {
         await fm.init();
@@ -34,12 +38,14 @@
 
     /**
      * Reactive statement that updates the file list when the update flag is set to true.
+     * Resets the update flag to avoid an infinite loop.
+     * @param {boolean} update - The update flag.
      */
     $: if (update === true) {
         void (async () => {
             try {
                 await updateFileList();
-                update = false; // Reset update to avoid infinite loop
+                update = false;
             } catch (error) {
                 console.error("Error in reactive statement:", error);
             }

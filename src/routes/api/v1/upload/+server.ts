@@ -89,7 +89,6 @@ export const POST: RequestHandler = async ({ request }) => {
 
 /**
  * Handles everything but POST as a fallback
- *
  * @param {Request} the request sent to the server
  * @returns {Response} the response message
  */

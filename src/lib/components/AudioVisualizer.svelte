@@ -10,16 +10,14 @@
     import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
-    import { SVELTE_URL } from "$lib/environment";
+    import { SVELTE_URL, WEBSOCKET_URL } from "$lib/environment";
 
     export let projectName;
     export let sessionName;
     export let filePath;
 
     let wavesurfer: WaveSurfer;
-    const isDev =
-        process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production";
-    const proxyTarget = isDev ? "http://localhost:3000" : "http://188.40.118.243:3000";
+    const proxyTarget = WEBSOCKET_URL;
     const socket: Socket = io(proxyTarget + "?filePath=" + filePath);
     // Ensure your server is running on this port
 
