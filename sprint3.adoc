@@ -30,7 +30,7 @@ Das Tutorial zum Starten und Nutzen des Projektes ist https://gitlab.dit.htwk-le
 * Ulrike Hofmann @ulrike.hofmann 
 * Victor Tofan @victor.tofan
 
-== 3.1 Pilot
+== 3.1 MVP
 http://188.40.118.243/[MVP]
 
 == 3.2 Docker
@@ -183,5 +183,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/124
 * https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/Main/MVP/Poster/poster.png?ref_type=heads[Poster]
 
 == 10. SonarQube
+* SonarQube ist nicht mit Svelte Kompatibel, funktioniert nicht mit der neusten TypeScript Version
+* Failed to create TypeScript program with TSConfig file /builds/projekt-2024-b-buchfunk/buchfunk/tsconfig.json. Highest TypeScript supported version is 5.3.2.
 
 * https://sqube.imn.htwk-leipzig.de/dashboard?id=SWP-BUCHFUNK[SonarQube]
