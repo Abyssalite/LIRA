@@ -31,7 +31,7 @@ Das Tutorial zum Starten und Nutzen des Projektes ist https://gitlab.dit.htwk-le
 * Victor Tofan @victor.tofan
 
 == 3.1 Pilot
-http://188.40.118.243/[Pilot]
+http://188.40.118.243/[MVP]
 
 == 3.2 Docker
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/Dockerfile?ref_type=heads[Dockerfile]
@@ -125,6 +125,19 @@ Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_chr
 * Fabio Knöß @fabio.knoess
 * Elisa Rost @elisa.Rost
 
+*Buchfunk Meeting Abnahme Sprint 3 - Pilot (16.07.24):*
+
+* Felicitas Kühlberg @felicitas.kuehlberg
+* Victor Tofan @victor.tofan
+
+*Bereistellung des eigenen Servers*
+
+* Kimon Neuhoff @kimon.neuhoff
+
+*Organisation eines Fotografen*
+
+* Victor Tofan @victor.tofan
+
 *Zusätzliche/Freiwillige Merge Session Samstag (15.06.24):*
 
 * Fabio Knöß @fabio.knoess
@@ -137,6 +150,15 @@ Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_chr
 * Kenn Kaubukowski @kenn.kaubukowski 
 * Clemens Berkenhoff @clemens.Berkenhoff
 
+*Plakat Erstellung*
+
+* Ulrike Hofmann @ulrike.hofmann  
+* Elisa Rost @elisa.Rost
+
+*Video Erstellung*
+
+* Victor Tofan @victor.tofan
+* Julia-Robin Schuster @julia-robin.schuster
 
 == 6.Projektleitdokumentation
 
