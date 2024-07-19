@@ -56,26 +56,6 @@
 
     <body>
         <div class="container">
-        <h2>src/routes/+page.server.ts</h2>
-
-            <div class="block">
-                <p>src/routes/+page.server.ts::8</p>
-                <h2>async function load()</h2> 
-                <p><strong>Description: </strong>Load a list of projects from filemanager.</p>
-
-                <div class="return">
-                    <ul>
-                        <li><strong>Returns: </strong>The project list received</li>
-                    </ul>
-                </div>
-
-            </div>
-
-        </div>
-    </body>
-
-    <body>
-        <div class="container">
         <h2>src/lib/silenceAnalysis.ts</h2>
 
             <div class="block">
@@ -344,7 +324,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::93</p>
+                <p>src/lib/fileManagerBrowser.ts::92</p>
                 <h2>async function deleteProject(projectName: string)</h2> 
                 <p><strong>Description: </strong>Deletes a project by its name.</p>
 
@@ -366,7 +346,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::115</p>
+                <p>src/lib/fileManagerBrowser.ts::114</p>
                 <h2>//TODO proper return values for error handling</h2> 
                 <p><strong>Description: </strong>Adds a file to a project. Use await.</p>
 
@@ -392,7 +372,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::140</p>
+                <p>src/lib/fileManagerBrowser.ts::139</p>
                 <h2>async function deleteFile(fileName: string, session: string, projectName: string)</h2> 
                 <p><strong>Description: </strong>Deletes a file from a project.</p>
 
@@ -418,7 +398,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::162</p>
+                <p>src/lib/fileManagerBrowser.ts::161</p>
                 <h2>async function listFiles(projectName: string)</h2> 
                 <p><strong>Description: </strong>Lists all files in a project.</p>
 
@@ -449,7 +429,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::185</p>
+                <p>src/lib/fileManagerBrowser.ts::184</p>
                 <h2>async function getProject(projectName: string)</h2> 
                 <p><strong>Description: </strong>Retrieves the details of a project by its name.</p>
 
@@ -480,7 +460,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::207</p>
+                <p>src/lib/fileManagerBrowser.ts::206</p>
                 <h2>async function getFilesByEnding(projectName: string, fileEnding: string)</h2> 
                 <p><strong>Description: </strong>Retrieves all files from a project directory based on the file ending.</p>
 
@@ -506,7 +486,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::233</p>
+                <p>src/lib/fileManagerBrowser.ts::232</p>
                 <h2>async function addMetaData(projectName: string, key: string, value: string)</h2> 
                 <p><strong>Description: </strong>Adds metadata to a project in the projects.json file.</p>
 
@@ -545,7 +525,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::255</p>
+                <p>src/lib/fileManagerBrowser.ts::254</p>
                 <h2></h2> 
                 <p><strong>Description: </strong></p>
 
@@ -571,7 +551,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::278</p>
+                <p>src/lib/fileManagerBrowser.ts::277</p>
                 <h2>async function getMetaData(projectName: string)</h2> 
                 <p><strong>Description: </strong>Retrieves the metadata for a project.</p>
 
@@ -602,7 +582,7 @@
             </div>
 
             <div class="block">
-                <p>src/lib/fileManagerBrowser.ts::300</p>
+                <p>src/lib/fileManagerBrowser.ts::299</p>
                 <h2>async function getId(projectName: string)</h2> 
                 <p><strong>Description: </strong>Retrieves the ID of a project based on its name.</p>
 
@@ -1146,6 +1126,26 @@
 
     <body>
         <div class="container">
+        <h2>src/routes/+page.server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/+page.server.ts::8</p>
+                <h2>async function load()</h2> 
+                <p><strong>Description: </strong>Load a list of projects from filemanager.</p>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The project list received</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
         <h2>src/routes/[project_name]/+page.server.ts</h2>
 
             <div class="block">
@@ -1183,6 +1183,124 @@
                         <li><strong>params: </strong>The name and files of the project of the pro * @returns {ProjectDetails} The project selected</li>
                     </ul>
 
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/upload/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/upload/+server.ts::23</p>
+                <h2>const POST: RequestHandler = async ( request }) =></h2> 
+                <p><strong>Description: </strong>Handles POST requests to /api/v1/upload, saves the file to the uploads/?projectDir directory.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>the: </strong>request sent to the server</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>the response code including message from the server</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>example </strong>to test just send a POST request with a file attached to /api/v1/upload (e.g. curl -X POST -F "file=@/path/to/file.wav" http://localhost:5173/api/v1/upload?projectDir=foobar&session=1234)</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/upload/+server.ts::95</p>
+                <h2>const fallback: RequestHandler = ( request }) =></h2> 
+                <p><strong>Description: </strong>Handles everything but POST as a fallback</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>the: </strong>request sent to the server</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>the response message</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/load-project/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/load-project/+server.ts::11</p>
+                <h2>async function GET( url }: RequestEvent): Promise<Response></h2> 
+                <p><strong>Description: </strong>Handles GET requests to retrieve project data based on query parameters.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>url: </strong>- The request event object provided by SvelteKit.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>A JSON response with the project data or an error message.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/extract-pdf/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/extract-pdf/+server.ts::13</p>
+                <h2>const POST: RequestHandler = async ( request }) =></h2> 
+                <p><strong>Description: </strong>Processes the uploaded PDF file, removes specific pages, headers, footnotes, punctuation, and converts text to lowercase.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>request: </strong>- The incoming request containing the PDF file.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>Processed text from the PDF.</li>
+                    </ul>
                 </div>
 
             </div>
@@ -1254,124 +1372,6 @@
                         <li><strong>outputPath: </strong>- The path of where the converted audio file should be saved.</li>
                     </ul>
 
-                </div>
-
-            </div>
-
-        </div>
-    </body>
-
-    <body>
-        <div class="container">
-        <h2>src/routes/api/v1/load-project/+server.ts</h2>
-
-            <div class="block">
-                <p>src/routes/api/v1/load-project/+server.ts::11</p>
-                <h2>async function GET( url }: RequestEvent): Promise<Response></h2> 
-                <p><strong>Description: </strong>Handles GET requests to retrieve project data based on query parameters.</p>
-
-                <div class="params">
-                    <p><strong>Params: </strong></p>
-
-                    <ul>
-                        <li><strong>url: </strong>- The request event object provided by SvelteKit.</li>
-                    </ul>
-
-                </div>
-
-                <div class="return">
-                    <ul>
-                        <li><strong>Returns: </strong>A JSON response with the project data or an error message.</li>
-                    </ul>
-                </div>
-
-            </div>
-
-        </div>
-    </body>
-
-    <body>
-        <div class="container">
-        <h2>src/routes/api/v1/upload/+server.ts</h2>
-
-            <div class="block">
-                <p>src/routes/api/v1/upload/+server.ts::23</p>
-                <h2>const POST: RequestHandler = async ( request }) =></h2> 
-                <p><strong>Description: </strong>Handles POST requests to /api/v1/upload, saves the file to the uploads/?projectDir directory.</p>
-
-                <div class="params">
-                    <p><strong>Params: </strong></p>
-
-                    <ul>
-                        <li><strong>the: </strong>request sent to the server</li>
-                    </ul>
-
-                </div>
-
-                <div class="return">
-                    <ul>
-                        <li><strong>Returns: </strong>the response code including message from the server</li>
-                    </ul>
-                </div>
-
-                <div class="params">
-                    <p><strong>Info: </strong></p>
-
-                    <ul>
-                        <li><strong>example </strong>to test just send a POST request with a file attached to /api/v1/upload (e.g. curl -X POST -F "file=@/path/to/file.wav" http://localhost:5173/api/v1/upload?projectDir=foobar&session=1234)</li>
-                    </ul>
-
-                </div>
-
-            </div>
-
-            <div class="block">
-                <p>src/routes/api/v1/upload/+server.ts::95</p>
-                <h2>const fallback: RequestHandler = ( request }) =></h2> 
-                <p><strong>Description: </strong>Handles everything but POST as a fallback</p>
-
-                <div class="params">
-                    <p><strong>Params: </strong></p>
-
-                    <ul>
-                        <li><strong>the: </strong>request sent to the server</li>
-                    </ul>
-
-                </div>
-
-                <div class="return">
-                    <ul>
-                        <li><strong>Returns: </strong>the response message</li>
-                    </ul>
-                </div>
-
-            </div>
-
-        </div>
-    </body>
-
-    <body>
-        <div class="container">
-        <h2>src/routes/api/v1/extract-pdf/+server.ts</h2>
-
-            <div class="block">
-                <p>src/routes/api/v1/extract-pdf/+server.ts::13</p>
-                <h2>const POST: RequestHandler = async ( request }) =></h2> 
-                <p><strong>Description: </strong>Processes the uploaded PDF file, removes specific pages, headers, footnotes, punctuation, and converts text to lowercase.</p>
-
-                <div class="params">
-                    <p><strong>Params: </strong></p>
-
-                    <ul>
-                        <li><strong>request: </strong>- The incoming request containing the PDF file.</li>
-                    </ul>
-
-                </div>
-
-                <div class="return">
-                    <ul>
-                        <li><strong>Returns: </strong>Processed text from the PDF.</li>
-                    </ul>
                 </div>
 
             </div>
