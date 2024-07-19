@@ -18,3 +18,5 @@ package-lock.json
 yarn.lock
 src/routes/[project_name]/[audio_id]/+page.server.ts
 src/lib/environment.ts
+docs/index.html
+genDocs/*.js
