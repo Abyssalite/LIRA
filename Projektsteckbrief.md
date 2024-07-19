@@ -81,7 +81,7 @@ Die Web-App soll außerdem grundlegende Funktionen eines Projektmanagements enth
 -   Typescript
 -   Node.js
 -   Wavesurfer.js
--   TS/JS Docs
+-   TS/JS Docs inspirierte eigene Lösung für die Dokumentation
 
 -   Hurl
 -   Vitest

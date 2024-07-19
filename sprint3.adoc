@@ -99,17 +99,18 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Pilot/Components.md?ref_type=heads[UML Beschreibung],
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Pilot/LIRA.drawio_2_.png?ref_type=heads[UML]
 
-* Einrichten der Pipeline (Prettier, ESLint, Deploy) - Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_christoph.Schreiter, Elisa Rost @elisa.Rost
+* Einrichten der Pipeline (Prettier, ESLint, Deploy, Husky) - Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_christoph.Schreiter
 
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/the-lab[Pipeline Repo]
 
 * Test Tutorial / Documentation - Hans Christoph Schreiter @hans_christoph.Schreiter
 
-https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/79-research-testing/Guides/testing_guide.md?ref_type=heads[Test Guide]
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Guides/testing_guide.md?ref_type=heads[Test Guide]
 
 * Unit Test,einige dieser Tests sind schon gemerged. Manche noch nicht, die sind noch auf den Branches der Menschen, die den jeweiligen Code geschrieben haben
-* aufsetzen privater fork (kopie eines anderen forks mit bugfix) von library pdf-parse, war im offiziellen npm repo nicht vorhanden
-Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_christoph.Schreiter, Elisa Rost @elisa.Rost
+
+* Aufsetzen privater Fork (Kopie eines anderen Forks mit Bugfix) von library pdf-parse, war im offiziellen npm Repo nicht vorhanden
+Hans Christoph Schreiter @hans_christoph.Schreiter, Lukas-Anthony Gutjahr @lukas-anthony.gutjahr
 
 *Buchfunk Studio Besuch (12.06.24):*
 
@@ -141,9 +142,9 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/194
 * Felicitas Kühlberg @felicitas.kuehlberg
 * Victor Tofan @victor.tofan
 
-* Bereistellung des eigenen Servers -  Kimon Neuhoff @kimon.neuhoff
+* Bereistellung des eigenen Servers - Kimon Neuhoff @kimon.neuhoff
 
-* Organisation eines Fotografen-  Victor Tofan @victor.tofan
+* Organisation eines Fotografen - Victor Tofan @victor.tofan
 
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/179[Fotoshooting]
 
@@ -169,6 +170,10 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/124
 
 * Victor Tofan @victor.tofan
 * Julia-Robin Schuster @julia-robin.schuster
+
+*Late-Night Erreichbarkeit für kurzfristige Änderungen an Abgabetagen*
+
+* Kenn Kaubukowski @kenn.kaubukowski
 
 == 6.Projektleitdokumentation
 
