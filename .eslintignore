@@ -20,5 +20,6 @@ src/routes/[project_name]/[audio_id]/+page.server.ts
 src/lib/environment.ts
 docs/index.html
 genDocs/*.js
-Steckbrief.md
-poster.pdf
+Projektsteckbrief.md
+Projektposter.pdf
+sprint3-erfasste-zeiten.csv
