@@ -8,3 +8,6 @@ environment.ts
 +page.server.ts
 # Ignore HTML templates for doc generation
 genDocs/*.html
+
+genDocs/*.js
+docs/index.html
