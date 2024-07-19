@@ -32,6 +32,7 @@ Das Tutorial zum Starten und Nutzen des Projektes ist https://gitlab.dit.htwk-le
 
 == 3.1 MVP
 http://188.40.118.243/[MVP]
+http://188.40.118.243:7070[Documentation]
 
 == 3.2 Docker
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/Dockerfile?ref_type=heads[Dockerfile Sveltekit]
@@ -67,7 +68,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 
 
 == 4.3 User Stories
-https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Pilot/User%20Stories/user-stories.md?ref_type=heads[User Stories]
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/User%20Stories/user-stories.md?ref_type=heads[User Stories]
 
 == 5. Besondere Leistungen
 Extra Vorträge zu verschiedenen Themen:
