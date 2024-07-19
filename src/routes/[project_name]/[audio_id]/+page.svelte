@@ -89,46 +89,46 @@
      * @returns {Promise<void>}
      * @throws {Error} - Error starting transcription
      */
-    async function startTranscription(): Promise<void> {
-        try {
-            // Get the file path with fileManager
-            let files: Record<string, string> = await fm.listFiles(projectName);
-            let file: string;
+    // async function startTranscription(): Promise<void> {
+    //     try {
+    //         // Get the file path with fileManager
+    //         let files: Record<string, string> = await fm.listFiles(projectName);
+    //         let file: string;
 
-            if (files[sessionName] === undefined) {
-                console.error("Session nicht gefunden");
-                return;
-            } else {
-                file = files[sessionName];
-                filePath = `${projectName}/${sessionName}/${file}`;
-            }
+    //         if (files[sessionName] === undefined) {
+    //             console.error("Session nicht gefunden");
+    //             return;
+    //         } else {
+    //             file = files[sessionName];
+    //             filePath = `${projectName}/${sessionName}/${file}`;
+    //         }
 
-            if (file === undefined) {
-                console.error("File nicht gefunden");
-                return;
-            }
+    //         if (file === undefined) {
+    //             console.error("File nicht gefunden");
+    //             return;
+    //         }
 
-            const myHeaders: Headers = new Headers();
-            myHeaders.append("Content-Type", "application/json");
+    //         const myHeaders: Headers = new Headers();
+    //         myHeaders.append("Content-Type", "application/json");
 
-            const raw: string = JSON.stringify({
-                file: `${projectName}/${sessionName}/${file}`
-            });
+    //         const raw: string = JSON.stringify({
+    //             file: `${projectName}/${sessionName}/${file}`
+    //         });
 
-            const requestOptions: RequestInit = {
-                method: "POST",
-                headers: myHeaders,
-                body: raw,
-                redirect: "follow"
-            };
+    //         const requestOptions: RequestInit = {
+    //             method: "POST",
+    //             headers: myHeaders,
+    //             body: raw,
+    //             redirect: "follow"
+    //         };
 
-            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
-                console.error("Error in fetch:", error);
-            });
-        } catch (error) {
-            console.error("Error starting transcription:", error);
-        }
-    }
+    //         await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
+    //             console.error("Error in fetch:", error);
+    //         });
+    //     } catch (error) {
+    //         console.error("Error starting transcription:", error);
+    //     }
+    // }
 
     /**
      * Fetches the progress of the transcription when the page is loaded.
@@ -176,7 +176,9 @@
         </div>
         <div class="button-container">
             <!-- Button to restart transcription -->
-            <button
+            <!-- TODO: This starts another Transcription progress
+                without aborting the existing one -->
+            <!-- <button
                 class="btn-reboot"
                 on:click={async () => {
                     try {
@@ -187,11 +189,11 @@
                 }}
             >
                 Neustart Transkription
-            </button>
+            </button> -->
 
             <!-- Button to show AudioVisualizer etc. -->
             <button class="btn-view" on:click={() => setViewButtonTrue()}>
-                Transkription trotzdem anzeigen
+                Visualisierung bereits anzeigen
             </button>
         </div>
 
@@ -258,7 +260,7 @@
         justify-content: end;
         margin-top: 1rem;
     }
-    .btn-reboot {
+    /* .btn-reboot {
         background-color: #f97316;
         color: white;
         font-weight: bold;
@@ -269,7 +271,7 @@
     }
     .btn-reboot:hover {
         background-color: #c2410c;
-    }
+    } */
     .btn-view {
         background-color: #f97316;
         color: white;

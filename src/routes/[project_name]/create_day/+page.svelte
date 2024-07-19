@@ -110,7 +110,6 @@
             on:click={async () => {
                 try {
                     isLoading.set(true);
-                    window.location.href = `/${projectName}/${sessionName}`;
                     await startTranscription();
                     isLoading.set(false);
                 } catch (error) {
@@ -142,7 +141,7 @@
             }}
             disabled={$isUploadComplete === false}
         >
-            Starten der Transkription
+            Zur Visualisierung
         </button>
     </div>
 </div>
