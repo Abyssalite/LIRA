@@ -18,5 +18,5 @@ RUN npm install -g http-server
 # Port auf dem der http-server laufen wird
 EXPOSE 7070
 
-# Starten des http-server auf Port 8080
-CMD ["http-server", "/app/docs", "-p", "8080"]
+# Starten des http-server auf Port 7070
+CMD ["http-server", "/app/docs", "-p", "7070"]
