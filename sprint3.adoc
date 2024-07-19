@@ -177,15 +177,15 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/124
 
 == 7. Projektsteckbrief 
 
-* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/Main/MVP/Steckbrief/steckbrief.md?ref_type=heads[Steckbrief]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Steckbrief/steckbrief.md?ref_type=heads[Steckbrief]
 
 == 8. Video 
 
-* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/Main/MVP/Video/video.mp4?ref_type=heads[Steckbrief]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Video/video.mp4?ref_type=headss[Video]
 
 == 9. Poster 
 
-* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/Main/MVP/Poster/poster.png?ref_type=heads[Poster]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Poster/poster.png?ref_type=heads[Poster]
 
 == 10. SonarQube
 * SonarQube ist nicht mit Svelte kompatibel und funktioniert zudem nicht mit der neuesten TypeScript Version
