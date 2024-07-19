@@ -8,7 +8,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/sprint2.adoc[Sprint2.adoc]
 
 == Sprint 3
-https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/sprint3.adoc?ref_type=heads
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/sprint3.adoc?ref_type=heads[Sprint3.adoc]
 
 
 == Gruppe
