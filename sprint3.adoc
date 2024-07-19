@@ -177,18 +177,23 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/124
 
 == 7. Projektsteckbrief 
 
-* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Steckbrief/steckbrief.md?ref_type=heads[Steckbrief]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/Projektsteckbrief.md?ref_type=heads[Steckbrief]
 
 == 8. Video 
 
-* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Video/video.mp4?ref_type=headss[Video]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Video/video.mp4?ref_type=heads[Video]
 
 == 9. Poster 
 
-* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Poster/poster.png?ref_type=heads[Poster]
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/Projektposter.pdf?ref_type=heads[Poster]
 
 == 10. SonarQube
-* SonarQube ist nicht mit Svelte kompatibel und funktioniert zudem nicht mit der neuesten TypeScript Version
-* Failed to create TypeScript program with TSConfig file /builds/projekt-2024-b-buchfunk/buchfunk/tsconfig.json. Highest TypeScript supported version is 5.3.2.
+* SonarQube ist allgemein nicht mit Svelte kompatibel. Es existieren auch keine Lösungen als Community-Plugins. 
+* SonarQube ist zudem nicht mit der von uns seit Anfang des Projekts genutzten TypeScript Version (5.5.3) kompatibel. Ein Downgrade auf 5.3.2 wäre eventuell möglich, aber müsste genauer untersucht werden, was nicht sinnvoll ist, solange SonarQube nicht in der Lage ist den gesamten Code zu berücksichtigen. 
 
-* https://sqube.imn.htwk-leipzig.de/dashboard?id=SWP-BUCHFUNK[SonarQube]
+----
+Failed to create TypeScript program with TSConfig file /builds/projekt-2024-b-buchfunk/buchfunk/tsconfig.json. Highest TypeScript supported version is 5.3.2.
+----
+
+* https://sqube.imn.htwk-leipzig.de/dashboard?id=SWP-BUCHFUNK[SonarQube Link] als Beweis, dass wir es versucht haben. 
+* Auch eine https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/merge_requests/57#2538046035efb77ecc44e1fd2eec1e2641594d4c[Integration in die Pipeline] wäre ohne Limitationen seitens SonarQube erfolgreich umgesetzt worden
