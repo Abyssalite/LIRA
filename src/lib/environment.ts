@@ -13,9 +13,8 @@ export const SVELTE_URL: string = (() => {
 export const VOSK_URL: string = (() => {
     if (import.meta.env.MODE === "local-production") {
         return "ws://buchfunk-vosk-1:2700";
-    }
-    else {
-        return "ws://188.40.118.243:2700"
+    } else {
+        return "ws://188.40.118.243:2700";
     }
 })();
 

@@ -4,11 +4,9 @@ package-lock.json
 yarn.lock
 .gitlab/*
 vosk/*
-environment.ts
-+page.server.ts
 # Ignore HTML templates for doc generation
 genDocs/*.html
-Steckbrief.md
+Projektsteckbrief.md
 genDocs/*.js
 docs/index.html
-poster.pdf
+Projektposter.pdf
