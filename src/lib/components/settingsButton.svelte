@@ -1,5 +1,6 @@
 <script lang="ts">
     import { SVELTE_URL } from "$lib/environment";
+    import Settings from "lucide-svelte/icons/settings";
     import { onMount } from "svelte";
     export let title: string;
 
@@ -57,10 +58,13 @@
     }
 </script>
 
-<div>
-    <!-- svelte-ignore a11y-click-events-have-key-events -->
-    <!-- svelte-ignore a11y-no-static-element-interactions -->
-    <span class="settings-icon" on:click={() => (showSettings = !showSettings)}> ⚙️</span>
+<div class="settings-container">
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+    <div class="settings-icon" on:click={() => (showSettings = !showSettings)}>
+        <Settings />
+    </div>
+    <!-- <span class="settings-icon" on:click={() => (showSettings = !showSettings)}> ⚙️</span> -->
     {#if showSettings}
         <div class="settings-menu box">
             {#if error}
@@ -69,10 +73,11 @@
                 </div>
             {:else if projectData}
                 <div>
-                    <p>similarityThreshold: {similarityThreshold}</p>
+                    <p>Aktueller similarityThreshold: {similarityThreshold}</p>
                     <label>
-                        Edit similarityThreshold:
-                        <input
+                        <hr class="separator">
+                        <b>similarityThreshold:</b>
+                        <input class="st-input"
                             type="number"
                             step="0.01"
                             min="0"
@@ -80,7 +85,7 @@
                             bind:value={newSimilarityThreshold}
                         />
                     </label>
-                    <button on:click={saveThreshold}>Save</button>
+                    <button class="save-button" on:click={saveThreshold}><b>Save</b></button>
                 </div>
             {:else}
                 <div>
@@ -92,6 +97,23 @@
 </div>
 
 <style>
+    .save-button {
+        border-width: 1px;
+        border-color: black;
+        border-radius: 10%;
+        padding: 5px;
+    }
+    .save-button:hover {
+        background-color: #f97316;
+        color: white;
+    }
+    .st-input {
+        border-width: 1px;
+    }
+    .separator {
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
     .box {
         border: 1px solid #ccc;
         padding: 1em;
@@ -102,15 +124,23 @@
     .error {
         color: red;
     }
+    .settings-container {
+        position: relative;
+        display: inline-block;
+    }
     .settings-icon {
+        display: inline-block;
+        width: auto;
         cursor: pointer;
         font-size: 1.5em;
         padding: 0.5em;
     }
     .settings-menu {
         position: absolute;
-        top: 4em;
-        left: 10em;
+        top: 0;
+        left: 100%;
+        margin-left: 0.5em;
+        min-width: 300px;
         background-color: white;
         border: 1px solid #f97316;
         border-radius: 8px;
