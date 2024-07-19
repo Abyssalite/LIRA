@@ -76,7 +76,7 @@ export const POST: RequestHandler = async ({ request }) => {
     let startTime = 0;
     let result = "[";
 
-    console.log("Connecting to WebSocket server...");
+    console.log("Connecting to WebSocket server " + VOSK_URL);
     const ws = new client();
     ws.on("connect", (connection) => {
         console.log("WebSocket client connected");
@@ -113,8 +113,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
             console.log(
                 "Transkription beendet nach " +
-                    (new Date().getTime() - startTime) / 1000 +
-                    " Sekunden"
+                (new Date().getTime() - startTime) / 1000 +
+                " Sekunden"
             );
 
             const projektname = filePath.split("/")[1];

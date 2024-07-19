@@ -1,5 +1,0 @@
-version: "3"
-services:
-    sveltekit:
-        args:
-            NODE_ENV: production

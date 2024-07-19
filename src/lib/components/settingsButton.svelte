@@ -1,8 +1,9 @@
 <script lang="ts">
+    import { SVELTE_URL } from "$lib/environment";
     import { onMount } from "svelte";
     export let title: string;
 
-    let url = "http://localhost:5173/api/v1/fileManager/getProjectSettings?name=" + title;
+    let url = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=${title}`;
     let projectData: number | null = null;
     let similarityThreshold: number | null = null;
     let error: string | null = null;
@@ -38,11 +39,7 @@
             return;
         }
 
-        const postUrl =
-            "http://localhost:5173/api/v1/fileManager/setProjectSettings?name=" +
-            title +
-            "&similarityThreshold=" +
-            thresholdValue;
+        const postUrl = `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${title}&similarityThreshold=${thresholdValue}`;
         try {
             const response = await fetch(postUrl, { method: "POST" });
 

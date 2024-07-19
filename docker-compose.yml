@@ -1,12 +1,6 @@
-version: "3.3"
-
 services:
     sveltekit:
-        build:
-            context: .
-            dockerfile: Dockerfile
-            args:
-                BUILD_COMMAND: build
+        build: .
         ports:
             - "80:5173"
         volumes:

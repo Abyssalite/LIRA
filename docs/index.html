@@ -1,0 +1,1671 @@
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Documentation</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                line-height: 1.6;
+                margin: 0;
+                padding: 0;
+                background-color: #f4f4f4;
+            }
+            .container {
+                max-width: 800px;
+                margin: 20px auto;
+                padding: 20px;
+                background: #fff;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            }
+            .block {
+                margin-bottom: 20px;
+                padding: 15px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+            }
+            .block h2 {
+                margin-top: 0;
+                font-size: 1.3em;
+                color: #333;
+            }
+            .block p {
+                margin: 5px 0;
+                color: #666;
+            }
+            .block .params,
+            .block .return {
+                background: #f9f9f9;
+                padding: 10px;
+                border-radius: 3px;
+                border: 1px solid #ddd;
+            }
+            .block .params ul,
+            .block .return ul {
+                list-style-type: none;
+                padding: 0;
+            }
+            .block .params li,
+            .block .return li {
+                margin: 5px 0;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/+page.server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/+page.server.ts::8</p>
+                <h2>async function load()</h2> 
+                <p><strong>Description: </strong>Load a list of projects from filemanager.</p>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The project list received</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/lib/silenceAnalysis.ts</h2>
+
+            <div class="block">
+                <p>src/lib/silenceAnalysis.ts::27</p>
+                <h2>function analyzeSilence(</h2> 
+                <p><strong>Description: </strong>Analyzes a .wav file and returns an array of silence periods.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>filePath: </strong>the path to the MONO(!!!) .wav file, to be analyzed</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>silenceThreshold: </strong>the threshold below which a sample is considered silent. Default is 1000.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>silenceLengthThreshold: </strong>the minimum length of a silence period in seconds. Default is 3.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>SilencePeriod[] an array of silence periods, where each silence period is an object with a start and stop time</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>remarks </strong> .wav file bitrate should be around 16kbit/s  and HAS to be mono and smaller than 2GB. checks the amplitude of all samples, hence the mono requirement and the low bitrate requirement. if the samples exceed the silenceThreshold, the sample is considered silent. If a silence period is longer than silenceLengthThreshold, it is added to the result array. performance is linearly dependent on the bitrate of the .wav file., so a 16kbit/s file will be analyzed 16 times faster than a 256kbit/s file.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/lib/filterFiles.ts</h2>
+
+            <div class="block">
+                <p>src/lib/filterFiles.ts::7</p>
+                <h2>const filterFiles = (</h2> 
+                <p><strong>Description: </strong>Filters out specific keys from the files object.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>files: </strong>- The object containing files.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>keysToRemove: </strong>- The keys to be removed from the files object.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The filtered files object.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/lib/fileManagerHelpers.ts</h2>
+
+            <div class="block">
+                <p>src/lib/fileManagerHelpers.ts::9</p>
+                <h2>function projectsJsonExists()</h2> 
+                <p><strong>Description: </strong>Checks if the projects.json file exists.</p>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>Returns true if the projects.json file exists, otherwise false.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerHelpers.ts::20</p>
+                <h2>function checkForProjectDir(projectName: string)</h2> 
+                <p><strong>Description: </strong>Checks if the project directory exists.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>A boolean indicating whether the project directory exists.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerHelpers.ts::32</p>
+                <h2>function checkForFileInProjectDir(projectName: string, session: string, fileName: string)</h2> 
+                <p><strong>Description: </strong>Checks if a file exists in the project directory.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>fileName: </strong>- The name of the file.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>A boolean indicating whether the file exists in the project directory.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerHelpers.ts::40</p>
+                <h2>function initLogger()</h2> 
+                <p><strong>Description: </strong>Initializes the logger by creating a log.txt file in the uploads directory.</p>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>internal </strong> </li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerHelpers.ts::56</p>
+                <h2>function log(message: string)</h2> 
+                <p><strong>Description: </strong>simple logger function that logs a message to log.txt in the uploads directory</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>message: </strong>- The message to log.</li>
+                    </ul>
+
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>internal </strong> </li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/lib/fileManagerBrowser.ts</h2>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::9</p>
+                <h2>async function init()</h2> 
+                <p><strong>Description: </strong>Inits the fileManager by creating the uploads directory and the projects.json file if they do not exist. Only has to be called once at the start of the application.</p>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::31</p>
+                <h2>async function createProject(projectName: string)</h2> 
+                <p><strong>Description: </strong>Creates a new project with the given project name. D Duplicate Names will be suffixed with a (number).</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project to create.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the project was created successfully.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>If an error occurs during the creation process.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::53</p>
+                <h2>async function renameProject(projectName: string, newName: string)</h2> 
+                <p><strong>Description: </strong>Renames a project by updating its name in the projects.json file and renaming its directory.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The current name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>newName: </strong>- The new name for the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the project was renamed successfully.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::72</p>
+                <h2>async function listProjects()</h2> 
+                <p><strong>Description: </strong>Retrieves a list of projects from the projects.json file.</p>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An array of ProjectsObject objects.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::93</p>
+                <h2>async function deleteProject(projectName: string)</h2> 
+                <p><strong>Description: </strong>Deletes a project by its name.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project to delete.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the project was deleted successfully.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::115</p>
+                <h2>//TODO proper return values for error handling</h2> 
+                <p><strong>Description: </strong>Adds a file to a project. Use await.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>file: </strong>- The file to be added.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>A promise that resolves when the file has been added to the project.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::140</p>
+                <h2>async function deleteFile(fileName: string, session: string, projectName: string)</h2> 
+                <p><strong>Description: </strong>Deletes a file from a project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>fileName: </strong>- The name of the file to be deleted.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the file was deleted successfully.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::162</p>
+                <h2>async function listFiles(projectName: string)</h2> 
+                <p><strong>Description: </strong>Lists all files in a project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An array of strings containing the names of the files in the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::185</p>
+                <h2>async function getProject(projectName: string)</h2> 
+                <p><strong>Description: </strong>Retrieves the details of a project by its name.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project to retrieve.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An object containing the details of the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the projects.json file does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::207</p>
+                <h2>async function getFilesByEnding(projectName: string, fileEnding: string)</h2> 
+                <p><strong>Description: </strong>Retrieves all files from a project directory based on the file ending.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project directory.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>fileEnding: </strong>- The desired file ending.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The names of all the files with the specified ending.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::233</p>
+                <h2>async function addMetaData(projectName: string, key: string, value: string)</h2> 
+                <p><strong>Description: </strong>Adds metadata to a project in the projects.json file.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>key: </strong>- The key of the metadata.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>value: </strong>- The value of the metadata.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the metadata was added successfully.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>If projects.json does not exist or if the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::255</p>
+                <h2></h2> 
+                <p><strong>Description: </strong></p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>the name of the project</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>key: </strong>the name of the metadata to delete</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>a boolean to indicate if the metadata was deleted successfully</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::278</p>
+                <h2>async function getMetaData(projectName: string)</h2> 
+                <p><strong>Description: </strong>Retrieves the metadata for a project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An object containing the metadata for the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManagerBrowser.ts::300</p>
+                <h2>async function getId(projectName: string)</h2> 
+                <p><strong>Description: </strong>Retrieves the ID of a project based on its name.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>ID of the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>If the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/lib/fileManager.ts</h2>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::43</p>
+                <h2>function init(): boolean</h2> 
+                <p><strong>Description: </strong>Inits the fileManager by creating the uploads directory and the projects.json file if they do not exist. Only has to be called once at the start of the application.</p>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::71</p>
+                <h2>function createNewProject(projectName: string): boolean</h2> 
+                <p><strong>Description: </strong>Creates a new project with the given project name. D Duplicate Names will be suffixed with a (number).</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project to create.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the project was created successfully.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>If an error occurs during the creation process.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::151</p>
+                <h2>function renameProject(projectName: string, newName: string): boolean</h2> 
+                <p><strong>Description: </strong>Renames a project by updating its name in the projects.json file and renaming its directory.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The current name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>newName: </strong>- The new name for the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the project was renamed successfully.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::198</p>
+                <h2>function listProjects(): ProjectsObject[] | undefined</h2> 
+                <p><strong>Description: </strong>Retrieves a list of projects from the projects.json file.</p>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An array of ProjectsObject objects.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::217</p>
+                <h2>function deleteProject(projectName: string): boolean</h2> 
+                <p><strong>Description: </strong>Deletes a project by its name.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project to delete.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the project was deleted successfully.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::257</p>
+                <h2>async function addFileToProject(</h2> 
+                <p><strong>Description: </strong>Adds a file to a project. Use await.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>file: </strong>- The file to be added.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>A promise that resolves when the file has been added to the project.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::316</p>
+                <h2>function deleteFileFromProject(</h2> 
+                <p><strong>Description: </strong>Deletes a file from a project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>fileName: </strong>- The name of the file to be deleted.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the file was deleted successfully.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::371</p>
+                <h2>function listFilesInProject(projectName: string): Record<string, string[]></h2> 
+                <p><strong>Description: </strong>Lists all files in a project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An array of strings containing the names of the files in the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::395</p>
+                <h2>function getProject(projectName: string): ProjectDetails</h2> 
+                <p><strong>Description: </strong>Retrieves the details of a project by its name.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project to retrieve.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An object containing the details of the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the projects.json file does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::416</p>
+                <h2>function getProjectFile(projectName: string, session: string, fileName: string): Buffer</h2> 
+                <p><strong>Description: </strong>Retrieves the content of a file from a specific project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>fileName: </strong>- The name of the file to retrieve.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>A Buffer containing the content of the file.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the file does not exist in the project.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::437</p>
+                <h2>function getFilesFromProjectByEnding(projectName: string, fileEnding: string): string[]</h2> 
+                <p><strong>Description: </strong>Retrieves all files from a project directory based on the file ending.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project directory.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>fileEnding: </strong>- The desired file ending.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The names of all the files with the specified ending.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::472</p>
+                <h2>function addMetaDataToProject(projectName: string, key: string, value: string): boolean</h2> 
+                <p><strong>Description: </strong>Adds metadata to a project in the projects.json file.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>key: </strong>- The key of the metadata.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>value: </strong>- The value of the metadata.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the metadata was added successfully.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>If projects.json does not exist or if the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::517</p>
+                <h2>function deleteMetadataFromProject(projectName: string, key: string): boolean</h2> 
+                <p><strong>Description: </strong></p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>the name of the project</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>key: </strong>the name of the metadata to delete</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>a boolean to indicate if the metadata was deleted successfully</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::566</p>
+                <h2>function changeMetaDataInProject(projectDir: string, key: string, newVal: string): boolean</h2> 
+                <p><strong>Description: </strong>Changes the metadata value for a given key in a project directory. Deletes the existing metadata with the given key and adds the new metadata with the updated value.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectDir: </strong>- The path to the project directory.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>key: </strong>- The key of the metadata to be changed.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>newVal: </strong>- The new value for the metadata.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>boolean to indicate if the metadata was changed successfully.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::587</p>
+                <h2>function getProjectMetadata(projectName: string): Record<string, string></h2> 
+                <p><strong>Description: </strong>Retrieves the metadata for a project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>An object containing the metadata for the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::608</p>
+                <h2>function getProjectMetadataValue(projectName: string, key: string): string</h2> 
+                <p><strong>Description: </strong>Retrieves the value of a specific metadata key for a project.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>key: </strong>- The key of the metadata.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The value of the metadata key.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>An error if the project does not exist or if the metadata key does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/lib/fileManager.ts::632</p>
+                <h2>function getProjectId(projectName: string): string</h2> 
+                <p><strong>Description: </strong>Retrieves the ID of a project based on its name.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectName: </strong>- The name of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>ID of the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>If the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/lib/audioConversion.ts</h2>
+
+            <div class="block">
+                <p>src/lib/audioConversion.ts::13</p>
+                <h2>async function convertAudio(inputPath: string, frequency: number): Promise<string></h2> 
+                <p><strong>Description: </strong>Converts the input audio file to a new file with the specified frequency inside the inputpath.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>inputpath: </strong>- The path of the input audio file.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>frequency: </strong>- The desired frequency of the output audio file.</li>
+                    </ul>
+
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>remarks </strong>creates a converted .wav inside the input path named a fter the input file+ "compressed" + frequency.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/[project_name]/+page.server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/[project_name]/+page.server.ts::9</p>
+                <h2>async function load( params })</h2> 
+                <p><strong>Description: </strong>Load the project selected from main page.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>params: </strong>The name of the project of the pro * @returns {ProjectDetails} The project selected</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/[project_name]/[audio_id]/+page.server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/[project_name]/[audio_id]/+page.server.ts::9</p>
+                <h2>async function load( params }:  params:  project_name: string; audio_id: string } })</h2> 
+                <p><strong>Description: </strong>Load the project selected from main page.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>params: </strong>The name and files of the project of the pro * @returns {ProjectDetails} The project selected</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/vosk/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/vosk/+server.ts::22</p>
+                <h2>const GET: RequestHandler = async ( url }) =></h2> 
+                <p><strong>Description: </strong>This endpoint returns the progress of the transcription of a .wav file</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>request: </strong>the request sent to the server</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>the response code including message from the server</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/vosk/+server.ts::58</p>
+                <h2>const POST: RequestHandler = async ( request }) =></h2> 
+                <p><strong>Description: </strong>This endpoint sends a .wav file to the Vosk server and returns the result</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>request: </strong>the request sent to the server</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>the response code including message from the server</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/vosk/+server.ts::168</p>
+                <h2>async function convertAudio(inputPath: string, outputPath: string): Promise<string></h2> 
+                <p><strong>Description: </strong>Converts the input audio file to a new file with a frequency of 8000 for the Vosk server.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>inputPath: </strong>- The path of the input audio file.</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>outputPath: </strong>- The path of where the converted audio file should be saved.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/load-project/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/load-project/+server.ts::11</p>
+                <h2>async function GET( url }: RequestEvent): Promise<Response></h2> 
+                <p><strong>Description: </strong>Handles GET requests to retrieve project data based on query parameters.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>url: </strong>- The request event object provided by SvelteKit.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>A JSON response with the project data or an error message.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/upload/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/upload/+server.ts::23</p>
+                <h2>const POST: RequestHandler = async ( request }) =></h2> 
+                <p><strong>Description: </strong>Handles POST requests to /api/v1/upload, saves the file to the uploads/?projectDir directory.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>the: </strong>request sent to the server</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>the response code including message from the server</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>example </strong>to test just send a POST request with a file attached to /api/v1/upload (e.g. curl -X POST -F "file=@/path/to/file.wav" http://localhost:5173/api/v1/upload?projectDir=foobar&session=1234)</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/upload/+server.ts::95</p>
+                <h2>const fallback: RequestHandler = ( request }) =></h2> 
+                <p><strong>Description: </strong>Handles everything but POST as a fallback</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>the: </strong>request sent to the server</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>the response message</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/extract-pdf/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/extract-pdf/+server.ts::13</p>
+                <h2>const POST: RequestHandler = async ( request }) =></h2> 
+                <p><strong>Description: </strong>Processes the uploaded PDF file, removes specific pages, headers, footnotes, punctuation, and converts text to lowercase.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>request: </strong>- The incoming request containing the PDF file.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>Processed text from the PDF.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/comparator/helpers.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/comparator/helpers.ts::164</p>
+                <h2>function textToWords(text: string): string[]</h2> 
+                <p><strong>Description: </strong>Convert a text to an array of words</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>text: </strong>The text to convert</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The array of words</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>remarks </strong>Removes all non-alphabetic characters except spaces and split the text into words. The words are then converted to lowercase and removed if empty.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/comparator/helpers.ts::182</p>
+                <h2>function cleanUpResult(</h2> 
+                <p><strong>Description: </strong>Clean up the result list by removing unnecessary fields</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>result: </strong>The result list to clean up</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>disableForDebug: </strong>If true, the cleanup is disabled and the result is returned as is</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The cleaned up result list</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/comparator/helpers.ts::220</p>
+                <h2>function findNextMatchingSegment(</h2> 
+                <p><strong>Description: </strong>Find the next matching segment in the array</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>array: </strong>The array to search in</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>segment: </strong>The segment to search for</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The indexes of the next matching segment</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/comparator/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/comparator/+server.ts::27</p>
+                <h2>const POST: RequestHandler = async ( request }) =></h2> 
+                <p><strong>Description: </strong>This endpoint compares two texts and returns a JSON of every word and its comparison status which can be either 'ok', 'wrong in audio', 'extra in audio' or 'missing in audio'.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>request: </strong>the request sent to the server containing the two texts to compare in the body</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>the response code including message from the server</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/comparator/+server.ts::107</p>
+                <h2>function compare(</h2> 
+                <p><strong>Description: </strong>Compare two arrays of words and return a list of results</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>wordsA: </strong>The first array of words, which is the base</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>wordsB: </strong>The second array of words, which is compared to the base</li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>result: </strong>The result list to append to (used for recursion)</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>The result list</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/fileManager/setProjectSettings/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/fileManager/setProjectSettings/+server.ts::96</p>
+                <h2>function getProjectName(projectId: string): string</h2> 
+                <p><strong>Description: </strong>Retrieves the name of a project based on its ID.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectId: </strong>- The ID of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>Name of the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>If the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/fileManager/getProjectSettings/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/fileManager/getProjectSettings/+server.ts::12</p>
+                <h2>interface ProjectsObject</h2> 
+                <p><strong>Description: </strong>Interface to define the structure of the projects object.</p>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>typedef </strong>ProjectsObject </li>
+                    </ul>
+
+                    <ul>
+                        <li><strong>property </strong>projects - An object containing project details keyed by project names.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/fileManager/getProjectSettings/+server.ts::22</p>
+                <h2>async function GET( url }: RequestEvent): Promise<Response></h2> 
+                <p><strong>Description: </strong>Handles GET requests to fetch project settings based on "id" or "name" query parameters.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>event: </strong>- The request event.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>- A promise that resolves to the response object.</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="block">
+                <p>src/routes/api/v1/fileManager/getProjectSettings/+server.ts::85</p>
+                <h2></h2> 
+                <p><strong>Description: </strong>Retrieves the name of a project based on its ID.</p>
+
+                <div class="params">
+                    <p><strong>Params: </strong></p>
+
+                    <ul>
+                        <li><strong>projectId: </strong>- The ID of the project.</li>
+                    </ul>
+
+                </div>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>- The name of the project.</li>
+                    </ul>
+                </div>
+
+                <div class="params">
+                    <p><strong>Info: </strong></p>
+
+                    <ul>
+                        <li><strong>Throws </strong>- If the project does not exist.</li>
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    <body>
+        <div class="container">
+        <h2>src/routes/api/v1/fileManager/getJSON/+server.ts</h2>
+
+            <div class="block">
+                <p>src/routes/api/v1/fileManager/getJSON/+server.ts::30</p>
+                <h2>async function POST( request }:  request: Request })</h2> 
+                <p><strong>Description: </strong>Get the Comparator JSON file from a project session USAGE const url = "http://localhost:5173/api/v1/fileManager/getJSON"; const projectName = "testProject"; const aufnahmeTag = "testSession"; try { const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ aufnahmeTag, projectName }) }); if (!response.ok) { throw new Error(`HTTP error! status: ${response.status}`); } const data = await response.json(); console.log(data); // Process the response data as needed } catch (error) { console.error("Error sending data:", error); }</p>
+
+                <div class="return">
+                    <ul>
+                        <li><strong>Returns: </strong>Response with JSON content or Error</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </body>
+
+    </body>
+</html>
+
