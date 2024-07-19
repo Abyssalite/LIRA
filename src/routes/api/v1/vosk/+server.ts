@@ -76,7 +76,7 @@ export const POST: RequestHandler = async ({ request }) => {
     let startTime = 0;
     let result = "[";
 
-    console.log("Connecting to WebSocket server...");
+    console.log("Connecting to WebSocket server " + VOSK_URL);
     const ws = new client();
     ws.on("connect", (connection) => {
         console.log("WebSocket client connected");

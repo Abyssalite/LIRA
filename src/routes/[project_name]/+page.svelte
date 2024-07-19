@@ -2,6 +2,7 @@
 
 <script lang="ts">
     import ProjectButton from "$lib/components/projectButtons.svelte";
+    import SettingsButton from "$lib/components/settingsButton.svelte";
     import { page } from "$app/stores";
     import { filterFiles } from "$lib/filterFiles";
 
@@ -38,6 +39,8 @@
     </div>
 </div>
 
+<SettingsButton title={$page.params.project_name} />
+
 {#each arrayListNames as file}
     <ProjectButton title={file} refLink={"/" + data.project.name + "/" + file} background={true} />
 {/each}
@@ -47,6 +50,8 @@
     refLink={"/" + $page.params.project_name + "/create_day"}
     background={false}
 />
+
+<!-- Back button -->
 <div class="button-container">
     <button class="btn-back" on:click={() => (window.location.href = "/")}>
         Zurück zur Projektübersicht</button
@@ -78,6 +83,7 @@
         padding: 0.5rem;
         border-radius: 4px;
     }
+
     .btn-back:hover {
         background-color: #f97316;
     }

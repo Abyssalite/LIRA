@@ -18,8 +18,12 @@
     // Store to track if the upload is complete
     let isUploadComplete = writable(false);
 
+    // Loading state for file upload
+    let isLoading = writable(false);
+
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
+     * @returns {void}
      */
     function triggerUpdate(): void {
         update = true;
@@ -28,8 +32,11 @@
 
     /**
      * Starts the Vosk server for transcription.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error starting transcription
      */
     async function startTranscription(): Promise<void> {
+        console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
         let files = await fm.listFiles(projectName);
         let file = files[sessionName];
         console.log("files", files);
@@ -60,11 +67,14 @@
 </script>
 
 <div class="container">
+    <!-- Header -->
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Audioupload für {projectName} / {sessionName}</h1>
     </div>
 
+    <!-- Sections -->
     {#if projectName}
+        <!-- Insert session name -->
         <div class="section">
             <div class="input-group">
                 <label for="sessionName">Name Aufnahmetag:</label>
@@ -77,34 +87,61 @@
             </div>
         </div>
 
+        <!-- File list -->
         <div class="section">
             <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
             <FileList {projectName} {sessionName} {update} />
         </div>
 
+        <!-- Upload -->
         <div class="section">
             <h2 class="text-xl font-semibold">Upload der Aufnahme (max 2 GB)</h2>
             <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
         </div>
     {:else}
-        <p>Project name not found</p>
+        <p>Projektname nicht gefunden</p>
     {/if}
+
+    <!-- Buttons-->
     <div class="button-container">
-        <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+        <!-- Back to audios button -->
+        <button
+            class="btn-back"
+            on:click={async () => {
+                try {
+                    isLoading.set(true);
+                    await startTranscription();
+                    isLoading.set(false);
+                } catch (error) {
+                    console.error("Error starting transcription:", error);
+                }
+                window.location.href = `/${projectName}`;
+            }}
+        >
             Zurück zur Aufnahmeübersicht
         </button>
+
+        <!-- Loaderanimation -->
+        {#if $isLoading}
+            <div class="loader"></div>
+        {/if}
+
+        <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
                 try {
+                    isLoading.set(true);
+                    window.location.href = `/${projectName}/${sessionName}`;
                     await startTranscription();
+                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
             }}
             disabled={$isUploadComplete === false}
         >
-            Starten der Transkription
+            Zur Visualisierung
         </button>
     </div>
 </div>
@@ -175,5 +212,24 @@
     }
     .btn-start:hover:enabled {
         background-color: #c2410c;
+    }
+
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>
