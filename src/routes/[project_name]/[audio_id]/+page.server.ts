@@ -14,6 +14,7 @@ export async function load({ params }: { params: { project_name: string; audio_i
         project = await fm.getProject(params.project_name);
     } catch (error) {
         console.error("Error with fetching data.");
+        console.error(error)
         project = {
             name: "",
             id: "",

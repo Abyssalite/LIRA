@@ -105,7 +105,20 @@
     <!-- Buttons-->
     <div class="button-container">
         <!-- Back to audios button -->
-        <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+        <button
+            class="btn-back"
+            on:click={async () => {
+                try {
+                    isLoading.set(true);
+                    window.location.href = `/${projectName}/${sessionName}`;
+                    await startTranscription();
+                    isLoading.set(false);
+                } catch (error) {
+                    console.error("Error starting transcription:", error);
+                }
+                window.location.href = `/${projectName}`;
+            }}
+        >
             Zurück zur Aufnahmeübersicht
         </button>
 

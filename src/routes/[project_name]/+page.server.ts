@@ -12,6 +12,7 @@ export async function load({ params }) {
         project = await fm.getProject(params.project_name);
     } catch (error) {
         console.error("Error with fetching data.");
+        console.error(error)
         project = {
             name: "",
             id: "",
