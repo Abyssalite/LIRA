@@ -40,8 +40,9 @@
             return;
         }
 
-        const postUrl = `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=
-                            ${title}&similarityThreshold=${thresholdValue}`;
+        const postUrl =
+            `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=` +
+            `${title}&similarityThreshold=${thresholdValue}`;
         try {
             const response = await fetch(postUrl, { method: "POST" });
 
@@ -59,8 +60,8 @@
 </script>
 
 <div class="settings-container">
-<!-- svelte-ignore a11y-click-events-have-key-events -->
-<!-- svelte-ignore a11y-no-static-element-interactions -->
+    <!-- svelte-ignore a11y-click-events-have-key-events -->
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div class="settings-icon" on:click={() => (showSettings = !showSettings)}>
         <Settings />
     </div>
@@ -75,9 +76,10 @@
                 <div>
                     <p>Aktueller similarityThreshold: {similarityThreshold}</p>
                     <label>
-                        <hr class="separator">
+                        <hr class="separator" />
                         <b>similarityThreshold:</b>
-                        <input class="st-input"
+                        <input
+                            class="st-input"
                             type="number"
                             step="0.01"
                             min="0"
