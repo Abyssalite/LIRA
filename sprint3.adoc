@@ -116,29 +116,31 @@ Lukas-Anthony Gutjahr @lukas-anthony.gutjahr, Hans Christoph Schreiter @hans_chr
 * Clemens Berkenhoff @clemens.Berkenhoff
 
 *Buchfunk Meeting Abnahme Sprint 1 - Design Thinking (23.05.24):*
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/65[Sprint 1]
 
 * Joris Taschner @joris.Taschner
 * Ulrike Hofmann @ulrike.hofmann 
 
 *Buchfunk Meeting Abnahme Sprint 2 - Pilot (17.06.24):*
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/126[Sprint 2]
 
 * Fabio Knöß @fabio.knoess
 * Elisa Rost @elisa.Rost
 
 *Buchfunk Meeting Abnahme Sprint 3 - Pilot (16.07.24):*
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/194[Sprint 3]
 
 * Felicitas Kühlberg @felicitas.kuehlberg
 * Victor Tofan @victor.tofan
 
-*Bereistellung des eigenen Servers*
+* Bereistellung des eigenen Servers -  Kimon Neuhoff @kimon.neuhoff
 
-* Kimon Neuhoff @kimon.neuhoff
+* Organisation eines Fotografen-  Victor Tofan @victor.tofan
 
-*Organisation eines Fotografen*
-
-* Victor Tofan @victor.tofan
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/179[Fotoshooting]
 
 *Zusätzliche/Freiwillige Merge Session Samstag (15.06.24):*
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/124[Mergesession]
 
 * Fabio Knöß @fabio.knoess
 * Victor Tofan @victor.tofan
