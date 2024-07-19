@@ -170,3 +170,18 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/issues/124
 * https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projectmanagementdocuments/challenge_register.adoc?ref_type=heads[challenge_register.adoc]
 * https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projectmanagementdocuments/health_register.adoc?ref_type=heads[health_register.adoc]
 
+== 7. Projektsteckbrief 
+
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/Main/MVP/Steckbrief/Steckbrief.md?ref_type=heads[Steckbrief]
+
+== 8. Video 
+
+* 
+
+== 9. Poster 
+
+* https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/Main/MVP/Poster/poster.png?ref_type=heads[Poster]
+
+== 10. SonarQube
+
+* https://sqube.imn.htwk-leipzig.de/dashboard?id=SWP-BUCHFUNK[SonarQube]
