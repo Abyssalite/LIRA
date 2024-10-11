@@ -10,3 +10,5 @@ Write your task definition here.
 ## Notes
 
 Don't forget to track your time!
+
+The Weight represents story points ∈ [1, 2, 3, 5, 8]
