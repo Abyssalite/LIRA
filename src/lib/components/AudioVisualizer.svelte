@@ -114,6 +114,8 @@
             }, 1)
         );
 
+        // test
+
         // Set regionsDrawn to true after drawing the regions
 
         wavesurfer.on("play", () => {
