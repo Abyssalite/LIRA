@@ -32,9 +32,9 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
         const response: Response = await fetch(url, {
             method: "POST",
             headers: {
-                "contentType": "application/json",
+                contentType: "application/json"
             },
-            body: JSON.stringify({ aufnahmeTag: sessionName, projektName: projectName }),
+            body: JSON.stringify({ aufnahmeTag: sessionName, projektName: projectName })
         });
 
         if (!response.ok) {
