@@ -19,7 +19,7 @@
     let wavesurfer: WaveSurfer;
     const proxyTarget = WEBSOCKET_URL;
     const socket: Socket = io(proxyTarget + "?filePath=" + filePath);
-    // Ensure your server is running on this port
+    // Ensure your server is running on this port 
 
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
@@ -35,7 +35,7 @@
     let zoomValue = minZoom;
 
     /**
-     * Initializes WaveSurfer and socket.io connection on mount.
+     * Initializes WaveSurfer and socket.io connection on mount. file from server>server.mjs
      */
     onMount(async (): Promise<void> => {
         wavesurfer = WaveSurfer.create({
