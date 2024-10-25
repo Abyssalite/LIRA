@@ -19,7 +19,7 @@
     let wavesurfer: WaveSurfer;
     const proxyTarget = WEBSOCKET_URL;
     const socket: Socket = io(proxyTarget + "?filePath=" + filePath);
-    // Ensure your server is running on this port 
+    // Ensure your server is running on this port
 
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
