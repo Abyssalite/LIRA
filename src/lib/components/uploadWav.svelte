@@ -3,8 +3,7 @@
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
-    import { showSuccessToast, showErrorToast, showWarningToast,showInfoToast } from '../toasts';
-
+    import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
 
     // Exported properties
     export let projectName: string;
@@ -110,7 +109,9 @@
             return;
         }
         if (allProjectFiles[sessionName]) {
-            showInfoToast("Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein.");
+            showInfoToast(
+                "Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein."
+            );
             return;
         }
 

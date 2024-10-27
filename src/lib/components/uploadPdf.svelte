@@ -4,14 +4,12 @@
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
-    import { showSuccessToast, showErrorToast, showWarningToast,showInfoToast } from '../toasts';
-
+    import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
 
     // Exported properties
     export let projectName: string;
     export let sprecher: string;
     export let projektBeschreibung: string;
-    
 
     // File to be uploaded
     let file: File;
@@ -84,19 +82,19 @@
 
         // Check if project name is set
         if (!projectName || projectName === "") {
-            showWarningToast("Bitte geben Sie einen Projektnamen ein.")
+            showWarningToast("Bitte geben Sie einen Projektnamen ein.");
             return;
         }
 
         // Check if file is set
         if (!file) {
-            showWarningToast("Bitte ein Manuskript auswählen.")
+            showWarningToast("Bitte ein Manuskript auswählen.");
             return;
         }
 
         // Check file size
         if (file.size > 2000000000) {
-            showWarningToast("Das Manuskript darf maximal 2 GB groß sein.")
+            showWarningToast("Das Manuskript darf maximal 2 GB groß sein.");
             return;
         }
 
@@ -106,11 +104,13 @@
             allProjectFiles = await fm.listFiles(projectName);
         } catch (error) {
             console.error("Error listing files:", error);
-            showErrorToast("Fehler beim Auflisten der Dateien.")
+            showErrorToast("Fehler beim Auflisten der Dateien.");
             return;
         }
         if (allProjectFiles.manuscript > 0 || allProjectFiles.manuscript !== undefined) {
-            showInfoToast("Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits.");
+            showInfoToast(
+                "Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits."
+            );
 
             return;
         }
