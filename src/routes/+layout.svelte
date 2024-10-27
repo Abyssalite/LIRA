@@ -1,11 +1,11 @@
 <script lang="ts">
     import LogoButton from "../lib/components/logoButton.svelte";
-    import { ToastContainer, FlatToast } from 'svelte-toasts';
+    import { ToastContainer, FlatToast } from "svelte-toasts";
     /**button that opens the home page*/
 </script>
 
-<ToastContainer placement="top-center" let:data={data}>
-    <FlatToast {data} /> 
+<ToastContainer placement="top-center" let:data>
+    <FlatToast {data} />
 </ToastContainer>
 <LogoButton />
 
