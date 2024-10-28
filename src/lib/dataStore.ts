@@ -12,7 +12,7 @@ export interface WordData {
     comparedTo?: string;
     start?: number;
     end?: number;
-    vosk_confidence?: number; // Confidence value from where?
+    voskConfidence?: number; // Confidence value from where?
 }
 
 // Store for the fetched word data
