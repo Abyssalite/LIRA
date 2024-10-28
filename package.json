@@ -24,6 +24,7 @@
         "@orangeopensource/hurl": "^4.3.2",
         "@playwright/test": "^1.28.1",
         "@stylistic/eslint-plugin": "^2.1.0",
+        "@stylistic/eslint-plugin-ts": "^2.9.0",
         "@sveltejs/adapter-auto": "^3.0.0",
         "@sveltejs/kit": "^2.0.0",
         "@sveltejs/vite-plugin-svelte": "^3.0.0",
