@@ -28,8 +28,12 @@ export function wordMerge(sptText: string, buchText: string): string {
         const combinedToken2 = sptTokens[i] + sptTokens[i + 1];
         const combinedDashedToken2 = sptTokens[i] + "-" + sptTokens[i + 1];
 
-        if (updateTokens(i, combinedToken3, 3) || updateTokens(i, combinedDashedToken3, 3) ||
-            updateTokens(i, combinedToken2, 2) || updateTokens(i, combinedDashedToken2, 2)) {
+        if (
+            updateTokens(i, combinedToken3, 3) ||
+            updateTokens(i, combinedDashedToken3, 3) ||
+            updateTokens(i, combinedToken2, 2) ||
+            updateTokens(i, combinedDashedToken2, 2)
+        ) {
             continue;
         }
     }
