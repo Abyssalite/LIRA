@@ -1,5 +1,6 @@
 stages:
     - checkout
+    - install
     - lint
     - test
     - sonarcube-check
@@ -7,11 +8,20 @@ stages:
     - build
     - deploy
 
+install_dependencies:
+    stage: install
+    image: node:20.14.0-buster
+    script:
+        - npm i
+    artifacts:
+        paths:
+            - node_modules/
+
 lint: # need to move to pre_commit hook
     stage: lint
     image: node:20.14.0-buster
-    before_script:
-        - npm i
+    dependencies:
+        - install_dependencies
     script:
         - npm run format
         - npm run lint:fix
@@ -19,17 +29,16 @@ lint: # need to move to pre_commit hook
 test_lint:
     stage: test
     image: node:20.14.0-buster
-    before_script:
-        - npm i
+    dependencies:
+        - install_dependencies
     script:
         - npm run lint
 
 test_hurl:
     stage: test
     image: node:20.14.0-buster
-    before_script:
-        - npm i
-        #  npm run dev
+    dependencies:
+        - install_dependencies
     script:
         # Dev server must run in background
         - npm run dev &
@@ -39,8 +48,8 @@ test_hurl:
 build:
     stage: build
     image: node:20.14.0-buster
-    before_script:
-        - npm i
+    dependencies:
+        - install_dependencies
     script:
         - npm run build
 
