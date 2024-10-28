@@ -1,5 +1,6 @@
 export function wordMerge(sptText: string, buchText: string): string {
     const sptTokens = sptText.toLocaleLowerCase("de-DE").split(" ");
+    const originalSptTokens = sptText.split(" ");
     const originalBuchText = buchText.split(" ");
     const buchTokens = buchText.toLocaleLowerCase("de-DE").split(" ");
     const buchTokenSet = new Set(buchTokens);
@@ -7,9 +8,9 @@ export function wordMerge(sptText: string, buchText: string): string {
     function updateTokens(index: number, combinedToken: string, length: number): boolean {
         if (buchTokenSet.has(combinedToken)) {
             const originalIndex = buchTokens.indexOf(combinedToken);
-            sptTokens[index] = originalBuchText[originalIndex];
+            originalSptTokens[index] = originalBuchText[originalIndex];
             for (let j = 1; j < length; j++) {
-                sptTokens[index + j] = "";
+                originalSptTokens[index + j] = "";
             }
             return true;
         }
@@ -28,5 +29,5 @@ export function wordMerge(sptText: string, buchText: string): string {
         }
     }
 
-    return sptTokens.filter((token) => token !== "").join(" ");
+    return originalSptTokens.filter((token) => token !== "").join(" ");
 }
