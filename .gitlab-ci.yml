@@ -1,4 +1,4 @@
-image: node:20.14.0-buster
+image: node:20-alpine
 
 stages:
     - checkout
@@ -9,10 +9,15 @@ stages:
     - build
     - deploy
 
-lint: # need to move to pre_commit hook
+
+cache:
+    paths:
+        - node_modules/
+
+lint:  # need to move to pre_commit hook
     stage: lint
     before_script:
-        - npm i
+        - npm ci
     script:
         - npm run format
         - npm run lint:fix
@@ -20,17 +25,17 @@ lint: # need to move to pre_commit hook
 test_lint:
     stage: test
     before_script:
-        - npm i
+        - npm ci
     script:
         - npm run lint
 
 test_hurl:
     stage: test
     before_script:
-        - npm i
-        #  npm run dev
+        - npm ci
+        # npm run dev
     script:
-        # Dev server must run in background
+    # Dev server must run in background
         - npm run dev &
         - sleep 10
         - npm run test:hurl
@@ -38,7 +43,7 @@ test_hurl:
 build:
     stage: build
     before_script:
-        - npm i
+        - npm ci
     script:
         - npm run build
 
