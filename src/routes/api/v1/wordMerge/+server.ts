@@ -6,7 +6,7 @@ export const GET: RequestHandler = () => {
         "Das Ziel war es als outdoor influencer möglichst schnell voran zu kommen, " +
         "um zu dem Drop off Punkt zu gelangen, damit sich alle kindheits fantasien erfüllen";
     const buchText =
-        "Das Ziel war es als Outdoor-Influencer möglichst schnell voranzukommen," +
+        "Das Ziel war es als Outdoorinfluencer möglichst schnell voranzukommen," +
         " um zu dem Drop-off-Punkt zu gelangen, damit sich alle Kindheitsfantasien erfüllen";
     const startTime = Date.now();
     const result = wordMerge(sptText, buchText);

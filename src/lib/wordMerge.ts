@@ -1,44 +1,32 @@
 export function wordMerge(sptText: string, buchText: string): string {
-    // speech to text tokens and tokens from text
     const sptTokens = sptText.toLocaleLowerCase("de-DE").split(" ");
     const originalBuchText = buchText.split(" ");
     const buchTokens = buchText.toLocaleLowerCase("de-DE").split(" ");
+    const buchTokenSet = new Set(buchTokens);
+
+    function updateTokens(index: number, combinedToken: string, length: number): boolean {
+        if (buchTokenSet.has(combinedToken)) {
+            const originalIndex = buchTokens.indexOf(combinedToken);
+            sptTokens[index] = originalBuchText[originalIndex];
+            for (let j = 1; j < length; j++) {
+                sptTokens[index + j] = "";
+            }
+            return true;
+        }
+        return false;
+    }
 
     for (let i = 0; i < sptTokens.length - 2; i++) {
-        const combinedToken2 = sptTokens[i] + sptTokens[i + 1];
-        const combinedDashedToken2 = sptTokens[i] + "-" + sptTokens[i + 1];
         const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2];
         const combinedDashedToken3 = sptTokens[i] + "-" + sptTokens[i + 1] + "-" + sptTokens[i + 2];
+        const combinedToken2 = sptTokens[i] + sptTokens[i + 1];
+        const combinedDashedToken2 = sptTokens[i] + "-" + sptTokens[i + 1];
 
-        let index = buchTokens.indexOf(combinedToken3);
-        if (index !== -1) {
-            sptTokens[i] = originalBuchText[index];
-            sptTokens[i + 1] = "";
-            sptTokens[i + 2] = "";
+        if (updateTokens(i, combinedToken3, 3) || updateTokens(i, combinedDashedToken3, 3) ||
+            updateTokens(i, combinedToken2, 2) || updateTokens(i, combinedDashedToken2, 2)) {
             continue;
-        }
-
-        index = buchTokens.indexOf(combinedDashedToken3);
-        if (index !== -1) {
-            sptTokens[i] = originalBuchText[index];
-            sptTokens[i + 1] = "";
-            sptTokens[i + 2] = "";
-            continue;
-        }
-
-        index = buchTokens.indexOf(combinedToken2);
-        if (index !== -1) {
-            sptTokens[i] = originalBuchText[index];
-            sptTokens[i + 1] = "";
-            continue;
-        }
-
-        index = buchTokens.indexOf(combinedDashedToken2);
-        if (index !== -1) {
-            sptTokens[i] = originalBuchText[index];
-            sptTokens[i + 1] = "";
         }
     }
-    // Join all tokens back to normal string
+
     return sptTokens.filter((token) => token !== "").join(" ");
 }
