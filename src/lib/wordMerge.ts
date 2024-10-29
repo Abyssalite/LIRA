@@ -7,7 +7,7 @@ export function wordMerge(sptText: string, buchText: string): string {
 
     // book text split word by space
     const originalBuchText = buchText.split(" ");
-    
+
     // book text split word by space into tokens lowercase
     const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
 
