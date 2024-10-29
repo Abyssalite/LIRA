@@ -8,8 +8,31 @@ import { glob } from "glob";
 const allTypeScriptPaths = await glob("src/**/*.ts");
 const allSveltePaths     = await glob("src/**/*.svelte");
 
+// Escape all html special characters in the given string.
+// Additonally, replace all newlines with <br>
+function escapeHTML(string) {
+    return string.replaceAll('&', '&amp;')
+                 .replaceAll('<', '&lt;')
+                 .replaceAll('>', '&gt;')
+                 .replaceAll('"', '&quot;')
+                 .replaceAll("'", '&#039;');
+}
+
 function buildBlockHTML(blockInfo) {
     let html = template.blockHead + "";
+
+    // Escape any html characters inside every field we wish to write out
+    blockInfo.signature   = escapeHTML(blockInfo.signature);
+    blockInfo.description = escapeHTML(blockInfo.description);
+    blockInfo.sourceFile  = escapeHTML(blockInfo.sourceFile);
+    blockInfo.tags.forEach((tag) => {
+        tag.description = escapeHTML(tag.description);
+        tag.name        = escapeHTML(tag.name);
+    });
+
+    // Additionally, we wish to keep any line breaks and indentation in function signatures.
+    blockInfo.signature = blockInfo.signature.replaceAll("\n", "<br>")
+                                             .replaceAll("    ", "&ensp;");
 
     // Now, build the list of parameters. First, filter all
     // tags of type parameter from the list of tags.
@@ -76,7 +99,7 @@ function buildFileHTML(sourcePath) {
     if(componentInfo != null) {
         html += template.genericTagsHead;
         html += `   <p><strong> Component </strong></p>`;
-        html += `   <p> ${componentInfo.description} </p>`;
+        html += `   <p> ${escapeHTML(componentInfo.description)} </p>`;
         html += template.genericTagsFoot;
     }
 

@@ -62,19 +62,39 @@ export function printBlockInfo(blockInfo) {
     console.log("\n");
 }
 
-// Extract the relevant info we need form the block objects provided
+// Extract the relevant info we need from the block objects provided
 // by the comment-parser lib.
 function extractBlockInfo(block, source, sourcePath) {
     // Get name / signature of function
     // First, get the line that contains the signature (first line
     // after end of comment)
     const lineNumber = block.source[block.source.length - 1].number;
-    // Get the actual line here from the original source, replace annoying
-    // bloat and trim it down.
-    const signature = source
-        .split("\n")
-        [lineNumber + 1].replaceAll(/export|{/gi, "")
-        .trim();
+
+    // It gets a bit hacky here, but as long as its tailored to our needs
+    // it should be quite alright. 
+    // Get the actual line from the original source. Determine whether its 
+    // a function or something else etc.
+    let signature = "default_signature";
+    let signatureLineIndex = lineNumber + 1;
+    const sourceLines = source.split("\n");
+    let signatureString = sourceLines[signatureLineIndex] + "\n";
+
+    // If we parse a function...
+    if(signatureString.search("function") != -1) {
+        // Iteratively add the following lines until we find the beginning
+        // of the function body
+        while(signatureString.search("{") == -1) {
+            signatureLineIndex += 1;
+            signatureString += sourceLines[signatureLineIndex] + "\n";
+        }
+
+        // Trim any unwanted symbols...
+        // TODO: Only remove the very last `{` in the string
+        signature = signatureString.replaceAll(/export|{/gi, "")
+                                   .trim();
+    }
+    // TODO: Handle documented elements which are not functions.
+
     // Get description of function.
     const description = block.description;
     // Get all tags of block.
