@@ -15,7 +15,7 @@ export const GET: RequestHandler = () => {
     console.log("Result:", result);
     return new Response(result, {
         headers: {
-            "Content-Type": "text/plain"
+            "Content-Type": "text/plain;  charset=utf-8"
         }
     });
 };
