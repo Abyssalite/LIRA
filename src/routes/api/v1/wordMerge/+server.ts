@@ -4,7 +4,7 @@ import { wordMerge } from "$lib/wordMerge";
 export const GET: RequestHandler = () => {
     const sptText =
         "Das Ziel war es als outdoor influencer möglichst schnell voran zu kommen, " +
-        "um zu dem Drop off Punkt zu gelangen, damit sich alle kindheits fantasien oh warte mal"+
+        "um zu dem Drop off Punkt zu gelangen, damit sich alle kindheits fantasien oh warte mal" +
         " das muss ich nochmal sagen damit sich alle kindheits fantasien erfüllen";
     const buchText =
         "Das Ziel war es als Outdoorinfluencer möglichst schnell voranzukommen," +
