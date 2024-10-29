@@ -2,7 +2,8 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { wordMerge } from "$lib/wordMerge";
 
 export const GET: RequestHandler = () => {
-    const sptText = `sie sie hören bekamen bulletproof mein leben zwischen survival 
+    let sptText = `voran zu kommen kindheits erinnerung sie sie 
+    hören bekamen bulletproof mein leben zwischen survival 
     touren bushcraft und bundeswehr von otto bulletproof gelesen von philipp böhme 
     zu diesem hörbuch gibt es zusatzmaterial es ist abrufbar unter dem link h t t p s 
     doppelpunkt flash flash www punkt m minus v g punkt d flash link flash wie kamin 
@@ -40,62 +41,66 @@ export const GET: RequestHandler = () => {
     schlagen wir uns jetzt durch die landschaft eine wunderschöne wildnis durch das gebirge durch
     wälder gebüsch wiesen und gewässer es fühlt sich an wie das paradies und wir sind 
     gerade erst angekauft`;
-
-    const buchText = `Sie hören Becoming Bulletproof. Mein Leben zwischen Survival-
-                      Touren, Bushcraft und Bundeswehr
-                      von Otto Bulletproof,
-                      gelesen von Philipp Oehme.
-                      Zu diesem Hörbuch gibt es Zusatzmaterial. Es ist abrufbar unter dem
-                      Link https://www.m-vg.de/link/becoming_bulletproof/.
-                      Dort befinden sich als Ergänzung zum Gehörten einige private
-                      Fotos, u.a. aus der Zeit in der Bundeswehr.
-                      2
-                      Von Bären übers Leben lernen
-                      Ich bin im Paradies. Es ist Hochsommer, was hier oben im Norden
-                      bedeutet, dass die Luft tagsüber auch mal 20 Grad warm wird, und selbst
-                      in der Nacht war es mit sieben Grad recht mild. Recht mild heißt aber
-                      auch: Es ist durchaus feucht, es regnet immer mal wieder, ist diesig oder
-                      neblig. Seit Tagen bin ich unterwegs, ohne einem Pfad zu folgen.
-                      Manchmal gibt es eine 20, 30 Zentimeter breite Schneise, von Wildtieren
-                      in Unterholz oder Gebüsch getreten, die großen Karibus machen so
-                      etwas. Ansonsten fehlt jeder vorbereitete Weg, der Blick auf die Natur
-                      bleibt unverstellt. Ich bin nicht allein, ich wandere mit Fabio Schäfer durch
-                      Kanada, auf dem Rücken jeweils über 35 Kilo Gepäck. Wir tragen
-                      Outdoor-Montur und Kamera-Sets am Körper und in unseren
-                      Rucksäcken. Voranzukommen auf unserem Weg ist mühsam und
-                      gleichzeitig so unbegreiflich schön, die Gipfel der MacKenzie Mountains
-                      um uns herum, das wilde Wasser am Fluss vor uns, die Tannenwälder
-                      und die Ruhe, diese Abwesenheit von Lärm, Maschinen, Zivilisation.
-                      Einfach nur friedvoll. Wir sind harmonisch unterwegs, während wir
-                      unserer Route folgen, ausgestattet mit altem Kartenmaterial. Es fühlt sich
-                      an wie das Leben, das ich mir als kleiner Junge immer erträumt habe. Und
-                      dennoch wissen wir, dass wir es nicht zu sehr genießen dürfen. Fabio und
-                      ich gehen über freies Feld, wenn es möglich ist. Wir wollen wissen, was
-                      vor uns steht, was sich um uns herum bewegt. Wobei wir nicht wählerisch
-                      sein können, denn es gibt hier wenig freie Fläche. Wir haben die Blicke
-                      überall, hinter Baumgruppen, Felsformationen, am Flusslauf in der Ferne.
-                      Auch wenn wir uns gut unterhalten, sind wir jede Sekunde im
-                      Alarmzustand. Auch wenn wir diesen Trip genießen, halten wir uns für die
-                      Bedrohung bereit. Sie könnte jederzeit auf uns zustürmen.
-                      3
-                      Wird es brenzlig, dann meistens richtig. Wer so tief vordringt wie wir,
-                      sollte sich nicht entspannen. Lässt eines der mächtigsten Tiere der Welt
-                      dich dann doch in Frieden ziehen, weißt du, dass schon eine Ecke weiter
-                      die nächste Bedrohung lauern kann. Dass du dir keine Fehler erlauben
-                      darfst. Du weißt, dass es um alles geht, mit jedem Schritt. Was für ein
-                      Gefühl! Wenn ich es empfinde, dann weiß ich, dass ich noch lebe, dass
-                      dieses Leben mir viel zu bieten hat. Ich genieße es mit jedem weiteren
-                      Schritt durch die Gefahr.
-                      Es ist erst der fünfte Tag einer Mission, die ich mit Fabio Schäfer
-                      zusammen unternehme. Wir haben uns aussetzen lassen im hohen
-                      Nordwesten Kanadas. Seit Tagen schlagen wir uns jetzt durch die
-                      Landschaft, eine wunderschöne Wildnis, durch das Gebirge, durch
-                      Wälder, Gebüsch, Wiesen und Gewässer. Es fühlt sich an wie das
-                      Paradies, und wir sind gerade erst angekommen.`;
+    
+    for (let i = 0; i < 10; i++) {
+        sptText += sptText;
+    }
+    let buchText = `voranzukommen kindheitserinnerung Sie hören Becoming Bulletproof. 
+Mein Leben zwischen Survival-Touren, Bushcraft und Bundeswehr
+von Otto Bulletproof,
+gelesen von Philipp Oehme.
+Zu diesem Hörbuch gibt es Zusatzmaterial. Es ist abrufbar unter dem
+Link https://www.m-vg.de/link/becoming_bulletproof/.
+Dort befinden sich als Ergänzung zum Gehörten einige private
+Fotos, u.a. aus der Zeit in der Bundeswehr.
+Von Bären übers Leben lernen
+Ich bin im Paradies. Es ist Hochsommer, was hier oben im Norden
+bedeutet, dass die Luft tagsüber auch mal 20 Grad warm wird, und selbst
+in der Nacht war es mit sieben Grad recht mild. Recht mild heißt aber
+auch: Es ist durchaus feucht, es regnet immer mal wieder, ist diesig oder
+neblig. Seit Tagen bin ich unterwegs, ohne einem Pfad zu folgen.
+Manchmal gibt es eine 20, 30 Zentimeter breite Schneise, von Wildtieren
+in Unterholz oder Gebüsch getreten, die großen Karibus machen so
+etwas. Ansonsten fehlt jeder vorbereitete Weg, der Blick auf die Natur
+bleibt unverstellt. Ich bin nicht allein, ich wandere mit Fabio Schäfer durch
+Kanada, auf dem Rücken jeweils über 35 Kilo Gepäck. Wir tragen
+Outdoor-Montur und Kamera-Sets am Körper und in unseren
+Rucksäcken. Voranzukommen auf unserem Weg ist mühsam und
+gleichzeitig so unbegreiflich schön, die Gipfel der MacKenzie Mountains
+um uns herum, das wilde Wasser am Fluss vor uns, die Tannenwälder
+und die Ruhe, diese Abwesenheit von Lärm, Maschinen, Zivilisation.
+Einfach nur friedvoll. Wir sind harmonisch unterwegs, während wir
+unserer Route folgen, ausgestattet mit altem Kartenmaterial. Es fühlt sich
+an wie das Leben, das ich mir als kleiner Junge immer erträumt habe. Und
+dennoch wissen wir, dass wir es nicht zu sehr genießen dürfen. Fabio und
+ich gehen über freies Feld, wenn es möglich ist. Wir wollen wissen, was
+vor uns steht, was sich um uns herum bewegt. Wobei wir nicht wählerisch
+sein können, denn es gibt hier wenig freie Fläche. Wir haben die Blicke
+überall, hinter Baumgruppen, Felsformationen, am Flusslauf in der Ferne.
+Auch wenn wir uns gut unterhalten, sind wir jede Sekunde im
+Alarmzustand. Auch wenn wir diesen Trip genießen, halten wir uns für die
+Bedrohung bereit. Sie könnte jederzeit auf uns zustürmen.
+Wird es brenzlig, dann meistens richtig. Wer so tief vordringt wie wir,
+sollte sich nicht entspannen. Lässt eines der mächtigsten Tiere der Welt
+dich dann doch in Frieden ziehen, weißt du, dass schon eine Ecke weiter
+die nächste Bedrohung lauern kann. Dass du dir keine Fehler erlauben
+darfst. Du weißt, dass es um alles geht, mit jedem Schritt. Was für ein
+Gefühl! Wenn ich es empfinde, dann weiß ich, dass ich noch lebe, dass
+dieses Leben mir viel zu bieten hat. Ich genieße es mit jedem weiteren
+Schritt durch die Gefahr.
+Es ist erst der fünfte Tag einer Mission, die ich mit Fabio Schäfer
+zusammen unternehme. Wir haben uns aussetzen lassen im hohen
+Nordwesten Kanadas. Seit Tagen schlagen wir uns jetzt durch die
+Landschaft, eine wunderschöne Wildnis, durch das Gebirge, durch
+Wälder, Gebüsch, Wiesen und Gewässer. Es fühlt sich an wie das
+Paradies, und wir sind gerade erst angekommen.`;
+    for (let i = 0; i < 10; i++) {
+        buchText += buchText;
+    }
     const startTime = Date.now();
     const result = wordMerge(sptText, buchText);
     const time = Date.now() - startTime;
-    return new Response(result + " \n" + time + "ms", {
+    return new Response( time + "ms" + " \n" + result, {
         headers: {
             "Content-Type": "text/plain; charset=utf-8"
         }
