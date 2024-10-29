@@ -41,7 +41,7 @@ export const GET: RequestHandler = () => {
     schlagen wir uns jetzt durch die landschaft eine wunderschöne wildnis durch das gebirge durch
     wälder gebüsch wiesen und gewässer es fühlt sich an wie das paradies und wir sind 
     gerade erst angekauft`;
-    
+
     for (let i = 0; i < 10; i++) {
         sptText += sptText;
     }
@@ -100,7 +100,7 @@ Paradies, und wir sind gerade erst angekommen.`;
     const startTime = Date.now();
     const result = wordMerge(sptText, buchText);
     const time = Date.now() - startTime;
-    return new Response( time + "ms" + " \n" + result, {
+    return new Response(time + "ms" + " \n" + result, {
         headers: {
             "Content-Type": "text/plain; charset=utf-8"
         }
