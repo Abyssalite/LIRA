@@ -24,27 +24,34 @@ export const GET: RequestHandler = async ({ url }) => {
     const file = searchParams.get("file");
 
     if (!file) {
-        return new Response("10", {
-            status: 400
-        });
+        return new Response(
+            JSON.stringify({
+                conversion: -1,
+                transcription: 0
+            }),
+            {
+                status: 400
+            }
+        );
     }
 
-    const filePath = "uploads/" + file.replace(".wav", ".json");
+    const filePath = "uploads/" + file.replace(".wav", "_progress.json");
 
     if (!fs.existsSync(filePath)) {
-        return new Response("0", {
-            status: 200
-        });
+        return new Response(
+            JSON.stringify({
+                conversion: 0,
+                transcription: 0
+            }),
+            {
+                status: 200
+            }
+        );
     }
 
     const data = fs.readFileSync(filePath);
-    const lastEntry = JSON.parse(data.toString()).pop();
-    const lastResult = lastEntry.result.pop();
 
-    const audioLength = await getAudioDuration("uploads/" + file);
-    const percentage = Math.min((lastResult.end / audioLength) * 100, 100);
-
-    return new Response(percentage.toString(), {
+    return new Response(data, {
         status: 200
     });
 };
@@ -66,6 +73,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
     const filePath = "uploads/" + body.file;
     const compressedFilePath = filePath.replace(".wav", "_compressed_8000.wav");
+
+    fs.writeFileSync(
+        filePath.replace(".wav", "_progress.json"),
+        JSON.stringify({
+            conversion: 0,
+            transcription: 0
+        })
+    );
 
     if (!fs.existsSync(compressedFilePath)) {
         await convertAudio(filePath, compressedFilePath);
@@ -117,6 +132,14 @@ export const POST: RequestHandler = async ({ request }) => {
                     " Sekunden"
             );
 
+            fs.writeFileSync(
+                filePath.replace(".wav", "_progress.json"),
+                JSON.stringify({
+                    conversion: 100,
+                    transcription: 100
+                })
+            );
+
             const projektname = filePath.split("/")[1];
 
             console.log("Sending request to comparator...");
@@ -148,6 +171,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
                 console.log(jsonData.text);
                 console.log("Fortschritt: " + percentage.toFixed(2) + "%");
+
+                fs.writeFileSync(
+                    filePath.replace(".wav", "_progress.json"),
+                    JSON.stringify({
+                        conversion: 100,
+                        transcription: percentage
+                    })
+                );
             }
         });
     });
@@ -180,6 +211,13 @@ async function convertAudio(inputPath: string, outputPath: string): Promise<stri
                 })
                 .on("end", function () {
                     console.log("Finished processing");
+                    fs.writeFileSync(
+                        inputPath.replace(".wav", "_progress.json"),
+                        JSON.stringify({
+                            conversion: 100,
+                            transcription: 0
+                        })
+                    );
                     resolve();
                 })
                 .on("progress", function (progress) {
@@ -188,6 +226,13 @@ async function convertAudio(inputPath: string, outputPath: string): Promise<stri
                         .reduce((acc: number, time: string) => 60 * acc + +time, 0);
                     const percent = (currentTimeInSeconds / totalDuration) * 100;
                     console.log(`Progress: ${percent.toFixed(2)}%`);
+                    fs.writeFileSync(
+                        inputPath.replace(".wav", "_progress.json"),
+                        JSON.stringify({
+                            conversion: progress.percent,
+                            transcription: 0
+                        })
+                    );
                 });
 
             command.addOption("-timeout", "0");
