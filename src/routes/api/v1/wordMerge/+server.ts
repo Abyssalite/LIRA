@@ -1,5 +1,5 @@
 import type { RequestHandler } from "@sveltejs/kit";
-import { wordMergeWithLevenshtein, wordMerge } from "$lib/wordMerge";
+import {  wordMerge } from "$lib/wordMerge";
 
 export const GET: RequestHandler = () => {
     const sptText = `sie sie hören bekamen bulletproof mein leben zwischen survival 
