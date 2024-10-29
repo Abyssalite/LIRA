@@ -41,7 +41,56 @@ export function wordMerge(sptText: string, buchText: string): string {
     return originalSptTokens.filter((token) => token !== "").join(" ");
 }
 
-export function wordMergeWithLevenshtein(sptText: string, buchText: string): string {}
+export function wordMergeWithLevenshtein(sptText: string, buchText: string): string {
+    const sptTokens = sptText.toLocaleLowerCase("de-DE").split(" ");
+    const originalSptTokens = sptText.split(" ");
+    const originalBuchText = buchText.split(" ");
+    const buchTokens = buchText.toLocaleLowerCase("de-DE").split(" ");
+    const MAX_DISTANCE = 1; // Levenshtein distance threshold for matching
+
+    function findClosestMatch(token: string): string | null {
+        let closestMatch = null;
+        let minDistance = MAX_DISTANCE + 1;
+
+        for (let i = 0; i < buchTokens.length; i++) {
+            const dist = levenshtein(token, buchTokens[i]);
+            if (dist < minDistance) {
+                minDistance = dist;
+                closestMatch = originalBuchText[i];
+            }
+        }
+        return minDistance <= MAX_DISTANCE ? closestMatch : null;
+    }
+
+    for (let i = 0; i < sptTokens.length; i++) {
+        const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2] || "";
+        const combinedDashedToken3 = sptTokens[i] + "-" + sptTokens[i + 1] + "-" + sptTokens[i + 2] || "";
+        const combinedToken2 = sptTokens[i] + sptTokens[i + 1] || "";
+        const combinedDashedToken2 = sptTokens[i] + "-" + sptTokens[i + 1] || "";
+
+        const tokensToCheck = [combinedToken3, combinedDashedToken3, combinedToken2, combinedDashedToken2, sptTokens[i]];
+        
+        for (const token of tokensToCheck) {
+            const match = findClosestMatch(token);
+            if (match) {
+                
+                originalSptTokens[i] = match;
+                
+                const length = Number(token.replace(/\D/g, "")); 
+                console.log(token);
+                for (let j = 1; j < length; j++) {
+                    originalSptTokens[i + j] = "";      
+                    
+                }
+                
+                break;
+            }
+        }
+    }
+
+    return originalSptTokens.filter((token) => token !== "").join(" ");
+}
+
 //Quelle: https://gist.github.com/keesey/e09d0af833476385b9ee13b6d26a2b84
 export function levenshtein(a: string, b: string): number {
     const an = a ? a.length : 0;
