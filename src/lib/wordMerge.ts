@@ -7,17 +7,22 @@ export function wordMerge(sptText: string, buchText: string): string {
 
     // book text split word by space
     const originalBuchText = buchText.split(" ");
-
+    
     // book text split word by space into tokens lowercase
     const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
 
-    // book text split word by space into tokens, for easy sorting as a Set
-    const buchTokenSet = new Set(buchTokens);
+    // Map of book tokens to their indices
+    const buchTokenMap = new Map<string, number>();
+    for (let i = 0; i < buchTokens.length; i++) {
+        if (!buchTokenMap.has(buchTokens[i])) {
+            buchTokenMap.set(buchTokens[i], i);
+        }
+    }
 
     //internal function to replace the tokens
     function updateTokens(index: number, combinedToken: string, length: number): boolean {
-        if (buchTokenSet.has(combinedToken)) {
-            const originalIndex = buchTokens.indexOf(combinedToken);
+        if (buchTokenMap.has(combinedToken)) {
+            const originalIndex = buchTokenMap.get(combinedToken)!;
             originalSptTokens[index] = originalBuchText[originalIndex];
             for (let j = 1; j < length; j++) {
                 originalSptTokens[index + j] = "";
