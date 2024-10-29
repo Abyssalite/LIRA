@@ -8,7 +8,6 @@
     export let projectName;
     export let sessionName;
 
-
     const currentMarkerX = writable(0); // Store to hold current marker position
 
     let heatmapContainer: HTMLDivElement;
@@ -18,8 +17,7 @@
      * Method that runs when the component is mounted.
      */
     onMount(async () => {
-
-            drawHeatmap(filteredWords);
+        drawHeatmap(filteredWords);
 
         // Subscribe to currentTime changes and update marker position
         currentTime.subscribe((time) => {

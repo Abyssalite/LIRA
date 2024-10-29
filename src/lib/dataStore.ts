@@ -45,7 +45,7 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
 
         // Parse the JSON response and cast it to an array of WordData
         const data: WordData[] = (await response.json()) as WordData[];
-        
+
         filteredWords = data.filter(
             (item: WordData) =>
                 item.status === "ok" ||
