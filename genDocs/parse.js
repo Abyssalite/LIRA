@@ -59,6 +59,8 @@ export function printBlockInfo(blockInfo) {
     console.log("\n");
 }
 
+// Extract the relevant info we need form the block objects provided
+// by the comment-parser lib.
 function extractBlockInfo(block, source, sourcePath) {
     // Get name / signature of function
     // First, get the line that contains the signature (first line
@@ -93,6 +95,7 @@ function extractBlockInfo(block, source, sourcePath) {
     return blockInfo;
 }
 
+// Parse all jsdoc comments inside a given file.
 export function parseComments(sourcePath) {
     let source = fs.readFileSync(sourcePath).toString();
 
@@ -102,4 +105,30 @@ export function parseComments(sourcePath) {
     parsed.forEach((block) => blockInfos.push(extractBlockInfo(block, source, sourcePath)));
 
     return blockInfos;
+}
+
+// Parse the doc comment inside a svelte component. There is a max of one per file.
+export function parseComponentComment(sourcePath) {
+    let source = fs.readFileSync(sourcePath).toString();
+
+    let componentInfo = {
+        description: "",
+    };
+
+    // Find the beginning of the comment (if present)
+    const beginTag = "@component";
+    let commentBeginPos = source.search(beginTag);
+    if(commentBeginPos == -1) return "";
+    let commentString   = source.substr(commentBeginPos + beginTag.length);
+    
+    // Find the end of the comment.
+    let commentEndPos   = commentString.search("-->");
+    commentString = commentString.substr(0, commentEndPos);
+    
+    // And strip any whitespace.
+    commentString = commentString.trim();
+
+    componentInfo.description = commentString;
+
+    return componentInfo;
 }

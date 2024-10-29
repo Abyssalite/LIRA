@@ -2,10 +2,11 @@
 
 import fs from "fs";
 import * as template from "./templates.js";
-import { parseComments, printBlockInfo } from "./parse.js";
+import { parseComments, parseComponentComment } from "./parse.js";
 import { glob } from "glob";
 
-const allSourceFiles = await glob("src/**/*.ts");
+const allTypeScriptPaths = await glob("src/**/*.ts");
+const allSveltePaths     = await glob("src/**/*.svelte");
 
 function buildBlockHTML(blockInfo) {
     let html = template.templateBlockHead + "";
@@ -81,8 +82,13 @@ function buildFileHTML(sourcePath) {
 function buildHTML() {
     // Prepare the head of the html document
     let html = template.templateHead;
+    let componentComments = [];
 
-    allSourceFiles.forEach((sourcePath) => {
+    allTypeScriptPaths.forEach((sourcePath) => {
+        html += buildFileHTML(sourcePath);
+    });
+
+    allSveltePaths.forEach((sourcePath) => {
         html += buildFileHTML(sourcePath);
     });
 
