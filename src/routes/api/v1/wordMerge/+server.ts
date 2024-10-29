@@ -2,7 +2,7 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { wordMerge } from "$lib/wordMerge";
 
 export const GET: RequestHandler = () => {
-    let sptText = `voran zu kommen kindheits erinnerung sie sie 
+    let sptText = `voran zu kommen kindheit erinnerung sie sie 
     hören bekamen bulletproof mein leben zwischen survival 
     touren bushcraft und bundeswehr von otto bulletproof gelesen von philipp böhme 
     zu diesem hörbuch gibt es zusatzmaterial es ist abrufbar unter dem link h t t p s 
@@ -42,7 +42,7 @@ export const GET: RequestHandler = () => {
     wälder gebüsch wiesen und gewässer es fühlt sich an wie das paradies und wir sind 
     gerade erst angekauft`;
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 5; i++) {
         sptText += sptText;
     }
     let buchText = `voranzukommen kindheitserinnerung Sie hören Becoming Bulletproof. 
@@ -93,8 +93,8 @@ zusammen unternehme. Wir haben uns aussetzen lassen im hohen
 Nordwesten Kanadas. Seit Tagen schlagen wir uns jetzt durch die
 Landschaft, eine wunderschöne Wildnis, durch das Gebirge, durch
 Wälder, Gebüsch, Wiesen und Gewässer. Es fühlt sich an wie das
-Paradies, und wir sind gerade erst angekommen.`;
-    for (let i = 0; i < 10; i++) {
+Paradies, und wir sind gerade erst angekommen. `;
+    for (let i = 0; i < 5; i++) {
         buchText += buchText;
     }
     const startTime = Date.now();
