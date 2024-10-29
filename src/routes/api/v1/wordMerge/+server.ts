@@ -12,9 +12,9 @@ export const GET: RequestHandler = () => {
     const startTime = process.hrtime.bigint();
     const result = wordMerge(sptText, buchText);
     const endTime = process.hrtime.bigint();
-    return new Response(result + " \n"+ Number(endTime - startTime) / 1e3, {
+    return new Response(result + " \n" + Number(endTime - startTime) / 1e3, {
         headers: {
-            "Content-Type": "text/plain"
+            "Content-Type": "text/plain;  charset=utf-8"
         }
     });
 };
