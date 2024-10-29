@@ -126,11 +126,10 @@
         window.removeEventListener("resize", limitLength);
     });
 
-
     /**
      * Limit the length of WaveSurfer max "5" minutes and min "10 seconds".
      */
-        function limitLength() {
+    function limitLength() {
         if (wavesurfer.getDuration()) {
             minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
             maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
@@ -153,7 +152,7 @@
         wavesurfer.playPause();
     }
 
-     /**
+    /**
      * Zooms the waveform based on the input range value.
      * @param event - The input event from the zoom range slider.
      */
@@ -210,9 +209,15 @@
      * @returns Formatted time string.
      */
     function formatTime(time: number): string {
-        const hours = Math.floor(time / 3600).toString().padStart(2, "0");
-        const minutes = Math.floor((time % 3600) / 60).toString().padStart(2, "0");
-        const seconds = Math.floor(time % 60).toString().padStart(2, "0");
+        const hours = Math.floor(time / 3600)
+            .toString()
+            .padStart(2, "0");
+        const minutes = Math.floor((time % 3600) / 60)
+            .toString()
+            .padStart(2, "0");
+        const seconds = Math.floor(time % 60)
+            .toString()
+            .padStart(2, "0");
         return `${hours}:${minutes}:${seconds}`;
     }
 
@@ -243,7 +248,14 @@ to a specific position. The user can also use the keyboard to seek to the center
 <div class="controls">
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input type="range" min={minZoom} max={maxZoom} bind:value={zoomValue} on:input={zoom} step="0.5" />
+            Zoom: <input
+                type="range"
+                min={minZoom}
+                max={maxZoom}
+                bind:value={zoomValue}
+                on:input={zoom}
+                step="0.5"
+            />
         </label>
 
         <label>
@@ -251,7 +263,9 @@ to a specific position. The user can also use the keyboard to seek to the center
         </label>
 
         <div class="flex justify-between">
-            <button id="backward" on:click={backward5s} class="rounded-full"><Rewind color="#fdfdfd" /></button>
+            <button id="backward" on:click={backward5s} class="rounded-full"
+                ><Rewind color="#fdfdfd" /></button
+            >
             <button id="play" on:click={togglePlay} class="rounded-full">
                 {#if isPlaying}
                     <Pause color="#fdfdfd" />
@@ -259,7 +273,9 @@ to a specific position. The user can also use the keyboard to seek to the center
                     <Play color="#fdfdfd" />
                 {/if}
             </button>
-            <button id="forward" on:click={forward5s} class="rounded-full"><FastForward color="#fdfdfd" /></button>
+            <button id="forward" on:click={forward5s} class="rounded-full"
+                ><FastForward color="#fdfdfd" /></button
+            >
         </div>
 
         <div class="flex items-center">
@@ -273,7 +289,10 @@ to a specific position. The user can also use the keyboard to seek to the center
             <input type="number" bind:value={inputMinutes} min="0" placeholder="min" class="w-10" />
             <span>:</span>
             <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10" />
-            <button on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)} class="rounded-full text-white">Play from Timestamp</button>
+            <button
+                on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
+                class="rounded-full text-white">Play from Timestamp</button
+            >
         </div>
     </div>
 </div>
