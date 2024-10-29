@@ -81,9 +81,9 @@ export function wordMergeWithLevenshtein(sptText: string, buchText: string): str
             const match = findClosestMatch(token);
             if (match) {
                 originalSptTokens[i] = match;
+                console.log(`Replaced ${token} with ${match}`);
 
-                const length = Number(token.replace(/\D/g, ""));
-                console.log(token);
+                const length = token.split(/[- ]/).length;
                 for (let j = 1; j < length; j++) {
                     originalSptTokens[i + j] = "";
                 }
