@@ -93,7 +93,7 @@ export const GET: RequestHandler = () => {
                       Wälder, Gebüsch, Wiesen und Gewässer. Es fühlt sich an wie das
                       Paradies, und wir sind gerade erst angekommen.`;
     const startTime = Date.now();
-    const result = wordMergeWithLevenshtein(sptText, buchText);
+    const result = wordMerge(sptText, buchText);
     const time = Date.now() - startTime;
     return new Response(result + " \n" + time + "ms", {
         headers: {

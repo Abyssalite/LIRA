@@ -40,20 +40,20 @@ export function wordMerge(sptText: string, buchText: string): string {
     // return the result joined by space
     return originalSptTokens.filter((token) => token !== "").join(" ");
 }
-
+//still WIP, very slow, probably not feasible for large texts
 export function wordMergeWithLevenshtein(sptText: string, buchText: string): string {
-    const sptTokens = sptText.toLocaleLowerCase("de-DE").split(" ");
-    const originalSptTokens = sptText.split(" ");
+    const sptTokens = sptText.split(" ");
+    const originalSptTokens = [...sptTokens];
     const originalBuchText = buchText.split(" ");
     const buchTokens = buchText.toLocaleLowerCase("de-DE").split(" ");
-    const MAX_DISTANCE = 1; // Levenshtein distance threshold for matching
+    const MAX_DISTANCE = 1;
 
     function findClosestMatch(token: string): string | null {
         let closestMatch = null;
         let minDistance = MAX_DISTANCE + 1;
 
         for (let i = 0; i < buchTokens.length; i++) {
-            const dist = levenshtein(token, buchTokens[i]);
+            const dist = levenshtein(token.toLowerCase(), buchTokens[i]);
             if (dist < minDistance) {
                 minDistance = dist;
                 closestMatch = originalBuchText[i];
@@ -78,10 +78,22 @@ export function wordMergeWithLevenshtein(sptText: string, buchText: string): str
         ];
 
         for (const token of tokensToCheck) {
+            if (token === "") continue;
             const match = findClosestMatch(token);
-            if (match) {
+            //also remove punctuation
+            if (
+                match &&
+                token
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[.,!?:;()]/g, "") !==
+                    match
+                        .toLowerCase()
+                        .trim()
+                        .replace(/[.,!?:;()]/g, "")
+            ) {
                 originalSptTokens[i] = match;
-                console.log(`Replaced ${token} with ${match}`);
+                console.log("replaced", token, "with", match);
 
                 const length = token.split(/[- ]/).length;
                 for (let j = 1; j < length; j++) {
@@ -98,6 +110,9 @@ export function wordMergeWithLevenshtein(sptText: string, buchText: string): str
 
 //Quelle: https://gist.github.com/keesey/e09d0af833476385b9ee13b6d26a2b84
 export function levenshtein(a: string, b: string): number {
+    if (a === b) {
+        return 0;
+    }
     const an = a ? a.length : 0;
     const bn = b ? b.length : 0;
     if (an === 0) {
