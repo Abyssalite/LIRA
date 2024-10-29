@@ -3,57 +3,40 @@
     import { scaleLinear, axisBottom, select } from "d3";
     import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
-    import { SVELTE_URL } from "$lib/environment";
-    import { type WordData, filteredWords, wordDataStore, loadWordData } from "$lib/dataStore";
-    export let projectName;
-    export let sessionName;
+    import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
+    import type { WordData } from "$lib/dataStore";
 
-    const currentMarkerX = writable(0); // Store to hold current marker position
+    export let projectName: string;
+    export let sessionName: string;
+
+    const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
 
     /**
-     * Method that runs when the component is mounted.
+     * Initializes the heatmap component and handles subscriptions.
      */
     onMount(async () => {
-        drawHeatmap(filteredWords);
+        // Load word data and initialize heatmap visualization
+        await loadWordData(projectName, sessionName);
+        drawHeatmap($filteredWords);
 
-        // Subscribe to currentTime changes and update marker position
+        // Subscribe to currentTime changes to update marker position
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
-                .domain([0, Math.max(...filteredWords.map((d) => d.end ?? 0))])
+                .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
                 .range([0, heatmapContainer.clientWidth]);
-
             currentMarkerX.set(xScale(time));
         });
+
+        // Update heatmap on resize
         window.addEventListener("resize", redraw);
     });
 
     /**
-     * Get the color based on the word's status.
-     *
-     * @param status - The status of the word.
-     * @returns The color for the word.
-     */
-    function getColor(status: string): string {
-        switch (status) {
-            case "wrong in audio":
-                return "#CB0700";
-            case "extra in audio":
-                return "#0094c6";
-            case "missing in audio":
-                return "#E312AB";
-            default:
-                return "#f9fafb";
-        }
-    }
-
-    /**
      * Draws a heatmap visualization based on the provided data.
      * @param {WordData[]} data - The array of WordData objects to visualize.
-     * @param {number} zoom - The zoom level of the heatmap. Should be a number greater than 0.
-     * @returns {void}
      */
     function drawHeatmap(data: WordData[]) {
         const containerWidth = heatmapContainer.clientWidth;
@@ -66,7 +49,6 @@
             .range([0, totalWidth]);
 
         const svg = select(svgElement).attr("width", totalWidth).attr("height", height);
-
         svg.selectAll("*").remove(); // Clear existing content
 
         // Draw rectangles representing time intervals (bars)
@@ -74,12 +56,12 @@
             .data(data)
             .enter()
             .append("rect")
-            .attr("x", (d) => xScale(d.start ?? 0))
-            .attr("y", 60) // Adjusted to make room for the time axis
-            .attr("width", (d) => xScale((d.end ?? 0) - (d.start ?? 0)))
+            .attr("x", (d: WordData) => xScale(d.start ?? 0))
+            .attr("y", 60)
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
             .attr("height", barHeight)
-            .attr("fill", (d) => getColor(d.status))
-            .on("click", (event, d) => {
+            .attr("fill", (d: WordData) => getColor(d.status))
+            .on("click", (event, d: WordData) => {
                 if (d.start !== undefined) {
                     writeBack.set(true);
                     currentTime.set(d.start);
@@ -90,7 +72,7 @@
         const currentTimeMarker = svg
             .append("line")
             .attr("class", "current-time-marker")
-            .attr("y1", 30) // Adjust position relative to bars
+            .attr("y1", 30)
             .attr("y2", height)
             .attr("stroke", "blue")
             .attr("stroke-width", 2)
@@ -103,10 +85,7 @@
         });
 
         const xAxis = axisBottom(xScale).ticks(10);
-
-        svg.append("g")
-            .attr("transform", `translate(0, 30)`) // Adjust to position the axis correctly
-            .call(xAxis);
+        svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
     }
 
     /**
@@ -121,10 +100,12 @@
         }
     }
 
-    // Update heatmap size when the container size changes
+    /**
+     * Redraws the heatmap on container resize.
+     */
     function redraw() {
         if (heatmapContainer && svgElement) {
-            drawHeatmap(filteredWords);
+            drawHeatmap($filteredWords);
         }
     }
 </script>
