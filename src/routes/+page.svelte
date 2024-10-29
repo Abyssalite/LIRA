@@ -13,4 +13,3 @@
 {/each}
 
 <ProjectButton title="Neues Projekt" refLink="/project_create" background={false} />
-
