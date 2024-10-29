@@ -1,5 +1,5 @@
 import type { RequestHandler } from "@sveltejs/kit";
-import { wordMergeWithLevenshtein } from "$lib/wordMerge";
+import { wordMergeWithLevenshtein, wordMerge } from "$lib/wordMerge";
 
 export const GET: RequestHandler = () => {
     const sptText = `sie sie hören bekamen bulletproof mein leben zwischen survival 
@@ -92,10 +92,10 @@ export const GET: RequestHandler = () => {
                       Landschaft, eine wunderschöne Wildnis, durch das Gebirge, durch
                       Wälder, Gebüsch, Wiesen und Gewässer. Es fühlt sich an wie das
                       Paradies, und wir sind gerade erst angekommen.`;
-    const startTime = process.hrtime.bigint();
+    const startTime = Date.now();
     const result = wordMergeWithLevenshtein(sptText, buchText);
-    const endTime = process.hrtime.bigint();
-    return new Response(result + " \n" + Number(endTime - startTime) / 1e3, {
+    const time = Date.now() - startTime;
+    return new Response(result + " \n" + time + "ms", {
         headers: {
             "Content-Type": "text/plain; charset=utf-8"
         }
