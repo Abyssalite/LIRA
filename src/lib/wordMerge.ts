@@ -7,9 +7,10 @@ export function wordMerge(sptText: string, buchText: string): string {
     const originalBuchText = buchText.split(" ");
     // book text split word by space into tokens lowercase
     const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
-    buchTokens.sort((a, b) => b.length - a.length);
+
     // book text split word by space into tokens, for easy sorting as a Set
     const buchTokenSet = new Set(buchTokens);
+
     //internal function to replace the tokens
     function updateTokens(index: number, combinedToken: string, length: number): boolean {
         if (buchTokenSet.has(combinedToken)) {
@@ -22,6 +23,7 @@ export function wordMerge(sptText: string, buchText: string): string {
         }
         return false;
     }
+
     //loop through the text and look for matches, if found replace the tokens
     for (let i = 0; i < sptTokens.length - 2; i++) {
         const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2];
