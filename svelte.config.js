@@ -16,8 +16,8 @@ const config = {
             checkOrigin: false
         },
         alias: {
-            "@/*": "./path/to/lib/*",
-          }
+            "@/*": "./path/to/lib/*"
+        }
     }
 };
 
