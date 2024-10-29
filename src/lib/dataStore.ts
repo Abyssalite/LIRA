@@ -1,10 +1,8 @@
-// dataStore.ts
+// src/lib/dataStore.ts
 import { writable } from "svelte/store";
 import { SVELTE_URL } from "$lib/environment";
 
-/**
- * Interface representing the structure of word data.
- */
+// Define the WordData interface centrally
 export interface WordData {
     word: string;
     status: string;
@@ -12,55 +10,52 @@ export interface WordData {
     comparedTo?: string;
     start?: number;
     end?: number;
-    voskConfidence?: number; // Confidence value from where?
 }
 
-export let filteredWords: WordData[] = [];
-
-// Store for the fetched word data
+// Shared store for filtered words
+export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
-/**
- * Loads word data from a given project and session, and stores it in the wordDataStore.
- * @param projectName - The name of the project.
- * @param sessionName - The name of the session.
- * @returns A promise that resolves when the data is fetched and stored.
- */
-export async function loadWordData(projectName: string, sessionName: string): Promise<void> {
+// Function to select color based on status
+export function getColor(status: string): string {
+    switch (status) {
+        case "wrong in audio":
+            return "#CB0700";
+        case "extra in audio":
+            return "#0094c6";
+        case "missing in audio":
+            return "#E312AB";
+        case "silence":
+            return "rgba(86, 56, 93, 0.5)";
+        default:
+            return "black";
+    }
+}
+
+// Function to fetch JSON data
+export async function loadWordData(projectName: string, sessionName: string): Promise<WordData[]> {
     try {
         const url = `${SVELTE_URL}/api/v1/fileManager/getJSON`;
-
-        // Fetch data from the provided endpoint
-        const response: Response = await fetch(url, {
+        const response = await fetch(url, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ aufnahmeTag: sessionName, projektName: projectName })
         });
+        if (!response.ok) throw new Error("Network response was not ok");
 
-        if (!response.ok) {
-            throw new Error("Failed to load the JSON data");
-        }
-
-        // Parse the JSON response and cast it to an array of WordData
-        const data: WordData[] = (await response.json()) as WordData[];
-
-        filteredWords = data.filter(
-            (item: WordData) =>
+        const data: WordData[] = await response.json();
+        const filtered = data.filter(
+            (item) =>
                 item.status === "ok" ||
+                item.status === "extra in audio" ||
                 item.status === "wrong in audio" ||
-                item.status === "extra in audio"
+                item.status === "missing in audio"
         );
 
-        // Store the data in the writable store
-        wordDataStore.set(data);
+        filteredWords.set(filtered);
+        return filtered;
     } catch (error) {
-        // Handle errors with specific messaging
-        if (error instanceof Error) {
-            throw new Error(`Error loading data: ${error.message}`);
-        } else {
-            throw new Error("Error loading data: Unknown error");
-        }
+        console.error("Error loading JSON data:", error);
+        return [];
     }
 }
