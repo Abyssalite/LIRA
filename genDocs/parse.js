@@ -49,6 +49,9 @@ function extractTagInfo(tag) {
             break;
     }
 
+    // Strip any annoying prefixing `-` or whitespace from the descriptions.
+    tagInfo.description = tagInfo.description.replace("-", "").trim();
+
     return tagInfo;
 }
 
