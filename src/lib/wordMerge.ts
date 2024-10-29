@@ -40,6 +40,8 @@ export function wordMerge(sptText: string, buchText: string): string {
     // return the result joined by space
     return originalSptTokens.filter((token) => token !== "").join(" ");
 }
+
+export function wordMergeWithLevenshtein(sptText: string, buchText: string): string {}
 //Quelle: https://gist.github.com/keesey/e09d0af833476385b9ee13b6d26a2b84
 export function levenshtein(a: string, b: string): number {
     const an = a ? a.length : 0;
