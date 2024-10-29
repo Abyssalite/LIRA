@@ -108,6 +108,7 @@ export function parseComments(sourcePath) {
 }
 
 // Parse the doc comment inside a svelte component. There is a max of one per file.
+// Return `null` if there is none.
 export function parseComponentComment(sourcePath) {
     let source = fs.readFileSync(sourcePath).toString();
 
@@ -118,7 +119,7 @@ export function parseComponentComment(sourcePath) {
     // Find the beginning of the comment (if present)
     const beginTag = "@component";
     let commentBeginPos = source.search(beginTag);
-    if(commentBeginPos == -1) return "";
+    if(commentBeginPos == -1) return null;
     let commentString   = source.substr(commentBeginPos + beginTag.length);
     
     // Find the end of the comment.
