@@ -100,7 +100,8 @@ Paradies, und wir sind gerade erst angekommen.`;
     const startTime = Date.now();
     const result = wordMerge(sptText, buchText);
     const time = Date.now() - startTime;
-    return new Response(time + "ms" + " \n" + result, {
+    const resultLength = time / result.split(" ").length;
+    return new Response(time + "ms" + " \n" + "Time per token " + resultLength + " \n" + result, {
         headers: {
             "Content-Type": "text/plain; charset=utf-8"
         }
