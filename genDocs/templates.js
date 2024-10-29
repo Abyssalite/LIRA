@@ -98,7 +98,6 @@ export const templateReturn = `
 // enumerated within.
 export const templateGenericTagsHead = `
                 <div class="params">
-                    <p><strong>Info: </strong></p>
 `;
 
 export const templateGenericTagsFoot = `
