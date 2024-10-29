@@ -64,25 +64,30 @@ export function wordMergeWithLevenshtein(sptText: string, buchText: string): str
 
     for (let i = 0; i < sptTokens.length; i++) {
         const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2] || "";
-        const combinedDashedToken3 = sptTokens[i] + "-" + sptTokens[i + 1] + "-" + sptTokens[i + 2] || "";
+        const combinedDashedToken3 =
+            sptTokens[i] + "-" + sptTokens[i + 1] + "-" + sptTokens[i + 2] || "";
         const combinedToken2 = sptTokens[i] + sptTokens[i + 1] || "";
         const combinedDashedToken2 = sptTokens[i] + "-" + sptTokens[i + 1] || "";
 
-        const tokensToCheck = [combinedToken3, combinedDashedToken3, combinedToken2, combinedDashedToken2, sptTokens[i]];
-        
+        const tokensToCheck = [
+            combinedToken3,
+            combinedDashedToken3,
+            combinedToken2,
+            combinedDashedToken2,
+            sptTokens[i]
+        ];
+
         for (const token of tokensToCheck) {
             const match = findClosestMatch(token);
             if (match) {
-                
                 originalSptTokens[i] = match;
-                
-                const length = Number(token.replace(/\D/g, "")); 
+
+                const length = Number(token.replace(/\D/g, ""));
                 console.log(token);
                 for (let j = 1; j < length; j++) {
-                    originalSptTokens[i + j] = "";      
-                    
+                    originalSptTokens[i + j] = "";
                 }
-                
+
                 break;
             }
         }
