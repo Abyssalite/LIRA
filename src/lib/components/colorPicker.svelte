@@ -1,12 +1,9 @@
 <!-- Color Picker for errors-->
 
 <script lang="ts">
-
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
-
 </script>
-
 
 <div class="flex items-center">
     <Dialog.Root>
