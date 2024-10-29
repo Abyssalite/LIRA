@@ -9,27 +9,27 @@ const allTypeScriptPaths = await glob("src/**/*.ts");
 const allSveltePaths     = await glob("src/**/*.svelte");
 
 function buildBlockHTML(blockInfo) {
-    let html = template.templateBlockHead + "";
+    let html = template.blockHead + "";
 
     // Now, build the list of parameters. First, filter all
     // tags of type parameter from the list of tags.
     let params = blockInfo.tags.filter((tag) => tag.type == "Param");
     if (params.length > 0) {
-        html += template.templateParamsHead;
+        html += template.paramFieldsHead;
         params.forEach((param) => {
-            let paramHtml = template.templateParam
+            let paramHtml = template.paramField
                 .replaceAll("{paramName}", param.name)
                 .replaceAll("{paramDescription}", param.description);
             html += paramHtml;
         });
         // Close param block...
-        html += template.templateParamsFoot;
+        html += template.paramFieldsFoot;
     }
 
     // Always place the return tag last, makes it look nice n tidy.
     let returnTags = blockInfo.tags.filter((tag) => tag.type == "Returns");
     returnTags.forEach((returnTag) => {
-        let returnHtml = template.templateReturn.replaceAll(
+        let returnHtml = template.returnField.replaceAll(
             "{returnDescription}",
             `${returnTag.name} ${returnTag.description}`
         );
@@ -41,18 +41,18 @@ function buildBlockHTML(blockInfo) {
         return tag.type != "Param" && tag.type != "Returns";
     });
     if (genericTags.length > 0) {
-        html += template.templateGenericTagsHead;
+        html += template.genericFieldsHead;
         genericTags.forEach((tag) => {
-            let paramHtml = template.templateGenericTag
+            let paramHtml = template.genericField
                 .replaceAll("{tagType}", tag.type)
                 .replaceAll("{tagDescription}", `${tag.name} ${tag.description}`);
             html += paramHtml;
         });
-        html += template.templateGenericTagsFoot;
+        html += template.genericFieldsFoot;
     }
 
     // Add the foot of the template for this function block
-    html += template.templateBlockFoot;
+    html += template.blockFoot;
 
     // Replace all the placeholders with the actual values
     // found in the blockInfo struct
@@ -66,7 +66,7 @@ function buildBlockHTML(blockInfo) {
 // Build HTML code for one source file.
 function buildFileHTML(sourcePath) {
     // Begin of the files html section
-    let html = template.templateFileHead;
+    let html = template.fileHead;
 
     // Parse all jsdoc style comments
     let blockInfos = parseComments(sourcePath);
@@ -74,10 +74,10 @@ function buildFileHTML(sourcePath) {
     // File might contain a component, look for it...
     let componentInfo = parseComponentComment(sourcePath);
     if(componentInfo != null) {
-        html += template.templateGenericTagsHead;
+        html += template.genericTagsHead;
         html += `   <p><strong> Component </strong></p>`;
         html += `   <p> ${componentInfo.description} </p>`;
-        html += template.templateGenericTagsFoot;
+        html += template.genericTagsFoot;
     }
 
     if (blockInfos.length == 0 && componentInfo == null) return "";
@@ -85,7 +85,7 @@ function buildFileHTML(sourcePath) {
     // Now paste the html block for each comment
     blockInfos.forEach((block) => (html += buildBlockHTML(block)));
 
-    html += template.templateFileFoot;
+    html += template.fileFoot;
 
     html = html.replaceAll("{sourceFile}", sourcePath);
 
@@ -94,7 +94,7 @@ function buildFileHTML(sourcePath) {
 
 function buildHTML() {
     // Prepare the head of the html document
-    let html = template.templateHead;
+    let html = template.head;
     let componentComments = [];
 
     allTypeScriptPaths.forEach((sourcePath) => {
@@ -106,7 +106,7 @@ function buildHTML() {
     });
 
     // Done, close html and return.
-    html += template.templateFoot;
+    html += template.foot;
 
     return html;
 }

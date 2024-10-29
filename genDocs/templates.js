@@ -1,8 +1,8 @@
-// Keeping all snippets and bits of templates here for easy
+// Keeping all snippets and bits of s here for easy
 // access.
 
 // Head of entire HTML document. Contains CSS info.
-export const templateHead = `
+export const head = `
 <!doctype html>
 <html lang="en">
     <head>
@@ -60,32 +60,32 @@ export const templateHead = `
 `;
 
 // Foot of the entire HTML document.
-export const templateFoot = `
+export const foot = `
     </body>
 </html>
 `;
 
 // Beginning and end of the list of parameters.
 // Contained within a function doc block.
-export const templateParamsHead = `
+export const paramFieldsHead = `
                 <div class="params">
                     <p><strong>Params: </strong></p>
 `;
 
-export const templateParamsFoot = `
+export const paramFieldsFoot = `
                 </div>
 `;
 
 // Contains name and description of a single parameter. Contained within
 // ParamsHead/Foot block.
-export const templateParam = `
+export const paramField = `
                     <ul>
                         <li><strong>{paramName}: </strong>{paramDescription}</li>
                     </ul>
 `;
 
 // Contains description of return value.
-export const templateReturn = `
+export const returnField = `
                 <div class="return">
                     <ul>
                         <li><strong>Returns: </strong>{returnDescription}</li>
@@ -96,15 +96,15 @@ export const templateReturn = `
 // Beginning and end of a block of generic tags. These are contained within
 // a function doc block and misc doc tags (@interal, @example, ...) are
 // enumerated within.
-export const templateGenericTagsHead = `
+export const genericFieldsHead = `
                 <div class="params">
 `;
 
-export const templateGenericTagsFoot = `
+export const genericFieldsFoot = `
                 </div>
 `;
 // Place this inside GenericTagsHead/Foot block. Displays a misc tag
-export const templateGenericTag = `
+export const genericField = `
                     <ul>
                         <li><strong>{tagType} </strong>{tagDescription}</li>
                     </ul>
@@ -112,12 +112,12 @@ export const templateGenericTag = `
 
 // Beginning and end of a file block, which contains several function doc blocks,
 // of those functions defined within the file.
-export const templateFileHead = `
+export const fileHead = `
     <body>
         <div class="container">
         <h2>{sourceFile}</h2>
 `;
-export const templateFileFoot = `
+export const fileFoot = `
         </div>
     </body>
 `;
@@ -125,13 +125,13 @@ export const templateFileFoot = `
 // Beginning and end of doc block for one single function.
 // Contains several various amounts of various tags
 // (params, return, etc)
-export const templateBlockHead = `
+export const blockHead = `
             <div class="block">
                 <p>{sourceFile}::{lineNumber}</p>
                 <h2>{functionName}</h2> 
                 <p><strong>Description: </strong>{description}</p>
 `;
 
-export const templateBlockFoot = `
+export const blockFoot = `
             </div>
 `;
