@@ -7,7 +7,7 @@ export function wordMerge(sptText: string, buchText: string): string {
 
     // book text split word by space
     const originalBuchText = buchText.split(" ");
-    
+
     // book text split word by space into tokens lowercase
     const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
 
@@ -35,7 +35,6 @@ export function wordMerge(sptText: string, buchText: string): string {
             sptTokens[i].endsWith("ung") ||
             sptTokens[i].endsWith("schaft")
         ) {
-            
             sptTokens[i] += "s";
         }
         const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2];
