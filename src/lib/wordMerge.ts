@@ -6,7 +6,8 @@ export function wordMerge(sptText: string, buchText: string): string {
     // book text split word by space
     const originalBuchText = buchText.split(" ");
     // book text split word by space into tokens lowercase
-    const buchTokens = buchText.toLocaleLowerCase("de-DE").split(" ");
+    const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
+    buchTokens.sort((a, b) => b.length - a.length);
     // book text split word by space into tokens, for easy sorting as a Set
     const buchTokenSet = new Set(buchTokens);
     //internal function to replace the tokens
