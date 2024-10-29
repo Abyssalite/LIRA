@@ -9,11 +9,10 @@ export const GET: RequestHandler = () => {
     const buchText =
         "Das Ziel war es als Outdoorinfluencer möglichst schnell voranzukommen," +
         " um zu dem Drop-off-Punkt zu gelangen, damit sich alle Kindheitsfantasien erfüllen";
-    const startTime = Date.now();
+    const startTime = process.hrtime.bigint();
     const result = wordMerge(sptText, buchText);
-    console.log("Time taken:", Date.now() - startTime, "ms");
-    console.log("Result:", result);
-    return new Response(result, {
+    const endTime = process.hrtime.bigint();
+    return new Response(result + " \n"+ Number(endTime - startTime) / 1e3, {
         headers: {
             "Content-Type": "text/plain"
         }
