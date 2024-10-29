@@ -1,10 +1,13 @@
 export function wordMerge(sptText: string, buchText: string): string {
     //speech to text split word by space into tokens lowercase
     const sptTokens = sptText.toLocaleLowerCase("de-DE").split(" ");
+
     // speech to text split word by space into tokens
     const originalSptTokens = sptText.split(" ");
+
     // book text split word by space
     const originalBuchText = buchText.split(" ");
+    
     // book text split word by space into tokens lowercase
     const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
 
@@ -26,6 +29,15 @@ export function wordMerge(sptText: string, buchText: string): string {
 
     //loop through the text and look for matches, if found replace the tokens
     for (let i = 0; i < sptTokens.length - 2; i++) {
+        if (
+            sptTokens[i].endsWith("heit") ||
+            sptTokens[i].endsWith("keit") ||
+            sptTokens[i].endsWith("ung") ||
+            sptTokens[i].endsWith("schaft")
+        ) {
+            
+            sptTokens[i] += "s";
+        }
         const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2];
         const combinedDashedToken3 = sptTokens[i] + "-" + sptTokens[i + 1] + "-" + sptTokens[i + 2];
         const combinedToken2 = sptTokens[i] + sptTokens[i + 1];
