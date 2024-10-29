@@ -4,20 +4,10 @@
     import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
     import { SVELTE_URL } from "$lib/environment";
+    import { type WordData, filteredWords, wordDataStore, loadWordData } from "$lib/dataStore";
     export let projectName;
     export let sessionName;
 
-    interface WordData {
-        word: string;
-        status: string;
-        similarity?: number;
-        comparedTo?: string;
-        start?: number;
-        end?: number;
-        vosk_confidence?: number;
-    }
-
-    let filteredWords: WordData[] = [];
 
     const currentMarkerX = writable(0); // Store to hold current marker position
 
@@ -28,35 +18,8 @@
      * Method that runs when the component is mounted.
      */
     onMount(async () => {
-        try {
-            // Fetch word data from a JSON file
-            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
-            const projektName = `${projectName}`;
-            const aufnahmeTag = `${sessionName}`;
-            const response = await fetch(url, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ aufnahmeTag, projektName })
-            });
-            if (!response.ok) {
-                throw new Error("Network response was not ok");
-            }
-            const data: WordData[] = await response.json();
-
-            filteredWords = data.filter(
-                (item: WordData) =>
-                    item.status === "ok" ||
-                    item.status === "wrong in audio" ||
-                    item.status === "extra in audio"
-            );
 
             drawHeatmap(filteredWords);
-        } catch (error) {
-            console.error("Error fetching or processing data: ", error);
-            // Optionally, set a state to display an error message in the UI
-        }
 
         // Subscribe to currentTime changes and update marker position
         currentTime.subscribe((time) => {

@@ -15,6 +15,8 @@ export interface WordData {
     voskConfidence?: number; // Confidence value from where?
 }
 
+export let filteredWords: WordData[] = [];
+
 // Store for the fetched word data
 export const wordDataStore = writable<WordData[]>([]);
 
@@ -32,7 +34,7 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
         const response: Response = await fetch(url, {
             method: "POST",
             headers: {
-                contentType: "application/json"
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({ aufnahmeTag: sessionName, projektName: projectName })
         });
@@ -43,6 +45,13 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
 
         // Parse the JSON response and cast it to an array of WordData
         const data: WordData[] = (await response.json()) as WordData[];
+        
+        filteredWords = data.filter(
+            (item: WordData) =>
+                item.status === "ok" ||
+                item.status === "wrong in audio" ||
+                item.status === "extra in audio"
+        );
 
         // Store the data in the writable store
         wordDataStore.set(data);
