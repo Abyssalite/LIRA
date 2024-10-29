@@ -65,10 +65,23 @@ function buildBlockHTML(blockInfo) {
 
 // Build HTML code for one source file.
 function buildFileHTML(sourcePath) {
-    let blockInfos = parseComments(sourcePath);
-    if (blockInfos.length == 0) return "";
-
+    // Begin of the files html section
     let html = template.templateFileHead;
+
+    // Parse all jsdoc style comments
+    let blockInfos = parseComments(sourcePath);
+
+    // File might contain a component, look for it...
+    let componentInfo = parseComponentComment(sourcePath);
+    if(componentInfo != null) {
+        html += template.templateGenericTagsHead;
+        html += `   <p><strong> Component </strong></p>`;
+        html += `   <p> ${componentInfo.description} </p>`;
+        html += template.templateGenericTagsFoot;
+    }
+
+    if (blockInfos.length == 0 && componentInfo == null) return "";
+
     // Now paste the html block for each comment
     blockInfos.forEach((block) => (html += buildBlockHTML(block)));
 
