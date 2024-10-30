@@ -87,11 +87,13 @@ function extractBlockInfo(block, source, sourcePath) {
             signatureLineIndex += 1;
             signatureString += sourceLines[signatureLineIndex] + "\n";
         }
+        signatureString = signatureString.substr(0, signatureString.lastIndexOf("{"));
 
         // Trim any unwanted symbols...
-        // TODO: Only remove the very last `{` in the string
-        signature = signatureString.replaceAll(/export|{/gi, "")
+        signature = signatureString.replaceAll(/export/gi, "")
                                    .trim();
+    } else {
+        signature = signatureString;
     }
     // TODO: Handle documented elements which are not functions.
 
