@@ -107,3 +107,15 @@ Paradies, und wir sind gerade erst angekommen. `;
         }
     });
 };
+
+export const POST: RequestHandler = async ({ request }) => {
+    const { voskText, buchText }: { voskText: string; buchText: string } =
+        (await request.json()) as { voskText: string; buchText: string };
+
+    const result = wordMerge(voskText, buchText);
+    return new Response(result, {
+        headers: {
+            "Content-Type": "text/plain; charset=utf-8"
+        }
+    });
+};
