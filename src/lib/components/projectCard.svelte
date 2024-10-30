@@ -1,63 +1,54 @@
-	
 <script lang="ts">
     import { Button } from "$lib/components/ui/button/index.js";
     import * as Card from "$lib/components/ui/card/index.js";
-    import * as Select from "$lib/components/ui/select/index.js";
-    import { Input } from "$lib/components/ui/input/index.js";
-    import { Label } from "$lib/components/ui/label/index.js";
-    
-    const frameworks = [
-     {
-      value: "sveltekit",
-      label: "SvelteKit"
-     },
-     {
-      value: "next",
-      label: "Next.js"
-     },
-     {
-      value: "astro",
-      label: "Astro"
-     },
-     {
-      value: "nuxt",
-      label: "Nuxt.js"
-     }
-    ];
-   </script>
-    
-   <Card.Root class="w-[350px]">
+    import Settings from "lucide-svelte/icons/settings";
+    import * as fm from "$lib/fileManagerBrowser";
+    import { onMount } from "svelte";
+    import ProjectDialog from "$lib/components/projectDialog.svelte";
+
+    export let title: string;
+
+    let metadata: any = null;
+    let date: string = "";
+
+    onMount(async () => {
+        try {
+            const result = await fm.getMetaData(title);
+            console.log("Metadata:", result);
+            metadata = result;
+            // date first 10 characters of creation date
+            date = metadata.created.substring(0, 10);
+        } catch (error) {
+            console.error("Error fetching metadata:", error);
+        }
+    });
+
+    let showModal = false;
+
+    // Funktion, um den Dialog zu öffnen
+    function openDialog() {
+        showModal = true;
+    }
+
+    // Funktion, um den Dialog zu schließen
+    function closeDialog() {
+        showModal = false;
+    }
+</script>
+
+<Card.Root
+    class="w-[300px] h-[180px] hover:border-orange-500 hover:shadow-lg transition-all duration-300 ease-in-out"
+>
     <Card.Header>
-     <Card.Title>Create project</Card.Title>
-     <Card.Description>Deploy your new project in one-click.</Card.Description>
+        <Card.Title>{title}</Card.Title>
+        <Card.Description>{date}</Card.Description>
     </Card.Header>
-    <Card.Content>
-     <form>
-      <div class="grid w-full items-center gap-4">
-       <div class="flex flex-col space-y-1.5">
-        <Label for="name">Name</Label>
-        <Input id="name" placeholder="Name of your project" />
-       </div>
-       <div class="flex flex-col space-y-1.5">
-        <Label for="framework">Framework</Label>
-        <Select.Root>
-         <Select.Trigger id="framework">
-          <Select.Value placeholder="Select" />
-         </Select.Trigger>
-         <Select.Content>
-          {#each frameworks as framework}
-           <Select.Item value={framework.value} label={framework.label}
-            >{framework.label}</Select.Item
-           >
-          {/each}
-         </Select.Content>
-        </Select.Root>
-       </div>
-      </div>
-     </form>
-    </Card.Content>
-    <Card.Footer class="flex justify-between">
-     <Button variant="outline">Cancel</Button>
-     <Button>Deploy</Button>
+    <Card.Content></Card.Content>
+    <Card.Footer class="flex justify-end">
+        <Button variant="outline" size="icon" on:click={openDialog}>
+            <Settings />
+        </Button>
     </Card.Footer>
-   </Card.Root>
+    <!-- Importierter Dialog, der erscheint, wenn showModal true ist -->
+    <ProjectDialog {title} {showModal} closeModal={closeDialog} />
+</Card.Root>
