@@ -39,16 +39,19 @@
 <Card.Root
     class="w-[300px] h-[180px] hover:border-orange-500 hover:shadow-lg transition-all duration-300 ease-in-out"
 >
+<a href= {"/" + title}> <!-- TODO: Link to project page -->
     <Card.Header>
-        <Card.Title>{title}</Card.Title>
-        <Card.Description>{date}</Card.Description>
+        <Card.Title class="text-xl">{title}</Card.Title>
     </Card.Header>
-    <Card.Content></Card.Content>
+    <Card.Content>
+        <Card.Description>{date}</Card.Description>
+    </Card.Content>
+</a>
     <Card.Footer class="flex justify-end">
         <Button variant="outline" size="icon" on:click={openDialog}>
-            <Settings />
+            <Settings size={28} />
         </Button>
     </Card.Footer>
-    <!-- Importierter Dialog, der erscheint, wenn showModal true ist -->
-    <ProjectDialog {title} {showModal} closeModal={closeDialog} />
+
+    <ProjectDialog {title} {showModal} closeModal={closeDialog} />   
 </Card.Root>

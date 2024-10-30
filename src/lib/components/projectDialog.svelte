@@ -9,6 +9,7 @@
     import { dragDisable } from "d3";
     import { Trash } from "lucide-svelte";
     import { Textarea } from "$lib/components/ui/textarea/index.js";
+    import * as AlertDialog from "$lib/components/ui/alert-dialog/index.js";
 
     export let title: string;
     export let showModal = false;
@@ -64,13 +65,46 @@
                     <Input value={speaker} class="col-span-3" />
                 </div>
             </div>
-            <Dialog.Footer>
-                <Button variant="destructive">
-                    <Trash class="mr-2 h-4 w-4" />
-                    Löschen
-                </Button>
-                <Button on:click={closeModal}>Abbrechen</Button>
-                <Button type="submit" on:click={closeModal}>Speichern</Button>
+
+            <Dialog.Footer class="flex justify-between space-x-4"> <!-- das spacing der buttons funktioniert noch nicht ganz-->
+                <AlertDialog.Root>
+                    <AlertDialog.Trigger asChild let:builder>
+                        <Button builders={[builder]} variant="destructive" class= "flex-1"
+                            ><Trash class="mr-2 h-4 w-4" />
+                            Löschen</Button
+                        >
+                    </AlertDialog.Trigger>
+                    <AlertDialog.Content>
+                        <AlertDialog.Header>
+                            <AlertDialog.Title
+                                >Wollen Sie das Projekt {title} wirklich löschen?</AlertDialog.Title
+                            >
+                        </AlertDialog.Header>
+                        <AlertDialog.Footer>
+                            <AlertDialog.Cancel>Abbrechen</AlertDialog.Cancel>
+                            <AlertDialog.Action>Löschen</AlertDialog.Action>
+                        </AlertDialog.Footer>
+                    </AlertDialog.Content>
+                </AlertDialog.Root>
+
+                <Button variant="outline" class= "flex-1" on:click={closeModal}>Abbrechen</Button>
+
+                <AlertDialog.Root>
+                    <AlertDialog.Trigger asChild let:builder>
+                        <Button builders={[builder]} type="submit" class="flex-1">Speichern</Button>
+                    </AlertDialog.Trigger>
+                    <AlertDialog.Content>
+                        <AlertDialog.Header>
+                            <AlertDialog.Title
+                                >Wollen Sie die Änderungen übernehmen?</AlertDialog.Title
+                            >
+                        </AlertDialog.Header>
+                        <AlertDialog.Footer>
+                            <AlertDialog.Cancel>Abbrechen</AlertDialog.Cancel>
+                            <AlertDialog.Action on:click={closeModal}>Speichern</AlertDialog.Action>
+                        </AlertDialog.Footer>
+                    </AlertDialog.Content>
+                </AlertDialog.Root>
             </Dialog.Footer>
         </Dialog.Content>
     </Dialog.Root>
