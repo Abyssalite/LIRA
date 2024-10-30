@@ -33,7 +33,8 @@ export function wordMerge(sptText: string, buchText: string): string {
     }
 
     //loop through the text and look for matches, if found replace the tokens
-    for (let i = 0; i < sptTokens.length - 2; i++) {
+    const limit = sptTokens.length - 2;
+    for (let i = 0; i < limit; i++) {
         if (
             sptTokens[i].endsWith("heit") ||
             sptTokens[i].endsWith("keit") ||
