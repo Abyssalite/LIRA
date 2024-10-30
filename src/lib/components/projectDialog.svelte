@@ -66,10 +66,11 @@
                 </div>
             </div>
 
-            <Dialog.Footer class="flex justify-between space-x-4"> <!-- das spacing der buttons funktioniert noch nicht ganz-->
+            <Dialog.Footer class="flex justify-between space-x-4">
+                <!-- das spacing der buttons funktioniert noch nicht ganz-->
                 <AlertDialog.Root>
                     <AlertDialog.Trigger asChild let:builder>
-                        <Button builders={[builder]} variant="destructive" class= "flex-1"
+                        <Button builders={[builder]} variant="destructive" class="flex-1"
                             ><Trash class="mr-2 h-4 w-4" />
                             Löschen</Button
                         >
@@ -87,7 +88,7 @@
                     </AlertDialog.Content>
                 </AlertDialog.Root>
 
-                <Button variant="outline" class= "flex-1" on:click={closeModal}>Abbrechen</Button>
+                <Button variant="outline" class="flex-1" on:click={closeModal}>Abbrechen</Button>
 
                 <AlertDialog.Root>
                     <AlertDialog.Trigger asChild let:builder>
