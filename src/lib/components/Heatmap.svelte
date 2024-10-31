@@ -60,7 +60,7 @@
             .attr("y", 60)
             .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
             .attr("height", barHeight)
-            .attr("fill", (d: WordData) => getColor(d.status))
+            .attr("fill", (d: WordData) => getColor(d.status, "heatmap"))
             .on("click", (event, d: WordData) => {
                 if (d.start !== undefined) {
                     writeBack.set(true);
