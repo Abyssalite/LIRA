@@ -53,12 +53,12 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
         const url = `${SVELTE_URL}/api/v1/fileManager/getJSON`;
         const response = await fetch(url, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { contentType: "application/json" },
             body: JSON.stringify({ aufnahmeTag: sessionName, projektName: projectName })
         });
         if (!response.ok) throw new Error("Network response was not ok");
 
-        const data: WordData[] = await response.json();
+        const data: WordData[] = (await response.json()) as WordData[];
         const filtered = data.filter(
             (item) =>
                 item.status === "ok" ||
@@ -70,7 +70,10 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
         filteredWords.set(filtered);
         return filtered;
     } catch (error) {
-        console.error("Error loading JSON data:", error);
-        return [];
+        if (error instanceof Error) {
+            throw new Error(`Error loading JSON data: ${error.message}`);
+        } else {
+            throw new Error("Error loading JSON data: unknown error");
+        }
     }
 }
