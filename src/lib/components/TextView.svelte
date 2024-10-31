@@ -124,7 +124,7 @@
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each $filteredWords as word, i}
-                <span style="color: {getColor(word.status)}" id={"word-transcript-" + i}>
+                <span style="color: {getColor(word.status, "textview")}" id={"word-transcript-" + i}>
                     {word.word}
                 </span>
             {/each}
@@ -137,7 +137,8 @@
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                <span style="color: {getColor(word.status)}" id={"word-manuscript-" + i}>
+    status: string;
+                <span style="color: {getColor(word.status, "textview")}" id={"word-manuscript-" + i}>
                     {word.word}
                 </span>
             {/each}

@@ -17,18 +17,33 @@ export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
 // Function to select color based on status
-export function getColor(status: string): string {
-    switch (status) {
-        case "wrong in audio":
-            return "#CB0700";
-        case "extra in audio":
-            return "#0094c6";
-        case "missing in audio":
-            return "#E312AB";
-        case "silence":
-            return "rgba(86, 56, 93, 0.5)";
-        default:
-            return "black";
+export function getColor(status: string, context: "heatmap" | "textview" = "heatmap"): string {
+    if (context === "textview") {
+        switch (status) {
+            case "wrong in audio":
+                return "#CB0700";
+            case "extra in audio":
+                return "#0094c6";
+            case "missing in audio":
+                return "#E312AB";
+            case "silence":
+                return "rgba(86, 56, 93, 0.5)";
+            default:
+                return "#black";
+        }
+    } else {
+        switch (status) {
+            case "wrong in audio":
+                return "#CB0700";
+            case "extra in audio":
+                return "#0094c6";
+            case "missing in audio":
+                return "#E312AB";
+            case "silence":
+                return "rgba(86, 56, 93, 0.5)";
+            default:
+                return "#f9fafb";
+        }
     }
 }
 
