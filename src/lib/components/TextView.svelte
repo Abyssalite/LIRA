@@ -8,8 +8,6 @@
     export let projectName: string;
     export let sessionName: string;
 
-    const DEBUG = false; // Set to true to enable debug logging
-
     let manuscriptWords: WordData[] = []; // Separate manuscript words
 
     /**
@@ -125,7 +123,7 @@
         <div class="content">
             {#each $filteredWords as word, i}
                 <span
-                    style="color: {getColor(word.status, 'textview')}"
+                    style="color: {getColor(word.status, `textview`)}"
                     id={"word-transcript-" + i}
                 >
                     {word.word}
@@ -142,7 +140,7 @@
             {#each manuscriptWords as word, i}
                 status: string;
                 <span
-                    style="color: {getColor(word.status, 'textview')}"
+                    style="color: {getColor(word.status, `textview`)}"
                     id={"word-manuscript-" + i}
                 >
                     {word.word}

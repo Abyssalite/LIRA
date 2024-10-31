@@ -149,7 +149,7 @@
      * Toggles play and pause state of WaveSurfer.
      */
     function togglePlay() {
-        wavesurfer.playPause();
+        void wavesurfer.playPause();
     }
 
     /**
