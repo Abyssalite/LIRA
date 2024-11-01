@@ -34,7 +34,6 @@
     let zoomValue = minZoom;
     let volumeValue = 1;
 
-
     onMount(async () => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
@@ -279,7 +278,15 @@ to a specific position. The user can also use the keyboard to seek to the center
 
         <div class="flex items-center">
             <Volume2 color="#a9a6a6" />
-            <input id="volume" type="range" min="0" max="1" bind:value={volumeValue} on:input={volume} step="0.1" />
+            <input
+                id="volume"
+                type="range"
+                min="0"
+                max="1"
+                bind:value={volumeValue}
+                on:input={volume}
+                step="0.1"
+            />
         </div>
 
         <div class="flex items-center">
