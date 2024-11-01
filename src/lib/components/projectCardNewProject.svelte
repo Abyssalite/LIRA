@@ -5,7 +5,9 @@
 <!-- Card für neues Projekt mit großem Pluszeichen -->
 <a href="/project_create">
     <Card.Root
-        class="w-[300px] h-[430px] flex items-center justify-center border-dashed border-2 border-gray-300 hover:border-orange-500 hover:shadow-lg transition-all duration-300 ease-in-out"
+        class="w-[300px] h-[430px] flex items-center justify-center border-dashed border-2
+        border-gray-300 hover:border-orange-500 hover:shadow-lg transition-all duration-300 
+        ease-in-out"
     >
         <div class="text-center">
             <svg

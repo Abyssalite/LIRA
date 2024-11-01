@@ -1,20 +1,24 @@
 <script lang="ts">
+    import { onMount } from "svelte";
+    import * as fm from "$lib/fileManagerBrowser";
     import { Button } from "$lib/components/ui/button/index.js";
+    import { Label } from "$lib/components/ui/label/index.js";
     import * as Card from "$lib/components/ui/card/index.js";
     import Settings from "lucide-svelte/icons/settings";
-    import * as fm from "$lib/fileManagerBrowser";
-    import { onMount } from "svelte";
+
     import ProjectDialog from "$lib/components/projectDialog.svelte";
-    import { Label } from "$lib/components/ui/label/index.js";
 
     export let title: string;
 
-    let speaker: string = "";
-    let sessionCount: number = 0;
+    let speaker = "";
+    let sessionCount = 0;
+
+    let dialogOpen = false;
+
+    type Files = Record<string, string[]>;
 
     onMount(async () => {
-
-        // Fetch metadata / speaker
+        // Fetch metadata / speaker TODO: Fetch more metadata
         try {
             const result = await fm.getMetaData(title);
             console.log("Metadata:", result);
@@ -27,36 +31,25 @@
         // Count the number of sessions
         try {
             const result = await fm.listFiles(title);
-            console.log("Metadata:", result);
-            let files: { [key: string]: any[] } = result;
+            console.log("Files:", result);
+            let files: Files = result;
             console.log("Files:", files);
-            // Count the total number of files (-1 because of the manuscript file)
-            sessionCount = Object.values(files).reduce((count, fileArray) => count + fileArray.length , 0) - 1;
+
+            // Count the total number of files
+            sessionCount = Object.values(files).length - 1;
             console.log("Session count:", sessionCount);
         } catch (error) {
-            console.error("Error counting sessions:", error);
+            console.error("Error fetching files:", error);
         }
-
     });
-
-    let showModal = false;
-
-    // Funktion, um den Dialog zu öffnen
-    function openDialog() {
-        showModal = true;
-    }
-
-    // Funktion, um den Dialog zu schließen
-    function closeDialog() {
-        showModal = false;
-    }
 </script>
 
 <Card.Root
-    class="w-[300px] h-[430px] hover:border-orange-500 hover:shadow-lg transition-all duration-300 ease-in-out"
+    class="w-[300px] h-[430px] hover:border-orange-500 
+    hover:shadow-lg transition-all duration-300 ease-in-out"
 >
     <a href={"/" + title}>
-        <!-- TODO: Link to project page -->
+        <!-- TODO: Link to project page-->
         <Card.Header>
             <Card.Title class="text-xl">{title}</Card.Title>
         </Card.Header>
@@ -88,10 +81,10 @@
         </Card.Content>
     </a>
     <Card.Footer class="flex justify-end">
-        <Button variant="outline" size="icon" on:click={openDialog}>
+        <Button variant="outline" size="icon" on:click={() => (dialogOpen = true)}>
             <Settings size={28} />
         </Button>
     </Card.Footer>
 
-    <ProjectDialog {title} {showModal} closeModal={closeDialog} />
+    <ProjectDialog {title} bind:dialogOpen />
 </Card.Root>
