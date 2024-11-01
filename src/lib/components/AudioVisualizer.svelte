@@ -32,6 +32,8 @@
     let minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
     let maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
     let zoomValue = minZoom;
+    let volumeValue = 1;
+
 
     onMount(async () => {
         wavesurfer = WaveSurfer.create({
@@ -109,15 +111,6 @@
             void wavesurfer.loadBlob(audioBlob);
         });
 
-        const volumeInput = document.querySelector<HTMLInputElement>("#volume");
-        const onChangeVolume = (e: Event) => {
-            if (e.target instanceof HTMLInputElement) {
-                wavesurfer.setVolume(Number(e.target.value));
-            }
-        };
-
-        volumeInput?.addEventListener("input", onChangeVolume);
-        volumeInput?.addEventListener("change", onChangeVolume);
         limitLength();
         window.addEventListener("resize", limitLength);
     });
@@ -154,10 +147,16 @@
 
     /**
      * Zooms the waveform based on the input range value.
-     * @param event - The input event from the zoom range slider.
      */
     function zoom() {
         wavesurfer.zoom(zoomValue);
+    }
+
+    /**
+     * Change the waveform's volume based on the input range value.
+     */
+    function volume() {
+        wavesurfer.setVolume(volumeValue);
     }
 
     /**
@@ -280,7 +279,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
         <div class="flex items-center">
             <Volume2 color="#a9a6a6" />
-            <input id="volume" type="range" min="0" max="2" value="1" step="0.1" />
+            <input id="volume" type="range" min="0" max="1" bind:value={volumeValue} on:input={volume} step="0.1" />
         </div>
 
         <div class="flex items-center">
@@ -309,7 +308,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 10px;
+        margin-top: 35px;
     }
 
     .timestamp {
