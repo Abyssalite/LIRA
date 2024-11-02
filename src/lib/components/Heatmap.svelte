@@ -44,10 +44,7 @@
         const barHeight = 100;
         const maxTime = Math.max(...data.map((d) => d.end ?? 0));
 
-
-        const xScale = scaleLinear()
-            .domain([0, maxTime])
-            .range([2, containerWidth]);
+        const xScale = scaleLinear().domain([0, maxTime]).range([2, containerWidth]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -56,12 +53,12 @@
         svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
         svg.append("line")
-        .attr("x1", xScale(maxTime))
-        .attr("x2", xScale(maxTime))
-        .attr("y1", 30)
-        .attr("y2", 40)
-        .attr("stroke", "black")
-        .attr("stroke-width", 2)
+            .attr("x1", xScale(maxTime))
+            .attr("x2", xScale(maxTime))
+            .attr("y1", 30)
+            .attr("y2", 40)
+            .attr("stroke", "black")
+            .attr("stroke-width", 2);
 
         // Draw rectangles representing word data
         svg.selectAll("rect")
@@ -73,7 +70,6 @@
             .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
             .attr("height", barHeight)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
-
 
         // Transparent click area
         svg.selectAll("rect.transparent")
@@ -99,7 +95,7 @@
             .attr("y1", 30)
             .attr("y2", height)
             .attr("stroke", "blue")
-            .attr("stroke-width", 2)
+            .attr("stroke-width", 2);
 
         // Subscribe to currentMarkerX changes and update marker position
         currentMarkerX.subscribe((xPos) => {
@@ -117,7 +113,7 @@
     }
 </script>
 
-<div class="heatmap" bind:this={heatmapContainer} >
+<div class="heatmap" bind:this={heatmapContainer}>
     <svg bind:this={svgElement}></svg>
 </div>
 
@@ -126,6 +122,6 @@
         display: block;
     }
     .heatmap {
-        overflow-x:visible;
+        overflow-x: visible;
     }
 </style>
