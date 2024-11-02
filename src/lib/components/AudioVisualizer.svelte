@@ -315,7 +315,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 35px;
+        margin-top: 40px;
     }
 
     .timestamp {
@@ -325,7 +325,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     button {
         padding: 0.5em 1em;
-        margin-right: 1em;
+        margin-left: 1em;
         font-size: 16px;
         background-color: rgb(169, 166, 166);
     }
