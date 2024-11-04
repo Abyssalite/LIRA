@@ -277,7 +277,7 @@ to a specific position. The user can also use the keyboard to seek to the center
         </div>
 
         <div class="flex items-center">
-            <Volume2 color="#a9a6a6" />
+            <Volume2 color="#a9a6a6" style="margin-left: 10px;"/>
             <input
                 id="volume"
                 type="range"
@@ -285,7 +285,8 @@ to a specific position. The user can also use the keyboard to seek to the center
                 max="1"
                 bind:value={volumeValue}
                 on:input={volume}
-                step="0.1"
+                step="0.05"
+                style="margin-left: 5px;"
             />
         </div>
 
