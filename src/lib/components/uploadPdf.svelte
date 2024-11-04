@@ -4,6 +4,7 @@
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
+    import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
 
     // Exported properties
     export let projectName: string;
@@ -81,19 +82,19 @@
 
         // Check if project name is set
         if (!projectName || projectName === "") {
-            alert("Bitte geben Sie einen Projektnamen ein.");
+            showWarningToast("Bitte geben Sie einen Projektnamen ein.");
             return;
         }
 
         // Check if file is set
         if (!file) {
-            alert("Bitte ein Manuskript auswählen.");
+            showWarningToast("Bitte ein Manuskript auswählen.");
             return;
         }
 
         // Check file size
         if (file.size > 2000000000) {
-            alert("Das Manuskript darf maximal 2 GB groß sein.");
+            showWarningToast("Das Manuskript darf maximal 2 GB groß sein.");
             return;
         }
 
@@ -103,17 +104,20 @@
             allProjectFiles = await fm.listFiles(projectName);
         } catch (error) {
             console.error("Error listing files:", error);
-            alert("Fehler beim Auflisten der Dateien.");
+            showErrorToast("Fehler beim Auflisten der Dateien.");
             return;
         }
         if (allProjectFiles.manuscript > 0 || allProjectFiles.manuscript !== undefined) {
-            alert("Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits.");
+            showInfoToast(
+                "Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits."
+            );
+
             return;
         }
 
         // Check if the file is a PDF
         if (file.type !== "application/pdf") {
-            alert("Bitte wählen Sie eine PDF-Datei aus.");
+            showWarningToast("Bitte wählen Sie eine PDF-Datei aus.");
             return;
         }
 
@@ -146,10 +150,10 @@
             }, 0);
             console.log("Manuskript erfolgreich konvertiert.");
 
-            alert("Manuskript erfolgreich hochgeladen.");
+            showSuccessToast("Manuskript erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
-            alert("Fehler beim Hochladen des Manuskripts.");
+            showErrorToast("Fehler beim Hochladen des Manuskripts.");
         } finally {
             isLoading.set(false);
             dispatch("projectUploadComplete");
