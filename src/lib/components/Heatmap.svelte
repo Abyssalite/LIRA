@@ -43,7 +43,6 @@
         const height = 100;
         const barHeight = 100;
         const maxTime = Math.max(...data.map((d) => d.end ?? 0));
-
         const xScale = scaleLinear().domain([0, maxTime]).range([2, containerWidth]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
@@ -52,8 +51,8 @@
         const xAxis = axisBottom(xScale).ticks(Math.ceil(maxTime / 10));
         const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
-        // After rendering, select and style minute marks in red
-        axisGroup.selectAll(".tick color").attr("fill", (d) => {
+        // Select and set minute marks in red
+        axisGroup.selectAll(".tick text").attr("fill", (d) => {
             const tickValue = d as number;
             return tickValue % 60 === 0 ? "red" : "black";
         });
@@ -77,21 +76,21 @@
             .attr("height", barHeight)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
+        // Generate 1-second click area
+        const intervalData = Array.from({ length: maxTime }, (_, i) => i);
         // Transparent click area
         svg.selectAll("rect.transparent")
-            .data(data)
+            .data(intervalData)
             .enter()
             .append("rect")
-            .attr("x", (d: WordData) => xScale(d.start ?? 0))
+            .attr("x", (d) => xScale(d))
             .attr("y", 29)
-            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
+            .attr("width", xScale(1) - xScale(0)) //1 second
             .attr("height", barHeight)
             .attr("fill", "rgba(0, 0, 0, 0)")
-            .on("click", (event, d: WordData) => {
-                if (d.start !== undefined) {
-                    writeBack.set(true);
-                    currentTime.set(d.start);
-                }
+            .on("click", (event, d) => {
+                writeBack.set(true);
+                currentTime.set(d);
             });
 
         // Add a line to indicate current time
