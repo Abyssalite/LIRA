@@ -52,17 +52,14 @@
         const xAxis = axisBottom(xScale)
             .ticks(Math.ceil(maxTime / 10))
             .tickFormat((d) => {
-                const tickValue = d as number; 
+                const tickValue = d as number;
                 return tickValue % 60 === 0 ? `${d}` : `${d}`;
             });
 
-        const axisGroup = svg.append("g")
-            .attr("transform", `translate(0, 30)`)
-            .call(xAxis);
+        const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
         // After rendering, select and style minute marks in red
-        axisGroup.selectAll(".tick text")
-            .attr("fill", (d) => {
+        axisGroup.selectAll(".tick text").attr("fill", (d) => {
             const tickValue = d as number;
             return tickValue % 60 === 0 ? "red" : "black";
         });
