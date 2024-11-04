@@ -33,6 +33,7 @@
     let maxZoom = window.innerWidth / 11;
     let zoomValue = minZoom;
     let volumeValue = 1;
+    let zoomFactor = 1;
 
     onMount(async () => {
         wavesurfer = WaveSurfer.create({
@@ -116,13 +117,16 @@
      * Limit the length of WaveSurfer max "5" minutes and min "10 seconds".
      */
     function limitLength() {
-        console.log(minZoom, " ", maxZoom);
         if (wavesurfer.getDuration()) {
+            zoomFactor = zoomValue / minZoom;
             minZoom = window.innerWidth / 330;
             maxZoom = window.innerWidth / 11;
+            zoomValue = minZoom * zoomFactor;
+
+            zoomValue = Math.min(zoomValue, maxZoom); //Make sure the zoom stay within limits
+            zoomValue = Math.max(minZoom, zoomValue);
+            wavesurfer.setOptions({ minPxPerSec: zoomValue });
         }
-        zoomValue = minZoom;
-        wavesurfer.setOptions({ minPxPerSec: minZoom });
     }
 
     /**
