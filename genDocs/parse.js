@@ -29,6 +29,7 @@ function extractTagInfo(tag) {
             tagInfo.type = "Returns";
             tagInfo.name = tag.name;
             tagInfo.description = tag.description;
+            if(tag.description.length == 0) tag.description = "void";
             break;
         case "throws":
             tagInfo.type = "Throws";
@@ -83,19 +84,21 @@ function extractBlockInfo(block, source, sourcePath) {
     if(signatureString.search("function") != -1) {
         // Iteratively add the following lines until we find the beginning
         // of the function body
-        while(signatureString.search("{") == -1) {
+        while(signatureString.search("{\n") == -1) {
             signatureLineIndex += 1;
             signatureString += sourceLines[signatureLineIndex] + "\n";
         }
-        signatureString = signatureString.substr(0, signatureString.lastIndexOf("{"));
+        signatureString = signatureString.substr(0, signatureString.lastIndexOf("{\n"));
 
         // Trim any unwanted symbols...
         signature = signatureString.replaceAll(/export/gi, "")
                                    .trim();
-    } else {
+    } else if(signatureString.search("=>") != -1) { 
+        signatureString = signatureString.substr(0, signatureString.lastIndexOf("=>"));
+        signature = signatureString.replaceAll(/export/gi, "")
+    } else {  // Just take the line and be done.
         signature = signatureString;
     }
-    // TODO: Handle documented elements which are not functions.
 
     // Get description of function.
     const description = block.description;

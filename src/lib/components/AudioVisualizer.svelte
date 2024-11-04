@@ -247,7 +247,6 @@
     /**
      * Toggles autocenter and autoscroll of WaveSurfer.
      */
-
     function toggleCenter(): void {
         void wavesurfer.setOptions({
             autoCenter: scroll,
@@ -258,16 +257,13 @@
     /**
      * Toggles play and pause state of WaveSurfer.
      */
-
     function togglePlay(): void {
         void wavesurfer.playPause();
     }
-
     /**
      * Zooms the waveform based on the input range value.
      * @param event - The input event from the zoom range slider.
      */
-
     function zoom(): void {
         wavesurfer.zoom(zoomValue);
     }
