@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onDestroy, onMount } from "svelte";
+    import { onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
@@ -29,8 +29,8 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
-    let minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
-    let maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
+    let minZoom = window.innerWidth / 330;
+    let maxZoom = window.innerWidth / 11;
     let zoomValue = minZoom;
     let volumeValue = 1;
 
@@ -109,22 +109,17 @@
             wavesurfer.empty();
             void wavesurfer.loadBlob(audioBlob);
         });
-
-        limitLength();
         window.addEventListener("resize", limitLength);
-    });
-
-    onDestroy(() => {
-        window.removeEventListener("resize", limitLength);
     });
 
     /**
      * Limit the length of WaveSurfer max "5" minutes and min "10 seconds".
      */
     function limitLength() {
+        console.log(minZoom, " ", maxZoom);
         if (wavesurfer.getDuration()) {
-            minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
-            maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
+            minZoom = window.innerWidth / 330;
+            maxZoom = window.innerWidth / 11;
         }
         zoomValue = minZoom;
         wavesurfer.setOptions({ minPxPerSec: minZoom });
