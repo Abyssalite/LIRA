@@ -49,17 +49,11 @@
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
 
-        const xAxis = axisBottom(xScale)
-            .ticks(Math.ceil(maxTime / 10))
-            .tickFormat((d) => {
-                const tickValue = d as number;
-                return tickValue % 60 === 0 ? `${d}` : `${d}`;
-            });
-
+        const xAxis = axisBottom(xScale).ticks(Math.ceil(maxTime / 10));
         const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
         // After rendering, select and style minute marks in red
-        axisGroup.selectAll(".tick text").attr("fill", (d) => {
+        axisGroup.selectAll(".tick color").attr("fill", (d) => {
             const tickValue = d as number;
             return tickValue % 60 === 0 ? "red" : "black";
         });

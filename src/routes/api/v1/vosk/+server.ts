@@ -19,7 +19,7 @@ const { client } = WebSocketa;
  * @param {Request} request the request sent to the server
  * @returns {Response} the response code including message from the server
  */
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = ({ url }) => {
     const { searchParams } = new URL(url);
     const file = searchParams.get("file");
 
