@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { onDestroy, onMount } from "svelte";
+    import { onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
@@ -29,9 +29,11 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
-    let minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
-    let maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
+    let minZoom = window.innerWidth / 330;
+    let maxZoom = window.innerWidth / 11;
     let zoomValue = minZoom;
+    let volumeValue = 1;
+    let zoomFactor = 1;
 
     onMount(async () => {
         wavesurfer = WaveSurfer.create({
@@ -108,22 +110,7 @@
             wavesurfer.empty();
             void wavesurfer.loadBlob(audioBlob);
         });
-
-        const volumeInput = document.querySelector<HTMLInputElement>("#volume");
-        const onChangeVolume = (e: Event) => {
-            if (e.target instanceof HTMLInputElement) {
-                wavesurfer.setVolume(Number(e.target.value));
-            }
-        };
-
-        volumeInput?.addEventListener("input", onChangeVolume);
-        volumeInput?.addEventListener("change", onChangeVolume);
-        limitLength();
         window.addEventListener("resize", limitLength);
-    });
-
-    onDestroy(() => {
-        window.removeEventListener("resize", limitLength);
     });
 
     /**
@@ -131,11 +118,15 @@
      */
     function limitLength() {
         if (wavesurfer.getDuration()) {
-            minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
-            maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
+            zoomFactor = zoomValue / minZoom;
+            minZoom = window.innerWidth / 330;
+            maxZoom = window.innerWidth / 11;
+            zoomValue = minZoom * zoomFactor;
+
+            zoomValue = Math.min(zoomValue, maxZoom); //Make sure the zoom stay within limits
+            zoomValue = Math.max(minZoom, zoomValue);
+            wavesurfer.setOptions({ minPxPerSec: zoomValue });
         }
-        zoomValue = minZoom;
-        wavesurfer.setOptions({ minPxPerSec: minZoom });
     }
 
     /**
@@ -154,10 +145,16 @@
 
     /**
      * Zooms the waveform based on the input range value.
-     * @param event - The input event from the zoom range slider.
      */
     function zoom() {
         wavesurfer.zoom(zoomValue);
+    }
+
+    /**
+     * Change the waveform's volume based on the input range value.
+     */
+    function volume() {
+        wavesurfer.setVolume(volumeValue);
     }
 
     /**
@@ -279,8 +276,17 @@ to a specific position. The user can also use the keyboard to seek to the center
         </div>
 
         <div class="flex items-center">
-            <Volume2 color="#a9a6a6" />
-            <input id="volume" type="range" min="0" max="2" value="1" step="0.1" />
+            <Volume2 color="#a9a6a6" style="margin-left: 10px;" />
+            <input
+                id="volume"
+                type="range"
+                min="0"
+                max="1"
+                bind:value={volumeValue}
+                on:input={volume}
+                step="0.05"
+                style="margin-left: 5px;"
+            />
         </div>
 
         <div class="flex items-center">
@@ -309,7 +315,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 10px;
+        margin-top: 40px;
     }
 
     .timestamp {
@@ -319,7 +325,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     button {
         padding: 0.5em 1em;
-        margin-right: 1em;
+        margin-left: 1em;
         font-size: 16px;
         background-color: rgb(169, 166, 166);
     }
