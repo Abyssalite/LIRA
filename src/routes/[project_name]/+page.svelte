@@ -27,44 +27,48 @@
 </script>
 
 {#if !data.project.exists}
-<div class="container">
-    <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
+    <div class="container">
+        <div class="header">
+            <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
+        </div>
     </div>
-</div>
-        {:else}
-        <div class="container">
-            <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Projekt: {$page.params.project_name}</h1>
+{:else}
+    <div class="container">
+        <div class="header">
+            <h1 class="text-2xl font-bold mb-4">Projekt: {$page.params.project_name}</h1>
+        </div>
+
+        <div class="section">
+            {#if data.project.metadata.beschreibung != ""}
+                <label for="projektBeschreibung">Projektbeschreibung:</label>
+                <p>{data.project.metadata.beschreibung}</p>
+            {/if}
+            <h2 class="text-xl font-semibold">Aufnahmen</h2>
+        </div>
     </div>
 
-    <div class="section">
-        {#if data.project.metadata.beschreibung != ""}
-            <label for="projektBeschreibung">Projektbeschreibung:</label>
-            <p>{data.project.metadata.beschreibung}</p>
-        {/if}
-        <h2 class="text-xl font-semibold">Aufnahmen</h2>
+    <SettingsButton title={$page.params.project_name} />
+
+    {#each arrayListNames as file}
+        <ProjectButton
+            title={file}
+            refLink={"/" + data.project.name + "/" + file}
+            background={true}
+        />
+    {/each}
+
+    <ProjectButton
+        title="Neuer Aufnahmetag"
+        refLink={"/" + $page.params.project_name + "/create_day"}
+        background={false}
+    />
+
+    <!-- Back button -->
+    <div class="button-container">
+        <button class="btn-back" on:click={() => (window.location.href = "/")}>
+            Zurück zur Projektübersicht</button
+        >
     </div>
-</div>
-
-<SettingsButton title={$page.params.project_name} />
-
-{#each arrayListNames as file}
-    <ProjectButton title={file} refLink={"/" + data.project.name + "/" + file} background={true} />
-{/each}
-
-<ProjectButton
-    title="Neuer Aufnahmetag"
-    refLink={"/" + $page.params.project_name + "/create_day"}
-    background={false}
-/>
-
-<!-- Back button -->
-<div class="button-container">
-    <button class="btn-back" on:click={() => (window.location.href = "/")}>
-        Zurück zur Projektübersicht</button
-    >
-</div>
 {/if}
 
 <style>
