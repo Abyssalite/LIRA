@@ -152,40 +152,40 @@
 </script>
 
 {#if !data.project.exists}
-<div class="container">
-    <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
+    <div class="container">
+        <div class="header">
+            <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
+        </div>
     </div>
-</div>
-        {:else}
-<!-- Header -->
-<div class="header">
-    <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
-</div>
+{:else}
+    <!-- Header -->
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
+    </div>
 
-<!-- Sections -->
-<div class="section">
-    <!-- If file is converting -->
-    {#if progressInt === 0 && viewButton === false}
-        <div class="loader-container">
+    <!-- Sections -->
+    <div class="section">
+        <!-- If file is converting -->
+        {#if progressInt === 0 && viewButton === false}
+            <div class="loader-container">
+                <div class="progress-section">
+                    Konvertierung läuft. Transkription wird gleich gestartet.
+                </div>
+                <div class="loader"></div>
+            </div>
+            <!-- Progress bar of transcription -->
+        {:else if progressInt < 98 && viewButton === false}
             <div class="progress-section">
-                Konvertierung läuft. Transkription wird gleich gestartet.
+                Fortschritt Transkription:
+                <div class="progress-bar">
+                    <div class="bar" style="width: {progressInt}%">{progressInt}%</div>
+                </div>
             </div>
-            <div class="loader"></div>
-        </div>
-        <!-- Progress bar of transcription -->
-    {:else if progressInt < 98 && viewButton === false}
-        <div class="progress-section">
-            Fortschritt Transkription:
-            <div class="progress-bar">
-                <div class="bar" style="width: {progressInt}%">{progressInt}%</div>
-            </div>
-        </div>
-        <div class="button-container">
-            <!-- Button to restart transcription -->
-            <!-- TODO: This starts another Transcription progress
+            <div class="button-container">
+                <!-- Button to restart transcription -->
+                <!-- TODO: This starts another Transcription progress
                 without aborting the existing one -->
-            <!-- <button
+                <!-- <button
                 class="btn-reboot"
                 on:click={async () => {
                     try {
@@ -198,31 +198,32 @@
                 Neustart Transkription
             </button> -->
 
-            <!-- Button to show AudioVisualizer etc. -->
-            <button class="btn-view" on:click={() => setViewButtonTrue()}>
-                Visualisierung bereits anzeigen
-            </button>
-        </div>
+                <!-- Button to show AudioVisualizer etc. -->
+                <button class="btn-view" on:click={() => setViewButtonTrue()}>
+                    Visualisierung bereits anzeigen
+                </button>
+            </div>
 
-        <!-- Show transcription if "btn-view" is clicked and viewButton is true -->
-    {:else if progressInt < 98 && viewButton === true}
-        <AudioVisualizer {projectName} {sessionName} {filePath} />
-        <Heatmap {projectName} {sessionName} />
-        <TextView {projectName} {sessionName} />
+            <!-- Show transcription if "btn-view" is clicked and viewButton is true -->
+        {:else if progressInt < 98 && viewButton === true}
+            <AudioVisualizer {projectName} {sessionName} {filePath} />
+            <Heatmap {projectName} {sessionName} />
+            <TextView {projectName} {sessionName} />
 
-        <!-- Show AudioVisualizer if transcription is complete-->
-    {:else}
-        <AudioVisualizer {projectName} {sessionName} {filePath} />
-        <Heatmap {projectName} {sessionName} />
-        <TextView {projectName} {sessionName} />
-    {/if}
-</div>
+            <!-- Show AudioVisualizer if transcription is complete-->
+        {:else}
+            <AudioVisualizer {projectName} {sessionName} {filePath} />
+            <Heatmap {projectName} {sessionName} />
+            <TextView {projectName} {sessionName} />
+        {/if}
+    </div>
 
-<!-- Back button -->
-<button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
-    Zurück zur Aufnahmeübersicht
-</button>
+    <!-- Back button -->
+    <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+        Zurück zur Aufnahmeübersicht
+    </button>
 {/if}
+
 <style>
     .header {
         text-align: center;

@@ -22,7 +22,7 @@ export async function load({ params }) {
                 sprecher: "",
                 beschreibung: ""
             },
-            exists: false,
+            exists: false
         };
     }
 
