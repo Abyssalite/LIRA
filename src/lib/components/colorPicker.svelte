@@ -3,8 +3,20 @@
 <script lang="ts">
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
+    import { setupColors } from "@vitest/utils";
+    import { updateColor } from "$lib/dataStore";
+
+    function handleColorChange(e: Event, status: string) {
+        const target = e.target as HTMLInputElement;
+        if (target) {
+            updateColor(status, target.value);
+            console.log("COLOR CHANGED")
+        }
+}
+
 </script>
 
+<!-- Farbauswahl Dialog -->
 <div class="flex items-center">
     <Dialog.Root>
         <Dialog.Trigger><Palette /></Dialog.Trigger>
@@ -12,20 +24,36 @@
             <Dialog.Header>
                 <Dialog.Title>Farbauswahl</Dialog.Title>
                 <div>
-                    <label for="head">wrong in audio</label>
-                    <input type="color" id="head" name="head" value="#e66465" />
+                    <label for="wrong">Wrong in audio</label>
+                    <input
+                        type="color"
+                        id="wrong"
+                        value="#e66465"
+                        on:change={(e) => handleColorChange(e, "audio_wrong")}
+                    />
                 </div>
 
                 <div>
-                    <label for="body">extra in audio</label>
-                    <input type="color" id="body" name="body" value="#f6b73c" />
+                    <label for="extra">Extra in audio</label>
+                    <input
+                        type="color"
+                        id="extra"
+                        value="#f6b73c"
+                        on:change={(e) => handleColorChange(e, "audio_extra")}
+                    />
                 </div>
 
                 <div>
-                    <label for="body">missing in audio</label>
-                    <input type="color" id="body" name="body" value="#f6b73c" />
+                    <label for="missing">Missing in audio</label>
+                    <input
+                        type="color"
+                        id="missing"
+                        value="#f6b73c"
+                        on:change={(e) => handleColorChange(e, "audio_missing")}
+                    />
                 </div>
             </Dialog.Header>
         </Dialog.Content>
     </Dialog.Root>
 </div>
+
