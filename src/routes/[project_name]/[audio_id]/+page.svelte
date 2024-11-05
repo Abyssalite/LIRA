@@ -151,6 +151,13 @@
     }
 </script>
 
+{#if !data.project.exists}
+<div class="container">
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
+    </div>
+</div>
+        {:else}
 <!-- Header -->
 <div class="header">
     <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
@@ -215,7 +222,7 @@
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
     Zurück zur Aufnahmeübersicht
 </button>
-
+{/if}
 <style>
     .header {
         text-align: center;

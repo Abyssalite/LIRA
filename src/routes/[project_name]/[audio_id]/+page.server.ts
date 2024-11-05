@@ -23,7 +23,8 @@ export async function load({ params }: { params: { project_name: string; audio_i
                 created: "",
                 sprecher: "",
                 beschreibung: ""
-            }
+            },
+            exists: false
         };
     }
 

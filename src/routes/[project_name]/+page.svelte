@@ -11,6 +11,7 @@
      */
     export let data: {
         project: {
+            exists: any;
             name: string;
             files: Record<string, string[]>;
             metadata: {
@@ -25,8 +26,15 @@
     const arrayListNames = Object.keys(filteredFiles);
 </script>
 
+{#if !data.project.exists}
 <div class="container">
     <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
+    </div>
+</div>
+        {:else}
+        <div class="container">
+            <div class="header">
         <h1 class="text-2xl font-bold mb-4">Projekt: {$page.params.project_name}</h1>
     </div>
 
@@ -57,6 +65,7 @@
         Zurück zur Projektübersicht</button
     >
 </div>
+{/if}
 
 <style>
     .container {
