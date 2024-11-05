@@ -191,6 +191,12 @@
         updateCurrentTime();
     }
 
+    function nextmistake () {
+        const current = wavesurfer.getCurrentTime();
+        const waveduration = wavesurfer.getDuration();
+        
+        updateCurrentTime();
+    }
     /**
      * Updates the current time and formatted current time.
      */
@@ -273,6 +279,9 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"
                 ><FastForward color="#fdfdfd" /></button
             >
+            <button
+            on:click={() => nextmistake}
+            class="rounded-full text-white"> NextMistake</button>
         </div>
 
         <div class="flex items-center">
