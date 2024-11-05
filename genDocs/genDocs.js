@@ -97,10 +97,10 @@ function buildFileHTML(sourcePath) {
     // File might contain a component, look for it...
     let componentInfo = parseComponentComment(sourcePath);
     if(componentInfo != null) {
-        html += template.genericTagsHead;
+        html += template.genericFieldsHead;
         html += `   <p><strong> Component </strong></p>`;
         html += `   <p> ${escapeHTML(componentInfo.description)} </p>`;
-        html += template.genericTagsFoot;
+        html += template.genericFieldsFoot;
     }
 
     if (blockInfos.length == 0 && componentInfo == null) return "";
