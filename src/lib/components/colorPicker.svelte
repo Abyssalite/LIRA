@@ -12,17 +12,17 @@
             <Dialog.Header>
                 <Dialog.Title>Farbauswahl</Dialog.Title>
                 <div>
-                    <label for="head">Error 1</label>
+                    <label for="head">wrong in audio</label>
                     <input type="color" id="head" name="head" value="#e66465" />
                 </div>
 
                 <div>
-                    <label for="body">Error 2</label>
+                    <label for="body">extra in audio</label>
                     <input type="color" id="body" name="body" value="#f6b73c" />
                 </div>
 
                 <div>
-                    <label for="body">Error 3</label>
+                    <label for="body">missing in audio</label>
                     <input type="color" id="body" name="body" value="#f6b73c" />
                 </div>
             </Dialog.Header>
