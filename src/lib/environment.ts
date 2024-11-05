@@ -19,6 +19,6 @@ export const VOSK_URL: string = (() => {
 })();
 
 export const WEBSOCKET_URL: string =
-    import.meta.env.MODE === "development" || import.meta.env.MODE === "local-production"
+    /*import.meta.env.MODE === "development" || */ import.meta.env.MODE === "local-production"
         ? "http://localhost:3000"
         : "http://188.40.118.243:3000";
