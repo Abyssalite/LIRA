@@ -26,12 +26,15 @@ export function updateColor(status: string, color: string) {
     switch (status) {
         case "audio_wrong":
             audio_wrong.set(color);
+            console.log("Set audio_wrong color:", color); // Debug log
             break;
         case "audio_extra":
             audio_extra.set(color);
+            console.log("Set audio_extra color:", color); // Debug log
             break;
         case "audio_missing":
             audio_missing.set(color);
+            console.log("Set audio_missing color:", color); // Debug log
             break;
     }
 }

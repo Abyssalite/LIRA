@@ -4,7 +4,7 @@
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { setupColors } from "@vitest/utils";
-    import { updateColor } from "$lib/dataStore";
+    import { audio_extra, audio_missing, audio_wrong, updateColor } from "$lib/dataStore";
 
     function handleColorChange(e: Event, status: string) {
         const target = e.target as HTMLInputElement;
@@ -27,7 +27,7 @@
                     <input
                         type="color"
                         id="wrong"
-                        value="#e66465"
+                        bind:value={$audio_wrong}
                         on:change={(e) => handleColorChange(e, "audio_wrong")}
                     />
                 </div>
@@ -37,7 +37,7 @@
                     <input
                         type="color"
                         id="extra"
-                        value="#f6b73c"
+                        bind:value={$audio_extra}
                         on:change={(e) => handleColorChange(e, "audio_extra")}
                     />
                 </div>
@@ -47,7 +47,7 @@
                     <input
                         type="color"
                         id="missing"
-                        value="#f6b73c"
+                        bind:value={$audio_missing}
                         on:change={(e) => handleColorChange(e, "audio_missing")}
                     />
                 </div>
