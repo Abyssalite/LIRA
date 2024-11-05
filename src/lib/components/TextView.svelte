@@ -2,7 +2,14 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import { getColor, loadWordData, filteredWords, audio_wrong, audio_extra, audio_missing  } from "$lib/dataStore";
+    import {
+        getColor,
+        loadWordData,
+        filteredWords,
+        audio_wrong,
+        audio_extra,
+        audio_missing
+    } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
     export let projectName: string;
