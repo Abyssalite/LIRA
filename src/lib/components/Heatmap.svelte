@@ -28,7 +28,7 @@
         audio_wrong.set(localStorage.getItem("audio_wrong") || "#CB0700");
         audio_extra.set(localStorage.getItem("audio_extra") || "#0094c6");
         audio_missing.set(localStorage.getItem("audio_missing") || "#E312AB");
-        
+
         // Load word data and initialize heatmap visualization
         await loadWordData(projectName, sessionName);
         drawHeatmap($filteredWords);
@@ -40,7 +40,6 @@
                 .range([2, heatmapContainer.clientWidth - 6]);
             currentMarkerX.set(xScale(time));
         });
-
 
         // Update heatmap on resize
         window.addEventListener("resize", redraw);
