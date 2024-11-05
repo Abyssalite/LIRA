@@ -16,7 +16,7 @@ export interface WordData {
 export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
-// Color variables of mistakes 
+// Color variables of mistakes
 export let audio_wrong = "#CB0700";
 export let audio_extra = "#0094c6";
 export let audio_missing = "#E312AB";
