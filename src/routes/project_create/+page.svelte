@@ -1,5 +1,6 @@
 <script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
+    import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
 
     let projectName = "";
@@ -14,6 +15,14 @@
      */
     function triggerUpdate(): void {
         isProjectUploadComplete.set(true);
+    }
+
+    // Function to check if the input length is 10 or more
+    $: if (projectName.length >= 100 || sprecher.length >= 100) {
+        showWarningToast("You have reached a limit of 100");
+    }
+    $: if (projektBeschreibung.length >= 500) {
+        showWarningToast("You have reached a limit of 500");
     }
 </script>
 
@@ -31,6 +40,7 @@
                 id="projectName"
                 bind:value={projectName}
                 placeholder="Projektname"
+                maxlength="100"
             />
         </div>
 
@@ -42,6 +52,7 @@
                 id="sprecher"
                 bind:value={sprecher}
                 placeholder="Sprecher/innen (optional)"
+                maxlength="100"
             />
         </div>
 
@@ -53,6 +64,7 @@
                 id="projektBeschreibung"
                 bind:value={projektBeschreibung}
                 placeholder="Projektbeschreibung (optional)"
+                maxlength="500"
             />
         </div>
     </div>
