@@ -56,6 +56,11 @@
                 scrollElement(manuscriptElement, manuscriptWords, time);
             }
         });
+
+        // Load colors
+        audio_wrong.set(localStorage.getItem("audio_wrong") || "#CB0700");
+        audio_extra.set(localStorage.getItem("audio_extra") || "#0094c6");
+        audio_missing.set(localStorage.getItem("audio_missing") || "#E312AB");
     });
 
     /**
