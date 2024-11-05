@@ -5,7 +5,7 @@
     import { writable } from "svelte/store";
     import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
-    import {audio_wrong, audio_extra, audio_missing } from "$lib/dataStore";
+    import { audio_wrong, audio_extra, audio_missing } from "$lib/dataStore";
 
     export let projectName: string;
     export let sessionName: string;
@@ -24,6 +24,11 @@
      * Initializes the heatmap component and handles subscriptions.
      */
     onMount(async () => {
+        // Load colors
+        audio_wrong.set(localStorage.getItem("audio_wrong") || "#CB0700");
+        audio_extra.set(localStorage.getItem("audio_extra") || "#0094c6");
+        audio_missing.set(localStorage.getItem("audio_missing") || "#E312AB");
+        
         // Load word data and initialize heatmap visualization
         await loadWordData(projectName, sessionName);
         drawHeatmap($filteredWords);
@@ -36,10 +41,6 @@
             currentMarkerX.set(xScale(time));
         });
 
-        // Load colors
-        audio_wrong.set(localStorage.getItem("audio_wrong") || "#CB0700");
-        audio_extra.set(localStorage.getItem("audio_extra") || "#0094c6");
-        audio_missing.set(localStorage.getItem("audio_missing") || "#E312AB");
 
         // Update heatmap on resize
         window.addEventListener("resize", redraw);
