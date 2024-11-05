@@ -5,6 +5,7 @@
     import { writable } from "svelte/store";
     import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
+    import {audio_wrong, audio_extra, audio_missing } from "$lib/dataStore";
 
     export let projectName: string;
     export let sessionName: string;
@@ -13,6 +14,11 @@
 
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
+
+    // Subscribe to audio_wrong, audio_extra, audio_missing for reactivity
+    $: colorWrong = $audio_wrong;
+    $: colorExtra = $audio_extra;
+    $: colorMissing = $audio_missing;
 
     /**
      * Initializes the heatmap component and handles subscriptions.
@@ -29,6 +35,11 @@
                 .range([2, heatmapContainer.clientWidth - 6]);
             currentMarkerX.set(xScale(time));
         });
+
+        // Load colors
+        audio_wrong.set(localStorage.getItem("audio_wrong") || "#CB0700");
+        audio_extra.set(localStorage.getItem("audio_extra") || "#0094c6");
+        audio_missing.set(localStorage.getItem("audio_missing") || "#E312AB");
 
         // Update heatmap on resize
         window.addEventListener("resize", redraw);
