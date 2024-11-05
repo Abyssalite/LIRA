@@ -80,7 +80,7 @@ function extractBlockInfo(block, source, sourcePath) {
     let signatureString = sourceLines[signatureLineIndex] + "\n";
 
     // If we parse a function...
-    if(signatureString.search("function") != -1) {
+    if(signatureString.search("function") != -1 || signatureString.search("interface") != -1) {
         // Iteratively add the following lines until we find the beginning
         // of the function body
         while(signatureString.search("{\n") == -1) {
