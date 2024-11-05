@@ -115,7 +115,6 @@
             wordElement.style.fontWeight = "normal";
         }
     }
-
 </script>
 
 <div class="transcript-container">
