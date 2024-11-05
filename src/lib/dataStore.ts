@@ -1,5 +1,5 @@
 // src/lib/dataStore.ts
-import { writable } from "svelte/store";
+import { writable, get } from "svelte/store";
 import { SVELTE_URL } from "$lib/environment";
 
 // Define the WordData interface centrally
@@ -17,20 +17,35 @@ export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
 // Color variables of mistakes
-export let audio_wrong = "#CB0700";
-export let audio_extra = "#0094c6";
-export let audio_missing = "#E312AB";
+export let audio_wrong = writable("#CB0700");
+export let audio_extra = writable("#0094c6");
+export let audio_missing = writable("#E312AB");
+
+// Function to set different colors for color picker 
+export function updateColor(status: string, color: string) {
+    switch (status) {
+        case "audio_wrong":
+            audio_wrong.set(color);
+            break;
+        case "audio_extra":
+            audio_extra.set(color);
+            break;
+        case "audio_missing":
+            audio_missing.set(color);
+            break;
+    }
+}
 
 // Function to select color based on status
 export function getColor(status: string, context: "heatmap" | "textview" = "heatmap"): string {
     if (context === "textview") {
         switch (status) {
             case "wrong in audio":
-                return audio_wrong; //"#CB0700";
+                return get(audio_wrong);
             case "extra in audio":
-                return audio_extra; //"#0094c6";
+                return get(audio_extra);
             case "missing in audio":
-                return audio_missing; //"#E312AB";
+                return get(audio_missing);
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
@@ -39,11 +54,11 @@ export function getColor(status: string, context: "heatmap" | "textview" = "heat
     } else {
         switch (status) {
             case "wrong in audio":
-                return audio_wrong;
+                return get(audio_wrong);
             case "extra in audio":
-                return audio_extra;
+                return get(audio_extra);
             case "missing in audio":
-                return audio_missing;
+                return get(audio_missing);
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
