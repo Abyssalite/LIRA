@@ -26,7 +26,7 @@
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
                 .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
-                .range([2, heatmapContainer.clientWidth]);
+                .range([2, heatmapContainer.clientWidth - 6]);
             currentMarkerX.set(xScale(time));
         });
 
@@ -40,23 +40,37 @@
      */
     function drawHeatmap(data: WordData[]) {
         const containerWidth = heatmapContainer.clientWidth;
-        const height = 100;
-        const barHeight = 100;
+        const height = 95;
+        const barHeight = 70;
         const maxTime = Math.max(...data.map((d) => d.end ?? 0));
-        const xScale = scaleLinear().domain([0, maxTime]).range([2, containerWidth]);
+        const xScale = scaleLinear()
+            .domain([0, maxTime])
+            .range([2, containerWidth - 6]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
 
-        const xAxis = axisBottom(xScale).ticks(Math.ceil(maxTime / 10));
+        const xAxis = axisBottom(xScale)
+            // Set tick values every 10 seconds
+            .tickValues(Array.from({ length: Math.ceil(maxTime / 10) + 1 }, (_, i) => i * 10))
+            .tickFormat((d) => {
+                const tickValue = d as number;
+                const minutes = Math.floor(tickValue / 60);
+                const seconds = tickValue % 60;
+                return seconds === 0 ? `${minutes}` : "";
+            });
+
         const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
-        // Select and set minute marks in red
-        axisGroup.selectAll(".tick text").attr("fill", (d) => {
+        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(0, 5)");
+
+        // Make minute ticks longer and 10s ticks shorter
+        axisGroup.selectAll(".tick line").attr("y2", (d) => {
             const tickValue = d as number;
-            return tickValue % 60 === 0 ? "red" : "black";
+            return tickValue % 60 === 0 ? 10 : 5;
         });
 
+        // Mark the end of timeline
         svg.append("line")
             .attr("x1", xScale(maxTime))
             .attr("x2", xScale(maxTime))
@@ -73,7 +87,7 @@
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 60)
             .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
-            .attr("height", barHeight)
+            .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
         // Generate 1-second click area
@@ -84,7 +98,7 @@
             .enter()
             .append("rect")
             .attr("x", (d) => xScale(d))
-            .attr("y", 29)
+            .attr("y", 28)
             .attr("width", xScale(1) - xScale(0)) //1 second
             .attr("height", barHeight)
             .attr("fill", "rgba(0, 0, 0, 0)")
