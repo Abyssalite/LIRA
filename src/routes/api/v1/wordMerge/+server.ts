@@ -112,7 +112,7 @@ Paradies, und wir sind gerade erst angekommen. `;
  *  POST /api/v1/wordMerge/+server, POST api for the wordMerge functionality
  * @param Request with voskText and buchText, voskText being the text from the speech to text
  *  and buchText being the text from the manuscript
- * @returns the corrected Text 
+ * @returns the corrected Text
  */
 export const POST: RequestHandler = async ({ request }) => {
     const { voskText, buchText }: { voskText: string; buchText: string } =
