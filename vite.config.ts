@@ -1,8 +1,7 @@
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vitest/config";
 
-const isDev =
-    /*process.env.NODE_ENV === "development" || */ process.env.NODE_ENV === "local-production";
+const isDev = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production";
 const proxyTarget = isDev ? "http://localhost:3000" : "http://188.40.118.243:3000";
 
 export default defineConfig({
