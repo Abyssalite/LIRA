@@ -3,176 +3,144 @@
     import { scaleLinear, axisBottom, select } from "d3";
     import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
-    import { SVELTE_URL } from "$lib/environment";
-    export let projectName;
-    export let sessionName;
+    import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
+    import type { WordData } from "$lib/dataStore";
 
-    interface WordData {
-        word: string;
-        status: string;
-        similarity?: number;
-        comparedTo?: string;
-        start?: number;
-        end?: number;
-        vosk_confidence?: number;
-    }
+    export let projectName: string;
+    export let sessionName: string;
 
-    let filteredWords: WordData[] = [];
-
-    const currentMarkerX = writable(0); // Store to hold current marker position
+    const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
 
     /**
-     * Method that runs when the component is mounted.
+     * Initializes the heatmap component and handles subscriptions.
      */
     onMount(async () => {
-        try {
-            // Fetch word data from a JSON file
-            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
-            const projektName = `${projectName}`;
-            const aufnahmeTag = `${sessionName}`;
-            const response = await fetch(url, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ aufnahmeTag, projektName })
-            });
-            if (!response.ok) {
-                throw new Error("Network response was not ok");
-            }
-            const data: WordData[] = await response.json();
+        // Load word data and initialize heatmap visualization
+        await loadWordData(projectName, sessionName);
+        drawHeatmap($filteredWords);
 
-            filteredWords = data.filter(
-                (item: WordData) =>
-                    item.status === "ok" ||
-                    item.status === "wrong in audio" ||
-                    item.status === "extra in audio"
-            );
-
-            drawHeatmap(filteredWords);
-        } catch (error) {
-            console.error("Error fetching or processing data: ", error);
-            // Optionally, set a state to display an error message in the UI
-        }
-
-        // Subscribe to currentTime changes and update marker position
+        // Subscribe to currentTime changes to update marker position
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
-                .domain([0, Math.max(...filteredWords.map((d) => d.end ?? 0))])
-                .range([0, heatmapContainer.clientWidth]);
-
+                .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
+                .range([2, heatmapContainer.clientWidth - 6]);
             currentMarkerX.set(xScale(time));
         });
+
+        // Update heatmap on resize
         window.addEventListener("resize", redraw);
     });
 
     /**
-     * Get the color based on the word's status.
-     *
-     * @param status - The status of the word.
-     * @returns The color for the word.
-     */
-    function getColor(status: string): string {
-        switch (status) {
-            case "wrong in audio":
-                return "#CB0700";
-            case "extra in audio":
-                return "#0094c6";
-            case "missing in audio":
-                return "#E312AB";
-            default:
-                return "#f9fafb";
-        }
-    }
-
-    /**
      * Draws a heatmap visualization based on the provided data.
      * @param {WordData[]} data - The array of WordData objects to visualize.
-     * @param {number} zoom - The zoom level of the heatmap. Should be a number greater than 0.
      */
     function drawHeatmap(data: WordData[]) {
         const containerWidth = heatmapContainer.clientWidth;
-        const totalWidth = containerWidth;
-        const height = 90;
-        const barHeight = 20;
-
+        const height = 95;
+        const barHeight = 70;
+        const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
-            .domain([0, Math.max(...data.map((d) => d.end ?? 0))])
-            .range([0, totalWidth]);
+            .domain([0, maxTime])
+            .range([2, containerWidth - 6]);
 
-        const svg = select(svgElement).attr("width", totalWidth).attr("height", height);
+        const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
+        svg.selectAll("*").remove();
 
-        svg.selectAll("*").remove(); // Clear existing content
+        const xAxis = axisBottom(xScale)
+            // Set tick values every 10 seconds
+            .tickValues(Array.from({ length: Math.ceil(maxTime / 10) + 1 }, (_, i) => i * 10))
+            .tickFormat((d) => {
+                const tickValue = d as number;
+                const minutes = Math.floor(tickValue / 60);
+                const seconds = tickValue % 60;
+                return seconds === 0 ? `${minutes}` : "";
+            });
 
-        // Draw rectangles representing time intervals (bars)
+        const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
+
+        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(0, 5)");
+
+        // Make minute ticks longer and 10s ticks shorter
+        axisGroup.selectAll(".tick line").attr("y2", (d) => {
+            const tickValue = d as number;
+            return tickValue % 60 === 0 ? 10 : 5;
+        });
+
+        // Mark the end of timeline
+        svg.append("line")
+            .attr("x1", xScale(maxTime))
+            .attr("x2", xScale(maxTime))
+            .attr("y1", 30)
+            .attr("y2", 40)
+            .attr("stroke", "black")
+            .attr("stroke-width", 2);
+
+        // Draw rectangles representing word data
         svg.selectAll("rect")
             .data(data)
             .enter()
             .append("rect")
-            .attr("x", (d) => xScale(d.start ?? 0))
-            .attr("y", 60) // Adjusted to make room for the time axis
-            .attr("width", (d) => xScale((d.end ?? 0) - (d.start ?? 0)))
+            .attr("x", (d: WordData) => xScale(d.start ?? 0))
+            .attr("y", 60)
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
+            .attr("height", barHeight - 30)
+            .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
+
+        // Generate 1-second click area
+        const intervalData = Array.from({ length: maxTime }, (_, i) => i);
+        // Transparent click area
+        svg.selectAll("rect.transparent")
+            .data(intervalData)
+            .enter()
+            .append("rect")
+            .attr("x", (d) => xScale(d))
+            .attr("y", 28)
+            .attr("width", xScale(1) - xScale(0)) //1 second
             .attr("height", barHeight)
-            .attr("fill", (d) => getColor(d.status))
+            .attr("fill", "rgba(0, 0, 0, 0)")
             .on("click", (event, d) => {
-                if (d.start !== undefined) {
-                    writeBack.set(true);
-                    currentTime.set(d.start);
-                }
+                writeBack.set(true);
+                currentTime.set(d);
             });
 
         // Add a line to indicate current time
         const currentTimeMarker = svg
             .append("line")
             .attr("class", "current-time-marker")
-            .attr("y1", 30) // Adjust position relative to bars
+            .attr("y1", 30)
             .attr("y2", height)
             .attr("stroke", "blue")
-            .attr("stroke-width", 2)
-            .attr("pointer-events", "none"); // Ensure the line doesn't interfere with mouse events
+            .attr("stroke-width", 2);
 
         // Subscribe to currentMarkerX changes and update marker position
         currentMarkerX.subscribe((xPos) => {
             currentTimeMarker.attr("x1", xPos).attr("x2", xPos);
-            autoCenterMarker(xPos); // Auto-center the marker
         });
-
-        const xAxis = axisBottom(xScale).ticks(10);
-
-        svg.append("g")
-            .attr("transform", `translate(0, 30)`) // Adjust to position the axis correctly
-            .call(xAxis);
     }
 
     /**
-     * Auto-centers the heatmap based on the marker position.
-     * @param {number} xPos - The x position of the marker.
+     * Redraws the heatmap on container resize.
      */
-    function autoCenterMarker(xPos: number) {
-        if (heatmapContainer) {
-            const containerWidth = heatmapContainer.clientWidth;
-            const newScrollLeft = xPos - containerWidth / 2;
-            heatmapContainer.scrollLeft = newScrollLeft;
-        }
-    }
-
-    // Update heatmap size when the container size changes
     function redraw() {
         if (heatmapContainer && svgElement) {
-            drawHeatmap(filteredWords);
+            drawHeatmap($filteredWords);
         }
     }
 </script>
 
-<div bind:this={heatmapContainer} style="overflow-x: auto;">
-    <svg bind:this={svgElement} id="heatmap"></svg>
+<div class="heatmap" bind:this={heatmapContainer}>
+    <svg bind:this={svgElement}></svg>
 </div>
 
 <style>
     svg {
         display: block;
+    }
+    .heatmap {
+        overflow-x: visible;
     }
 </style>
