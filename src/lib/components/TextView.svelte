@@ -138,7 +138,6 @@
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
-                status: string;
                 <span
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-manuscript-" + i}
