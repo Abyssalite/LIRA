@@ -28,7 +28,6 @@ import fs from "fs";
  * @returns Response with JSON content or Error 
  */
 export async function POST({ request }: { request: Request }) {
-    //try {
     const { projektName, aufnahmeTag } = await request.json();
     const projectPath = path.join(
         process.cwd(),
@@ -37,14 +36,17 @@ export async function POST({ request }: { request: Request }) {
         aufnahmeTag,
         "comparator.json"
     );
-    //get file content using fs
+
+    // Check if the file exists
+    if (!fs.existsSync(projectPath)) {
+        return new Response("File not found", { status: 404 });
+    }
+
+    // Read file content
     const fileContent = fs.readFileSync(projectPath);
     return new Response(fileContent, {
         headers: {
             "Content-Type": "application/json"
         }
     });
-    /*} catch (error) {
-        return new Response("Error", { status: 500 });
-    }*/
 }
