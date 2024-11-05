@@ -37,11 +37,11 @@
     // Get audio id from URL
     let sessionName = $page.params.audio_id;
 
-    // Progress of transcription as string
-    let progress = "0";
-
-    // Progress of transcription as integer
-    let progressInt = 0;
+    // Progress of transcription and conversion
+    let progress = {
+        conversion: 0,
+        transcription: 0
+    };
 
     // Boolean to show the transcription even if it is not finished
     let viewButton = false;
@@ -71,9 +71,7 @@
             const response = await fetch(
                 SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
-            progress = await response.text();
-            progressInt = parseInt(progress);
-            console.log("Fortschritt:", progress);
+            progress = await response.json();
         } catch (error) {
             console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
@@ -159,19 +157,33 @@
 <!-- Sections -->
 <div class="section">
     <!-- If file is converting -->
-    {#if progressInt === 0 && viewButton === false}
+    {#if progress.transcription == 0 && viewButton === false}
         <div class="loader-container">
             <div class="progress-section">
                 Konvertierung läuft. Transkription wird gleich gestartet.
             </div>
             <div class="loader"></div>
         </div>
-        <!-- Progress bar of transcription -->
-    {:else if progressInt < 98 && viewButton === false}
         <div class="progress-section">
-            Fortschritt Transkription:
+            Fortschritt:
             <div class="progress-bar">
-                <div class="bar" style="width: {progressInt}%">{progressInt}%</div>
+                <div class="bar" style="width: {progress.conversion}%">
+                    {progress.conversion.toFixed(2)}%
+                </div>
+            </div>
+        </div>
+        <!-- Progress bar of transcription -->
+    {:else if progress.transcription != 100 && viewButton === false}
+        <div class="loader-container">
+            <div class="progress-section">Transkription läuft.</div>
+            <div class="loader"></div>
+        </div>
+        <div class="progress-section">
+            Fortschritt:
+            <div class="progress-bar">
+                <div class="bar" style="width: {progress.transcription}%">
+                    {progress.transcription.toFixed(2)}%
+                </div>
             </div>
         </div>
         <div class="button-container">
@@ -196,14 +208,6 @@
                 Visualisierung bereits anzeigen
             </button>
         </div>
-
-        <!-- Show transcription if "btn-view" is clicked and viewButton is true -->
-    {:else if progressInt < 98 && viewButton === true}
-        <AudioVisualizer {projectName} {sessionName} {filePath} />
-        <Heatmap {projectName} {sessionName} />
-        <TextView {projectName} {sessionName} />
-
-        <!-- Show AudioVisualizer if transcription is complete-->
     {:else}
         <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
