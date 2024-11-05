@@ -106,7 +106,7 @@ export const genericFieldsFoot = `
 // Place this inside GenericTagsHead/Foot block. Displays a misc tag
 export const genericField = `
                     <ul>
-                        <li><strong>{tagType} </strong>{tagDescription}</li>
+                        <li><strong>{tagType}: </strong>{tagDescription}</li>
                     </ul>
 `;
 
