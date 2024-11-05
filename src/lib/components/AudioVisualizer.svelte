@@ -123,8 +123,8 @@
             maxZoom = window.innerWidth / 11;
             zoomValue = minZoom * zoomFactor;
 
-            zoomValue = Math.min(zoomValue, maxZoom); //Make sure the zoom stay within limits
-            zoomValue = Math.max(minZoom, zoomValue);
+            //Make sure the zoom stay within limits
+            zoomValue = Math.max(minZoom, Math.min(zoomValue, maxZoom));
             wavesurfer.setOptions({ minPxPerSec: zoomValue });
         }
     }
