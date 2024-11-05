@@ -34,7 +34,6 @@
     /**
      * Handles the drop event to upload a file.
      * @param event - The drop event.
-     * @returns {void}
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
@@ -48,7 +47,6 @@
     /**
      * Prevents the default behavior for drag over event.
      * @param event - The drag over event.
-     * @returns {void}
      */
     function handleDragOver(event: DragEvent): void {
         event.preventDefault();
@@ -57,7 +55,6 @@
     /**
      * Handles the change event for file input.
      * @param event - The change event.
-     * @returns {void}
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;

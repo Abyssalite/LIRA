@@ -92,7 +92,6 @@
      * Draws a heatmap visualization based on the provided data.
      * @param {WordData[]} data - The array of WordData objects to visualize.
      * @param {number} zoom - The zoom level of the heatmap. Should be a number greater than 0.
-     * @returns {void}
      */
     function drawHeatmap(data: WordData[]) {
         const containerWidth = heatmapContainer.clientWidth;
