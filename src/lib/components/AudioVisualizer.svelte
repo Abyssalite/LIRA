@@ -1,25 +1,24 @@
 <script lang="ts">
-    import { onDestroy, onMount } from "svelte";
+    import { onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
     import debounce from "lodash/debounce";
+    import { getColor, loadWordData } from "$lib/dataStore";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
-    import { SVELTE_URL, WEBSOCKET_URL } from "$lib/environment";
+    import { WEBSOCKET_URL } from "$lib/environment";
 
     export let projectName;
     export let sessionName;
     export let filePath;
 
     let wavesurfer: WaveSurfer;
-    const proxyTarget = WEBSOCKET_URL;
-    const socket: Socket = io(proxyTarget + "?filePath=" + filePath);
-    // Ensure your server is running on this port
+    const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
 
     let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
@@ -30,14 +29,13 @@
     let inputMinutes = 0;
     let inputSeconds = 0;
     let scroll = true;
-    let minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
-    let maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
+    let minZoom = window.innerWidth / 330;
+    let maxZoom = window.innerWidth / 11;
     let zoomValue = minZoom;
+    let volumeValue = 1;
+    let zoomFactor = 1;
 
-    /**
-     * Initializes WaveSurfer and socket.io connection on mount.
-     */
-    onMount(async (): Promise<void> => {
+    onMount(async () => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
             waveColor: "rgb(227, 125, 0)",
@@ -47,7 +45,6 @@
             barWidth: 2,
             barGap: 1,
             barRadius: 2,
-            barHeight: 2,
             minPxPerSec: minZoom,
             dragToSeek: true,
             height: 200,
@@ -55,54 +52,32 @@
             autoCenter: true
         });
 
-        interface WordData {
-            word: string;
-            status: string;
-            similarity?: number;
-            comparedTo?: string;
-            start?: number;
-            end?: number;
-        }
-
-        // State variables
-        let filteredWords: WordData[] = [];
-
-        /**
-         * Lifecycle method that runs when the component is mounted.
-         */
-        try {
-            // Fetch word data from a JSON file
-            const url = SVELTE_URL + "/api/v1/fileManager/getJSON";
-            const projektName = `${projectName}`;
-            const aufnahmeTag = `${sessionName}`;
-            const response = await fetch(url, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ aufnahmeTag, projektName })
-            });
-            if (!response.ok) {
-                throw new Error("Network response was not ok");
-            }
-            const data: WordData[] = await response.json();
-
-            // Filter words for the transcript
-            filteredWords = data.filter(
-                (item: WordData) =>
-                    item.status === "ok" ||
-                    item.status === "extra in audio" ||
-                    item.status === "wrong in audio"
-            );
-        } catch (error) {
-            console.error("Error loading JSON file:", error);
-        }
-
-        // Initialize the Regions plugin
         const wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
-
         let regionsDrawn = false;
 
+        // Load word data and add regions based on status
+        const wordData = await loadWordData(projectName, sessionName);
+
+        wavesurfer.on("play", () => {
+            if (!regionsDrawn) {
+                wordData
+                    .filter((word) =>
+                        ["wrong in audio", "extra in audio", "missing in audio"].includes(
+                            word.status
+                        )
+                    )
+                    .forEach((word) => {
+                        wsRegions.addRegion({
+                            start: word.start ?? 0,
+                            end: word.end,
+                            drag: false,
+                            resize: false,
+                            color: getColor(word.status)
+                        });
+                    });
+                regionsDrawn = true;
+            }
+        });
         // Subscribe to writeBack to check if heatmap is seeking.
         writeBack.subscribe(
             debounce((write: boolean) => {
@@ -114,100 +89,28 @@
             }, 1)
         );
 
-        // Set regionsDrawn to true after drawing the regions
-
-        wavesurfer.on("play", () => {
-            if (!regionsDrawn) {
-                // Filter words for the regions
-                const wordsWithRegions = filteredWords.filter(
-                    (word: WordData) =>
-                        word.status === "wrong in audio" ||
-                        word.status === "extra in audio" ||
-                        word.status === "missing in audio"
-                );
-                // Create regions for each word
-                wordsWithRegions.forEach((word: WordData) => {
-                    wsRegions.addRegion({
-                        start: word.start ?? 0,
-                        end: word.end,
-                        drag: false,
-                        resize: false,
-                        color: getColorByStatus(word.status)
-                    });
-                });
-                // Set regionsDrawn to true after drawing the regions
-                regionsDrawn = true;
-            }
-        });
-
-        // Update current time during audio playback
+        // Audio process events
         wavesurfer.on("audioprocess", () => {
             if (!$writeBack) updateCurrentTime();
         });
-
-        wavesurfer.on("seeking", () => {
-            updateCurrentTime();
-        });
-
-        // Set duration when audio is ready
+        wavesurfer.on("seeking", updateCurrentTime);
         wavesurfer.on("ready", () => {
             const waveduration = wavesurfer.getDuration();
             duration.set(waveduration);
             formattedDuration = formatTime(waveduration);
         });
+        wavesurfer.on("play", () => (isPlaying = true));
+        wavesurfer.on("pause", () => (isPlaying = false));
 
-        // Handle play/pause state
-        wavesurfer.on("play", () => {
-            isPlaying = true;
-        });
-        wavesurfer.on("pause", () => {
-            isPlaying = false;
-        });
-
-        // Handle socket connection events
-        socket.on("connect", () => {
-            // console.log("Connected to server");
-            void socket.emit("request-audio");
-        });
-
-        socket.on("disconnect", () => {
-            // console.log("Disconnected from server");
-        });
-
-        // Handle receiving audio chunks
+        // Socket connection and audio chunk handling
+        socket.on("connect", () => socket.emit("request-audio"));
         socket.on("audio-chunk", (chunk: ArrayBuffer) => {
-            // console.log("Received audio chunk:", chunk);
             audioBufferList.push(chunk);
-            const audioBlob: Blob = new Blob(audioBufferList, {
-                type: "audio/webm"
-            });
-
+            const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
             wavesurfer.empty();
-            void wavesurfer.loadBlob(audioBlob); // Load the Blob data
+            void wavesurfer.loadBlob(audioBlob);
         });
-
-        socket.on("audio-end", () => {
-            // console.log("Finished receiving audio");
-        });
-
-        // Volume Slider
-        const volumeInput = document.querySelector<HTMLInputElement>("#volume");
-
-        const onChangeVolume = (e: Event) => {
-            if (e.target instanceof HTMLInputElement) {
-                wavesurfer.setVolume(Number(e.target.value));
-                console.log(e.target.value);
-            }
-        };
-
-        volumeInput?.addEventListener("input", onChangeVolume);
-        volumeInput?.addEventListener("change", onChangeVolume);
-        limitLength();
         window.addEventListener("resize", limitLength);
-    });
-
-    onDestroy(() => {
-        window.removeEventListener("resize", limitLength);
     });
 
     /**
@@ -215,67 +118,53 @@
      */
     function limitLength() {
         if (wavesurfer.getDuration()) {
-            if (wavesurfer.getDuration() > 300) {
-                minZoom = Math.round((window.innerWidth / 330) * 100) / 100;
-            }
-            maxZoom = Math.round((window.innerWidth / 11) * 100) / 100;
-        }
-        zoomValue = minZoom;
-        wavesurfer.setOptions({
-            minPxPerSec: minZoom
-        });
-    }
+            zoomFactor = zoomValue / minZoom;
+            minZoom = window.innerWidth / 330;
+            maxZoom = window.innerWidth / 11;
+            zoomValue = minZoom * zoomFactor;
 
-    /**
-     * Returns the color for a region based on its status.
-     * @param status - The status of the word.
-     * @returns The color string.
-     */
-    function getColorByStatus(status: string): string {
-        switch (status) {
-            case "wrong in audio":
-                return "rgba(161, 7, 2, 0.5)";
-            case "extra in audio":
-                return "rgba(0, 148, 198, 0.5)";
-            case "silence":
-                return "rgba(86, 56, 93, 0.5)";
-            default:
-                return "";
+            //Make sure the zoom stay within limits
+            zoomValue = Math.max(minZoom, Math.min(zoomValue, maxZoom));
+            wavesurfer.setOptions({ minPxPerSec: zoomValue });
         }
     }
 
     /**
      * Toggles autocenter and autoscroll of WaveSurfer.
      */
-    function toggleCenter(): void {
-        void wavesurfer.setOptions({
-            autoCenter: scroll,
-            autoScroll: scroll
-        });
+    function toggleCenter() {
+        wavesurfer.setOptions({ autoCenter: scroll, autoScroll: scroll });
     }
 
     /**
      * Toggles play and pause state of WaveSurfer.
      */
-    function togglePlay(): void {
+    function togglePlay() {
         void wavesurfer.playPause();
     }
     /**
      * Zooms the waveform based on the input range value.
-     * @param event - The input event from the zoom range slider.
      */
-    function zoom(): void {
+    function zoom() {
         wavesurfer.zoom(zoomValue);
     }
+
+    /**
+     * Change the waveform's volume based on the input range value.
+     */
+    function volume() {
+        wavesurfer.setVolume(volumeValue);
+    }
+
     /**
      * Handles keyboard events for seeking.
      * @param event - The keyboard event.
      */
-    function handleKey(event: KeyboardEvent): void {
+    function handleKey(event: KeyboardEvent) {
         if (event.key === "Enter" || event.key === " ") {
-            const target: HTMLElement | null = event.target as HTMLElement;
+            const target = event.target as HTMLElement;
             if (target) {
-                const progress: number = target.clientWidth / 2;
+                const progress = target.clientWidth / 2;
                 wavesurfer.seekTo(progress);
                 updateCurrentTime();
             }
@@ -284,46 +173,48 @@
     /**
      * Seeks backward 5 seconds.
      */
-    function backward5s(): void {
+    function backward5s() {
         const current = wavesurfer.getCurrentTime();
         const waveduration = wavesurfer.getDuration();
-        const newTime = Math.max(0, current - 5);
-        wavesurfer.seekTo(newTime / waveduration);
+        wavesurfer.seekTo(Math.max(0, current - 5) / waveduration);
         updateCurrentTime();
     }
+
     /**
      * Seeks forward 5 seconds.
      */
-    function forward5s(): void {
+    function forward5s() {
         const current = wavesurfer.getCurrentTime();
         const waveduration = wavesurfer.getDuration();
-        const newTime = Math.min(waveduration, current + 5);
-        wavesurfer.seekTo(newTime / waveduration);
-
+        wavesurfer.seekTo(Math.min(waveduration, current + 5) / waveduration);
         updateCurrentTime();
     }
+
     /**
      * Updates the current time and formatted current time.
      */
-    function updateCurrentTime(): void {
+    function updateCurrentTime() {
         const waveduration = wavesurfer.getCurrentTime();
         currentTime.set(waveduration);
         formattedCurrentTime = formatTime(waveduration);
     }
+
     /**
      * Formats time in seconds to HH:MM:SS format.
      * @param time - Time in seconds.
      * @returns Formatted time string.
      */
     function formatTime(time: number): string {
-        const hours: number = Math.floor(time / 3600);
-        const minutes: number = Math.floor((time % 3600) / 60);
-        const seconds: number = Math.floor(time % 60);
-        const paddedHours = hours.toString().padStart(2, "0");
-        const paddedMinutes = minutes.toString().padStart(2, "0");
-        const paddedSeconds = seconds.toString().padStart(2, "0");
-
-        return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+        const hours = Math.floor(time / 3600)
+            .toString()
+            .padStart(2, "0");
+        const minutes = Math.floor((time % 3600) / 60)
+            .toString()
+            .padStart(2, "0");
+        const seconds = Math.floor(time % 60)
+            .toString()
+            .padStart(2, "0");
+        return `${hours}:${minutes}:${seconds}`;
     }
 
     function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
@@ -351,8 +242,6 @@ to a specific position. The user can also use the keyboard to seek to the center
 <div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
 
 <div class="controls">
-    <span></span>
-
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
             Zoom: <input
@@ -365,10 +254,9 @@ to a specific position. The user can also use the keyboard to seek to the center
             />
         </label>
 
-        <label
-            ><input type="checkbox" bind:checked={scroll} on:change={toggleCenter} />
-            Auto center</label
-        >
+        <label>
+            <input type="checkbox" bind:checked={scroll} on:change={toggleCenter} /> Auto center
+        </label>
 
         <div class="flex justify-between">
             <button id="backward" on:click={backward5s} class="rounded-full"
@@ -387,8 +275,17 @@ to a specific position. The user can also use the keyboard to seek to the center
         </div>
 
         <div class="flex items-center">
-            <Volume2 color="#a9a6a6" />
-            <input id="volume" type="range" min="0" max="2" value="1" step="0.1" />
+            <Volume2 color="#a9a6a6" style="margin-left: 10px;" />
+            <input
+                id="volume"
+                type="range"
+                min="0"
+                max="1"
+                bind:value={volumeValue}
+                on:input={volume}
+                step="0.05"
+                style="margin-left: 5px;"
+            />
         </div>
 
         <div class="flex items-center">
@@ -399,15 +296,13 @@ to a specific position. The user can also use the keyboard to seek to the center
             <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10" />
             <button
                 on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                class="rounded-full text-white"
-            >
-                Play from Timestamp</button
+                class="rounded-full text-white">Play from Timestamp</button
             >
         </div>
     </div>
 </div>
 
-<div style="margin: 1em 0 2em;" class="timestamp">
+<div class="timestamp">
     <span>{formattedCurrentTime} / {formattedDuration}</span>
 </div>
 
@@ -419,7 +314,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
-        margin-top: 10px;
+        margin-top: 40px;
     }
 
     .timestamp {
@@ -429,7 +324,7 @@ to a specific position. The user can also use the keyboard to seek to the center
 
     button {
         padding: 0.5em 1em;
-        margin-right: 1em;
+        margin-left: 1em;
         font-size: 16px;
         background-color: rgb(169, 166, 166);
     }
