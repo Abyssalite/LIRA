@@ -26,17 +26,25 @@ export function updateColor(status: string, color: string) {
     switch (status) {
         case "audio_wrong":
             audio_wrong.set(color);
+            saveColor("audio_wrong", color);
             console.log("Set audio_wrong color:", color); // Debug log
             break;
         case "audio_extra":
             audio_extra.set(color);
+            saveColor("audio_extra", color);
             console.log("Set audio_extra color:", color); // Debug log
             break;
         case "audio_missing":
             audio_missing.set(color);
+            saveColor("audio_missing", color);
             console.log("Set audio_missing color:", color); // Debug log
             break;
     }
+}
+
+// Save color to local storage
+function saveColor(status: string, color: string) {
+    localStorage.setItem(status, color);
 }
 
 // Function to select color based on status
