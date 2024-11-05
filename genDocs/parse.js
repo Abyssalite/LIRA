@@ -28,8 +28,7 @@ function extractTagInfo(tag) {
         case "returns":
             tagInfo.type = "Returns";
             tagInfo.name = tag.name;
-            tagInfo.description = tag.description;
-            if(tag.description.length == 0) tag.description = "void";
+            tagInfo.description = tag.description.replaceAll(/\{|\}/gi, "")
             break;
         case "throws":
             tagInfo.type = "Throws";
