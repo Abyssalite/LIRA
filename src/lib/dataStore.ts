@@ -16,16 +16,21 @@ export interface WordData {
 export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
+// Color variables of mistakes 
+export let audio_wrong = "#CB0700";
+export let audio_extra = "#0094c6";
+export let audio_missing = "#E312AB";
+
 // Function to select color based on status
 export function getColor(status: string, context: "heatmap" | "textview" = "heatmap"): string {
     if (context === "textview") {
         switch (status) {
             case "wrong in audio":
-                return "#CB0700";
+                return audio_wrong; //"#CB0700";
             case "extra in audio":
-                return "#0094c6";
+                return audio_extra; //"#0094c6";
             case "missing in audio":
-                return "#E312AB";
+                return audio_missing; //"#E312AB";
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
@@ -34,11 +39,11 @@ export function getColor(status: string, context: "heatmap" | "textview" = "heat
     } else {
         switch (status) {
             case "wrong in audio":
-                return "#CB0700";
+                return audio_wrong;
             case "extra in audio":
-                return "#0094c6";
+                return audio_extra;
             case "missing in audio":
-                return "#E312AB";
+                return audio_missing;
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
