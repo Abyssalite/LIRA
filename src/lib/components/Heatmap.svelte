@@ -26,7 +26,7 @@
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
                 .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
-                .range([0, heatmapContainer.clientWidth]);
+                .range([2, heatmapContainer.clientWidth - 6]);
             currentMarkerX.set(xScale(time));
         });
 
@@ -40,32 +40,71 @@
      */
     function drawHeatmap(data: WordData[]) {
         const containerWidth = heatmapContainer.clientWidth;
-        const totalWidth = containerWidth;
-        const height = 90;
-        const barHeight = 20;
-
+        const height = 95;
+        const barHeight = 70;
+        const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
-            .domain([0, Math.max(...data.map((d) => d.end ?? 0))])
-            .range([0, totalWidth]);
+            .domain([0, maxTime])
+            .range([2, containerWidth - 6]);
 
-        const svg = select(svgElement).attr("width", totalWidth).attr("height", height);
-        svg.selectAll("*").remove(); // Clear existing content
+        const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
+        svg.selectAll("*").remove();
 
-        // Draw rectangles representing time intervals (bars)
+        const xAxis = axisBottom(xScale)
+            // Set tick values every 10 seconds
+            .tickValues(Array.from({ length: Math.ceil(maxTime / 10) + 1 }, (_, i) => i * 10))
+            .tickFormat((d) => {
+                const tickValue = d as number;
+                const minutes = Math.floor(tickValue / 60);
+                const seconds = tickValue % 60;
+                return seconds === 0 ? `${minutes}` : "";
+            });
+
+        const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
+
+        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(0, 5)");
+
+        // Make minute ticks longer and 10s ticks shorter
+        axisGroup.selectAll(".tick line").attr("y2", (d) => {
+            const tickValue = d as number;
+            return tickValue % 60 === 0 ? 10 : 5;
+        });
+
+        // Mark the end of timeline
+        svg.append("line")
+            .attr("x1", xScale(maxTime))
+            .attr("x2", xScale(maxTime))
+            .attr("y1", 30)
+            .attr("y2", 40)
+            .attr("stroke", "black")
+            .attr("stroke-width", 2);
+
+        // Draw rectangles representing word data
         svg.selectAll("rect")
             .data(data)
             .enter()
             .append("rect")
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 60)
-            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
+            .attr("height", barHeight - 30)
+            .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
+
+        // Generate 1-second click area
+        const intervalData = Array.from({ length: maxTime }, (_, i) => i);
+        // Transparent click area
+        svg.selectAll("rect.transparent")
+            .data(intervalData)
+            .enter()
+            .append("rect")
+            .attr("x", (d) => xScale(d))
+            .attr("y", 28)
+            .attr("width", xScale(1) - xScale(0)) //1 second
             .attr("height", barHeight)
-            .attr("fill", (d: WordData) => getColor(d.status, "heatmap"))
-            .on("click", (event, d: WordData) => {
-                if (d.start !== undefined) {
-                    writeBack.set(true);
-                    currentTime.set(d.start);
-                }
+            .attr("fill", "rgba(0, 0, 0, 0)")
+            .on("click", (event, d) => {
+                writeBack.set(true);
+                currentTime.set(d);
             });
 
         // Add a line to indicate current time
@@ -75,29 +114,12 @@
             .attr("y1", 30)
             .attr("y2", height)
             .attr("stroke", "blue")
-            .attr("stroke-width", 2)
-            .attr("pointer-events", "none"); // Ensure the line doesn't interfere with mouse events
+            .attr("stroke-width", 2);
 
         // Subscribe to currentMarkerX changes and update marker position
         currentMarkerX.subscribe((xPos) => {
             currentTimeMarker.attr("x1", xPos).attr("x2", xPos);
-            autoCenterMarker(xPos); // Auto-center the marker
         });
-
-        const xAxis = axisBottom(xScale).ticks(10);
-        svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
-    }
-
-    /**
-     * Auto-centers the heatmap based on the marker position.
-     * @param {number} xPos - The x position of the marker.
-     */
-    function autoCenterMarker(xPos: number) {
-        if (heatmapContainer) {
-            const containerWidth = heatmapContainer.clientWidth;
-            const newScrollLeft = xPos - containerWidth / 2;
-            heatmapContainer.scrollLeft = newScrollLeft;
-        }
     }
 
     /**
@@ -110,12 +132,15 @@
     }
 </script>
 
-<div bind:this={heatmapContainer} style="overflow-x: auto;">
-    <svg bind:this={svgElement} id="heatmap"></svg>
+<div class="heatmap" bind:this={heatmapContainer}>
+    <svg bind:this={svgElement}></svg>
 </div>
 
 <style>
     svg {
         display: block;
+    }
+    .heatmap {
+        overflow-x: visible;
     }
 </style>
