@@ -189,6 +189,12 @@
         }
     }
 
+
+    // audio mistake color variables
+    let audio_wrong = "CB0700";
+    let audio_extra = "0094c6";
+    let audio_missing = "E312AB";
+
     /**
      * Get the color based on the word's status.
      *
@@ -198,11 +204,11 @@
     function getColor(status: string): string {
         switch (status) {
             case "wrong in audio":
-                return "#CB0700";
+                return audio_wrong; //rot CB0700
             case "extra in audio":
-                return "#0094c6";
+                return audio_extra; //blau 0094c6
             case "missing in audio":
-                return "#E312AB";
+                return audio_missing; //pink E312AB
             default:
                 return "black";
         }
