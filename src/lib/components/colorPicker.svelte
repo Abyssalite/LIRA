@@ -10,10 +10,9 @@
         const target = e.target as HTMLInputElement;
         if (target) {
             updateColor(status, target.value);
-            console.log("COLOR CHANGED")
+            console.log("COLOR CHANGED");
         }
-}
-
+    }
 </script>
 
 <!-- Farbauswahl Dialog -->
@@ -56,4 +55,3 @@
         </Dialog.Content>
     </Dialog.Root>
 </div>
-

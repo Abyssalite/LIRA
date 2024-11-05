@@ -21,7 +21,7 @@ export let audio_wrong = writable("#CB0700");
 export let audio_extra = writable("#0094c6");
 export let audio_missing = writable("#E312AB");
 
-// Function to set different colors for color picker 
+// Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
     switch (status) {
         case "audio_wrong":
