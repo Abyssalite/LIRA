@@ -1,12 +1,12 @@
 <!-- projectDialog.svelte -->
 <script lang="ts">
     import * as fmb from "$lib/fileManagerBrowser";
-    import { Button } from "$lib/components/ui/button/index.js";
-    import { Input } from "$lib/components/ui/input/index.js";
-    import { Label } from "$lib/components/ui/label/index.js";
+    import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
+    import { Input } from "$lib/components/ui/shadcn-plugin/input/index.js";
+    import { Label } from "$lib/components/ui/shadcn-plugin/label/index.js";
     import { Trash } from "lucide-svelte";
-    import * as Dialog from "$lib/components/ui/dialog/index.js";
-    import * as AlertDialog from "$lib/components/ui/alert-dialog/index.js";
+    import * as Dialog from "$lib/components/ui/shadcn-plugin/dialog/index.js";
+    import * as AlertDialog from "$lib/components/ui/shadcn-plugin/alert-dialog/index.js";
 
     export let title: string;
     export let dialogOpen: boolean;
