@@ -312,3 +312,26 @@ export async function getId(projectName: string) {
         throw new Error("An error occurred while getting the ID." + errorString);
     }
 }
+
+/**
+ * Renames a session by updating its name in the
+ *  projects.json file and renaming its directory.
+ * @param projectName - The name of the project.
+ * @param sessionName - The current name of the session.
+ * @param newName - The new name for the session.
+ * @returns boolean to indicate if the session was renamed successfully.
+ */
+export async function renameSession(projectName: string, sessionName: string, newName: string) {
+    try {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/renameSession", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName, sessionName, newName })
+        });
+    } catch (error) {
+        const errorString = error as string;
+        throw new Error("An error occurred while renaming the project." + errorString);
+    }
+}
