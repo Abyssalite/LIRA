@@ -699,3 +699,49 @@ export function renameSession(projectName: string, sessionName: string, newName:
         return false;
     }
 }
+
+/**
+ * Deletes a session within a project by its name.
+ * @param projectName - The name of the project.
+ * @param sessionName - The name of the session to delete.
+ * @returns boolean to indicate if the session was deleted successfully.
+ */
+export function deleteSession(projectName: string, sessionName: string): boolean {
+    log(`trying to delete session with name ${sessionName} wthin the project ${projectName}`);
+    if (!projectsJsonExists()) return false;
+
+    try {
+        const sessionDir = path.join(uploadDir, projectName, sessionName);
+
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
+        const projectsObject = JSON.parse(projectsContent) as ProjectsObject;
+
+        // Check if the project already exists
+        if (!Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
+            log(`Project "${projectName}" does not exist.`);
+            throw new Error(`Project "${projectName}" does not exist.`);
+        }
+
+        const project = projectsObject.projects[projectName];
+
+        // Check if the session already exists within the project
+        if (Object.prototype.hasOwnProperty.call(project.files, sessionName)) {
+            log('Session "${sessionName}" already exists within the project "${projectName}"');
+        }
+
+        // Since the session exists within the project, proceed to delete it
+        rmSync(sessionDir, { recursive: true });
+        log(`Session directory "${sessionName}" deleted.`);
+
+        // Remove the session from the project
+        delete project.files[sessionName];
+
+        // Write the updated project back to the file
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2), "utf8");
+        log(`Session "${sessionName}" wthin project "${projectName}" deleted from projects.json.`);
+        return true;
+    } catch (error) {
+        log(`An error occurred: ${String(error)}`);
+        return false;
+    }
+}

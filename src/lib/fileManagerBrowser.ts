@@ -335,3 +335,25 @@ export async function renameSession(projectName: string, sessionName: string, ne
         throw new Error("An error occurred while renaming the project." + errorString);
     }
 }
+
+
+/**
+ * Deletes a session within a project by its name.
+ * @param projectName - The name of the project.
+ * @param sessionName - The name of the session to delete.
+ * @returns boolean to indicate if the session was deleted successfully.
+ */
+export async function deleteSession(projectName: string, sessionName: string) {
+    try {
+        await fetch(SVELTE_URL + "/api/v1/fileManager/deleteSession", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName , sessionName})
+        });
+    } catch (error) {
+        const errorString = error as string;
+        throw new Error("An error occurred while deleting the project." + errorString);
+    }
+}
