@@ -641,3 +641,62 @@ export function getProjectId(projectName: string): string {
     log(`successfully got id for project ${projectName}`);
     return projectsObject.projects[projectName].id;
 }
+
+/**
+ * Renames a session by updating its name in the
+ *  projects.json file and renaming its directory.
+ * @param projectName - The name of the project.
+ * @param sessionName - The current name of the session.
+ * @param newName - The new name for the session.
+ * @returns boolean to indicate if the project was renamed successfully.
+ */
+export function renameSession(projectName: string, sessionName: string, newName: string): boolean {
+    log(`trying to rename session with name ${sessionName} to ${newName}`);
+    if (!projectsJsonExists()) return false;
+    try {
+        const sessionDir = path.join(uploadDir, projectName, sessionName);
+        const newSessionDir = path.join(uploadDir, projectName, newName);
+
+        // Read the projects.json file to check if the session already exists within the project
+
+        const projectsContent = readFileSync(projectsFilePath, "utf8");
+        const projectsObject: ProjectsObject = JSON.parse(
+            projectsContent
+        ) as unknown as ProjectsObject;
+
+        // Check if the project already exists
+        if (!Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
+            log(`Project "${projectName}" does not exist.`);
+            throw new Error(`Project "${projectName}" does not exist.`);
+        }
+
+        const project = projectsObject.projects[projectName];
+
+        // Check if the session already exists within the project
+        if (Object.prototype.hasOwnProperty.call(project.files, sessionName)) {
+            log('Session "${sessionName}" already exists within the project "${projectName}"')
+        }
+
+        // Check if the new session name already exists within the project
+            if (Object.prototype.hasOwnProperty.call(project.files, newName)) {
+            log('Session "${newName}" already exists within the project "${projectName}"')
+        }
+
+        // Since the session exists within the project, proceed to rename it in the JSON
+        project.files[newName] = project.files[sessionName];
+        delete project.files[sessionName];
+
+        // Write the updated sessions object back to the file
+        writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2), "utf8");
+        log('session name updates in JSON from "${sessionName}" to "${newName}"');
+
+        // Rename the session directory
+        renameSync(sessionDir, newSessionDir);
+        log(`Session directory renamed from "${sessionName}" to "${newName}".`);
+        return true;
+    } catch (error) {
+        log(`An error occurred: ${String(error)}`);
+        return false;
+    }
+}
+
