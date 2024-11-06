@@ -7,7 +7,6 @@
     import { audio_extra, audio_missing, audio_wrong, updateColor } from "$lib/dataStore";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
-    import { tick } from "svelte";
     import Button from "./ui/button/button.svelte";
 
     function handleColorChange(e: Event, status: string) {
