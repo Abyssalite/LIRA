@@ -674,12 +674,12 @@ export function renameSession(projectName: string, sessionName: string, newName:
 
         // Check if the session already exists within the project
         if (Object.prototype.hasOwnProperty.call(project.files, sessionName)) {
-            log('Session "${sessionName}" already exists within the project "${projectName}"')
+            log('Session "${sessionName}" already exists within the project "${projectName}"');
         }
 
         // Check if the new session name already exists within the project
-            if (Object.prototype.hasOwnProperty.call(project.files, newName)) {
-            log('Session "${newName}" already exists within the project "${projectName}"')
+        if (Object.prototype.hasOwnProperty.call(project.files, newName)) {
+            log('Session "${newName}" already exists within the project "${projectName}"');
         }
 
         // Since the session exists within the project, proceed to rename it in the JSON
@@ -699,4 +699,3 @@ export function renameSession(projectName: string, sessionName: string, newName:
         return false;
     }
 }
-
