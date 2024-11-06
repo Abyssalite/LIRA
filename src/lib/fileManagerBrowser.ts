@@ -336,7 +336,6 @@ export async function renameSession(projectName: string, sessionName: string, ne
     }
 }
 
-
 /**
  * Deletes a session within a project by its name.
  * @param projectName - The name of the project.
@@ -350,7 +349,7 @@ export async function deleteSession(projectName: string, sessionName: string) {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ projectName , sessionName})
+            body: JSON.stringify({ projectName, sessionName })
         });
     } catch (error) {
         const errorString = error as string;
