@@ -37,7 +37,7 @@
     }
 </script>
 
-<BaseDialog {title} bind:dialogOpen={dialogOpen} on:save={saveChanges} on:delete={deleteSession}>
+<BaseDialog {title} bind:dialogOpen on:save={saveChanges} on:delete={deleteSession}>
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
