@@ -39,7 +39,6 @@
 
     let words: WordData[] = [];
     onMount(async () => {
-        words = get(wordDataStore) as WordData[]; // Synchronous query from wordDataStore
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
             waveColor: "rgb(227, 125, 0)",
