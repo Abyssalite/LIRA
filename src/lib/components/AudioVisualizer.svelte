@@ -145,7 +145,6 @@
     function togglePlay() {
         void wavesurfer.playPause();
     }
-
     /**
      * Zooms the waveform based on the input range value.
      */
