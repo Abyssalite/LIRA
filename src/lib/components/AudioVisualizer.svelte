@@ -225,22 +225,25 @@ function nextMistake() {
     }
 
     const current = wavesurfer.getCurrentTime();
-    console.log("Aktuelle Zeit im Audio:", current);  // Debug-Ausgabe zur Überprüfung
 
-    // Finde das nächste Wort mit Fehlerstatus nach der aktuellen Zeit
+    // Finds the next mistake 
     const nextWord = words.find(word => 
         mistakeStatuses.includes(word.status) && (word.start ?? 0) > current
     );
 
-    
+    if (nextWord) {
+        const startRatio = (nextWord.start ?? 0) / wavesurfer.getDuration();
 
+        // Jumps to next mistake 
+        wavesurfer.seekTo(startRatio);
 
-
-
-
-
-
-
+        // Set current time
+        currentTime.set(nextWord.start ?? 0); 
+        updateCurrentTime();
+    } else {
+        console.log("Kein weiteres Fehlerwort gefunden nach der aktuellen Zeit."); // Change to alert later
+    }
+}
 
 
     /**
@@ -327,7 +330,7 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"
                 ><FastForward color="#fdfdfd" /></button
             >
-            <button on:click={nextMistake} class="rounded-full text-white"> NextMistake</button>
+            <button on:click={nextMistake} class="rounded-full text-white"> Next Mistake</button>
         </div>
 
         <div class="flex items-center">
