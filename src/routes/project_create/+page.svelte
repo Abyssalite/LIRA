@@ -48,23 +48,13 @@
         <!-- Input fields for Sprecher and Projektbeschreibung -->
         <div class="input-group">
             <label for="sprecher">Sprecher/innnen:</label>
-            <input
-                type="text"
-                id="sprecher"
-                bind:value={speaker}
-                placeholder="(optional)"
-            />
+            <input type="text" id="sprecher" bind:value={speaker} placeholder="(optional)" />
         </div>
     </div>
 
     <div class="section">
         <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
-        <Upload
-            {projectName}
-            {speaker}
-            {publisher}
-            on:projectUploadComplete={triggerUpdate}
-        />
+        <Upload {projectName} {speaker} {publisher} on:projectUploadComplete={triggerUpdate} />
     </div>
 
     <div class="button-container">

@@ -83,7 +83,4 @@
         </Button>
         <ProjectDialog {title} bind:dialogOpen />
     </div>
-
-
-
 </BaseCard>

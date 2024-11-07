@@ -27,7 +27,6 @@
             console.error("Error fetching audioFileName:", error);
         }
     });
-
 </script>
 
 <BaseCard {link} rootClass="w-[300px] h-[200px]">
@@ -52,6 +51,4 @@
         </Button>
         <SessionDialog {sessionName} {projectName} {audioFileName} bind:dialogOpen />
     </div>
-
-
 </BaseCard>
