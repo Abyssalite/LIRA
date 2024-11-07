@@ -1,4 +1,4 @@
-<!-- projectDialog.svelte -->
+<!-- sessionDialog.svelte -->
 <script lang="ts">
     import BaseDialog from "$lib/components/Dialogs/BaseDialog.svelte";
     import * as fmb from "$lib/fileManagerBrowser";
@@ -15,8 +15,8 @@
     async function deleteSession() {
         try {
             console.log("Deleting session:", audioFileName, sessionName, projectName);
-        
-            await fmb.deleteFile(audioFileName , sessionName, projectName);
+
+            await fmb.deleteFile(audioFileName, sessionName, projectName); // TODO: geht nicht
             dialogOpen = false;
             location.reload();
         } catch (error) {
@@ -37,16 +37,15 @@
     }
 </script>
 
-<BaseDialog {title} {dialogOpen} on:save={saveChanges} on:delete={deleteSession}>
-        <div slot="content" class="grid gap-4 py-4">
-            <div class="grid grid-cols-4 items-center gap-4">
-                <Label class="text-right">Name</Label>
-                <Input value={title} class="col-span-3" />
-            </div>
+<BaseDialog {title} bind:dialogOpen={dialogOpen} on:save={saveChanges} on:delete={deleteSession}>
+    <div slot="content" class="grid gap-4 py-4">
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Name</Label>
+            <Input value={title} class="col-span-3" />
         </div>
+    </div>
 
-
-        <div slot="deleteQuestion">
-            Wollen Sie den Aufnahmetag {title} wirklich löschen?
-        </div>
+    <div slot="deleteQuestion">
+        Wollen Sie den Aufnahmetag {title} wirklich löschen?
+    </div>
 </BaseDialog>

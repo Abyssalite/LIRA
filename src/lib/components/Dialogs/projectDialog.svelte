@@ -59,24 +59,23 @@
     }
 </script>
 
-<BaseDialog {title} {dialogOpen} on:save={saveChanges} on:delete={deleteProject}>
-        <div slot="content" class="grid gap-4 py-4">
-            <div class="grid grid-cols-4 items-center gap-4">
-                <Label class="text-right">Name</Label>
-                <Input bind:value={title} class="col-span-3" />
-            </div>
-            <div class="grid grid-cols-4 items-center gap-4">
-                <Label class="text-right">Verlag</Label>
-                <Input bind:value={publisher} class="col-span-3" />
-            </div>
-            <div class="grid grid-cols-4 items-center gap-4">
-                <Label class="text-right">Sprecher</Label>
-                <Input bind:value={speaker} class="col-span-3" />
-            </div>
+<BaseDialog {title} bind:dialogOpen={dialogOpen} on:save={saveChanges} on:delete={deleteProject}>
+    <div slot="content" class="grid gap-4 py-4">
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Name</Label>
+            <Input bind:value={title} class="col-span-3" />
         </div>
-
-
-        <div slot="deleteQuestion">
-            Wollen Sie das Projekt {title} wirklich löschen?
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Verlag</Label>
+            <Input bind:value={publisher} class="col-span-3" />
         </div>
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Sprecher</Label>
+            <Input bind:value={speaker} class="col-span-3" />
+        </div>
+    </div>
+
+    <div slot="deleteQuestion">
+        Wollen Sie das Projekt {title} wirklich löschen?
+    </div>
 </BaseDialog>
