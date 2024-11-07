@@ -38,7 +38,8 @@
         >
             <Dialog.Header>
                 <Dialog.Title
-                    class="flex w-full items-center justify-center text-lg font-semibold tracking-tight"
+                    class="flex w-full items-center justify-center text-lg 
+                    font-semibold tracking-tight"
                 >
                     Choose your colours
                 </Dialog.Title>
