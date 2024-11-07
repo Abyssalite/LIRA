@@ -196,7 +196,8 @@
     }
 
     /**
-     * Variable mistakeStatuses contains the possible mistake statuses. Makes it easy to change via settings
+     * Variable mistakeStatuses contains the possible mistake statuses.
+     * Makes it easy to change via settings
      *
      */
     const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
@@ -239,7 +240,8 @@
             currentTime.set(nextWord.start ?? 0);
             updateCurrentTime();
         } else {
-            console.log("Kein weiteres Fehlerwort gefunden nach der aktuellen Zeit."); // Change to alert later
+            console.log("Kein weiteres Fehlerwort gefunden nach der aktuellen Zeit.");
+            // Change to alert later
         }
     }
 
