@@ -15,11 +15,6 @@
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
 
-    // Subscribe to audio_wrong, audio_extra, audio_missing for reactivity
-    $: colorWrong = $audio_wrong;
-    $: colorExtra = $audio_extra;
-    $: colorMissing = $audio_missing;
-
     /**
      * Initializes the heatmap component and handles subscriptions.
      */
