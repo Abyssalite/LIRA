@@ -11,7 +11,7 @@
     import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
-    import { SVELTE_URL, WEBSOCKET_URL } from "$lib/environment";
+    import { WEBSOCKET_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
 
     export let projectName;

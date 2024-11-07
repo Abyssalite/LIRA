@@ -32,7 +32,9 @@
         />
         <Dialog.Content
             transition={flyAndScale}
-            class="fixed left-[50%] top-[50%] z-50 w-full max-w-[94%] translate-x-[-50%] translate-y-[-50%] rounded-card-lg border bg-background p-5 shadow-popover outline-none sm:max-w-[490px] md:w-full"
+            class="fixed left-[50%] top-[50%] z-50 w-full max-w-[94%] 
+            translate-x-[-50%] translate-y-[-50%] rounded-card-lg border 
+            bg-background p-5 shadow-popover outline-none sm:max-w-[490px] md:w-full"
         >
             <Dialog.Header>
                 <Dialog.Title

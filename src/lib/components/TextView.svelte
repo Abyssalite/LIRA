@@ -17,11 +17,6 @@
 
     let manuscriptWords: WordData[] = []; // Separate manuscript words
 
-    // Subscribe to audio_wrong, audio_extra, audio_missing for reactivity
-    $: colorWrong = $audio_wrong;
-    $: colorExtra = $audio_extra;
-    $: colorMissing = $audio_missing;
-
     /**
      * Lifecycle method that runs when the component is mounted.
      */
