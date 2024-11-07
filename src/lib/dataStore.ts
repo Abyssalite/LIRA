@@ -17,9 +17,9 @@ export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
 // Color variables of mistakes
-export let audio_wrong = writable("#CB0700");
-export let audio_extra = writable("#0094c6");
-export let audio_missing = writable("#E312AB");
+export const audio_wrong = writable("#CB0700");
+export const audio_extra = writable("#0094c6");
+export const audio_missing = writable("#E312AB");
 
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {

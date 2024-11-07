@@ -25,9 +25,9 @@
      */
     onMount(async () => {
         // Load colors
-        audio_wrong.set(localStorage.getItem("audio_wrong") || "#CB0700");
-        audio_extra.set(localStorage.getItem("audio_extra") || "#0094c6");
-        audio_missing.set(localStorage.getItem("audio_missing") || "#E312AB");
+        audio_wrong.set(localStorage.getItem("audio_wrong") ?? "#CB0700");
+        audio_extra.set(localStorage.getItem("audio_extra") ?? "#0094c6");
+        audio_missing.set(localStorage.getItem("audio_missing") ?? "#E312AB");
 
         // Load word data and initialize heatmap visualization
         await loadWordData(projectName, sessionName);
@@ -37,7 +37,7 @@
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
                 .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
-                .range([2, heatmapContainer.clientWidth - 6]);
+                .range([1, heatmapContainer.clientWidth - 7]);
             currentMarkerX.set(xScale(time));
         });
 
@@ -56,7 +56,7 @@
         const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
             .domain([0, maxTime])
-            .range([2, containerWidth - 6]);
+            .range([1, containerWidth - 7]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -73,7 +73,7 @@
 
         const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
-        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(0, 5)");
+        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(1, 5)");
 
         // Make minute ticks longer and 10s ticks shorter
         axisGroup.selectAll(".tick line").attr("y2", (d) => {
@@ -97,7 +97,7 @@
             .append("rect")
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 60)
-            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
