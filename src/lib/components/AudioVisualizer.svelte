@@ -11,7 +11,8 @@
     import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
-    import { WEBSOCKET_URL } from "$lib/environment";
+    import { SVELTE_URL, WEBSOCKET_URL } from "$lib/environment";
+    import ColorPicker from "./colorPicker.svelte";
 
     export let projectName;
     export let sessionName;
@@ -300,6 +301,8 @@ to a specific position. The user can also use the keyboard to seek to the center
                 class="rounded-full text-white">Play from Timestamp</button
             >
         </div>
+
+        <ColorPicker></ColorPicker>
     </div>
 </div>
 
