@@ -125,7 +125,7 @@
         try {
             isLoading.set(true);
             await fm.addFile(projectName, sessionName, file);
-            showSuccessToast("Aufnhame erfolgreich hochgeladen.");
+            showSuccessToast("Aufnahme erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
             showErrorToast("Fehler beim Hochladen der Aufnahme.");
