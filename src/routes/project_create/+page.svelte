@@ -3,8 +3,8 @@
     import { writable } from "svelte/store";
 
     let projectName = "";
-    let sprecher = "";
-    let projektBeschreibung = "";
+    let speaker = "";
+    let publisher = "";
 
     // Store if the project is uploaded and complete
     let isProjectUploadComplete = writable(false);
@@ -34,25 +34,25 @@
             />
         </div>
 
+        <!-- Input field for the project description -->
+        <div class="input-group">
+            <label for="projektBeschreibung">Verlag:</label>
+            <input
+                type="text"
+                id="projektBeschreibung"
+                bind:value={publisher}
+                placeholder="(optional)"
+            />
+        </div>
+
         <!-- Input fields for Sprecher and Projektbeschreibung -->
         <div class="input-group">
             <label for="sprecher">Sprecher/innnen:</label>
             <input
                 type="text"
                 id="sprecher"
-                bind:value={sprecher}
-                placeholder="Sprecher/innen (optional)"
-            />
-        </div>
-
-        <!-- Input field for the project description -->
-        <div class="input-group">
-            <label for="projektBeschreibung">Projektbeschreibung:</label>
-            <input
-                type="text"
-                id="projektBeschreibung"
-                bind:value={projektBeschreibung}
-                placeholder="Projektbeschreibung (optional)"
+                bind:value={speaker}
+                placeholder="(optional)"
             />
         </div>
     </div>
@@ -61,8 +61,8 @@
         <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
         <Upload
             {projectName}
-            {sprecher}
-            {projektBeschreibung}
+            {speaker}
+            {publisher}
             on:projectUploadComplete={triggerUpdate}
         />
     </div>

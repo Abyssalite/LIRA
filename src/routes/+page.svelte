@@ -9,10 +9,8 @@
 </script>
 
 <div class="flex flex-wrap gap-4">
-    <div></div>
-
-    <ProjectCardNewProject />
+    <ProjectCardNewProject link="/project_create"/>
     {#each data.projects as { name }}
-        <ProjectCard title={name} />
+        <ProjectCard title={name} link="/{name}"/>
     {/each}
 </div>
