@@ -2,13 +2,25 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
+    import {
+        getColor,
+        loadWordData,
+        filteredWords,
+        audio_wrong,
+        audio_extra,
+        audio_missing
+    } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
     export let projectName: string;
     export let sessionName: string;
 
     let manuscriptWords: WordData[] = []; // Separate manuscript words
+
+    // Subscribe to audio_wrong, audio_extra, audio_missing for reactivity
+    $: colorWrong = $audio_wrong;
+    $: colorExtra = $audio_extra;
+    $: colorMissing = $audio_missing;
 
     /**
      * Lifecycle method that runs when the component is mounted.
@@ -44,6 +56,11 @@
                 scrollElement(manuscriptElement, manuscriptWords, time);
             }
         });
+
+        // Load colors
+        audio_wrong.set(localStorage.getItem("audio_wrong") ?? "#CB0700");
+        audio_extra.set(localStorage.getItem("audio_extra") ?? "#0094c6");
+        audio_missing.set(localStorage.getItem("audio_missing") ?? "#E312AB");
     });
 
     /**
