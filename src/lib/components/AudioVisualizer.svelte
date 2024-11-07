@@ -5,7 +5,8 @@
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
     import debounce from "lodash/debounce";
-    import { getColor, loadWordData } from "$lib/dataStore";
+    import { getColor, loadWordData, wordDataStore } from "$lib/dataStore";
+    import type { WordData } from "$lib/dataStore";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -36,6 +37,7 @@
     let volumeValue = 1;
     let zoomFactor = 1;
 
+    let words: WordData[] = [];
     onMount(async () => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
@@ -143,7 +145,6 @@
     function togglePlay() {
         void wavesurfer.playPause();
     }
-
     /**
      * Zooms the waveform based on the input range value.
      */
@@ -190,6 +191,56 @@
         const waveduration = wavesurfer.getDuration();
         wavesurfer.seekTo(Math.min(waveduration, current + 5) / waveduration);
         updateCurrentTime();
+    }
+
+    /**
+     * Variable mistakeStatuses contains the possible mistake statuses.
+     * Makes it easy to change via settings
+     *
+     */
+    const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
+
+    // Loads the data when the component mounts and stores it in words
+    onMount(async () => {
+        try {
+            words = await loadWordData(projectName, sessionName);
+            wordDataStore.set(words); // Saves data in store
+            console.log("Wörter erfolgreich geladen:", words);
+        } catch (error) {
+            console.error("Fehler beim Laden der Wörter:", error);
+        }
+    });
+
+    /**
+     * Jumps to the next mistake word in the audio and updates the text view.
+     */
+    function nextMistake() {
+        // Check if words are loaded
+        if (words.length === 0) {
+            console.warn("Keine Wörter verfügbar. Laden die Daten noch?");
+            return;
+        }
+
+        const current = wavesurfer.getCurrentTime();
+
+        // Finds the next mistake
+        const nextWord = words.find(
+            (word) => mistakeStatuses.includes(word.status) && (word.start ?? 0) > current
+        );
+
+        if (nextWord) {
+            const startRatio = (nextWord.start ?? 0) / wavesurfer.getDuration();
+
+            // Jumps to next mistake
+            wavesurfer.seekTo(startRatio);
+
+            // Set current time
+            currentTime.set(nextWord.start ?? 0);
+            updateCurrentTime();
+        } else {
+            console.log("Kein weiteres Fehlerwort gefunden nach der aktuellen Zeit.");
+            // Change to alert later
+        }
     }
 
     /**
@@ -274,6 +325,7 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"
                 ><FastForward color="#fdfdfd" /></button
             >
+            <button on:click={nextMistake} class="rounded-full text-white"> Next Mistake</button>
         </div>
 
         <div class="flex items-center">

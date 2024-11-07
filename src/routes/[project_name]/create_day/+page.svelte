@@ -23,7 +23,6 @@
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
-     * @returns {void}
      */
     function triggerUpdate(): void {
         update = true;
