@@ -167,11 +167,11 @@
         <div class="progress-section">
             Fortschritt:
             <div class="progress-bar">
-                <div class="bar" style="width: {progress.conversion}%">
-                    {progress.conversion.toFixed(2)}%
-                </div>
+                <div class="percent">{progress.conversion.toFixed(2)}%</div>
+                <div class="bar" style="width: {progress.conversion}%"></div>
             </div>
         </div>
+
         <!-- Progress bar of transcription -->
     {:else if progress.transcription != 100 && viewButton === false}
         <div class="loader-container">
@@ -181,11 +181,11 @@
         <div class="progress-section">
             Fortschritt:
             <div class="progress-bar">
-                <div class="bar" style="width: {progress.transcription}%">
-                    {progress.transcription.toFixed(2)}%
-                </div>
+                <div class="percent">{progress.conversion.toFixed(2)}%</div>
+                <div class="bar" style="width: {progress.conversion}%"></div>
             </div>
         </div>
+
         <div class="button-container">
             <!-- Button to restart transcription -->
             <!-- TODO: This starts another Transcription progress
@@ -238,10 +238,14 @@
     }
     .progress-bar {
         background-color: #e8e7e7;
-        margin: 1rem 0;
         border-radius: 5px;
+        margin: 1rem 0;
         height: 40px;
         width: 100%;
+    }
+    .percent {
+        height: 0;
+        font-size: 1.1em;
     }
     .bar {
         background-color: #f97316;
