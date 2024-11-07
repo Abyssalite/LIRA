@@ -13,7 +13,6 @@
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
-    import { get } from "svelte/store";
 
     export let projectName;
     export let sessionName;
