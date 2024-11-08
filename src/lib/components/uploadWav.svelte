@@ -3,6 +3,7 @@
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
+    import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
 
     // Exported properties
     export let projectName: string;
@@ -82,19 +83,19 @@
 
         // Check if session name is set
         if (!sessionName || sessionName === "") {
-            alert("Bitte geben Sie einen Namen für den Aufnahmetag ein.");
+            showWarningToast("Bitte geben Sie einen Namen für den Aufnahmetag ein.");
             return;
         }
 
         // Check if file is set
         if (!file) {
-            alert("Bitte eine Aufnahme auswählen.");
+            showWarningToast("Bitte eine Aufnahme auswählen.");
             return;
         }
 
         // Check file size
         if (file.size > 2000000000) {
-            alert("Aufnahme ist zu groß. Maximale Größe: 2 GB.");
+            showWarningToast("Aufnahme ist zu groß. Maximale Größe: 2 GB.");
             return;
         }
 
@@ -104,17 +105,19 @@
             allProjectFiles = await fm.listFiles(projectName);
         } catch (error) {
             console.error("Error listing project files:", error);
-            alert("Fehler beim Überprüfen des Aufnahmetagsnamens.");
+            showErrorToast("Fehler beim Überprüfen des Aufnahmetagsnamens.");
             return;
         }
         if (allProjectFiles[sessionName]) {
-            alert("Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein.");
+            showInfoToast(
+                "Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein."
+            );
             return;
         }
 
         // Check if the file is a wav file
         if (file.type !== "audio/wav" && file.type !== "audio/x-wav") {
-            alert("Bitte wählen Sie eine .wav-Datei aus.");
+            showWarningToast("Bitte wählen Sie eine .wav-Datei aus.");
             return;
         }
 
@@ -122,10 +125,10 @@
         try {
             isLoading.set(true);
             await fm.addFile(projectName, sessionName, file);
-            alert("Aufnhame erfolgreich hochgeladen.");
+            showSuccessToast("Aufnahme erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
-            alert("Fehler beim Hochladen der Aufnahme.");
+            showErrorToast("Fehler beim Hochladen der Aufnahme.");
         } finally {
             isLoading.set(false);
             dispatch("uploadComplete");

@@ -77,6 +77,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
                 const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
 
+                console.log(result);
+
                 const projectName = body.audio!.split("/")[0];
                 const audioSessionName = body.audio!.split("/")[1];
 
