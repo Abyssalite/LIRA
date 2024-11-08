@@ -142,7 +142,6 @@
     /**
      * Sets the viewButton to true.
      * This is used to show the transcription even if it is not finished.
-     * @returns {void}
      */
     function setViewButtonTrue(): void {
         viewButton = true;
