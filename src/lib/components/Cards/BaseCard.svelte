@@ -5,7 +5,8 @@
 </script>
 
 <Card.Root
-    class={`hover:border-orange-500 hover:shadow-lg transition-all duration-300 ease-in-out ${rootClass}`}
+    class={`hover:border-orange-500 hover:shadow-lg transition-all duration-300 
+    ease-in-out ${rootClass}`}
 >
     <a href={link}>
         <Card.Header>

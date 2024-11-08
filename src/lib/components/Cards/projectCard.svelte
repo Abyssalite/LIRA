@@ -45,9 +45,9 @@
     });
 </script>
 
-<BaseCard {link} rootClass="w-[300px] h-[430px]">
+<BaseCard {link} rootClass="w-[330px] h-[430px]">
     <div slot="header">
-        <Card.Title class="text-xl">{title}</Card.Title>
+        <Card.Title>{title}</Card.Title>
     </div>
 
     <div slot="content">

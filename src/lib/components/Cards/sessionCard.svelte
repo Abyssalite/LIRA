@@ -29,7 +29,7 @@
     });
 </script>
 
-<BaseCard {link} rootClass="w-[300px] h-[200px]">
+<BaseCard {link} rootClass="w-[330px] h-[200px]">
     <div slot="header">
         <Card.Title class="text-xl">{sessionName}</Card.Title>
     </div>
