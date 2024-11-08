@@ -18,11 +18,8 @@
     }
 
     // Function to check if the input length is 10 or more
-    $: if (projectName.length >= 100 || sprecher.length >= 100) {
+    $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
         showWarningToast("You have reached a limit of 100");
-    }
-    $: if (projektBeschreibung.length >= 500) {
-        showWarningToast("You have reached a limit of 500");
     }
 </script>
 
@@ -50,8 +47,8 @@
             <input
                 type="text"
                 id="sprecher"
-                bind:value={sprecher}
-                placeholder="Sprecher/innen (optional)"
+                bind:value={speaker}
+                placeholder="(optional)"
                 maxlength="100"
             />
         </div>
@@ -64,21 +61,14 @@
                 id="projektBeschreibung"
                 bind:value={publisher}
                 placeholder="(optional)"
-                bind:value={projektBeschreibung}
-                placeholder="Projektbeschreibung (optional)"
-                maxlength="500"
+                maxlength="100"
             />
         </div>
     </div>
 
     <div class="section">
         <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
-        <Upload
-            {projectName}
-            {sprecher}
-            {projektBeschreibung}
-            on:projectUploadComplete={triggerUpdate}
-        />
+        <Upload {projectName} {publisher} {speaker} on:projectUploadComplete={triggerUpdate} />
     </div>
     <div class="button-container">
         <button class="btn-back" on:click={() => (window.location.href = "/")}>
