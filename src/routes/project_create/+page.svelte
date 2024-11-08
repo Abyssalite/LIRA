@@ -53,8 +53,8 @@
             />
         </div>
 
-          <!-- Input fields for Sprecher and Projektbeschreibung -->
-          <div class="input-group">
+        <!-- Input fields for Sprecher and Projektbeschreibung -->
+        <div class="input-group">
             <label for="sprecher">Sprecher/innnen:</label>
             <input
                 type="text"
