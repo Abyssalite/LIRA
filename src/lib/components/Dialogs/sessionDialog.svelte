@@ -11,12 +11,18 @@
     export let dialogOpen: boolean;
 
     let title = sessionName;
+    let newName = sessionName;
+
+    // Watch for `dialogOpen` changes to load/reset data
+    $: if (dialogOpen) {
+        newName = sessionName;
+    }
 
     async function deleteSession() {
         try {
             console.log("Deleting session:", audioFileName, sessionName, projectName);
 
-            await fmb.deleteFile(audioFileName, sessionName, projectName); // TODO: geht nicht
+            await fmb.deleteSession(projectName, sessionName);
             dialogOpen = false;
             location.reload();
         } catch (error) {
@@ -24,11 +30,12 @@
         }
     }
 
-    // TODO: Save changes - es fehlen noch die Funktionen dafür in fileManagerBrowser
-    // (auch renameProject!!! - fileManger Funktion funktioniert hier nicht)
     async function saveChanges() {
         try {
-            //await fmb.renameSession(projectName, sessionName, audioFileName);
+            if (newName !== sessionName) {
+                console.log("Renaming session:", projectName, sessionName, newName);
+                await fmb.renameSession(projectName, sessionName, newName);
+            }
             dialogOpen = false;
             location.reload();
         } catch (error) {
@@ -41,11 +48,11 @@
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
-            <Input value={title} class="col-span-3" />
+            <Input bind:value={newName} class="col-span-3" />
         </div>
     </div>
 
     <div slot="deleteQuestion">
-        Wollen Sie den Aufnahmetag {title} wirklich löschen?
+        Wollen Sie den Aufnahmetag {sessionName} wirklich löschen?
     </div>
 </BaseDialog>
