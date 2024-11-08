@@ -8,8 +8,8 @@
 
     // Exported properties
     export let projectName: string;
-    export let sprecher: string;
-    export let projektBeschreibung: string;
+    export let publisher: string;
+    export let speaker: string;
 
     // File to be uploaded
     let file: File;
@@ -125,10 +125,10 @@
             await fm.createProject(projectName);
             console.log("!2");
 
-            await fm.addMetaData(projectName, "sprecher", sprecher);
+            await fm.addMetaData(projectName, "publisher", publisher);
             console.log("!3");
 
-            await fm.addMetaData(projectName, "beschreibung", projektBeschreibung);
+            await fm.addMetaData(projectName, "speaker", speaker);
             console.log("!4");
 
             await fm.addFile(projectName, "manuscript", file);

@@ -4,8 +4,8 @@
     import { writable } from "svelte/store";
 
     let projectName = "";
-    let sprecher = "";
-    let projektBeschreibung = "";
+    let speaker = "";
+    let publisher = "";
 
     // Store if the project is uploaded and complete
     let isProjectUploadComplete = writable(false);
@@ -58,10 +58,12 @@
 
         <!-- Input field for the project description -->
         <div class="input-group">
-            <label for="projektBeschreibung">Projektbeschreibung:</label>
+            <label for="projektBeschreibung">Verlag:</label>
             <input
                 type="text"
                 id="projektBeschreibung"
+                bind:value={publisher}
+                placeholder="(optional)"
                 bind:value={projektBeschreibung}
                 placeholder="Projektbeschreibung (optional)"
                 maxlength="500"
@@ -78,7 +80,6 @@
             on:projectUploadComplete={triggerUpdate}
         />
     </div>
-
     <div class="button-container">
         <button class="btn-back" on:click={() => (window.location.href = "/")}>
             Zurück zur Projektübersicht</button
