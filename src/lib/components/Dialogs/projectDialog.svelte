@@ -8,6 +8,8 @@
     export let title: string;
     export let dialogOpen: boolean;
 
+    let newTitle = title;
+
     let metadata = null;
     let publisher = "";
     let speaker = "";
@@ -30,6 +32,7 @@
     } else {
         // Reset fields when the dialog closes
         metadata = null;
+        newTitle = title;
         publisher = "";
         speaker = "";
     }
@@ -50,7 +53,9 @@
             await fmb.deleteMetaData(title, "speaker");
             await fmb.addMetaData(title, "publisher", publisher);
             await fmb.addMetaData(title, "speaker", speaker);
-            await fmb.renameProject(title, title);
+            if (newTitle !== title) {
+                await fmb.renameProject(title, newTitle);
+            }
             dialogOpen = false;
             location.reload();
         } catch (error) {
@@ -63,7 +68,7 @@
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
-            <Input bind:value={title} class="col-span-3" />
+            <Input bind:value={newTitle} class="col-span-3" />
         </div>
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Verlag</Label>
