@@ -5,6 +5,7 @@
     import { writable } from "svelte/store";
     import * as fm from "$lib/fileManagerBrowser";
     import { SVELTE_URL } from "$lib/environment";
+    import { showWarningToast } from "$lib/toasts";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -63,6 +64,11 @@
             console.error("Error starting transcription:", error);
         }
     }
+
+    // Function to check if the input length is 100 or more
+    $: if (sessionName.length >= 100) {
+        showWarningToast("You have reached a limit of 100");
+    }
 </script>
 
 <div class="container">
@@ -82,6 +88,7 @@
                     id="sessionName"
                     bind:value={sessionName}
                     placeholder="Aufnahmetag"
+                    maxlength="100"
                 />
             </div>
         </div>
