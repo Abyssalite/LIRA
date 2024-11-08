@@ -23,3 +23,6 @@ genDocs/*.js
 Projektsteckbrief.md
 Projektposter.pdf
 sprint3-erfasste-zeiten.csv
+
+# Ignore Shadcn Plugin
+src/lib/components/ui/shadcn-plugin/* 
