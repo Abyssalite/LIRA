@@ -41,18 +41,6 @@
             />
         </div>
 
-        <!-- Input fields for Sprecher and Projektbeschreibung -->
-        <div class="input-group">
-            <label for="sprecher">Sprecher/innnen:</label>
-            <input
-                type="text"
-                id="sprecher"
-                bind:value={speaker}
-                placeholder="(optional)"
-                maxlength="100"
-            />
-        </div>
-
         <!-- Input field for the project description -->
         <div class="input-group">
             <label for="projektBeschreibung">Verlag:</label>
@@ -60,6 +48,18 @@
                 type="text"
                 id="projektBeschreibung"
                 bind:value={publisher}
+                placeholder="(optional)"
+                maxlength="100"
+            />
+        </div>
+
+          <!-- Input fields for Sprecher and Projektbeschreibung -->
+          <div class="input-group">
+            <label for="sprecher">Sprecher/innnen:</label>
+            <input
+                type="text"
+                id="sprecher"
+                bind:value={speaker}
                 placeholder="(optional)"
                 maxlength="100"
             />
