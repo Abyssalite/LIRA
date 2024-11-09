@@ -68,7 +68,7 @@
 
         const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
-        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(1, 5)");
+        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(2, 5)");
 
         // Make minute ticks longer and 10s ticks shorter
         axisGroup.selectAll(".tick line").attr("y2", (d) => {
