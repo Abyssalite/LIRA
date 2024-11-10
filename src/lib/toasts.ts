@@ -7,7 +7,8 @@ export const showSuccessToast = (m: string) =>
         theme: {
             "--toastBackground": "rgba(22, 163, 74, 1)",
             "--toastColor": "white",
-            "--toastBarBackground": "rgba(42, 183, 94, 1)"
+            "--toastBarBackground": "rgba(42, 183, 94, 1)",
+            "--toastBoxShadow": "-0.3em 0 0 0 rgba(42, 183, 94, 1)"
         },
         duration: 3000,
         pausable: true
@@ -19,7 +20,8 @@ export const showErrorToast = (m: string) =>
         theme: {
             "--toastBackground": "rgba(225, 29, 72, 1)",
             "--toastColor": "white",
-            "--toastBarBackground": "rgba(245, 49, 92, 1)"
+            "--toastBarBackground": "rgba(245, 49, 92, 1)",
+            "--toastBoxShadow": "-0.3em 0 0 0 rgba(245, 49, 92, 1)"
         },
         duration: 3000,
         pausable: true
@@ -31,7 +33,8 @@ export const showInfoToast = (m: string) =>
         theme: {
             "--toastBackground": "rgba(2, 132, 199, 1)",
             "--toastColor": "white",
-            "--toastBarBackground": "rgba(22, 152, 219, 1)"
+            "--toastBarBackground": "rgba(22, 152, 219, 1)",
+            "--toastBoxShadow": "-0.3em 0 0 0 rgba(22, 152, 219, 1)"
         },
         duration: 3000,
         pausable: true
@@ -43,7 +46,8 @@ export const showWarningToast = (m: string) =>
         theme: {
             "--toastBackground": "rgba(202, 138, 4, 1)",
             "--toastColor": "white",
-            "--toastBarBackground": "rgba(222, 158, 24, 1)"
+            "--toastBarBackground": "rgba(222, 158, 24, 1)",
+            "--toastBoxShadow": "-0.3em 0 0 0 rgba(222, 158, 24, 1)"
         },
         duration: 3000,
         pausable: true
