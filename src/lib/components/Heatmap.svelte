@@ -32,7 +32,7 @@
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
                 .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
-                .range([1, heatmapContainer.clientWidth - 7]);
+                .range([2, heatmapContainer.clientWidth - 8]);
             currentMarkerX.set(xScale(time));
         });
 
@@ -51,7 +51,7 @@
         const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
             .domain([0, maxTime])
-            .range([1, containerWidth - 7]);
+            .range([2, containerWidth - 8]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -68,7 +68,7 @@
 
         const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
-        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(2, 5)");
+        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(1, 5)");
 
         // Make minute ticks longer and 10s ticks shorter
         axisGroup.selectAll(".tick line").attr("y2", (d) => {
@@ -92,7 +92,7 @@
             .append("rect")
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 60)
-            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
