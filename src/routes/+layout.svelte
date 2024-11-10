@@ -16,5 +16,10 @@
         --toastContainerRight: auto;
         --toastContainerBottom: auto;
         --toastContainerLeft: calc(50vw - 8rem);
+
+        --toastWidth: 350px;
+        --toastHeight: auto;
+
+        --toastMsgPadding: 1rem;
     }
 </style>
