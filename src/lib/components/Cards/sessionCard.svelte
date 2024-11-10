@@ -29,12 +29,12 @@
     });
 </script>
 
-<BaseCard {link} rootClass="w-[330px] h-[200px]">
-    <div slot="header">
+<BaseCard {link} rootClass="w-[330px] h-[220px]">
+    <div slot="header" style="max-height: 3.1em; overflow: auto;">
         <Card.Title class="text-xl">{sessionName}</Card.Title>
     </div>
 
-    <div slot="content">
+    <div slot="content" style="max-height: 3.4em; overflow:auto;">
         <form>
             <div class="grid w-full items-center gap-4">
                 <div class="flex flex-col space-y-1.5">
