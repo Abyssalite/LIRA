@@ -22,7 +22,7 @@ WORKDIR /app
 
 # Abhängigkeiten für Production installieren
 COPY package*.json ./
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # Build aus dem Build-Stage kopieren
 COPY --from=builder /app/build /app/build
