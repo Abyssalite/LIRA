@@ -1,15 +1,16 @@
 <!-- PROJEKTANSICHT -->
 
 <script lang="ts">
-    import ProjectButton from "$lib/components/projectButtons.svelte";
-
+    import ProjectCard from "$lib/components/Cards/projectCard.svelte";
+    import ProjectCardNewProject from "$lib/components/Cards/projectCardNewProject.svelte";
     // import { projects } from "./data";
     /**button with a project name that opens its page of audio files*/
     export let data;
 </script>
 
-{#each data.projects as { name }}
-    <ProjectButton title={name} refLink={"/" + name} background={true} />
-{/each}
-
-<ProjectButton title="Neues Projekt" refLink="/project_create" background={false} />
+<div class="flex flex-wrap gap-4">
+    <ProjectCardNewProject link="/project_create" />
+    {#each data.projects as { name }}
+        <ProjectCard title={name} link="/{name}" />
+    {/each}
+</div>
