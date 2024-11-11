@@ -50,7 +50,11 @@ export const POST: RequestHandler = async ({ request }) => {
         fs.readFile("uploads/" + body.audio!, "utf8", (err, _voskData) => {
             if (err) {
                 console.error(err);
-                return reject(new Response("Error reading audio file", { status: 500 }));
+                const error = new Error("Error reading audio file") as Error & {
+                    response?: Response;
+                };
+                error.response = new Response("Error reading audio file", { status: 500 });
+                return reject(error);
             }
 
             const voskData: { partial?: string; text: string; result: [] }[] =
@@ -69,7 +73,11 @@ export const POST: RequestHandler = async ({ request }) => {
             fs.readFile("uploads/" + body.skript!, "utf8", (err, skriptData) => {
                 if (err) {
                     console.error(err);
-                    return reject(new Response("Error reading skript file", { status: 500 }));
+                    const error = new Error("Error reading audio file") as Error & {
+                        response?: Response;
+                    };
+                    error.response = new Response("Error reading audio file", { status: 500 });
+                    return reject(error);
                 }
 
                 const wordsA = textToWords(voskAudioText);

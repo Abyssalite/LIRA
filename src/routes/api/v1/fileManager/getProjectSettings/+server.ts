@@ -37,6 +37,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                     headers: { "content-type": "application/json" }
                 });
             } catch (error) {
+                console.log(error);
                 return new Response(
                     JSON.stringify({ error: "Error reading or parsing the file" }),
                     {
@@ -57,6 +58,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                     headers: { "content-type": "application/json" }
                 });
             } catch (error) {
+                console.log(error);
                 return new Response(
                     JSON.stringify({ error: "Error reading or parsing the file" }),
                     {
@@ -69,6 +71,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
         // if neither "id", "name" provided, throw error
         throw Error("either name or id is required");
     } catch (error) {
+        console.log(error);
         return new Response(JSON.stringify({ error: "Error processing the request" }), {
             headers: { "Content-Type": "application/json" }
         });
