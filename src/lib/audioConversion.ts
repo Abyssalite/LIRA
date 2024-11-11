@@ -18,7 +18,7 @@ export async function convertAudio(inputPath: string, frequency: number): Promis
         //outputPath is input with _compressed_frequeny.wav appende
         command.on("error", function (err: Error) {
             console.log("An error occurred: " + err.message);
-            return reject("An error occurred: " + err.message);
+            return reject(new Error("An error occurred: " + err.message));
         });
         command.on("end", function () {
             console.log("Finished processing");
