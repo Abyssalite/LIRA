@@ -17,7 +17,7 @@
         isProjectUploadComplete.set(true);
     }
 
-    // Function to check if the input length is 10 or more
+    // Function to check if the input length is 100 or more
     $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
         showWarningToast("You have reached a limit of 100");
     }
