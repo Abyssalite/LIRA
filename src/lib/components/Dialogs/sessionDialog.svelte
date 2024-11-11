@@ -5,23 +5,33 @@
     import { Input } from "$lib/components/ui/shadcn-plugin/input/index.js";
     import { Label } from "$lib/components/ui/shadcn-plugin/label/index.js";
 
+    // Session properties
     export let sessionName: string;
     export let projectName: string;
     export let audioFileName: string;
     export let dialogOpen: boolean;
 
-    let title = sessionName;
-    let newName = sessionName;
+    // Local states for dialog fields
+    let title: string = sessionName;
+    let newName: string = sessionName;
 
-    // Watch for `dialogOpen` changes to load/reset data
+    /**
+     * Reactive statement: Observes `dialogOpen` to reset
+     * `newName` to the current session name when the dialog opens.
+     */
     $: if (dialogOpen) {
         newName = sessionName;
     }
 
-    async function deleteSession() {
+    /**
+     * Deletes the session associated with the current project and session names.
+     * After deletion, the dialog closes, and the page reloads.
+     * @async
+     * @returns {Promise<void>}
+     */
+    async function deleteSession(): Promise<void> {
         try {
             console.log("Deleting session:", audioFileName, sessionName, projectName);
-
             await fmb.deleteSession(projectName, sessionName);
             dialogOpen = false;
             location.reload();
@@ -30,7 +40,13 @@
         }
     }
 
-    async function saveChanges() {
+    /**
+     * Saves changes to the session name by renaming it if `newName` differs from `sessionName`.
+     * If renamed successfully, the dialog closes, and the page reloads.
+     * @async
+     * @returns {Promise<void>}
+     */
+    async function saveChanges(): Promise<void> {
         try {
             if (newName !== sessionName) {
                 console.log("Renaming session:", projectName, sessionName, newName);
