@@ -1,6 +1,10 @@
 <script lang="ts">
     import * as Card from "$lib/components/ui/shadcn-plugin/card/index.js";
+
+    // CSS class for the root element
     export let rootClass = "";
+
+    // URL for the link in the card
     export let link = "";
 </script>
 

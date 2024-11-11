@@ -2,6 +2,7 @@
     import BaseCard from "$lib/components/Cards/BaseCard.svelte";
     import { Plus } from "lucide-svelte";
 
+    // Link for the card component
     export let link: string;
 </script>
 

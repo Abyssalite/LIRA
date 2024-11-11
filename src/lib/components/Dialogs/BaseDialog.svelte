@@ -6,15 +6,19 @@
     import * as AlertDialog from "$lib/components/ui/shadcn-plugin/alert-dialog/index.js";
     import { createEventDispatcher } from "svelte";
 
+    // Dialog title and open state
     export let title: string;
     export let dialogOpen: boolean;
 
-    // löst das Ereignisse aus, auf welche die Unterkomponenten reagieren können
+    // Dispatches events for save and delete actions
     const dispatch = createEventDispatcher();
+
+    // Event handler for save action
     function handleSave() {
         dispatch("save");
     }
 
+    // Event handler for delete action
     function handleDelete() {
         dispatch("delete");
     }
@@ -26,42 +30,50 @@
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Description></Dialog.Description>
         </Dialog.Header>
+
+        <!-- Slot for additional content in the dialog -->
         <slot name="content" />
 
         <Dialog.Footer class="flex justify-between space-x-4">
-            <!-- das spacing der buttons funktioniert noch nicht ganz-->
+            <!-- Alert dialog for delete confirmation -->
             <AlertDialog.Root>
                 <AlertDialog.Trigger asChild let:builder>
-                    <!-- Button ohne variant oder type, da "AlertDialog.Action"-->
                     <Button
                         builders={[builder]}
                         class="flex-1 text-red-600 bg-red-100 hover:bg-red-300"
-                        ><Trash class="mr-2 h-4 w-4" />
-                        Löschen</Button
                     >
+                        <Trash class="mr-2 h-4 w-4" />
+                        Löschen
+                    </Button>
                 </AlertDialog.Trigger>
                 <AlertDialog.Content>
                     <AlertDialog.Header>
-                        <AlertDialog.Title><slot name="deleteQuestion" /></AlertDialog.Title>
+                        <AlertDialog.Title>
+                            <slot name="deleteQuestion" />
+                        </AlertDialog.Title>
                     </AlertDialog.Header>
                     <AlertDialog.Footer>
                         <AlertDialog.Cancel>Abbrechen</AlertDialog.Cancel>
                         <AlertDialog.Action
                             class="text-red-600 bg-red-100 hover:bg-red-300"
                             on:click={handleDelete}
-                            ><Trash class="mr-2 h-4 w-4" />
-                            Löschen</AlertDialog.Action
                         >
+                            <Trash class="mr-2 h-4 w-4" />
+                            Löschen
+                        </AlertDialog.Action>
                     </AlertDialog.Footer>
                 </AlertDialog.Content>
             </AlertDialog.Root>
 
+            <!-- Alert dialog for save confirmation -->
             <AlertDialog.Root>
                 <AlertDialog.Trigger asChild let:builder>
                     <Button
                         builders={[builder]}
-                        class="flex-1 bg-gray-500 text-gray-100 hover:bg-gray-800">Speichern</Button
+                        class="flex-1 bg-gray-500 text-gray-100 hover:bg-gray-800"
                     >
+                        Speichern
+                    </Button>
                 </AlertDialog.Trigger>
                 <AlertDialog.Content>
                     <AlertDialog.Header>
@@ -71,9 +83,10 @@
                         <AlertDialog.Cancel>Abbrechen</AlertDialog.Cancel>
                         <AlertDialog.Action
                             on:click={handleSave}
-                            class=" bg-gray-500 text-gray-100 hover:bg-gray-800"
-                            >Speichern</AlertDialog.Action
+                            class="bg-gray-500 text-gray-100 hover:bg-gray-800"
                         >
+                            Speichern
+                        </AlertDialog.Action>
                     </AlertDialog.Footer>
                 </AlertDialog.Content>
             </AlertDialog.Root>
