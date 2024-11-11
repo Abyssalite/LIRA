@@ -4,11 +4,12 @@
     import { onMount } from "svelte";
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
+    import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
 
     // Exported properties
     export let projectName: string;
-    export let sprecher: string;
-    export let projektBeschreibung: string;
+    export let publisher: string;
+    export let speaker: string;
 
     // File to be uploaded
     let file: File;
@@ -36,7 +37,6 @@
     /**
      * Handles the drop event to upload a file.
      * @param event - The drop event.
-     * @returns {void}
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
@@ -50,7 +50,6 @@
     /**
      * Prevents the default behavior for drag over event.
      * @param event - The drag over event.
-     * @returns {void}
      */
     function handleDragOver(event: DragEvent): void {
         event.preventDefault();
@@ -59,7 +58,6 @@
     /**
      * Handles the change event for file input.
      * @param event - The change event.
-     * @returns {void}
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
@@ -81,19 +79,19 @@
 
         // Check if project name is set
         if (!projectName || projectName === "") {
-            alert("Bitte geben Sie einen Projektnamen ein.");
+            showWarningToast("Bitte geben Sie einen Projektnamen ein.");
             return;
         }
 
         // Check if file is set
         if (!file) {
-            alert("Bitte ein Manuskript auswählen.");
+            showWarningToast("Bitte ein Manuskript auswählen.");
             return;
         }
 
         // Check file size
         if (file.size > 2000000000) {
-            alert("Das Manuskript darf maximal 2 GB groß sein.");
+            showWarningToast("Das Manuskript darf maximal 2 GB groß sein.");
             return;
         }
 
@@ -103,17 +101,20 @@
             allProjectFiles = await fm.listFiles(projectName);
         } catch (error) {
             console.error("Error listing files:", error);
-            alert("Fehler beim Auflisten der Dateien.");
+            showErrorToast("Fehler beim Auflisten der Dateien.");
             return;
         }
         if (allProjectFiles.manuscript > 0 || allProjectFiles.manuscript !== undefined) {
-            alert("Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits.");
+            showInfoToast(
+                "Ein Manuskript wurde bereits hochgeladen oder das Projekt existiert bereits."
+            );
+
             return;
         }
 
         // Check if the file is a PDF
         if (file.type !== "application/pdf") {
-            alert("Bitte wählen Sie eine PDF-Datei aus.");
+            showWarningToast("Bitte wählen Sie eine PDF-Datei aus.");
             return;
         }
 
@@ -124,10 +125,10 @@
             await fm.createProject(projectName);
             console.log("!2");
 
-            await fm.addMetaData(projectName, "sprecher", sprecher);
+            await fm.addMetaData(projectName, "publisher", publisher);
             console.log("!3");
 
-            await fm.addMetaData(projectName, "beschreibung", projektBeschreibung);
+            await fm.addMetaData(projectName, "speaker", speaker);
             console.log("!4");
 
             await fm.addFile(projectName, "manuscript", file);
@@ -146,10 +147,10 @@
             }, 0);
             console.log("Manuskript erfolgreich konvertiert.");
 
-            alert("Manuskript erfolgreich hochgeladen.");
+            showSuccessToast("Manuskript erfolgreich hochgeladen.");
         } catch (error) {
             console.error("Error:", error);
-            alert("Fehler beim Hochladen des Manuskripts.");
+            showErrorToast("Fehler beim Hochladen des Manuskripts.");
         } finally {
             isLoading.set(false);
             dispatch("projectUploadComplete");

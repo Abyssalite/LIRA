@@ -1,3 +1,5 @@
+image: node:20.14.0-buster
+
 stages:
     - checkout
     - lint
@@ -9,7 +11,6 @@ stages:
 
 lint: # need to move to pre_commit hook
     stage: lint
-    image: node:20.14.0-buster
     before_script:
         - npm i
     script:
@@ -18,7 +19,6 @@ lint: # need to move to pre_commit hook
 
 test_lint:
     stage: test
-    image: node:20.14.0-buster
     before_script:
         - npm i
     script:
@@ -26,7 +26,6 @@ test_lint:
 
 test_hurl:
     stage: test
-    image: node:20.14.0-buster
     before_script:
         - npm i
         #  npm run dev
@@ -38,7 +37,6 @@ test_hurl:
 
 build:
     stage: build
-    image: node:20.14.0-buster
     before_script:
         - npm i
     script:
