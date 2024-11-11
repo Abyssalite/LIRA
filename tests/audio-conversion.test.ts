@@ -12,7 +12,7 @@ function getAudioDetails(
         Ffmpeg.setFfmpegPath(ffmpegPath.path);
         Ffmpeg.ffprobe(filePath, (err, metadata) => {
             if (err) {
-                return reject(err);
+                return reject(new Error(err));
             }
             const stream = metadata.streams.find((s) => s.codec_type === "audio");
             if (!stream) {
