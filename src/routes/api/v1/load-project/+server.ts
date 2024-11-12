@@ -1,4 +1,3 @@
-import { error, type RequestEvent } from "@sveltejs/kit";
 import * as fm from "$lib/fileManagerBrowser";
 import type { ProjectDetails } from "../../../types";
 
@@ -41,8 +40,13 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
         }
 
         // if neither "id", "name" provided, throw error
-        throw error(400, "either name or id is required");
+        const error = new Error("Error reading audio file") as Error & {
+            response?: Response;
+        };
+        error.response = new Response("either name or id is required", { status: 400 });
+        throw error;
     } catch (error) {
+        console.log(error);
         return new Response("projects.json not found.", { status: 404 });
     }
 }
