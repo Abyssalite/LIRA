@@ -53,7 +53,13 @@
     }
 </script>
 
-<!-- @component -->
+<!-- @component
+FileList Component
+Die Komponente zeigt eine Liste von Dateien für eine Session oder Projekt an und ermöglicht die Veraltung der Dateien.
+Eigenschaften:
+- 'projectName': Name des Projekts
+- 'sessionName': Name der Session
+- 'update': boolean zur aktualiserung der Dateiliste -->
 <ul>
     {#if file}
         <li>{file}</li>
