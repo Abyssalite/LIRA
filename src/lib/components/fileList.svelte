@@ -59,7 +59,9 @@ Die Komponente zeigt eine Liste von Dateien für eine Session oder Projekt an un
 Eigenschaften:
 - 'projectName': Name des Projekts
 - 'sessionName': Name der Session
-- 'update': boolean zur aktualiserung der Dateiliste -->
+- 'update': boolean zur aktualiserung der Dateiliste
+Funktionalität:
+- Filemananger wird initialisiert über 'updateFileList()'' -->
 <ul>
     {#if file}
         <li>{file}</li>
