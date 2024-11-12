@@ -55,13 +55,7 @@
 
 <!-- @component
 FileList Component
-Die Komponente zeigt eine Liste von Dateien für eine Session oder Projekt an und ermöglicht die Veraltung der Dateien.
-Eigenschaften:
-- `projectName`: Name des Projekts
-- `sessionName`: Name der Session
-- `update`: boolean zur aktualiserung der Dateiliste
-Funktionalität:
-- Filemananger wird initialisiert über `updateFileList()` -->
+Die Komponente zeigt eine Liste von Dateien für eine Session oder Projekt an und ermöglicht die Verwaltung der Dateien. -->
 <ul>
     {#if file}
         <li>{file}</li>
