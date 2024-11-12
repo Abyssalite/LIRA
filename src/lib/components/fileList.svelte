@@ -53,6 +53,7 @@
     }
 </script>
 
+<!-- @component -->
 <ul>
     {#if file}
         <li>{file}</li>
