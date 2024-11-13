@@ -121,42 +121,36 @@
 </script>
 
 <BaseDialog {title} bind:dialogOpen on:save={saveChanges} on:delete={deleteSession}>
+    <!-- Name Input Section -->
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
-            <Input bind:value={newName} class="col-span-3" />
+            <Input bind:value={newName} class="col-span-3 w-full p-2 bg-transparent border border-gray-300 rounded-md text-gray-800 focus:ring-0" />
         </div>
     </div>
 
-    <div
-        slot="similarityThreshold"
-        class="grid gap-4 py-4 px-3 bg-white border border-gray-200 rounded-lg"
-    >
-        <div class="w-full flex justify-between items-center gap-x-3">
-            <input
-                class="st-input w-full p-0 bg-transparent border-0 text-gray-800 focus:ring-0
-            [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                type="number"
-                step="0.01"
-                min="0"
-                max="1"
-                bind:value={newSimilarityThreshold}
-            />
-            <div class="flex justify-end items-center gap-x-1.5">
+    <!-- Similarity Threshold Input Section -->
+    <div slot="similarityThreshold" class="grid gap-4 py-4">
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Similarity Threshold</Label>
+            <div class="col-span-3 flex items-center space-x-2">
+                <input
+                    class="st-input w-full p-2 bg-transparent border border-gray-300 rounded-md text-gray-800 focus:ring-0"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="1"
+                    bind:value={newSimilarityThreshold}
+                />
                 <button
                     type="button"
-                    class="size-6 inline-flex justify-center items-center gap-x-2 text-sm font-medium
-            rounded-full border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 focus:outline-none
-           focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none"
-                    tabindex="-1"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 focus:outline-none"
                     aria-label="Decrease"
                     data-hs-input-number-decrement=""
                 >
                     <svg
-                        class="shrink-0 size-3.5"
+                        class="w-4 h-4"
                         xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -169,18 +163,13 @@
                 </button>
                 <button
                     type="button"
-                    class="size-6 inline-flex justify-center items-center gap-x-2 text-sm font-medium
-            rounded-full border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50
-            focus:outline-none focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none"
-                    tabindex="-1"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 focus:outline-none"
                     aria-label="Increase"
                     data-hs-input-number-increment=""
                 >
                     <svg
-                        class="shrink-0 size-3.5"
+                        class="w-4 h-4"
                         xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -195,6 +184,7 @@
             </div>
         </div>
     </div>
+
 
     <div slot="deleteQuestion">
         Wollen Sie den Aufnahmetag {sessionName} wirklich löschen?
