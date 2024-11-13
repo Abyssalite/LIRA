@@ -19,9 +19,6 @@
     // Store to track if the upload is complete
     let isUploadComplete = writable(false);
 
-    // Loading state for file upload
-    let isLoading = writable(false);
-
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
@@ -115,32 +112,24 @@
             class="btn-back"
             on:click={async () => {
                 try {
-                    isLoading.set(true);
+                    window.location.href = `/${projectName}`;
                     await startTranscription();
-                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
-                window.location.href = `/${projectName}`;
             }}
         >
             Zurück zur Aufnahmeübersicht
         </button>
 
-        <!-- Loaderanimation -->
-        {#if $isLoading}
-            <div class="loader"></div>
-        {/if}
 
         <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
                 try {
-                    isLoading.set(true);
                     window.location.href = `/${projectName}/${sessionName}`;
                     await startTranscription();
-                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
