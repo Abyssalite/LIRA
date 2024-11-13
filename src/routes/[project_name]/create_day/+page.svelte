@@ -122,7 +122,6 @@
             Zurück zur Aufnahmeübersicht
         </button>
 
-
         <!-- Start transcription button -->
         <button
             class="btn-start"
