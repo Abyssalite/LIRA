@@ -5,7 +5,7 @@ WORKDIR /app
 
 # package.json und package-lock.json kopieren und Abhängigkeiten installieren
 COPY package*.json ./
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 COPY . .
 

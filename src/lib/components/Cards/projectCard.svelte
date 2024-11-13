@@ -9,19 +9,24 @@
     import BaseCard from "$lib/components/Cards/BaseCard.svelte";
     import ProjectDialog from "$lib/components/Dialogs/projectDialog.svelte";
 
+    // Title and link properties for the card
     export let title: string;
     export let link: string;
 
+    // Metadata fields
     let publisher = "";
     let speaker = "";
     let sessionCount = 0;
 
+    // Dialog open state
     let dialogOpen = false;
 
+    // Define type for file records
     type Files = Record<string, string[]>;
 
+    // onMount lifecycle method to fetch metadata and count sessions
     onMount(async () => {
-        // Fetch metadata / speaker TODO: Fetch more metadata
+        // Fetch metadata such as publisher and speaker
         try {
             const result = await fm.getMetaData(title);
             let metadata = result;
@@ -31,12 +36,12 @@
             console.error("Error fetching metadata:", error);
         }
 
-        // Count the number of sessions
+        // Fetch files and count the number of sessions
         try {
             const result = await fm.listFiles(title);
             let files: Files = result;
 
-            // Count the total number of files
+            // Count the total number of sessions
             sessionCount = Object.values(files).length - 1;
             console.log("Session count:", sessionCount);
         } catch (error) {
@@ -45,9 +50,9 @@
     });
 </script>
 
-<BaseCard {link} rootClass="w-[300px] h-[430px]">
+<BaseCard {link} rootClass="w-[330px] h-[430px]">
     <div slot="header">
-        <Card.Title class="text-xl">{title}</Card.Title>
+        <Card.Title>{title}</Card.Title>
     </div>
 
     <div slot="content">
@@ -63,11 +68,11 @@
                 </div>
                 <div class="flex flex-col space-y-1.5">
                     <Label>Fehler</Label>
-                    <Card.Description>Placeholder</Card.Description>
+                    <Card.Description>Platzhalter</Card.Description>
                 </div>
                 <div class="flex flex-col space-y-1.5">
                     <Label>Gesamtlänge</Label>
-                    <Card.Description>Placeholder</Card.Description>
+                    <Card.Description>Platzhalter</Card.Description>
                 </div>
                 <div class="flex flex-col space-y-1.5">
                     <Label>Aufnahmetage</Label>

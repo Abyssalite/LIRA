@@ -5,15 +5,24 @@
     import { Input } from "$lib/components/ui/shadcn-plugin/input/index.js";
     import { Label } from "$lib/components/ui/shadcn-plugin/label/index.js";
 
+    // Title and dialog state for the project dialog
     export let title: string;
     export let dialogOpen: boolean;
 
+    // Local states for dialog input fields
+    let newTitle: string = title;
     let metadata = null;
     let publisher = "";
     let speaker = "";
 
-    // Function to load metadata when the dialog opens
-    async function loadMetadata() {
+    /**
+     * Loads metadata associated with the project title.
+     * This function fetches the publisher and speaker metadata.
+     * If metadata is missing, it initializes them as empty strings.
+     * @async
+     * @returns {Promise<void>}
+     */
+    async function loadMetadata(): Promise<void> {
         try {
             const result = await fmb.getMetaData(title);
             metadata = result;
@@ -24,17 +33,27 @@
         }
     }
 
-    // Watch for `dialogOpen` changes to load/reset data
+    /**
+     * Reactive statement: Observes `dialogOpen` to load metadata
+     * when the dialog opens and reset fields when it closes.
+     */
     $: if (dialogOpen) {
         void loadMetadata();
     } else {
-        // Reset fields when the dialog closes
+        // Reset dialog fields when closing
         metadata = null;
+        newTitle = title;
         publisher = "";
         speaker = "";
     }
 
-    async function deleteProject() {
+    /**
+     * Deletes the project by the current title and reloads the page.
+     * After deletion, the dialog closes and the page reloads.
+     * @async
+     * @returns {Promise<void>}
+     */
+    async function deleteProject(): Promise<void> {
         try {
             await fmb.deleteProject(title);
             dialogOpen = false;
@@ -44,13 +63,22 @@
         }
     }
 
-    async function saveChanges() {
+    /**
+     * Saves changes to the project metadata and optionally renames the project.
+     * Updates the publisher and speaker metadata, and renames the project
+     * if `newTitle` differs from `title`. Closes the dialog and reloads the page.
+     * @async
+     * @returns {Promise<void>}
+     */
+    async function saveChanges(): Promise<void> {
         try {
             await fmb.deleteMetaData(title, "publisher");
             await fmb.deleteMetaData(title, "speaker");
             await fmb.addMetaData(title, "publisher", publisher);
             await fmb.addMetaData(title, "speaker", speaker);
-            await fmb.renameProject(title, title);
+            if (newTitle !== title) {
+                await fmb.renameProject(title, newTitle);
+            }
             dialogOpen = false;
             location.reload();
         } catch (error) {
@@ -63,7 +91,7 @@
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
-            <Input bind:value={title} class="col-span-3" />
+            <Input bind:value={newTitle} class="col-span-3" />
         </div>
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Verlag</Label>
