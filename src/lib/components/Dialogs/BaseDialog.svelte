@@ -33,6 +33,8 @@
 
         <!-- Slot for additional content in the dialog -->
         <slot name="content" />
+        <slot name="similarityThreshold1" />
+        <slot name="similarityThreshold" />
 
         <Dialog.Footer class="flex justify-between space-x-4">
             <!-- Alert dialog for delete confirmation -->
