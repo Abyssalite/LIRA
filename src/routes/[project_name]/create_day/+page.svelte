@@ -122,7 +122,6 @@
             Zurück zur Aufnahmeübersicht
         </button>
 
-
         <!-- Start transcription button -->
         <button
             class="btn-start"
@@ -207,16 +206,6 @@
     }
     .btn-start:hover:enabled {
         background-color: #c2410c;
-    }
-
-    .loader {
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #f97316;
-        border-radius: 50%;
-        width: 30px;
-        height: 30px;
-        animation: spin 1s linear infinite;
-        display: inline-block;
     }
 
     @keyframes spin {
