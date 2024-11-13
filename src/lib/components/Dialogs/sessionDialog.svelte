@@ -86,6 +86,23 @@
         } catch (error) {
             console.error("Error saving changes:", error);
         }
+        
+        //SimilarityThreshold
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (response.ok) {
+                projectData = data;
+                similarityThreshold = (data.similarityThreshold ?? 0) as number;
+                newSimilarityThreshold = similarityThreshold.toString();
+            } else {
+                error = data.error || "An error occurred while fetching the data.";
+            }
+        } catch (err) {
+            console.log(err);
+            error = "Failed to fetch the project data.";
+        }
     }
 
     async function saveThreshold() {
@@ -125,7 +142,10 @@
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
-            <Input bind:value={newName} class="col-span-3 w-full p-2 bg-transparent border border-gray-300 rounded-md text-gray-800 focus:ring-0" />
+            <Input
+                bind:value={newName}
+                class="col-span-3 w-full p-2 bg-transparent border border-gray-300 rounded-md text-gray-800 focus:ring-0"
+            />
         </div>
     </div>
 
@@ -142,11 +162,17 @@
                     max="1"
                     bind:value={newSimilarityThreshold}
                 />
+
+                <!-- Decrease Button -->
                 <button
                     type="button"
                     class="p-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 focus:outline-none"
                     aria-label="Decrease"
-                    data-hs-input-number-decrement=""
+                    on:click={() => {
+                        // Decrease the threshold, ensuring it doesn't go below the minimum (0)
+                        let newValue = parseFloat(newSimilarityThreshold) - 0.01;
+                        if (newValue >= 0) newSimilarityThreshold = newValue.toFixed(2);
+                    }}
                 >
                     <svg
                         class="w-4 h-4"
@@ -161,11 +187,17 @@
                         <path d="M5 12h14"></path>
                     </svg>
                 </button>
+
+                <!-- Increase Button -->
                 <button
                     type="button"
                     class="p-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 focus:outline-none"
                     aria-label="Increase"
-                    data-hs-input-number-increment=""
+                    on:click={() => {
+                        // Increase the threshold, ensuring it doesn't exceed the maximum (1)
+                        let newValue = parseFloat(newSimilarityThreshold) + 0.01;
+                        if (newValue <= 1) newSimilarityThreshold = newValue.toFixed(2);
+                    }}
                 >
                     <svg
                         class="w-4 h-4"
@@ -184,7 +216,6 @@
             </div>
         </div>
     </div>
-
 
     <div slot="deleteQuestion">
         Wollen Sie den Aufnahmetag {sessionName} wirklich löschen?
