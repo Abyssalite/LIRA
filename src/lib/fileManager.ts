@@ -85,12 +85,14 @@ export function createNewProject(projectName: string): boolean {
         if (Object.prototype.hasOwnProperty.call(projectsObject.projects, projectName)) {
             log(`Project "${projectName}" already exists.`);
             // throw new Error(`Project "${projectName}" already exists.`);
-            let iterationNumber = projectDir.match(/\((\d+)\)$/)?.[1] ?? "0";
+            const match = /\((\d+)\)$/.exec(projectDir);
+            let iterationNumber = match ? match[1] : "0";
             iterationNumber = String(Number(iterationNumber) + 1);
             let newProjectName = `${projectName} (${iterationNumber})`;
             //check if the new project name already exists
             while (Object.prototype.hasOwnProperty.call(projectsObject.projects, newProjectName)) {
-                iterationNumber = newProjectName.match(/\((\d+)\)$/)?.[1] ?? "0";
+                const match = /\((\d+)\)$/.exec(newProjectName);
+                iterationNumber = match ? match[1] : "0";
                 iterationNumber = String(Number(iterationNumber) + 1);
                 newProjectName = `${projectName} (${iterationNumber})`;
             }
@@ -695,7 +697,7 @@ export function renameSession(projectName: string, sessionName: string, newName:
         log("Session directory renamed from ${sessionName} to ${newName}");
         return true;
     } catch (error) {
-        log("An error occurred: ${String(error)}");
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }
@@ -741,7 +743,7 @@ export function deleteSession(projectName: string, sessionName: string): boolean
         log("Session ${sessionName} wthin project ${projectName} deleted from projects.json.");
         return true;
     } catch (error) {
-        log("An error occurred: ${String(error)}");
+        log(`An error occurred: ${String(error)}`);
         return false;
     }
 }

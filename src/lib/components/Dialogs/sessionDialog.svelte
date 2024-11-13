@@ -5,18 +5,34 @@
     import { Input } from "$lib/components/ui/shadcn-plugin/input/index.js";
     import { Label } from "$lib/components/ui/shadcn-plugin/label/index.js";
 
+    // Session properties
     export let sessionName: string;
     export let projectName: string;
     export let audioFileName: string;
     export let dialogOpen: boolean;
 
-    let title = sessionName;
+    // Local states for dialog fields
+    let title: string = sessionName;
+    let newName: string = sessionName;
 
-    async function deleteSession() {
+    /**
+     * Reactive statement: Observes `dialogOpen` to reset
+     * `newName` to the current session name when the dialog opens.
+     */
+    $: if (dialogOpen) {
+        newName = sessionName;
+    }
+
+    /**
+     * Deletes the session associated with the current project and session names.
+     * After deletion, the dialog closes, and the page reloads.
+     * @async
+     * @returns {Promise<void>}
+     */
+    async function deleteSession(): Promise<void> {
         try {
             console.log("Deleting session:", audioFileName, sessionName, projectName);
-
-            await fmb.deleteFile(audioFileName, sessionName, projectName); // TODO: geht nicht
+            await fmb.deleteSession(projectName, sessionName);
             dialogOpen = false;
             location.reload();
         } catch (error) {
@@ -24,11 +40,18 @@
         }
     }
 
-    // TODO: Save changes - es fehlen noch die Funktionen dafür in fileManagerBrowser
-    // (auch renameProject!!! - fileManger Funktion funktioniert hier nicht)
-    async function saveChanges() {
+    /**
+     * Saves changes to the session name by renaming it if `newName` differs from `sessionName`.
+     * If renamed successfully, the dialog closes, and the page reloads.
+     * @async
+     * @returns {Promise<void>}
+     */
+    async function saveChanges(): Promise<void> {
         try {
-            //await fmb.renameSession(projectName, sessionName, audioFileName);
+            if (newName !== sessionName) {
+                console.log("Renaming session:", projectName, sessionName, newName);
+                await fmb.renameSession(projectName, sessionName, newName);
+            }
             dialogOpen = false;
             location.reload();
         } catch (error) {
@@ -41,11 +64,11 @@
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
-            <Input value={title} class="col-span-3" />
+            <Input bind:value={newName} class="col-span-3" />
         </div>
     </div>
 
     <div slot="deleteQuestion">
-        Wollen Sie den Aufnahmetag {title} wirklich löschen?
+        Wollen Sie den Aufnahmetag {sessionName} wirklich löschen?
     </div>
 </BaseDialog>
