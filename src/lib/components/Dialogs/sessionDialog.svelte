@@ -128,20 +128,6 @@
         </div>
     </div>
 
-    <div slot="similarityThreshold1" class="grid gap-4 py-4">
-        <div class="grid grid-cols-4 items-center gap-4">
-            <Label class="text-right">Similarity Threshold</Label>
-            <input
-                class="st-input"
-                type="number"
-                step="0.01"
-                min="0"
-                max="1"
-                bind:value={newSimilarityThreshold}
-            />
-        </div>
-    </div>
-
     <div
         slot="similarityThreshold"
         class="grid gap-4 py-4 px-3 bg-white border border-gray-200 rounded-lg"
