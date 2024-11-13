@@ -1,5 +1,6 @@
 <script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
+    import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
 
     let projectName = "";
@@ -14,6 +15,11 @@
      */
     function triggerUpdate(): void {
         isProjectUploadComplete.set(true);
+    }
+
+    // Function to check if the input length is 100 or more
+    $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
+        showWarningToast("You have reached a limit of 100");
     }
 </script>
 
@@ -31,6 +37,7 @@
                 id="projectName"
                 bind:value={projectName}
                 placeholder="Projektname"
+                maxlength="100"
             />
         </div>
 
@@ -42,21 +49,27 @@
                 id="projektBeschreibung"
                 bind:value={publisher}
                 placeholder="(optional)"
+                maxlength="100"
             />
         </div>
 
         <!-- Input fields for Sprecher and Projektbeschreibung -->
         <div class="input-group">
             <label for="sprecher">Sprecher/innnen:</label>
-            <input type="text" id="sprecher" bind:value={speaker} placeholder="(optional)" />
+            <input
+                type="text"
+                id="sprecher"
+                bind:value={speaker}
+                placeholder="(optional)"
+                maxlength="100"
+            />
         </div>
     </div>
 
     <div class="section">
         <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
-        <Upload {projectName} {speaker} {publisher} on:projectUploadComplete={triggerUpdate} />
+        <Upload {projectName} {publisher} {speaker} on:projectUploadComplete={triggerUpdate} />
     </div>
-
     <div class="button-container">
         <button class="btn-back" on:click={() => (window.location.href = "/")}>
             Zurück zur Projektübersicht</button

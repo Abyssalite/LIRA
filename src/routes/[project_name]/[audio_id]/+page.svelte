@@ -180,8 +180,8 @@
         <div class="progress-section">
             Fortschritt:
             <div class="progress-bar">
-                <div class="percent">{progress.conversion.toFixed(2)}%</div>
-                <div class="bar" style="width: {progress.conversion}%"></div>
+                <div class="percent">{progress.transcription.toFixed(2)}%</div>
+                <div class="bar" style="width: {progress.transcription}%"></div>
             </div>
         </div>
 

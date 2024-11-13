@@ -9,16 +9,19 @@
     import BaseCard from "$lib/components/Cards/BaseCard.svelte";
     import SessionDialog from "$lib/components/Dialogs/sessionDialog.svelte";
 
+    // Session and project names, and link for the card
     export let sessionName: string;
     export let projectName: string;
     export let link: string;
 
+    // State for dialog visibility
     let dialogOpen = false;
 
+    // Name of the audio file associated with the session
     let audioFileName = "";
 
+    // Fetches the first audio file name for the given session on component mount
     onMount(async () => {
-        // Fetch metadata / speaker TODO: Fetch more metadata
         try {
             const result = await fm.listFiles(projectName);
             let files = result;
@@ -29,17 +32,19 @@
     });
 </script>
 
-<BaseCard {link} rootClass="w-[300px] h-[200px]">
-    <div slot="header">
+<BaseCard {link} rootClass="w-[330px] h-[200px]">
+    <div slot="header" style="max-height: 3.1em; overflow: auto;">
         <Card.Title class="text-xl">{sessionName}</Card.Title>
     </div>
 
-    <div slot="content">
+    <div slot="content" style="max-height: 3.4em; overflow:auto;">
         <form>
             <div class="grid w-full items-center gap-4">
-                <div class="flex flex-col space-y-1.5">
+                <div class="flex flex-col space-y-1.5 truncate">
                     <Label>Audiodatei</Label>
-                    <Card.Description>{audioFileName}</Card.Description>
+                    <Card.Description class="hover:whitespace-normal" title={audioFileName}
+                        >{audioFileName}</Card.Description
+                    >
                 </div>
             </div>
         </form>
