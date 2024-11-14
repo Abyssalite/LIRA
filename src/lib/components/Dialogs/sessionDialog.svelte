@@ -35,12 +35,12 @@
                 //projectData = data;
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
-            //} else {
-            //    error = data.error || "An error occurred while fetching the data.";
+                //} else {
+                //    error = data.error || "An error occurred while fetching the data.";
             }
         } catch (err) {
             console.log(err);
-        //    error = "Failed to fetch the project data.";
+            //    error = "Failed to fetch the project data.";
         }
     });
 
@@ -86,8 +86,8 @@
                 //projectData = data;
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
-            //} else {
-            //   error = data.error || "An error occurred while fetching the data.";
+                //} else {
+                //   error = data.error || "An error occurred while fetching the data.";
             }
         } catch (err) {
             console.log(err);
@@ -131,7 +131,7 @@
                 similarityThreshold = thresholdValue;
                 //error = null;
             } //else {
-                //error = result.error || "Failed to update similarityThreshold.";
+            //error = result.error || "Failed to update similarityThreshold.";
             //}
         } catch (err) {
             console.log(err);
@@ -159,7 +159,7 @@
             <Label class="text-right">Similarity Threshold</Label>
             <div class="col-span-3 flex items-center space-x-2">
                 <input
-                    class="st-input w-full p-2 bg-transparent border border-gray-300 
+                    class="st-input w-full p-2 bg-transparent border border-gray-300
                     rounded-md text-gray-800 focus:ring-0"
                     type="number"
                     step="0.1"
@@ -197,7 +197,7 @@
                 <!-- Increase Button -->
                 <button
                     type="button"
-                    class="p-1 rounded-full border border-gray-300 text-gray-600 
+                    class="p-1 rounded-full border border-gray-300 text-gray-600
                     hover:bg-gray-100 focus:outline-none"
                     aria-label="Increase"
                     on:click={() => {
