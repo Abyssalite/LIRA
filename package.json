@@ -74,7 +74,6 @@
     "dependencies": {
         "@ffmpeg-installer/ffmpeg": "^1.1.0",
         "@ffprobe-installer/ffprobe": "^2.1.2",
-        "@svelte-plugins/tooltips": "^3.0.1",
         "@sveltejs/adapter-node": "^5.2.9",
         "@types/webaudioapi": "^0.0.27",
         "@zerodevx/svelte-toast": "^0.9.6",
