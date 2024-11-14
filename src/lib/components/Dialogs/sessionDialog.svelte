@@ -76,7 +76,6 @@
      * @returns {Promise<void>}
      */
     async function saveChanges(): Promise<void> {
-
         saveThreshold();
         //SimilarityThreshold
         try {
@@ -106,8 +105,6 @@
         } catch (error) {
             console.error("Error saving changes:", error);
         }
-
-        
     }
 
     async function saveThreshold() {
