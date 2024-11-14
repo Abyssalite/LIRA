@@ -17,27 +17,27 @@ export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
 // Color variables of mistakes
-export const audio_wrong = writable("#CB0700");
-export const audio_extra = writable("#0094c6");
-export const audio_missing = writable("#E312AB");
+export const audioWrong = writable("#CB070088");
+export const audioExtra = writable("#0094c688");
+export const audioMissing = writable("#E312AB88");
 
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
     switch (status) {
-        case "audio_wrong":
-            audio_wrong.set(color);
-            saveColor("audio_wrong", color);
-            console.log("Set audio_wrong color:", color); // Debug log
+        case "audioWrong":
+            audioWrong.set(color);
+            saveColor("audioWrong", color);
+            console.log("Set audioWrong color:", color); // Debug log
             break;
-        case "audio_extra":
-            audio_extra.set(color);
-            saveColor("audio_extra", color);
-            console.log("Set audio_extra color:", color); // Debug log
+        case "audioExtra":
+            audioExtra.set(color);
+            saveColor("audioExtra", color);
+            console.log("Set audioExtra color:", color); // Debug log
             break;
-        case "audio_missing":
-            audio_missing.set(color);
-            saveColor("audio_missing", color);
-            console.log("Set audio_missing color:", color); // Debug log
+        case "audioMissing":
+            audioMissing.set(color);
+            saveColor("audioMissing", color);
+            console.log("Set audioMissing color:", color); // Debug log
             break;
     }
 }
@@ -52,11 +52,11 @@ export function getColor(status: string, context: "heatmap" | "textview" = "heat
     if (context === "textview") {
         switch (status) {
             case "wrong in audio":
-                return get(audio_wrong);
+                return get(audioWrong);
             case "extra in audio":
-                return get(audio_extra);
+                return get(audioExtra);
             case "missing in audio":
-                return get(audio_missing);
+                return get(audioMissing);
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
@@ -65,11 +65,11 @@ export function getColor(status: string, context: "heatmap" | "textview" = "heat
     } else {
         switch (status) {
             case "wrong in audio":
-                return get(audio_wrong);
+                return get(audioWrong);
             case "extra in audio":
-                return get(audio_extra);
+                return get(audioExtra);
             case "missing in audio":
-                return get(audio_missing);
+                return get(audioMissing);
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
