@@ -19,11 +19,11 @@
 
     //Similarity Threshold
     let url = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=${title}`;
-    let projectData: number | null = null;
+    //let projectData: number | null = null;
     let similarityThreshold: number | null = null;
-    let error: string | null = null;
+    //let error: string | null = null;
     let newSimilarityThreshold = "";
-    let showSettings = false;
+    //let showSettings = false;
 
     //Similarity Threshold
     onMount(async () => {
@@ -32,15 +32,15 @@
             const data = await response.json();
 
             if (response.ok) {
-                projectData = data;
+                //projectData = data;
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
-            } else {
-                error = data.error || "An error occurred while fetching the data.";
+            //} else {
+            //    error = data.error || "An error occurred while fetching the data.";
             }
         } catch (err) {
             console.log(err);
-            error = "Failed to fetch the project data.";
+        //    error = "Failed to fetch the project data.";
         }
     });
 
@@ -83,15 +83,15 @@
             const data = await response.json();
 
             if (response.ok) {
-                projectData = data;
+                //projectData = data;
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
-            } else {
-                error = data.error || "An error occurred while fetching the data.";
+            //} else {
+            //   error = data.error || "An error occurred while fetching the data.";
             }
         } catch (err) {
             console.log(err);
-            error = "Failed to fetch the project data.";
+            //error = "Failed to fetch the project data.";
         }
 
         //Name
@@ -109,13 +109,13 @@
 
     async function saveThreshold() {
         if (newSimilarityThreshold === "" || isNaN(parseFloat(newSimilarityThreshold))) {
-            error = "Please enter a valid number between 0 and 1.";
+            //error = "Please enter a valid number between 0 and 1.";
             return;
         }
 
         const thresholdValue = parseFloat(newSimilarityThreshold);
         if (thresholdValue < 0 || thresholdValue > 1) {
-            error = "The similarityThreshold must be a value between 0 and 1.";
+            //error = "The similarityThreshold must be a value between 0 and 1.";
             return;
         }
 
@@ -129,13 +129,13 @@
             const result = await response.json();
             if (response.ok) {
                 similarityThreshold = thresholdValue;
-                error = null;
-            } else {
-                error = result.error || "Failed to update similarityThreshold.";
-            }
+                //error = null;
+            } //else {
+                //error = result.error || "Failed to update similarityThreshold.";
+            //}
         } catch (err) {
             console.log(err);
-            error = "Failed to update similarityThreshold.";
+            //error = "Failed to update similarityThreshold.";
         }
     }
 </script>
@@ -147,7 +147,8 @@
             <Label class="text-right">Name</Label>
             <Input
                 bind:value={newName}
-                class="col-span-3 w-full p-2 bg-transparent border border-gray-300 rounded-md text-gray-800 focus:ring-0"
+                class="col-span-3 w-full p-2 bg-transparent border border-gray-300 
+                rounded-md text-gray-800 focus:ring-0"
             />
         </div>
     </div>
@@ -158,7 +159,8 @@
             <Label class="text-right">Similarity Threshold</Label>
             <div class="col-span-3 flex items-center space-x-2">
                 <input
-                    class="st-input w-full p-2 bg-transparent border border-gray-300 rounded-md text-gray-800 focus:ring-0"
+                    class="st-input w-full p-2 bg-transparent border border-gray-300 
+                    rounded-md text-gray-800 focus:ring-0"
                     type="number"
                     step="0.1"
                     min="0"
@@ -169,7 +171,8 @@
                 <!-- Decrease Button -->
                 <button
                     type="button"
-                    class="p-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 focus:outline-none"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600
+                     hover:bg-gray-100 focus:outline-none"
                     aria-label="Decrease"
                     on:click={() => {
                         // Decrease the threshold, ensuring it doesn't go below the minimum (0)
@@ -194,7 +197,8 @@
                 <!-- Increase Button -->
                 <button
                     type="button"
-                    class="p-1 rounded-full border border-gray-300 text-gray-600 hover:bg-gray-100 focus:outline-none"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600 
+                    hover:bg-gray-100 focus:outline-none"
                     aria-label="Increase"
                     on:click={() => {
                         // Increase the threshold, ensuring it doesn't exceed the maximum (1)

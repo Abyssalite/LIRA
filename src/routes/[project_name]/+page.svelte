@@ -1,7 +1,7 @@
 <!-- AUFNAHMEÜBERSICHT -->
 
 <script lang="ts">
-    import SettingsButton from "$lib/components/settingsButton.svelte";
+    //import SettingsButton from "$lib/components/settingsButton.svelte";
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import { page } from "$app/stores";
     import { filterFiles } from "$lib/filterFiles";
