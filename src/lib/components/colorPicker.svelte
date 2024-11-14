@@ -4,7 +4,7 @@
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { Label, Separator } from "bits-ui";
-    import { audio_extra, audio_missing, audio_wrong, updateColor } from "$lib/dataStore";
+    import { audioExtra, audioMissing, audioWrong, updateColor } from "$lib/dataStore";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
     import Button from "./ui/button/button.svelte";
@@ -53,7 +53,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="wrong"
-                            bind:value={$audio_wrong}
+                            bind:value={$audioWrong}
                             on:change={(e) => handleColorChange(e, "audio_wrong")}
                         />
                     </div>
@@ -66,7 +66,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="extra"
-                            bind:value={$audio_extra}
+                            bind:value={$audioExtra}
                             on:change={(e) => handleColorChange(e, "audio_extra")}
                         />
                     </div>
@@ -79,7 +79,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="missing"
-                            bind:value={$audio_missing}
+                            bind:value={$audioMissing}
                             on:change={(e) => handleColorChange(e, "audio_missing")}
                         />
                     </div>
