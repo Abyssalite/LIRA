@@ -8,8 +8,8 @@
 
     // Exported properties
     export let projectName: string;
-    export let sprecher: string;
-    export let projektBeschreibung: string;
+    export let publisher: string;
+    export let speaker: string;
 
     // File to be uploaded
     let file: File;
@@ -37,7 +37,6 @@
     /**
      * Handles the drop event to upload a file.
      * @param event - The drop event.
-     * @returns {void}
      */
     function handleDrop(event: DragEvent): void {
         event.preventDefault();
@@ -51,7 +50,6 @@
     /**
      * Prevents the default behavior for drag over event.
      * @param event - The drag over event.
-     * @returns {void}
      */
     function handleDragOver(event: DragEvent): void {
         event.preventDefault();
@@ -60,7 +58,6 @@
     /**
      * Handles the change event for file input.
      * @param event - The change event.
-     * @returns {void}
      */
     function handleFileChange(event: Event): void {
         const input = event.target as HTMLInputElement;
@@ -128,10 +125,10 @@
             await fm.createProject(projectName);
             console.log("!2");
 
-            await fm.addMetaData(projectName, "sprecher", sprecher);
+            await fm.addMetaData(projectName, "publisher", publisher);
             console.log("!3");
 
-            await fm.addMetaData(projectName, "beschreibung", projektBeschreibung);
+            await fm.addMetaData(projectName, "speaker", speaker);
             console.log("!4");
 
             await fm.addFile(projectName, "manuscript", file);
