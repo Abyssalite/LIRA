@@ -208,8 +208,7 @@
         background-color: #c2410c;
     }
 
-    <!--
-        .loader {
+    <!-- .loader {
         border: 4px solid #f3f3f3;
         border-top: 4px solid #f97316;
         border-radius: 50%;
@@ -218,9 +217,7 @@
         animation: spin 1s linear infinite;
         display: inline-block;
     }
-    -->
-
-    @keyframes spin {
+    -- > @keyframes spin {
         0% {
             transform: rotate(0deg);
         }
