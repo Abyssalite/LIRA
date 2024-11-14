@@ -75,7 +75,7 @@
                             end: word.end,
                             drag: false,
                             resize: false,
-                            color: getColor(word.status)
+                            color: getColor(word.status) + "88" // 88 at the end of the hexcode translates to 50% opacity
                         });
                     });
                 regionsDrawn = true;
