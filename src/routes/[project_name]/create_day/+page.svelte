@@ -54,9 +54,9 @@
                 redirect: "follow"
             };
 
-            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
-                console.error("Error in fetch:", error);
-            });
+            //await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
+            //    console.error("Error in fetch:", error);
+            //});
         } catch (error) {
             console.error("Error starting transcription:", error);
         }
@@ -208,7 +208,8 @@
         background-color: #c2410c;
     }
 
-    .loader {
+    <!--
+        .loader {
         border: 4px solid #f3f3f3;
         border-top: 4px solid #f97316;
         border-radius: 50%;
@@ -217,6 +218,7 @@
         animation: spin 1s linear infinite;
         display: inline-block;
     }
+    -->
 
     @keyframes spin {
         0% {
