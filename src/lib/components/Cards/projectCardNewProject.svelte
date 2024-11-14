@@ -6,8 +6,8 @@
     export let link: string;
 </script>
 
-<BaseCard {link} rootClass="w-[330px] h-[430px]">
-    <div slot="header" class="h-[400px] flex flex-col justify-center items-center text-center">
+<BaseCard {link} rootClass="w-[330px] h-[420px]">
+    <div slot="header" class="h-[360px] flex flex-col justify-center items-center text-center">
         <Plus class="w-24 h-24 text-gray-400" />
         <p class="mt-2 text-gray-500">Neues Projekt</p>
     </div>
