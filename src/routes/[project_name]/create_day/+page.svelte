@@ -47,12 +47,12 @@
                 file: `${projectName}/${sessionName}/${file}`
             });
 
-            const requestOptions = {
-                method: "POST",
-                headers: myHeaders,
-                body: raw,
-                redirect: "follow"
-            };
+            //const requestOptions = {
+            //    method: "POST",
+            //    headers: myHeaders,
+            //    body: raw,
+            //    redirect: "follow"
+            //};
 
             //await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
             //    console.error("Error in fetch:", error);

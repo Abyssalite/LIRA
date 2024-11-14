@@ -76,7 +76,7 @@
      * @returns {Promise<void>}
      */
     async function saveChanges(): Promise<void> {
-        saveThreshold();
+        await saveThreshold();
         //SimilarityThreshold
         try {
             const response = await fetch(url);
@@ -126,7 +126,7 @@
                 body: JSON.stringify({ similarityThreshold: thresholdValue })
             });
 
-            const result = await response.json();
+            //const result = await response.json();
             if (response.ok) {
                 similarityThreshold = thresholdValue;
                 //error = null;
