@@ -76,17 +76,8 @@
      * @returns {Promise<void>}
      */
     async function saveChanges(): Promise<void> {
-        try {
-            if (newName !== sessionName) {
-                console.log("Renaming session:", projectName, sessionName, newName);
-                await fmb.renameSession(projectName, sessionName, newName);
-            }
-            dialogOpen = false;
-            location.reload();
-        } catch (error) {
-            console.error("Error saving changes:", error);
-        }
 
+        saveThreshold();
         //SimilarityThreshold
         try {
             const response = await fetch(url);
@@ -103,6 +94,20 @@
             console.log(err);
             error = "Failed to fetch the project data.";
         }
+
+        //Name
+        try {
+            if (newName !== sessionName) {
+                console.log("Renaming session:", projectName, sessionName, newName);
+                await fmb.renameSession(projectName, sessionName, newName);
+            }
+            dialogOpen = false;
+            //location.reload();
+        } catch (error) {
+            console.error("Error saving changes:", error);
+        }
+
+        
     }
 
     async function saveThreshold() {
@@ -157,7 +162,7 @@
                 <input
                     class="st-input w-full p-2 bg-transparent border border-gray-300 rounded-md text-gray-800 focus:ring-0"
                     type="number"
-                    step="0.01"
+                    step="0.1"
                     min="0"
                     max="1"
                     bind:value={newSimilarityThreshold}
@@ -170,7 +175,7 @@
                     aria-label="Decrease"
                     on:click={() => {
                         // Decrease the threshold, ensuring it doesn't go below the minimum (0)
-                        let newValue = parseFloat(newSimilarityThreshold) - 0.01;
+                        let newValue = parseFloat(newSimilarityThreshold) - 0.1;
                         if (newValue >= 0) newSimilarityThreshold = newValue.toFixed(2);
                     }}
                 >
@@ -195,7 +200,7 @@
                     aria-label="Increase"
                     on:click={() => {
                         // Increase the threshold, ensuring it doesn't exceed the maximum (1)
-                        let newValue = parseFloat(newSimilarityThreshold) + 0.01;
+                        let newValue = parseFloat(newSimilarityThreshold) + 0.1;
                         if (newValue <= 1) newSimilarityThreshold = newValue.toFixed(2);
                     }}
                 >
