@@ -207,7 +207,7 @@ async function convertAudio(inputPath: string, outputPath: string): Promise<stri
             command
                 .on("error", function (err: Error) {
                     console.log("An error occurred: " + err.message);
-                    reject("An error occurred: " + err.message);
+                    reject(new Error("An error occurred: " + err.message));
                 })
                 .on("end", function () {
                     console.log("Finished processing");
