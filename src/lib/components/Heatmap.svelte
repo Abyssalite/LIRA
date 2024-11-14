@@ -5,7 +5,7 @@
     import { writable } from "svelte/store";
     import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
-    import { audio_wrong, audio_extra, audio_missing } from "$lib/dataStore";
+    import { audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
 
     export let projectName: string;
     export let sessionName: string;
@@ -15,19 +15,14 @@
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
 
-    // Subscribe to audio_wrong, audio_extra, audio_missing for reactivity
-    $: colorWrong = $audio_wrong;
-    $: colorExtra = $audio_extra;
-    $: colorMissing = $audio_missing;
-
     /**
      * Initializes the heatmap component and handles subscriptions.
      */
     onMount(async () => {
         // Load colors
-        audio_wrong.set(localStorage.getItem("audio_wrong") ?? "#CB0700");
-        audio_extra.set(localStorage.getItem("audio_extra") ?? "#0094c6");
-        audio_missing.set(localStorage.getItem("audio_missing") ?? "#E312AB");
+        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
+        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
+        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
 
         // Load word data and initialize heatmap visualization
         await loadWordData(projectName, sessionName);
@@ -37,7 +32,7 @@
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
                 .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
-                .range([1, heatmapContainer.clientWidth - 7]);
+                .range([2, heatmapContainer.clientWidth - 8]);
             currentMarkerX.set(xScale(time));
         });
 
@@ -56,7 +51,7 @@
         const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
             .domain([0, maxTime])
-            .range([1, containerWidth - 7]);
+            .range([2, containerWidth - 8]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -97,7 +92,7 @@
             .append("rect")
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 60)
-            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)) - 1)
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
