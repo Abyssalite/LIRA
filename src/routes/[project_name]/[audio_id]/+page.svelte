@@ -67,7 +67,9 @@
     <!-- Nachricht, wenn Projekt oder Session nicht gefunden wird -->
     <div class="container">
         <div class="header">
-            <h1 class="text-2xl font-bold mb-4">Projekt oder der gewählte Aufnahme-Tag existiert nicht!</h1>
+            <h1 class="text-2xl font-bold mb-4">
+                Projekt oder der gewählte Aufnahme-Tag existiert nicht!
+            </h1>
             <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
                 Zurück zur Aufnahmeübersicht
             </button>
@@ -198,7 +200,11 @@
         display: inline-block;
     }
     @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>
