@@ -11,7 +11,7 @@
      */
     export let data: {
         project: {
-            exists: any;
+            exists: boolean;
             name: string;
             files: Record<string, string[]>;
             metadata: {
@@ -30,6 +30,10 @@
     <div class="container">
         <div class="header">
             <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
+        </div>
+        <div class="button-container">
+            <!-- Link to the main page -->
+            <a href="/" class="btn-back">Zurück zur Projektübersicht</a>
         </div>
     </div>
 {:else}
@@ -95,6 +99,8 @@
         font-weight: bold;
         padding: 0.5rem;
         border-radius: 4px;
+        text-decoration: none;
+        text-align: center;
     }
 
     .btn-back:hover {
