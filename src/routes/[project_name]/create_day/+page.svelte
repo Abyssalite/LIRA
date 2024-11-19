@@ -64,7 +64,7 @@
 
     // Function to check if the input length is 100 or more
     $: if (sessionName.length >= 100) {
-        showWarningToast("You have reached a limit of 100");
+        showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
     }
 </script>
 
@@ -79,7 +79,7 @@
         <!-- Insert session name -->
         <div class="section">
             <div class="input-group">
-                <label for="sessionName">Name Aufnahmetag:</label>
+                <label for="sessionName">Name des Aufnahmetages:</label>
                 <input
                     type="text"
                     id="sessionName"
@@ -98,7 +98,7 @@
 
         <!-- Upload -->
         <div class="section">
-            <h2 class="text-xl font-semibold">Upload der Aufnahme (max 2 GB)</h2>
+            <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
             <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
         </div>
     {:else}
