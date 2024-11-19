@@ -93,7 +93,7 @@
                 </div>
             {:else}
                 <div>
-                    <p>Loading...</p>
+                    <p>Lädt...</p>
                 </div>
             {/if}
         </div>
