@@ -89,7 +89,7 @@
                             bind:value={newSimilarityThreshold}
                         />
                     </label>
-                    <button class="save-button" on:click={saveThreshold}><b>Save</b></button>
+                    <button class="save-button" on:click={saveThreshold}><b>Speichern</b></button>
                 </div>
             {:else}
                 <div>
