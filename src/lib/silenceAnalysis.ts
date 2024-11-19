@@ -7,6 +7,19 @@ interface SilencePeriod {
     status: string;
 }
 
+interface SilencePeriod {
+    start: number;
+    end: number;
+    status: string;
+}
+
+interface WordPeriod {
+    word?: string;
+    start: number;
+    end: number;
+    status: string;
+}
+
 /**
  * Analyzes a .wav file and returns an array of silence periods.
  *
@@ -80,4 +93,29 @@ function analyzeSilenceBuffers(
     }
 
     return Promise.resolve(silencePeriods);
+}
+
+export async function insertanalyzeSilence (
+    filePath: string,
+    silenceThreshold: number,
+    silenceLengthThreshold: number,
+    jsonPath:String
+): Promise<void> {
+    const fileBuffer: Buffer = readFileSync(filePath);
+    const silencePeriods = await analyzeSilenceBuffers(fileBuffer, silenceThreshold, silenceLengthThreshold);
+
+    // bestehende JSON-Datei laden
+    let comperatorData: WordPeriod[] = [];
+    try{
+        const jsonData = readFileSync(jsonPath, "utf-8");
+        comperatorData = JSON.parse(jsonData);
+    } catch (error) {
+        console.error("Fehler beim Lesen der JSON-Datei: ", error);
+        return;
+    }
+    
+    //Stille Perioden an die richtige Stelle in dem Array einfügen
+    
+
+
 }
