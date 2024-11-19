@@ -44,10 +44,8 @@
         }
 
         setTimeout(() => {
-    fetchProgress()
-        .catch((error) => console.error("Error fetching progress:", error));
-}, 3000);
-
+            fetchProgress().catch((error) => console.error("Error fetching progress:", error));
+        }, 3000);
     }
 
     onMount(async () => {
