@@ -42,9 +42,14 @@
         } catch (error) {
             console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
-
         setTimeout(() => {
-            fetchProgress().catch((error) => console.error("Error fetching progress:", error));
+            void (async () => {
+                try {
+                    await fetchProgress();
+                } catch (error) {
+                    console.error("Error fetching progress:", error);
+                }
+            })();
         }, 3000);
     }
 
