@@ -1,109 +1,55 @@
 <!-- AUFNAHMEÜBERSICHT -->
 
 <script lang="ts">
-    import ProjectButton from "$lib/components/projectButtons.svelte";
     import SettingsButton from "$lib/components/settingsButton.svelte";
+    import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import { page } from "$app/stores";
     import { filterFiles } from "$lib/filterFiles";
+    import SessionCard from "$lib/components/Cards/sessionCard.svelte";
+    import SessionCardNew from "$lib/components/Cards/sessionCardNew.svelte";
+    import * as fm from "$lib/fileManagerBrowser";
+    import { onMount } from "svelte";
 
-    /**
-     * Button with an audio file name (/date) that opens its page of audio files
-     */
-    export let data: {
-        project: {
-            exists: boolean;
-            name: string;
-            files: Record<string, string[]>;
-            metadata: {
-                beschreibung: string;
-            };
-        };
-    };
+    // Get the project name from the URL
+    let { project_name } = $page.params;
+    let projectName = project_name;
 
-    // Filter out "manuscript" and "settings" from project files
-    const filteredFiles = filterFiles(data.project.files, ["manuscript", "settings"]);
-    // Create a list of file names
-    const arrayListNames = Object.keys(filteredFiles);
+    type Files = Record<string, string[]>;
+
+    // list all files in the project
+    let sessions: Files = {};
+
+    // filtered list without "manuscript" and "settings"
+    let filteredSessions: Files = {};
+
+    onMount(async () => {
+        try {
+            const result = await fm.listFiles(projectName);
+            sessions = result;
+            // filteredFiles
+            filteredSessions = filterFiles(sessions, ["manuscript", "settings"]);
+        } catch (error) {
+            console.error("Error fetching files:", error);
+        }
+    });
 </script>
 
-{#if !data.project.exists}
-    <div class="container">
-        <div class="header">
-            <h1 class="text-2xl font-bold mb-4">Projekt existiert nicht!</h1>
-        </div>
-        <div class="button-container">
-            <!-- Link to the main page -->
-            <a href="/" class="btn-back">Zurück zur Projektübersicht</a>
-        </div>
-    </div>
-{:else}
-    <div class="container">
-        <div class="header">
-            <h1 class="text-2xl font-bold mb-4">Projekt: {$page.params.project_name}</h1>
-        </div>
-
-        <div class="section">
-            {#if data.project.metadata.beschreibung != ""}
-                <label for="projektBeschreibung">Projektbeschreibung:</label>
-                <p>{data.project.metadata.beschreibung}</p>
-            {/if}
-            <h2 class="text-xl font-semibold">Aufnahmen</h2>
-        </div>
-    </div>
+<h1 class="text-center text-4xl">{projectName}</h1>
 
     <SettingsButton title={$page.params.project_name} />
 
-    {#each arrayListNames as file}
-        <ProjectButton
-            title={file}
-            refLink={"/" + data.project.name + "/" + file}
-            background={true}
-        />
-    {/each}
+<div>
+    <Button
+        class="mb-5 bg-gray-500 text-gray-100 hover:bg-gray-800"
+        on:click={() => (window.location.href = "/")}
+    >
+        Zurück zur Projektübersicht
+    </Button>
 
-    <ProjectButton
-        title="Neuer Aufnahmetag"
-        refLink={"/" + $page.params.project_name + "/create_day"}
-        background={false}
-    />
-
-    <!-- Back button -->
-    <div class="button-container">
-        <button class="btn-back" on:click={() => (window.location.href = "/")}>
-            Zurück zur Projektübersicht</button
-        >
+    <div class="flex flex-wrap gap-4">
+        <SessionCardNew link="{projectName}/create_day" />
+        {#each Object.keys(filteredSessions) as sessionName}
+            <SessionCard {sessionName} {projectName} link="/{projectName}/{sessionName}" />
+        {/each}
     </div>
-{/if}
-
-<style>
-    .container {
-        padding: 1rem;
-    }
-    .header {
-        margin-bottom: 1rem;
-    }
-    .section {
-        margin-bottom: 2rem;
-    }
-
-    .button-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 1rem;
-    }
-
-    .btn-back {
-        background-color: #c7c6c6;
-        color: white;
-        font-weight: bold;
-        padding: 0.5rem;
-        border-radius: 4px;
-        text-decoration: none;
-        text-align: center;
-    }
-
-    .btn-back:hover {
-        background-color: #f97316;
-    }
-</style>
+</div>

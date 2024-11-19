@@ -58,6 +58,10 @@
         }
     });
 
+    /**
+     * Sets the viewButton to true.
+     * This is used to show the transcription even if it is not finished.
+     */
     function setViewButtonTrue(): void {
         viewButton = true;
     }
@@ -81,47 +85,66 @@
         <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
     </div>
 
-    <!-- Sections -->
-    <div class="section">
-        {#if progress.transcription == 0 && viewButton === false}
-            <div class="loader-container">
-                <div class="progress-section">
-                    Konvertierung läuft. Transkription wird gleich gestartet.
-                </div>
-                <div class="loader"></div>
-            </div>
+<!-- Sections -->
+<div class="section">
+    <!-- If file is converting -->
+    {#if progress.transcription == 0 && viewButton === false}
+        <div class="loader-container">
             <div class="progress-section">
-                Fortschritt:
-                <div class="progress-bar">
-                    <div class="bar" style="width: {progress.conversion}%">
-                        {progress.conversion.toFixed(2)}%
-                    </div>
-                </div>
+                Konvertierung läuft. Transkription wird gleich gestartet.
             </div>
-        {:else if progress.transcription != 100 && viewButton === false}
-            <div class="loader-container">
-                <div class="progress-section">Transkription läuft.</div>
-                <div class="loader"></div>
+            <div class="loader"></div>
+        </div>
+        <div class="progress-section">
+            Fortschritt:
+            <div class="progress-bar">
+                <div class="percent">{progress.conversion.toFixed(2)}%</div>
+                <div class="bar" style="width: {progress.conversion}%"></div>
             </div>
-            <div class="progress-section">
-                Fortschritt:
-                <div class="progress-bar">
-                    <div class="bar" style="width: {progress.transcription}%">
-                        {progress.transcription.toFixed(2)}%
-                    </div>
-                </div>
+        </div>
+
+        <!-- Progress bar of transcription -->
+    {:else if progress.transcription != 100 && viewButton === false}
+        <div class="loader-container">
+            <div class="progress-section">Transkription läuft.</div>
+            <div class="loader"></div>
+        </div>
+        <div class="progress-section">
+            Fortschritt:
+            <div class="progress-bar">
+                <div class="percent">{progress.transcription.toFixed(2)}%</div>
+                <div class="bar" style="width: {progress.transcription}%"></div>
             </div>
-            <div class="button-container">
-                <button class="btn-view" on:click={() => setViewButtonTrue()}>
-                    Visualisierung bereits anzeigen
-                </button>
-            </div>
-        {:else}
-            <AudioVisualizer {projectName} {sessionName} {filePath} />
-            <Heatmap {projectName} {sessionName} />
-            <TextView {projectName} {sessionName} />
-        {/if}
-    </div>
+        </div>
+
+        <div class="button-container">
+            <!-- Button to restart transcription -->
+            <!-- TODO: This starts another Transcription progress
+                without aborting the existing one -->
+            <!-- <button
+                class="btn-reboot"
+                on:click={async () => {
+                    try {
+                        await startTranscription();
+                    } catch (error) {
+                        console.error("Error starting transcription:", error);
+                    }
+                }}
+            >
+                Neustart Transkription
+            </button> -->
+
+            <!-- Button to show AudioVisualizer etc. -->
+            <button class="btn-view" on:click={() => setViewButtonTrue()}>
+                Visualisierung bereits anzeigen
+            </button>
+        </div>
+    {:else}
+        <AudioVisualizer {projectName} {sessionName} {filePath} />
+        <Heatmap {projectName} {sessionName} />
+        <TextView {projectName} {sessionName} />
+    {/if}
+</div>
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
@@ -147,10 +170,14 @@
     }
     .progress-bar {
         background-color: #e8e7e7;
-        margin: 1rem 0;
         border-radius: 5px;
+        margin: 1rem 0;
         height: 40px;
         width: 100%;
+    }
+    .percent {
+        height: 0;
+        font-size: 1.1em;
     }
     .bar {
         background-color: #f97316;
