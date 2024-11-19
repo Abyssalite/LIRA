@@ -130,7 +130,7 @@
 </script>
 
 <div class="transcript-container">
-    <div class="title">Transcript</div>
+    <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each $filteredWords as word, i}
@@ -146,7 +146,7 @@
 </div>
 
 <div class="manuscript-container">
-    <div class="title">Manuscript</div>
+    <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
