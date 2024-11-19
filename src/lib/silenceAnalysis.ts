@@ -95,27 +95,28 @@ function analyzeSilenceBuffers(
     return Promise.resolve(silencePeriods);
 }
 
-export async function insertanalyzeSilence (
+export async function insertanalyzeSilence(
     filePath: string,
     silenceThreshold: number,
     silenceLengthThreshold: number,
-    jsonPath:String
+    jsonPath: String
 ): Promise<void> {
     const fileBuffer: Buffer = readFileSync(filePath);
-    const silencePeriods = await analyzeSilenceBuffers(fileBuffer, silenceThreshold, silenceLengthThreshold);
+    const silencePeriods = await analyzeSilenceBuffers(
+        fileBuffer,
+        silenceThreshold,
+        silenceLengthThreshold
+    );
 
     // bestehende JSON-Datei laden
     let comperatorData: WordPeriod[] = [];
-    try{
+    try {
         const jsonData = readFileSync(jsonPath, "utf-8");
         comperatorData = JSON.parse(jsonData);
     } catch (error) {
         console.error("Fehler beim Lesen der JSON-Datei: ", error);
         return;
     }
-    
+
     //Stille Perioden an die richtige Stelle in dem Array einfügen
-    
-
-
 }
