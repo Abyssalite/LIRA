@@ -1,10 +1,11 @@
 <script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
+    import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
 
     let projectName = "";
-    let sprecher = "";
-    let projektBeschreibung = "";
+    let speaker = "";
+    let publisher = "";
 
     // Store if the project is uploaded and complete
     let isProjectUploadComplete = writable(false);
@@ -14,6 +15,11 @@
      */
     function triggerUpdate(): void {
         isProjectUploadComplete.set(true);
+    }
+
+    // Function to check if the input length is 100 or more
+    $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
+        showWarningToast("You have reached a limit of 100");
     }
 </script>
 
@@ -31,6 +37,19 @@
                 id="projectName"
                 bind:value={projectName}
                 placeholder="Projektname"
+                maxlength="100"
+            />
+        </div>
+
+        <!-- Input field for the project description -->
+        <div class="input-group">
+            <label for="projektBeschreibung">Verlag:</label>
+            <input
+                type="text"
+                id="projektBeschreibung"
+                bind:value={publisher}
+                placeholder="(optional)"
+                maxlength="100"
             />
         </div>
 
@@ -40,33 +59,17 @@
             <input
                 type="text"
                 id="sprecher"
-                bind:value={sprecher}
-                placeholder="Sprecher/innen (optional)"
-            />
-        </div>
-
-        <!-- Input field for the project description -->
-        <div class="input-group">
-            <label for="projektBeschreibung">Projektbeschreibung:</label>
-            <input
-                type="text"
-                id="projektBeschreibung"
-                bind:value={projektBeschreibung}
-                placeholder="Projektbeschreibung (optional)"
+                bind:value={speaker}
+                placeholder="(optional)"
+                maxlength="100"
             />
         </div>
     </div>
 
     <div class="section">
         <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
-        <Upload
-            {projectName}
-            {sprecher}
-            {projektBeschreibung}
-            on:projectUploadComplete={triggerUpdate}
-        />
+        <Upload {projectName} {publisher} {speaker} on:projectUploadComplete={triggerUpdate} />
     </div>
-
     <div class="button-container">
         <button class="btn-back" on:click={() => (window.location.href = "/")}>
             Zurück zur Projektübersicht</button

@@ -24,6 +24,7 @@
                 error = data.error || "An error occurred while fetching the data.";
             }
         } catch (err) {
+            console.log(err);
             error = "Failed to fetch the project data.";
         }
     });
@@ -54,6 +55,7 @@
                 error = result.error || "Failed to update similarityThreshold.";
             }
         } catch (err) {
+            console.log(err);
             error = "Failed to update similarityThreshold.";
         }
     }
