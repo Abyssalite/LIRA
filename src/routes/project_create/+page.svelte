@@ -67,7 +67,7 @@
     </div>
 
     <div class="section">
-        <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
+        <h2 class="text-xl font-semibold">Manuskript hochladen (max 2 GB)</h2>
         <Upload {projectName} {publisher} {speaker} on:projectUploadComplete={triggerUpdate} />
     </div>
     <div class="button-container">
