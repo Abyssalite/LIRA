@@ -5,6 +5,7 @@
     import { writable } from "svelte/store";
     import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
+    import { audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
 
     export let projectName: string;
     export let sessionName: string;
@@ -18,6 +19,11 @@
      * Initializes the heatmap component and handles subscriptions.
      */
     onMount(async () => {
+        // Load colors
+        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
+        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
+        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
+
         // Load word data and initialize heatmap visualization
         await loadWordData(projectName, sessionName);
         drawHeatmap($filteredWords);
@@ -26,7 +32,7 @@
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
                 .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
-                .range([2, heatmapContainer.clientWidth - 6]);
+                .range([2, heatmapContainer.clientWidth - 8]);
             currentMarkerX.set(xScale(time));
         });
 
@@ -45,7 +51,7 @@
         const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
             .domain([0, maxTime])
-            .range([2, containerWidth - 6]);
+            .range([2, containerWidth - 8]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -62,7 +68,7 @@
 
         const axisGroup = svg.append("g").attr("transform", `translate(0, 30)`).call(xAxis);
 
-        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(0, 5)");
+        axisGroup.selectAll(".tick text").attr("dy", "0.71em").attr("transform", "translate(1, 5)");
 
         // Make minute ticks longer and 10s ticks shorter
         axisGroup.selectAll(".tick line").attr("y2", (d) => {

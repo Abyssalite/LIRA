@@ -14,6 +14,9 @@ const config = {
         //TODO: do this properly, this is just a quick fix to let test the api endpoint with curl, see https://kit.svelte.dev/docs/adapter-node
         csrf: {
             checkOrigin: false
+        },
+        alias: {
+            "@/*": "./path/to/lib/*"
         }
     }
 };

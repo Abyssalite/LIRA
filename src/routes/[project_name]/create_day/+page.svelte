@@ -5,6 +5,7 @@
     import { writable } from "svelte/store";
     import * as fm from "$lib/fileManagerBrowser";
     import { SVELTE_URL } from "$lib/environment";
+    import { showWarningToast } from "$lib/toasts";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -18,12 +19,8 @@
     // Store to track if the upload is complete
     let isUploadComplete = writable(false);
 
-    // Loading state for file upload
-    let isLoading = writable(false);
-
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
-     * @returns {void}
      */
     function triggerUpdate(): void {
         update = true;
@@ -64,6 +61,11 @@
             console.error("Error starting transcription:", error);
         }
     }
+
+    // Function to check if the input length is 100 or more
+    $: if (sessionName.length >= 100) {
+        showWarningToast("You have reached a limit of 100");
+    }
 </script>
 
 <div class="container">
@@ -83,6 +85,7 @@
                     id="sessionName"
                     bind:value={sessionName}
                     placeholder="Aufnahmetag"
+                    maxlength="100"
                 />
             </div>
         </div>
@@ -109,32 +112,23 @@
             class="btn-back"
             on:click={async () => {
                 try {
-                    isLoading.set(true);
+                    window.location.href = `/${projectName}`;
                     await startTranscription();
-                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
-                window.location.href = `/${projectName}`;
             }}
         >
             Zurück zur Aufnahmeübersicht
         </button>
-
-        <!-- Loaderanimation -->
-        {#if $isLoading}
-            <div class="loader"></div>
-        {/if}
 
         <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
                 try {
-                    isLoading.set(true);
                     window.location.href = `/${projectName}/${sessionName}`;
                     await startTranscription();
-                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
@@ -212,16 +206,6 @@
     }
     .btn-start:hover:enabled {
         background-color: #c2410c;
-    }
-
-    .loader {
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #f97316;
-        border-radius: 50%;
-        width: 30px;
-        height: 30px;
-        animation: spin 1s linear infinite;
-        display: inline-block;
     }
 
     @keyframes spin {

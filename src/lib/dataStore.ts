@@ -1,5 +1,5 @@
 // src/lib/dataStore.ts
-import { writable } from "svelte/store";
+import { writable, get } from "svelte/store";
 import { SVELTE_URL } from "$lib/environment";
 
 // Define the WordData interface centrally
@@ -16,16 +16,47 @@ export interface WordData {
 export const filteredWords = writable<WordData[]>([]);
 export const wordDataStore = writable<WordData[]>([]);
 
+// Color variables of mistakes
+export const audioWrong = writable("#CB070088");
+export const audioExtra = writable("#0094c688");
+export const audioMissing = writable("#E312AB88");
+
+// Function to set different colors for color picker
+export function updateColor(status: string, color: string) {
+    switch (status) {
+        case "audioWrong":
+            audioWrong.set(color);
+            saveColor("audioWrong", color);
+            console.log("Set audioWrong color:", color); // Debug log
+            break;
+        case "audioExtra":
+            audioExtra.set(color);
+            saveColor("audioExtra", color);
+            console.log("Set audioExtra color:", color); // Debug log
+            break;
+        case "audioMissing":
+            audioMissing.set(color);
+            saveColor("audioMissing", color);
+            console.log("Set audioMissing color:", color); // Debug log
+            break;
+    }
+}
+
+// Save color to local storage
+function saveColor(status: string, color: string) {
+    localStorage.setItem(status, color);
+}
+
 // Function to select color based on status
 export function getColor(status: string, context: "heatmap" | "textview" = "heatmap"): string {
     if (context === "textview") {
         switch (status) {
             case "wrong in audio":
-                return "#CB0700";
+                return get(audioWrong);
             case "extra in audio":
-                return "#0094c6";
+                return get(audioExtra);
             case "missing in audio":
-                return "#E312AB";
+                return get(audioMissing);
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
@@ -34,11 +65,11 @@ export function getColor(status: string, context: "heatmap" | "textview" = "heat
     } else {
         switch (status) {
             case "wrong in audio":
-                return "#CB0700";
+                return get(audioWrong);
             case "extra in audio":
-                return "#0094c6";
+                return get(audioExtra);
             case "missing in audio":
-                return "#E312AB";
+                return get(audioMissing);
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
