@@ -85,43 +85,43 @@
         <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
     </div>
 
-<!-- Sections -->
-<div class="section">
-    <!-- If file is converting -->
-    {#if progress.transcription == 0 && viewButton === false}
-        <div class="loader-container">
+    <!-- Sections -->
+    <div class="section">
+        <!-- If file is converting -->
+        {#if progress.transcription == 0 && viewButton === false}
+            <div class="loader-container">
+                <div class="progress-section">
+                    Konvertierung läuft. Transkription wird gleich gestartet.
+                </div>
+                <div class="loader"></div>
+            </div>
             <div class="progress-section">
-                Konvertierung läuft. Transkription wird gleich gestartet.
+                Fortschritt:
+                <div class="progress-bar">
+                    <div class="percent">{progress.conversion.toFixed(2)}%</div>
+                    <div class="bar" style="width: {progress.conversion}%"></div>
+                </div>
             </div>
-            <div class="loader"></div>
-        </div>
-        <div class="progress-section">
-            Fortschritt:
-            <div class="progress-bar">
-                <div class="percent">{progress.conversion.toFixed(2)}%</div>
-                <div class="bar" style="width: {progress.conversion}%"></div>
-            </div>
-        </div>
 
-        <!-- Progress bar of transcription -->
-    {:else if progress.transcription != 100 && viewButton === false}
-        <div class="loader-container">
-            <div class="progress-section">Transkription läuft.</div>
-            <div class="loader"></div>
-        </div>
-        <div class="progress-section">
-            Fortschritt:
-            <div class="progress-bar">
-                <div class="percent">{progress.transcription.toFixed(2)}%</div>
-                <div class="bar" style="width: {progress.transcription}%"></div>
+            <!-- Progress bar of transcription -->
+        {:else if progress.transcription != 100 && viewButton === false}
+            <div class="loader-container">
+                <div class="progress-section">Transkription läuft.</div>
+                <div class="loader"></div>
             </div>
-        </div>
+            <div class="progress-section">
+                Fortschritt:
+                <div class="progress-bar">
+                    <div class="percent">{progress.transcription.toFixed(2)}%</div>
+                    <div class="bar" style="width: {progress.transcription}%"></div>
+                </div>
+            </div>
 
-        <div class="button-container">
-            <!-- Button to restart transcription -->
-            <!-- TODO: This starts another Transcription progress
+            <div class="button-container">
+                <!-- Button to restart transcription -->
+                <!-- TODO: This starts another Transcription progress
                 without aborting the existing one -->
-            <!-- <button
+                <!-- <button
                 class="btn-reboot"
                 on:click={async () => {
                     try {
@@ -134,17 +134,17 @@
                 Neustart Transkription
             </button> -->
 
-            <!-- Button to show AudioVisualizer etc. -->
-            <button class="btn-view" on:click={() => setViewButtonTrue()}>
-                Visualisierung bereits anzeigen
-            </button>
-        </div>
-    {:else}
-        <AudioVisualizer {projectName} {sessionName} {filePath} />
-        <Heatmap {projectName} {sessionName} />
-        <TextView {projectName} {sessionName} />
-    {/if}
-</div>
+                <!-- Button to show AudioVisualizer etc. -->
+                <button class="btn-view" on:click={() => setViewButtonTrue()}>
+                    Visualisierung bereits anzeigen
+                </button>
+            </div>
+        {:else}
+            <AudioVisualizer {projectName} {sessionName} {filePath} />
+            <Heatmap {projectName} {sessionName} />
+            <TextView {projectName} {sessionName} />
+        {/if}
+    </div>
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
