@@ -34,6 +34,17 @@
     });
 </script>
 
+{#if sessions.message}
+<div class="text-center">
+    <h1 class="text-4xl mb-4">Projekt existiert nicht</h1>
+    <Button
+        class="bg-gray-500 text-gray-100 hover:bg-gray-800"
+        on:click={() => (window.location.href = "/")}
+    >
+        Zurück zur Hauptseite
+    </Button>
+</div>
+{:else}
 <h1 class="text-center text-4xl">{projectName}</h1>
 
 <SettingsButton title={$page.params.project_name} />
@@ -53,3 +64,4 @@
         {/each}
     </div>
 </div>
+{/if}
