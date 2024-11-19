@@ -18,11 +18,6 @@
 {/if}
 
 <style>
-    .error-container {
-        padding: 2rem;
-        text-align: center;
-    }
-
     h1 {
         font-size: 2rem;
         color: #f97316;

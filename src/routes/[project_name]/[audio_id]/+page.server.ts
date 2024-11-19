@@ -14,8 +14,7 @@ export async function load({ params }: { params: { project_name: string; audio_i
         // Lade das Projekt basierend auf dem Projektnamen
         project = await fm.getProject(project_name);
 
-        // Überprüfe, ob das Projekt existiert
-        if (!project || !project.exists) {
+        if (!project?.exists) {
             console.error("Projekt existiert nicht.");
             return { project: null };
         }

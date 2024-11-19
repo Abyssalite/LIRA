@@ -12,8 +12,8 @@
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
     let filePath: string;
-    let projectExists = data.project?.exists ?? false; // Überprüfen, ob das Projekt existiert
-    let fileExists = data.project?.files?.[data.files] !== undefined; // Überprüfen, ob die Datei existiert
+    let projectExists = data.project?.exists ?? false;
+    let fileExists = data.project?.files?.[data.files] !== undefined;
 
     let progress = {
         conversion: 0,
@@ -44,8 +44,10 @@
         }
 
         setTimeout(() => {
-            fetchProgress().catch((error) => console.error("Error fetching progress:", error));
-        }, 3000);
+    fetchProgress()
+        .catch((error) => console.error("Error fetching progress:", error));
+}, 3000);
+
     }
 
     onMount(async () => {
