@@ -309,7 +309,7 @@ to a specific position. The user can also use the keyboard to seek to the center
         </label>
 
         <label>
-            <input type="checkbox" bind:checked={scroll} on:change={toggleCenter} /> Auto center
+            <input type="checkbox" bind:checked={scroll} on:change={toggleCenter} />Zentrieren
         </label>
 
         <div class="flex justify-between">
@@ -326,7 +326,7 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"
                 ><FastForward color="#fdfdfd" /></button
             >
-            <button on:click={nextMistake} class="rounded-full text-white"> Next Mistake</button>
+            <button on:click={nextMistake} class="rounded-full text-white">Nächster Fehler</button>
         </div>
 
         <div class="flex items-center">
@@ -351,7 +351,7 @@ to a specific position. The user can also use the keyboard to seek to the center
             <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10" />
             <button
                 on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                class="rounded-full text-white">Play from Timestamp</button
+                class="rounded-full text-white">Von Zeitstempel abspielen</button
             >
         </div>
 
