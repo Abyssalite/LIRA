@@ -53,9 +53,6 @@
     }
 </script>
 
-<!-- @component
-FileList Component
-Die Komponente zeigt eine Liste von Dateien für eine Session oder Projekt an und ermöglicht die Verwaltung der Dateien. -->
 <ul>
     {#if file}
         <li>{file}</li>
