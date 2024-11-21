@@ -286,10 +286,6 @@
         if (event.key === "ArrowLeft") {
             backward5s();
         }
-        // Not working right now
-        if (event.key === " ") {
-            //togglePlay();
-        }
         if (event.key === "n") {
             nextMistake();
         }
