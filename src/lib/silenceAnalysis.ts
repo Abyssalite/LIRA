@@ -1,4 +1,4 @@
-import { readFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 
 const waveFile = (await import("wavefile")).WaveFile;
 interface SilencePeriod {
@@ -20,6 +20,60 @@ interface WordPeriod {
     status: string;
 }
 
+export async function insertanalyzeSilence(
+    filePath: string,
+    silenceThreshold: number,
+    silenceLengthThreshold: number,
+    jsonPath: string
+): Promise<void> {
+    const fileBuffer: Buffer = readFileSync(filePath);
+    const silencePeriods = await analyzeSilenceBuffers(
+        fileBuffer,
+        silenceThreshold,
+        silenceLengthThreshold
+    );
+
+    // bestehende JSON-Datei laden
+    let comperatorData: WordPeriod[] = [];
+    try {
+        const jsonData = readFileSync(jsonPath, "utf-8");
+        comperatorData = JSON.parse(jsonData);
+    } catch (error) {
+        console.error("Fehler beim Lesen der JSON-Datei: ", error);
+        return;
+    }
+
+    //Stille Perioden an die richtige Stelle in dem Array einfügen
+    const mergedData : WordPeriod[]= [];
+    let silenceIndex = 0;
+
+    comperatorData.forEach((entry) => {
+        //alle SilencePerioden die vor diesen Eintrag kommen einfügen
+        while (
+            silenceIndex < silencePeriods.length && silencePeriods[silenceIndex].end <= entry.start
+        ) {
+            mergedData.push(silencePeriods[silenceIndex]);
+            silenceIndex++;
+        }
+        // aktuellen Eintrag hinzufügen
+        mergedData.push(entry);
+    });
+
+    //verbleibende Stilleperioden einfügen
+    while (silenceIndex < silencePeriods.length) {
+        mergedData.push(silencePeriods[silenceIndex]);
+        silenceIndex++;
+    }
+
+    //aktuelle Liste in comparator.json schreiben
+    try {
+        writeFileSync(jsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
+        console.log("Stilleperioden erfolgreich hinzugefügt");
+    } catch (error) {
+        console.error("Fehler beim Schreiben der JSON-Datei", error);
+    }
+}
+
 /**
  * Analyzes a .wav file and returns an array of silence periods.
  *
@@ -37,14 +91,7 @@ interface WordPeriod {
  * @returns SilencePeriod[] an array of silence periods,
  *  where each silence period is an object with a start and stop time
  */
-export function analyzeSilence(
-    filePath: string,
-    silenceThreshold: number,
-    silenceLengthThreshold: number
-): Promise<SilencePeriod[]> {
-    const fileBuffer: Buffer = readFileSync(filePath);
-    return analyzeSilenceBuffers(fileBuffer, silenceThreshold, silenceLengthThreshold);
-}
+
 
 function analyzeSilenceBuffers(
     fileBuffer: Buffer,
@@ -93,30 +140,4 @@ function analyzeSilenceBuffers(
     }
 
     return Promise.resolve(silencePeriods);
-}
-
-export async function insertanalyzeSilence(
-    filePath: string,
-    silenceThreshold: number,
-    silenceLengthThreshold: number,
-    jsonPath: String
-): Promise<void> {
-    const fileBuffer: Buffer = readFileSync(filePath);
-    const silencePeriods = await analyzeSilenceBuffers(
-        fileBuffer,
-        silenceThreshold,
-        silenceLengthThreshold
-    );
-
-    // bestehende JSON-Datei laden
-    let comperatorData: WordPeriod[] = [];
-    try {
-        const jsonData = readFileSync(jsonPath, "utf-8");
-        comperatorData = JSON.parse(jsonData);
-    } catch (error) {
-        console.error("Fehler beim Lesen der JSON-Datei: ", error);
-        return;
-    }
-
-    //Stille Perioden an die richtige Stelle in dem Array einfügen
 }
