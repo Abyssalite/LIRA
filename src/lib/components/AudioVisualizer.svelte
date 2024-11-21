@@ -14,6 +14,7 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
+    import e from "cors";
 
     export let projectName;
     export let sessionName;
@@ -278,6 +279,26 @@
         wavesurfer.seekTo(totalSeconds / waveduration);
         updateCurrentTime();
     }
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'ArrowRight') {
+            forward5s();
+        }
+        if (event.key === 'ArrowLeft') {
+            backward5s();
+        }
+        // Not working right now
+        if (event.key === ' ') {
+            //togglePlay();
+        }
+        if (event.key === 'n') {
+            nextMistake();
+        }
+        // Should work properly when the lastMistake() function gets implemented
+        if (event.key === 'b') {
+            //lastMistake(); 
+        }
+    })
 </script>
 
 <!--
