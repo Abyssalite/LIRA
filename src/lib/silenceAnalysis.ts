@@ -44,13 +44,14 @@ export async function insertanalyzeSilence(
     }
 
     //Stille Perioden an die richtige Stelle in dem Array einfügen
-    const mergedData : WordPeriod[]= [];
+    const mergedData: WordPeriod[] = [];
     let silenceIndex = 0;
 
     comperatorData.forEach((entry) => {
         //alle SilencePerioden die vor diesen Eintrag kommen einfügen
         while (
-            silenceIndex < silencePeriods.length && silencePeriods[silenceIndex].end <= entry.start
+            silenceIndex < silencePeriods.length &&
+            silencePeriods[silenceIndex].end <= entry.start
         ) {
             mergedData.push(silencePeriods[silenceIndex]);
             silenceIndex++;
@@ -91,7 +92,6 @@ export async function insertanalyzeSilence(
  * @returns SilencePeriod[] an array of silence periods,
  *  where each silence period is an object with a start and stop time
  */
-
 
 function analyzeSilenceBuffers(
     fileBuffer: Buffer,
