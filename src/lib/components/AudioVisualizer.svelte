@@ -280,25 +280,25 @@
         updateCurrentTime();
     }
 
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'ArrowRight') {
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight") {
             forward5s();
         }
-        if (event.key === 'ArrowLeft') {
+        if (event.key === "ArrowLeft") {
             backward5s();
         }
         // Not working right now
-        if (event.key === ' ') {
+        if (event.key === " ") {
             //togglePlay();
         }
-        if (event.key === 'n') {
+        if (event.key === "n") {
             nextMistake();
         }
         // Should work properly when the lastMistake() function gets implemented
-        if (event.key === 'b') {
-            //lastMistake(); 
+        if (event.key === "b") {
+            //lastMistake();
         }
-    })
+    });
 </script>
 
 <!--
