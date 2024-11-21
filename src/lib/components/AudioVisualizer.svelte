@@ -14,7 +14,6 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
-    import e from "cors";
 
     export let projectName;
     export let sessionName;
@@ -295,7 +294,7 @@
             nextMistake();
         }
         // Should work properly when the lastMistake() function gets implemented
-        if (event.key === "b") {
+        if (event.key === "v") {
             //lastMistake();
         }
     });
