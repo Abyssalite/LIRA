@@ -1,7 +1,13 @@
 <script lang="ts">
-    import { isHover, Position, wordData } from "$lib/errorHoverStore";
+    import { isDelete, isHover, Position, wordData } from "$lib/errorHoverStore";
     //import { getColor } from "$lib/dataStore";
+    import { getComment } from "./browser";
+
+    export let projectName;
+    export let sessionName;
     let text = "";
+
+    console.log(getComment(projectName, sessionName));
 
     function calOffset(): number {
         if ($Position.x < 200) return 50;
@@ -10,6 +16,13 @@
     }
 
     function onCancel() {
+        text = "";
+        isHover.set(false);
+    }
+
+    function onDelete() {
+        text = "";
+        isDelete.set(true);
         isHover.set(false);
     }
 </script>
@@ -34,7 +47,7 @@
         </div>
 
         <div class="button">
-            <button on:click={onCancel}>Remove</button>
+            <button on:click={onDelete}>Remove</button>
 
             <button class="save" on:click={onCancel}>Save</button>
             <button on:click={onCancel}>Cancel</button>
