@@ -30,6 +30,8 @@
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
+    import { isHover } from "$lib/errorHoverStore";
+    import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     // Get project name and session name from URL
     let projectName = $page.params.project_name;
@@ -146,6 +148,12 @@
     function setViewButtonTrue(): void {
         viewButton = true;
     }
+
+    function handleClick() {
+        if ($isHover) {
+            isHover.set(false); // Close the dropdown if the click is outside
+        }
+    }
 </script>
 
 <!-- Header -->
@@ -154,7 +162,7 @@
 </div>
 
 <!-- Sections -->
-<div class="section">
+<div class="section" on:click={handleClick} role="presentation">
     <!-- If file is converting -->
     {#if progress.transcription == 0 && viewButton === false}
         <div class="loader-container">
@@ -213,6 +221,7 @@
         <TextView {projectName} {sessionName} />
     {/if}
 </div>
+<ErrorDetailModal />
 
 <!-- Back button -->
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
