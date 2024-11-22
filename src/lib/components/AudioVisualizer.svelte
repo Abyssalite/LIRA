@@ -91,7 +91,7 @@
                         });
                         region.on("leave", () => {
                             region.element.style.border = "none";
-                            regionOut(region.id);
+                            regionOut();
                         });
                     });
                 regionsDrawn = true;
