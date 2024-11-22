@@ -4,6 +4,7 @@ export interface position {
 }
 
 export interface WordData {
+    ID: number;
     word: string;
     status: string;
     similarity?: number;

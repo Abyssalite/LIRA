@@ -14,6 +14,7 @@ import { SVELTE_URL } from "$lib/environment";
 let stopwords: string[];
 
 let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
+let id = 1;
 
 /**
  * This endpoint compares two texts and returns a JSON of every word and its
@@ -131,12 +132,14 @@ function compare(
         // in wordsA as 'extra in audio'
         if (j >= wordsB.length) {
             result[i + "_" + j] = {
+                ID: id,
                 word: wordsA[i],
                 status: "extra in audio",
                 start: voskAudioData[i].start,
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
             continue;
         }
 
@@ -144,6 +147,7 @@ function compare(
         const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
         if (similarity >= SIMILARITY_TRESHOLD) {
             result[i + "_" + j] = {
+                ID: id,
                 word: wordsA[i],
                 status: "ok",
                 similarity,
@@ -152,6 +156,7 @@ function compare(
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
             j++;
             continue;
         }
@@ -164,10 +169,13 @@ function compare(
             // Only add to results if not already added, to avoid duplicates
             // when previously stated an error with missing words in audio
             result[i + "_" + j] = {
+                ID: id,
                 word: wordsB[j],
                 status: "missing in audio"
             };
+            id++;
             result[i + "_" + (j + 1)] = {
+                ID: id,
                 word: wordsB[j + 1],
                 status: "ok",
                 similarity: similarityNext,
@@ -176,6 +184,7 @@ function compare(
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
 
             // Skip the already processed words in wordsB
             j = j + 2;
@@ -192,12 +201,14 @@ function compare(
             );
             if (similarityPrev >= SIMILARITY_TRESHOLD) {
                 result[i + "_" + j] = {
+                    ID: id,
                     word: wordsA[i],
                     status: "extra in audio",
                     start: voskAudioData[i].start,
                     end: voskAudioData[i].end,
                     vosk_confidence: voskAudioData[i].conf
                 };
+                id++;
                 continue;
             }
         }
@@ -206,6 +217,7 @@ function compare(
         // add the correct word for reference
         if (showError) {
             result[i + "_" + j] = {
+                ID: id,
                 word: wordsA[i],
                 status: "wrong in audio",
                 similarity,
@@ -214,6 +226,7 @@ function compare(
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
         }
         j++;
 
@@ -278,19 +291,23 @@ function compare(
             // the old position and the new one to the result list
             for (let o = nextBaseWordIndexA; o < indexA; o++) {
                 result[o + "_" + j] = {
+                    ID: id,
                     word: wordsA[o],
                     status: "extra in audio",
                     start: voskAudioData[o].start,
                     end: voskAudioData[o].end,
                     vosk_confidence: voskAudioData[o].conf
                 };
+                id++;
             }
             if (showError) {
                 for (let k = j; k < indexB; k++) {
                     result[i + "_" + k] = {
+                        ID: id,
                         word: wordsB[k],
                         status: "missing in audio"
                     };
+                    id++;
                 }
             }
 
@@ -303,9 +320,11 @@ function compare(
     // Add remaining words in wordsB as 'missing in audio'
     /* while (j < wordsB.length) {
         result[wordsA.length + "_" + j] = {
+            ID: id,
             word: wordsB[j],
             status: "missing in audio"
         };
+        id++;
         j++;
     }*/
 
