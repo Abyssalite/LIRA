@@ -13,7 +13,7 @@
 </script>
 
 <div
-    class="modal {$isHover ? "open" : ""}"
+    class="modal {$isHover ? 'open' : ''}"
     style="top: {$Position.y}px; left: {$Position.x - calOffset()}px;"
 >
     <ul>
