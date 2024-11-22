@@ -7,6 +7,8 @@
     import debounce from "lodash/debounce";
     import { getColor, loadWordData, wordDataStore } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
+    import { isHover, regionID, Position, wordData } from "$lib/errorHoverStore";
+    import type { position } from "$lib/components/HoverErrorMarkers/types";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -36,6 +38,7 @@
     let zoomValue = minZoom;
     let volumeValue = 1;
     let zoomFactor = 1;
+    let mouseLocation: position = { x: 0, y: 0 };
 
     let words: WordData[] = [];
     onMount(async () => {
@@ -70,12 +73,25 @@
                         )
                     )
                     .forEach((word) => {
-                        wsRegions.addRegion({
+                        const region = wsRegions.addRegion({
                             start: word.start ?? 0,
                             end: word.end,
                             drag: false,
                             resize: false,
                             color: getColor(word.status)
+                        });
+                        region.on("over", () => {
+                            region.element.style.border = "2px solid green";
+                            const tmp = mouseLocation;
+
+                            setTimeout(() => {
+                                if (mouseLocation.x >= tmp.x - 20 && mouseLocation.x <= tmp.x + 20)
+                                    regionIn(region.id, word);
+                            }, 600);
+                        });
+                        region.on("leave", () => {
+                            region.element.style.border = "none";
+                            regionOut(region.id);
                         });
                     });
                 regionsDrawn = true;
@@ -113,8 +129,33 @@
             wavesurfer.empty();
             void wavesurfer.loadBlob(audioBlob);
         });
+
+        // Loads the data when the component mounts and stores it in words
+        try {
+            words = await loadWordData(projectName, sessionName);
+            wordDataStore.set(words); // Saves data in store
+            console.log("Wörter erfolgreich geladen:", words);
+        } catch (error) {
+            console.error("Fehler beim Laden der Wörter:", error);
+        }
+
         window.addEventListener("resize", limitLength);
+        window.addEventListener("mousemove", setLocation, false);
     });
+
+    function setLocation(event: { pageX: number; pageY: number }) {
+        mouseLocation = { x: event.pageX, y: event.pageY };
+    }
+
+    function regionIn(region: string, word: WordData) {
+        isHover.set(true);
+        regionID.set(region);
+        Position.set(mouseLocation);
+        wordData.set(word);
+    }
+    function regionOut() {
+        regionID.set("");
+    }
 
     /**
      * Limit the length of WaveSurfer max "5" minutes and min "10 seconds".
@@ -199,17 +240,6 @@
      *
      */
     const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
-
-    // Loads the data when the component mounts and stores it in words
-    onMount(async () => {
-        try {
-            words = await loadWordData(projectName, sessionName);
-            wordDataStore.set(words); // Saves data in store
-            console.log("Wörter erfolgreich geladen:", words);
-        } catch (error) {
-            console.error("Fehler beim Laden der Wörter:", error);
-        }
-    });
 
     /**
      * Jumps to the next mistake word in the audio and updates the text view.
@@ -370,6 +400,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     }
 
     .controls {
+        overflow: hidden;
         margin-top: 40px;
     }
 

@@ -1,0 +1,7 @@
+import { writable, type Writable } from "svelte/store";
+import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
+
+export const isHover = writable(false);
+export const regionID: Writable<string> = writable("");
+export const Position: Writable<position> = writable({ x: 0, y: 0 });
+export const wordData: Writable<WordData> = writable();
