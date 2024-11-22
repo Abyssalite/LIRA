@@ -221,7 +221,7 @@
         <TextView {projectName} {sessionName} />
     {/if}
 </div>
-<ErrorDetailModal />
+<ErrorDetailModal {projectName} {sessionName} />
 
 <!-- Back button -->
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>

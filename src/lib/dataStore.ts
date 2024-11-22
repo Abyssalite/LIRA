@@ -4,6 +4,7 @@ import { SVELTE_URL } from "$lib/environment";
 
 // Define the WordData interface centrally
 export interface WordData {
+    ID: number;
     word: string;
     status: string;
     similarity?: number;

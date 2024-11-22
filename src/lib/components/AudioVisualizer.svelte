@@ -85,18 +85,18 @@
                             const tmp = mouseLocation;
 
                             setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 20 && mouseLocation.x <= tmp.x + 20)
+                                if (mouseLocation.x >= tmp.x - 50 && mouseLocation.x <= tmp.x + 50)
                                     regionIn(region.id, word);
                             }, 600);
                         });
                         region.on("leave", () => {
                             region.element.style.border = "none";
-                            regionOut();
                         });
                     });
                 regionsDrawn = true;
             }
         });
+
         // Subscribe to writeBack to check if heatmap is seeking.
         writeBack.subscribe(
             debounce((write: boolean) => {
@@ -152,9 +152,6 @@
         regionID.set(region);
         Position.set(mouseLocation);
         wordData.set(word);
-    }
-    function regionOut() {
-        regionID.set("");
     }
 
     /**
