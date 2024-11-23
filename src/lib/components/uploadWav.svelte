@@ -23,8 +23,7 @@
 
     // Reactive file type rules based on method
     $: allowedFileTypes =
-        method === "leipzig" ? ["mp3", "wav"] : 
-        method === "berlin" ? ["wav"] : [];
+        method === "leipzig" ? ["mp3", "wav"] : method === "berlin" ? ["wav"] : [];
 
     /**
      * Initializes file manager on component mount.
@@ -104,10 +103,12 @@
         function getFileExtension(fileName: string): string {
             return fileName.split(".").pop()?.toLowerCase() || "";
         }
-        
+
         // File type validation
         if (!allowedFileTypes.includes(getFileExtension(file.name))) {
-            showWarningToast(`Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`);
+            showWarningToast(
+                `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
+            );
             return;
         }
 
