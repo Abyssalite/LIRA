@@ -41,7 +41,7 @@
      * Handles radio button selection and sets boolean flags.
      * @param method - Selected method.
      */
-     function handleRadioChange(method: string): void {
+    function handleRadioChange(method: string): void {
         selectedMethod = method;
         isLeipzig = method === "leipzig";
         isBerlin = method === "berlin";
@@ -137,8 +137,8 @@
         const allowedFileTypes = isLeipzig
             ? ["audio/mp3", "audio/wav"]
             : isBerlin
-            ? ["audio/wav"]
-            : [];
+              ? ["audio/wav"]
+              : [];
         if (!allowedFileTypes.includes(file.type)) {
             showWarningToast(
                 `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
