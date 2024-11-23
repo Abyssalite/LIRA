@@ -26,7 +26,8 @@
     }
 
     function calPositionY(): number {
-        if ($modalPosition.y < window.innerHeight / 3) return window.innerHeight / 3;
+        if ($modalPosition.y < window.innerHeight / 3 || $modalPosition.y > window.innerHeight / 2)
+            return window.innerHeight / 3;
         else return $modalPosition.y;
     }
 
