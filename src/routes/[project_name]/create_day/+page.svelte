@@ -16,7 +16,7 @@
     let sessionName = "";
 
     // State for method selection
-    let selectedMethod: string | null = null;
+    let selectedMethod: string | undefined = undefined;
 
     // Flag to trigger file list update
     let update = false;
