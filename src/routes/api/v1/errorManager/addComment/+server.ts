@@ -1,5 +1,5 @@
 import path from "path";
-import { init, addComment } from "$lib/errorCommentManager";
+import { init, addComment } from "$lib/errorManagerHelper";
 import { json } from "@sveltejs/kit";
 
 // Fetch all data

@@ -1,5 +1,5 @@
 import path from "path";
-import { init } from "$lib/errorCommentManager";
+import { init } from "$lib/errorManagerHelper";
 import fs from "fs/promises";
 import { json } from "@sveltejs/kit";
 
