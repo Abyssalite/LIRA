@@ -85,7 +85,7 @@
                             const tmp = mouseLocation;
 
                             setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 50 && mouseLocation.x <= tmp.x + 50)
+                                if (mouseLocation.x >= tmp.x - 40 && mouseLocation.x <= tmp.x + 40)
                                     regionIn(region.id, word);
                             }, 600);
                         });
