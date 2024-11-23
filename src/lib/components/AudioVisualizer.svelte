@@ -85,7 +85,7 @@
                             const tmp = mouseLocation;
 
                             setTimeout(() => {
-                                    regionIn(region.id, word);
+                                regionIn(region.id, word);
                             }, 200);
                         });
                         region.on("leave", () => {
