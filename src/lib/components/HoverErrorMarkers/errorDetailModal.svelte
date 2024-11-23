@@ -34,11 +34,9 @@
     }
 
     async function onSave() {
-        if (isCommented) {
-            await editCommentByID(projectName, sessionName, $wordObj.ID, text);
-        } else {
-            await addComment(projectName, sessionName, $wordObj.ID, text);
-        }
+        if (isCommented) await editCommentByID(projectName, sessionName, $wordObj.ID, text);
+        else await addComment(projectName, sessionName, $wordObj.ID, text);
+
         text = "";
         isHover.set(false);
     }
@@ -89,7 +87,6 @@
         flex-direction: row;
         margin: 1em;
     }
-
     .property h1 {
         font-weight: bold;
         font-size: 1em;
@@ -99,13 +96,23 @@
     .comment {
         display: flex;
         flex-direction: column;
-        margin: 1em;
+        margin: 1em 1em 0.6em 1em;
     }
 
     .button {
         padding: 0 20px 0 20px;
         display: flex;
-        justify-content: space-between;
+        position: absolute;
+        bottom: 0.8em;
+    }
+    .button button {
+        border-radius: 5px;
+        background-color: beige;
+        padding: 5px;
+    }
+    .save {
+        margin-left: 8em;
+        margin-right: 1.6em;
     }
 
     .comment textarea {
@@ -113,18 +120,16 @@
         border-radius: 10px;
         width: 100%;
         min-height: 100px;
-        max-height: 170px;
+        max-height: 175px;
         height: 160px;
     }
-    .save {
-        transform: translateX(4.5em);
-    }
+
     .modal {
         position: absolute;
         display: block;
         background: white;
         border: 1px solid #ccc;
-        padding: 1em;
+        padding: 0.5em 1em 1em 1em;
         box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
         border-radius: 15px;
         z-index: 999;

@@ -20,9 +20,6 @@
     //        description: string;
     //    };
     //};
-    export let data;
-    console.log(data.project.files[data.files]);
-
     import { onMount } from "svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
@@ -30,7 +27,9 @@
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/errorHoverStore";
+    import { isHover, isDelete } from "$lib/errorHoverStore";
+    import type { WordData } from "$lib/dataStore";
+    import { loadWordData, filteredWords } from "$lib/dataStore";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     // Get project name and session name from URL
@@ -44,11 +43,14 @@
         conversion: 0,
         transcription: 0
     };
+    let words: WordData[] = [];
+    $: if ($isDelete) {
+    }
 
     // Boolean to show the transcription even if it is not finished
     let viewButton = false;
-
     let filePath: string;
+    let dataPromise: Promise<any>;
 
     /**
      * Fetches the progress of the transcription.
@@ -135,11 +137,26 @@
      */
     onMount(async () => {
         try {
-            await fetchProgress();
+            await fetchProgress().then(() => {
+                console.log("done");
+                dataPromise = fetchWordData();
+            });
         } catch (error) {
             console.error("Error fetching progress:", error);
         }
     });
+
+    async function fetchWordData() {
+        // Load word data and add regions based on status
+        // Loads the data when the component mounts and stores it in words
+        try {
+            words = await loadWordData(projectName, sessionName);
+            filteredWords.set(words); // Saves data in store
+            console.log("Wörter erfolgreich geladen:", words);
+        } catch (error) {
+            console.error("Fehler beim Laden der Wörter:", error);
+        }
+    }
 
     /**
      * Sets the viewButton to true.
@@ -225,12 +242,18 @@
             </button>
         </div>
     {:else}
-        <AudioVisualizer {projectName} {sessionName} {filePath} />
-        <Heatmap {projectName} {sessionName} />
-        <TextView {projectName} {sessionName} />
+        {#await dataPromise}
+            <h1>Loading data...</h1>
+        {:then result}
+            <AudioVisualizer {filePath} />
+            <Heatmap />
+            <TextView />
+        {/await}
     {/if}
 </div>
-<ErrorDetailModal {projectName} {sessionName} />
+{#if progress.transcription == 100 && progress.conversion == 100}
+    <ErrorDetailModal {projectName} {sessionName} />
+{/if}
 
 <!-- Back button -->
 <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>

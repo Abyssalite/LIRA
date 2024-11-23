@@ -7,9 +7,6 @@
     import type { WordData } from "$lib/dataStore";
     import { audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
 
-    export let projectName: string;
-    export let sessionName: string;
-
     const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
@@ -25,7 +22,6 @@
         audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
 
         // Load word data and initialize heatmap visualization
-        await loadWordData(projectName, sessionName);
         drawHeatmap($filteredWords);
 
         // Subscribe to currentTime changes to update marker position
