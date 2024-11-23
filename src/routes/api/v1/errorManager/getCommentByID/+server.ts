@@ -1,5 +1,5 @@
 import path from "path";
-import { init } from "$lib/errorCommentManager";
+import { init } from "$lib/errorManagerHelper";
 import fs from "fs/promises";
 import { json } from "@sveltejs/kit";
 
@@ -23,9 +23,9 @@ export async function GET({ url }) {
         if (id) {
             const item = data.find((obj: { ID: number }) => obj.ID === id);
             if (!item) {
-                return json("");
+                return json({ success: true, comment: "", isCommented: false });
             }
-            return json(item.Comment);
+            return json({ success: true, comment: item.Comment, isCommented: true });
         }
     } catch (error) {
         const errorString = error as string;
