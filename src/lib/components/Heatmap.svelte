@@ -5,7 +5,7 @@
     import { writable } from "svelte/store";
     import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
-    import { audio_wrong, audio_extra, audio_missing } from "$lib/dataStore";
+    import { audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
 
     export let projectName: string;
     export let sessionName: string;
@@ -20,9 +20,9 @@
      */
     onMount(async () => {
         // Load colors
-        audio_wrong.set(localStorage.getItem("audio_wrong") ?? "#CB0700");
-        audio_extra.set(localStorage.getItem("audio_extra") ?? "#0094c6");
-        audio_missing.set(localStorage.getItem("audio_missing") ?? "#E312AB");
+        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
+        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
+        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
 
         // Load word data and initialize heatmap visualization
         await loadWordData(projectName, sessionName);
