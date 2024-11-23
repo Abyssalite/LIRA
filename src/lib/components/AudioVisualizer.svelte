@@ -42,7 +42,7 @@
         if (wsRegions) removeRegion($regionID);
     }
 
-    onMount(async () => {
+    onMount(() => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
             waveColor: "rgb(227, 125, 0)",
@@ -78,8 +78,7 @@
                             end: word.end,
                             drag: false,
                             resize: false,
-                            // 88 at the end of the hexcode translates to 50% opacity
-                            color: getColor(word.status) + "88"
+                            color: getColor(word.status, "wave")
                         });
                         region.on("over", () => {
                             region.element.style.border = "2px solid green";
