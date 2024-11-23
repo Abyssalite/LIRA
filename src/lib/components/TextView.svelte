@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import { getColor, filteredWords, audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
+    import { getColor, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
     let manuscriptWords: WordData[] = []; // Separate manuscript words
@@ -10,7 +10,7 @@
     /**
      * Lifecycle method that runs when the component is mounted.
      */
-    onMount(async () => {
+    onMount(() => {
         // Load word data and filter for manuscript-specific words
         manuscriptWords = $filteredWords
             .map((item) => {
@@ -42,9 +42,9 @@
         });
 
         // Load colors
-        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
-        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
+        //audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
+        //audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c688");
+        //audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
     });
 
     /**

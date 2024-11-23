@@ -18,9 +18,9 @@ export const filteredWords = writable<WordData[]>([]);
 export const isReady = writable(false);
 
 // Color variables of mistakes
-export const audioWrong = writable("#CB070088");
-export const audioExtra = writable("#0094c688");
-export const audioMissing = writable("#E312AB88");
+export const audioWrong = writable("#CB0700");
+export const audioExtra = writable("#0094c6");
+export const audioMissing = writable("#E312AB");
 
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
@@ -49,7 +49,7 @@ function saveColor(status: string, color: string) {
 }
 
 // Function to select color based on status
-export function getColor(status: string, context: "heatmap" | "textview" = "heatmap"): string {
+export function getColor(status: string, context: "heatmap" | "textview" | "wave"): string {
     if (context === "textview") {
         switch (status) {
             case "wrong in audio":
@@ -65,12 +65,13 @@ export function getColor(status: string, context: "heatmap" | "textview" = "heat
         }
     } else {
         switch (status) {
+            //Unify color getter for heatmap and audioWave
             case "wrong in audio":
-                return get(audioWrong);
+                return get(audioWrong) + (context == "heatmap" ? "" : "88");
             case "extra in audio":
-                return get(audioExtra);
+                return get(audioExtra) + (context == "heatmap" ? "" : "88");
             case "missing in audio":
-                return get(audioMissing);
+                return get(audioMissing) + (context == "heatmap" ? "" : "88");
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
             default:
@@ -98,7 +99,6 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
                 item.status === "wrong in audio" ||
                 item.status === "missing in audio"
         );
-
         return filtered;
     } catch (error) {
         if (error instanceof Error) {
