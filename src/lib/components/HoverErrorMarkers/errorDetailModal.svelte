@@ -1,11 +1,12 @@
 <script lang="ts">
     import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
     //import { getColor } from "$lib/dataStore";
-    import { addComment, getCommentByID } from "./browser";
+    import { addComment, getCommentByID, editCommentByID } from "./browser";
 
     export let projectName: string;
     export let sessionName: string;
     let text = "";
+    let isCommented = false;
 
     $: if ($wordObj?.ID) {
         void fetchComment($wordObj.ID);
@@ -13,7 +14,8 @@
 
     async function fetchComment(id: number): Promise<void> {
         try {
-            text = await getCommentByID(projectName, sessionName, id);
+            text = (await getCommentByID(projectName, sessionName, id)).comment;
+            isCommented = (await getCommentByID(projectName, sessionName, id)).isCommented;
         } catch (error) {
             console.error("Failed to fetch comment:", error);
         }
@@ -32,7 +34,11 @@
     }
 
     async function onSave() {
-        await addComment(projectName, sessionName, $wordObj.ID, text);
+        if (isCommented) {
+            await editCommentByID(projectName, sessionName, $wordObj.ID, text);
+        } else {
+            await addComment(projectName, sessionName, $wordObj.ID, text);
+        }
         text = "";
         isHover.set(false);
     }
