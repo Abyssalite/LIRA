@@ -101,7 +101,7 @@
         }
 
         function getFileExtension(fileName: string): string {
-            return fileName.split(".").pop()?.toLowerCase() || "";
+            return fileName.split(".").pop()?.toLowerCase() ?? "";
         }
 
         // File type validation
