@@ -15,6 +15,9 @@
     // Session name for the recording day
     let sessionName = "";
 
+     // State for method selection
+     let selectedMethod: string | null = null;
+
     // Flag to trigger file list update
     let update = false;
 
@@ -102,10 +105,7 @@
         <div class="section">
             <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
             <div class="py-5">
-                <RadioGroup.Root
-                    value="methoden"
-                    on:valueChange={(e) => handleRadioChange(e.detail)}
-                >
+                <RadioGroup.Root bind:value={selectedMethod}>
                     <div class="flex items-center space-x-2">
                         <RadioGroup.Item value="berlin" id="berlin" />
                         <Label for="berlin">Berliner Methode</Label>
@@ -116,7 +116,11 @@
                     </div>
                 </RadioGroup.Root>
             </div>
-            <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
+            {#if selectedMethod}
+                <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} method={selectedMethod} />
+            {:else}
+                <p>Bitte wählen Sie eine Methode aus</p>
+            {/if}
         </div>
     {:else}
         <p>Projektname nicht gefunden</p>
