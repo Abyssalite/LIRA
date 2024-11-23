@@ -1,0 +1,34 @@
+import path from "path";
+import { init } from "$lib/errorCommentManager";
+import fs from "fs";
+import { json } from "@sveltejs/kit";
+
+// Fetch all data
+export function GET({ url }) {
+    const filePath = url.searchParams.get("path"); // Extract the "path" query parameter
+    const id = Number(url.searchParams.get("id")); // Extract the "id" query parameter
+
+    if (!filePath) {
+        return json({ error: "Missing file path" }, { status: 400 });
+    }
+
+    const projectPath = path.join(process.cwd(), "uploads", filePath, "errorComment.json");
+    init(projectPath);
+
+    try {
+        // Read file content
+        const data = JSON.parse(fs.readFileSync(projectPath, "utf-8"));
+
+        //  filter the data byid
+        if (id) {
+            const item = data.find((obj: { ID: number }) => obj.ID === id);
+            if (!item) {
+                return json("");
+            }
+            return json(item.Comment);
+        }
+    } catch (error) {
+        const errorString = error as string;
+        throw new Error(`Error loading JSON data: ` + errorString);
+    }
+}
