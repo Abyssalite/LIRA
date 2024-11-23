@@ -82,11 +82,9 @@
                         });
                         region.on("over", () => {
                             region.element.style.border = "2px solid green";
-                            const tmp = mouseLocation;
-
                             setTimeout(() => {
                                 regionIn(region.id, word);
-                            }, 200);
+                            }, 300);
                         });
                         region.on("leave", () => {
                             region.element.style.border = "none";
