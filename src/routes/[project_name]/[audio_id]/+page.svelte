@@ -27,7 +27,7 @@
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover, isDelete } from "$lib/errorHoverStore";
+    import { isHover } from "$lib/errorHoverStore";
     import type { WordData } from "$lib/dataStore";
     import { loadWordData, filteredWords } from "$lib/dataStore";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
@@ -44,13 +44,11 @@
         transcription: 0
     };
     let words: WordData[] = [];
-    $: if ($isDelete) {
-    }
 
     // Boolean to show the transcription even if it is not finished
     let viewButton = false;
     let filePath: string;
-    let dataPromise: Promise<any>;
+    let dataPromise: Promise<boolean>;
 
     /**
      * Fetches the progress of the transcription.
@@ -146,15 +144,17 @@
         }
     });
 
-    async function fetchWordData() {
+    async function fetchWordData(): Promise<boolean> {
         // Load word data and add regions based on status
         // Loads the data when the component mounts and stores it in words
         try {
             words = await loadWordData(projectName, sessionName);
             filteredWords.set(words); // Saves data in store
             console.log("Wörter erfolgreich geladen:", words);
+            return true;
         } catch (error) {
             console.error("Fehler beim Laden der Wörter:", error);
+            return false;
         }
     }
 
@@ -243,11 +243,20 @@
         </div>
     {:else}
         {#await dataPromise}
-            <h1>Loading data...</h1>
+            <div class="loader-container">
+                <div class="progress-section">Loading data....</div>
+                <div class="loader"></div>
+            </div>
         {:then result}
-            <AudioVisualizer {filePath} />
-            <Heatmap />
-            <TextView />
+            {#if result}
+                <AudioVisualizer {filePath} />
+                <Heatmap />
+                <TextView />
+            {:else}
+                <div class="loader-container">
+                    <div class="progress-section">Loading failed</div>
+                </div>
+            {/if}
         {/await}
     {/if}
 </div>

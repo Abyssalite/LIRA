@@ -3,10 +3,8 @@
     import { scaleLinear, axisBottom, select } from "d3";
     import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
-    import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
+    import { getColor, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
-    import { audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
-
     const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
@@ -15,11 +13,11 @@
     /**
      * Initializes the heatmap component and handles subscriptions.
      */
-    onMount(async () => {
+    onMount(() => {
         // Load colors
-        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
-        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
+        //audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
+        //audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
+        //audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
 
         // Load word data and initialize heatmap visualization
         drawHeatmap($filteredWords);
