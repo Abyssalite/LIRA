@@ -102,14 +102,14 @@
         <div class="section">
             <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
             <div class="py-5">
-                <RadioGroup.Root value="methoden">
+                <RadioGroup.Root value="methoden" on:valueChange={(e) => handleRadioChange(e.detail)}>
                     <div class="flex items-center space-x-2">
-                      <RadioGroup.Item value="berlin" id="berlin" />
-                      <Label for="berlin">Berliner Methode</Label>
+                        <RadioGroup.Item value="berlin" id="berlin" />
+                        <Label for="berlin">Berliner Methode</Label>
                     </div>
                     <div class="flex items-center space-x-2">
-                      <RadioGroup.Item value="leipzig" id="leipzig" />
-                      <Label for="leipzig">Leipziger Methode</Label>
+                        <RadioGroup.Item value="leipzig" id="leipzig" />
+                        <Label for="leipzig">Leipziger Methode</Label>
                     </div>
                 </RadioGroup.Root>
             </div>
