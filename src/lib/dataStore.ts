@@ -15,7 +15,7 @@ export interface WordData {
 
 // Shared store for filtered words
 export const filteredWords = writable<WordData[]>([]);
-export const wordDataStore = writable<WordData[]>([]);
+export const isReady = writable(false);
 
 // Color variables of mistakes
 export const audioWrong = writable("#CB070088");
@@ -99,7 +99,6 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
                 item.status === "missing in audio"
         );
 
-        filteredWords.set(filtered);
         return filtered;
     } catch (error) {
         if (error instanceof Error) {

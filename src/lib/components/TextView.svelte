@@ -2,18 +2,8 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import {
-        getColor,
-        loadWordData,
-        filteredWords,
-        audioWrong,
-        audioExtra,
-        audioMissing
-    } from "$lib/dataStore";
+    import { getColor, filteredWords, audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
-
-    export let projectName: string;
-    export let sessionName: string;
 
     let manuscriptWords: WordData[] = []; // Separate manuscript words
 
@@ -22,15 +12,14 @@
      */
     onMount(async () => {
         // Load word data and filter for manuscript-specific words
-        const wordData = await loadWordData(projectName, sessionName);
-        manuscriptWords = wordData
+        manuscriptWords = $filteredWords
             .map((item) => {
                 if (item.status === "ok" || item.status === "wrong in audio") {
                     return { ...item, word: item.comparedTo ?? item.word };
                 } else if (item.status === "missing in audio") {
                     return { ...item };
                 } else {
-                    return { word: "", status: "", similarity: 0 };
+                    return { word: "", status: "", similarity: 0, ID: 0 };
                 }
             })
             .filter((word) => word.word !== "");
