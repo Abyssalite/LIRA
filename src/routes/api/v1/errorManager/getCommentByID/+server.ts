@@ -1,10 +1,10 @@
 import path from "path";
 import { init } from "$lib/errorCommentManager";
-import fs from "fs";
+import fs from "fs/promises";
 import { json } from "@sveltejs/kit";
 
 // Fetch all data
-export function GET({ url }) {
+export async function GET({ url }) {
     const filePath = url.searchParams.get("path"); // Extract the "path" query parameter
     const id = Number(url.searchParams.get("id")); // Extract the "id" query parameter
 
@@ -17,7 +17,7 @@ export function GET({ url }) {
 
     try {
         // Read file content
-        const data = JSON.parse(fs.readFileSync(projectPath, "utf-8"));
+        const data = JSON.parse(await fs.readFile(projectPath, "utf-8"));
 
         //  filter the data byid
         if (id) {

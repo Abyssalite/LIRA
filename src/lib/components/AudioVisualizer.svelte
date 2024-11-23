@@ -7,7 +7,7 @@
     import debounce from "lodash/debounce";
     import { getColor, loadWordData, wordDataStore } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
-    import { isHover, regionID, Position, wordData } from "$lib/errorHoverStore";
+    import { isHover, regionID, modalPosition, wordObj } from "$lib/errorHoverStore";
     import type { position } from "$lib/components/HoverErrorMarkers/types";
 
     import Play from "lucide-svelte/icons/play";
@@ -62,11 +62,19 @@
         let regionsDrawn = false;
 
         // Load word data and add regions based on status
-        const wordData = await loadWordData(projectName, sessionName);
+        // Loads the data when the component mounts and stores it in words
+        try {
+            words = await loadWordData(projectName, sessionName);
+            wordDataStore.set(words); // Saves data in store
+            console.log("Wörter erfolgreich geladen:", words);
+        } catch (error) {
+            console.error("Fehler beim Laden der Wörter:", error);
+        }
+        wordObj.set(words[0]);
 
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
-                wordData
+                words
                     .filter((word) =>
                         ["wrong in audio", "extra in audio", "missing in audio"].includes(
                             word.status
@@ -82,9 +90,11 @@
                         });
                         region.on("over", () => {
                             region.element.style.border = "2px solid green";
+                            const tmp = mouseLocation;
                             setTimeout(() => {
-                                regionIn(region.id, word);
-                            }, 300);
+                                if (mouseLocation.x >= tmp.x - 50 && mouseLocation.x <= tmp.x + 50)
+                                    regionIn(region.id, word);
+                            }, 200);
                         });
                         region.on("leave", () => {
                             region.element.style.border = "none";
@@ -127,15 +137,6 @@
             void wavesurfer.loadBlob(audioBlob);
         });
 
-        // Loads the data when the component mounts and stores it in words
-        try {
-            words = await loadWordData(projectName, sessionName);
-            wordDataStore.set(words); // Saves data in store
-            console.log("Wörter erfolgreich geladen:", words);
-        } catch (error) {
-            console.error("Fehler beim Laden der Wörter:", error);
-        }
-
         window.addEventListener("resize", limitLength);
         window.addEventListener("mousemove", setLocation, false);
     });
@@ -147,8 +148,8 @@
     function regionIn(region: string, word: WordData) {
         isHover.set(true);
         regionID.set(region);
-        Position.set(mouseLocation);
-        wordData.set(word);
+        modalPosition.set(mouseLocation);
+        wordObj.set(word);
     }
 
     /**
