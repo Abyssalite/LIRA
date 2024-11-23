@@ -18,11 +18,7 @@
     $: isBerlin = method === "berlin";
 
     // Allowed file types based on method
-    $: allowedFileTypes = isLeipzig
-       ? ["audio/mp3", "audio/wav"]
-       : isBerlin
-           ? ["audio/wav"]
-           : [];
+    $: allowedFileTypes = isLeipzig ? ["audio/mp3", "audio/wav"] : isBerlin ? ["audio/wav"] : [];
 
     // Loading state for file upload
     let isLoading = writable(false);
