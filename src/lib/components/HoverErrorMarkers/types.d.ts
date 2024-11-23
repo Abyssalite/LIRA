@@ -12,3 +12,8 @@ export interface WordData {
     start?: number;
     end?: number;
 }
+
+export interface comments {
+    ID: number;
+    Comment: string;
+}

@@ -1,18 +1,32 @@
 <script lang="ts">
     import { isDelete, isHover, Position, wordData } from "$lib/errorHoverStore";
     //import { getColor } from "$lib/dataStore";
-    import { getComment } from "./browser";
+    import { addComment, getCommentByID } from "./browser";
+    import { onMount } from "svelte";
 
-    export let projectName;
-    export let sessionName;
+    export let projectName: string;
+    export let sessionName: string;
     let text = "";
 
-    console.log(getComment(projectName, sessionName));
+    onMount(() => {
+        wordData.subscribe(() => {
+            void (async () => {
+                let id = $wordData?.ID ?? 1;
+                text = await getCommentByID(projectName, sessionName, id);
+            })();
+        });
+    });
 
     function calOffset(): number {
         if ($Position.x < 200) return 50;
         else if (window.innerWidth < $Position.x + 200) return 350;
         else return 200;
+    }
+
+    async function onSave() {
+        await addComment(projectName, sessionName, $wordData.ID, text);
+        text = "";
+        isHover.set(false);
     }
 
     function onCancel() {
@@ -49,7 +63,7 @@
         <div class="button">
             <button on:click={onDelete}>Remove</button>
 
-            <button class="save" on:click={onCancel}>Save</button>
+            <button class="save" on:click={onSave}>Save</button>
             <button on:click={onCancel}>Cancel</button>
         </div>
     </div>
