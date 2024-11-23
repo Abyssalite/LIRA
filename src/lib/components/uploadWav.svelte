@@ -8,18 +8,10 @@
     // Exported properties
     export let projectName: string;
     export let sessionName: string;
-    export let method: string;
+    export let method: string; // Selected method ("leipzig" or "berlin")
 
     // File to be uploaded
     let file: File;
-
-    // Reactive flags for method
-    $: isLeipzig = method === "leipzig";
-    $: isBerlin = method === "berlin";
-
-    // Allowed file types based on method
-    $: allowedFileTypes = isLeipzig ? ["audio/mp3", "audio/wav"] : isBerlin ? ["audio/wav"] : [];
-
     // Loading state for file upload
     let isLoading = writable(false);
 
@@ -28,6 +20,14 @@
 
     // Event dispatcher for "uploadComplete"
     const dispatch = createEventDispatcher();
+
+    // Reactive file type rules based on method
+    $: allowedFileTypes = method === "leipzig"
+        ? ["mp3", "wav"]
+        : method === "berlin"
+        ? ["wav"]
+        : [];
+
 
     /**
      * Initializes file manager on component mount.
@@ -104,6 +104,14 @@
             return;
         }
 
+        // File type validation
+        if (!allowedFileTypes.includes(file.type)) {
+            showWarningToast(
+                `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
+            );
+            return;
+        }
+
         // Check if session name already exists
         let allProjectFiles;
         try {
@@ -150,7 +158,7 @@
 {:else}
     <!-- Displays drop area without selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-        <p>Ziehen Sie die Aufnahme oder</p>
+        <p>Ziehen Sie die Aufnahme hierher oder wählen Sie eine Datei aus.</p>
     </div>
 {/if}
 
