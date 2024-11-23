@@ -162,7 +162,16 @@
 </div>
 
 <!-- Sections -->
-<div class="section" on:click={handleClick} role="presentation">
+<div
+    class="section"
+    on:click={handleClick}
+    role="presentation"
+    on:keydown={(event) => {
+        if (event.key === "Escape") {
+            handleClick(); // Close dropdown on Escape key
+        }
+    }}
+>
     <!-- If file is converting -->
     {#if progress.transcription == 0 && viewButton === false}
         <div class="loader-container">
