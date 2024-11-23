@@ -22,12 +22,9 @@
     const dispatch = createEventDispatcher();
 
     // Reactive file type rules based on method
-    $: allowedFileTypes = method === "leipzig"
-        ? ["mp3", "wav"]
-        : method === "berlin"
-        ? ["wav"]
-        : [];
-
+    $: allowedFileTypes =
+        method === "leipzig" ? ["mp3", "wav"] : 
+        method === "berlin" ? ["wav"] : [];
 
     /**
      * Initializes file manager on component mount.
@@ -104,11 +101,13 @@
             return;
         }
 
+        function getFileExtension(fileName: string): string {
+            return fileName.split(".").pop()?.toLowerCase() || "";
+        }
+        
         // File type validation
-        if (!allowedFileTypes.includes(file.type)) {
-            showWarningToast(
-                `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
-            );
+        if (!allowedFileTypes.includes(getFileExtension(file.name))) {
+            showWarningToast(`Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`);
             return;
         }
 
