@@ -85,9 +85,8 @@
                             const tmp = mouseLocation;
 
                             setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 40 && mouseLocation.x <= tmp.x + 40)
                                     regionIn(region.id, word);
-                            }, 600);
+                            }, 200);
                         });
                         region.on("leave", () => {
                             region.element.style.border = "none";
