@@ -1,30 +1,37 @@
 <script lang="ts">
-    import { isDelete, isHover, Position, wordData } from "$lib/errorHoverStore";
+    import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
     //import { getColor } from "$lib/dataStore";
     import { addComment, getCommentByID } from "./browser";
-    import { onMount } from "svelte";
 
     export let projectName: string;
     export let sessionName: string;
     let text = "";
 
-    onMount(() => {
-        wordData.subscribe(() => {
-            void (async () => {
-                let id = $wordData?.ID ?? 1;
-                text = await getCommentByID(projectName, sessionName, id);
-            })();
-        });
-    });
+    $: if ($wordObj?.ID) {
+        void fetchComment($wordObj.ID);
+    }
 
-    function calOffset(): number {
-        if ($Position.x < 200) return 50;
-        else if (window.innerWidth < $Position.x + 200) return 350;
-        else return 200;
+    async function fetchComment(id: number): Promise<void> {
+        try {
+            text = await getCommentByID(projectName, sessionName, id);
+        } catch (error) {
+            console.error("Failed to fetch comment:", error);
+        }
+    }
+
+    function calPositionX(): number {
+        if ($modalPosition.x < 200) return $modalPosition.x - 50;
+        else if (window.innerWidth < $modalPosition.x + 200) return $modalPosition.x - 350;
+        else return $modalPosition.x - 200;
+    }
+
+    function calPositionY(): number {
+        if ($modalPosition.y < window.innerHeight / 3) return window.innerHeight / 3;
+        else return $modalPosition.y;
     }
 
     async function onSave() {
-        await addComment(projectName, sessionName, $wordData.ID, text);
+        await addComment(projectName, sessionName, $wordObj.ID, text);
         text = "";
         isHover.set(false);
     }
@@ -42,18 +49,18 @@
 </script>
 
 {#if $isHover}
-    <div class="modal" style="top: {$Position.y}px; left: {$Position.x - calOffset()}px;">
+    <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
         <div class="property">
             <h1>Transcript word:</h1>
-            <p>{$wordData?.word}</p>
+            <p>{$wordObj?.word}</p>
         </div>
         <div class="property">
             <h1>Error type:</h1>
-            <p>{$wordData?.status}</p>
+            <p>{$wordObj?.status}</p>
         </div>
         <div class="property">
             <h1>Timestamps:</h1>
-            <p>{$wordData?.start} - {$wordData?.end}</p>
+            <p>{$wordObj?.start} - {$wordObj?.end}</p>
         </div>
         <div class="comment">
             <h1>Comment</h1>
