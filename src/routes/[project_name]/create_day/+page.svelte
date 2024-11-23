@@ -15,8 +15,8 @@
     // Session name for the recording day
     let sessionName = "";
 
-     // State for method selection
-     let selectedMethod: string | null = null;
+    // State for method selection
+    let selectedMethod: string | null = null;
 
     // Flag to trigger file list update
     let update = false;
@@ -117,7 +117,12 @@
                 </RadioGroup.Root>
             </div>
             {#if selectedMethod}
-                <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} method={selectedMethod} />
+                <Upload
+                    {projectName}
+                    {sessionName}
+                    on:uploadComplete={triggerUpdate}
+                    method={selectedMethod}
+                />
             {:else}
                 <p>Bitte wählen Sie eine Methode aus</p>
             {/if}
