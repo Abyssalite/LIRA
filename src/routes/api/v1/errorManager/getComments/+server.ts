@@ -1,10 +1,10 @@
 import path from "path";
 import { init } from "$lib/errorCommentManager";
-import fs from "fs";
+import fs from "fs/promises";
 import { json } from "@sveltejs/kit";
 
 // Fetch all data
-export function GET({ url }) {
+export async function GET({ url }) {
     const filePath = url.searchParams.get("path"); // Extract the "path" query parameter
     if (!filePath) {
         return json({ error: "Missing file path" }, { status: 400 });
@@ -14,7 +14,7 @@ export function GET({ url }) {
     init(projectPath);
 
     // Read file content
-    const fileContent = fs.readFileSync(projectPath);
+    const fileContent = await fs.readFile(projectPath);
     return new Response(fileContent, {
         headers: {
             "Content-Type": "application/json"
