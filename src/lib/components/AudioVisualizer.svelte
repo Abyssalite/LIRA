@@ -93,7 +93,7 @@
                             region.element.style.border = "2px solid green";
                             const tmp = mouseLocation;
                             setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 50 && mouseLocation.x <= tmp.x + 50)
+                                if (mouseLocation.x >= tmp.x - 60 && mouseLocation.x <= tmp.x + 60)
                                     regionIn(region.id, word);
                             }, 200);
                         });
