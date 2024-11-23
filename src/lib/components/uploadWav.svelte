@@ -8,14 +8,21 @@
     // Exported properties
     export let projectName: string;
     export let sessionName: string;
+    export let method: string;
 
     // File to be uploaded
     let file: File;
 
-    // Reactive variables
-    let selectedMethod: string | null = null; // Tracks selected method
-    let isLeipzig = false;
-    let isBerlin = false;
+    // Reactive flags for method
+    $: isLeipzig = method === "leipzig";
+    $: isBerlin = method === "berlin";
+
+    // Allowed file types based on method
+    $: allowedFileTypes = isLeipzig
+       ? ["audio/mp3", "audio/wav"]
+       : isBerlin
+           ? ["audio/wav"]
+           : [];
 
     // Loading state for file upload
     let isLoading = writable(false);
@@ -36,16 +43,6 @@
             console.error("Error initializing file manager:", error);
         }
     });
-
-    /**
-     * Handles radio button selection and sets boolean flags.
-     * @param method - Selected method.
-     */
-    function handleRadioChange(method: string): void {
-        selectedMethod = method;
-        isLeipzig = method === "leipzig";
-        isBerlin = method === "berlin";
-    }
 
     /**
      * Handles the drop event to upload a file.
@@ -99,12 +96,6 @@
             return;
         }
 
-        // Validate method selection
-        if (!selectedMethod) {
-            showWarningToast("Bitte wählen Sie eine Methode aus (Berliner oder Leipziger).");
-            return;
-        }
-
         // Check if file is set
         if (!file) {
             showWarningToast("Bitte eine Aufnahme auswählen.");
@@ -129,19 +120,6 @@
         if (allProjectFiles[sessionName]) {
             showInfoToast(
                 "Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein."
-            );
-            return;
-        }
-
-        // Validate file type
-        const allowedFileTypes = isLeipzig
-            ? ["audio/mp3", "audio/wav"]
-            : isBerlin
-              ? ["audio/wav"]
-              : [];
-        if (!allowedFileTypes.includes(file.type)) {
-            showWarningToast(
-                `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
             );
             return;
         }
