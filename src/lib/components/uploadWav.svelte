@@ -12,6 +12,11 @@
     // File to be uploaded
     let file: File;
 
+    // Reactive variables
+    let selectedMethod: string | null = null; // Tracks selected method
+    let isLeipzig = false;
+    let isBerlin = false;
+
     // Loading state for file upload
     let isLoading = writable(false);
 
@@ -31,6 +36,16 @@
             console.error("Error initializing file manager:", error);
         }
     });
+
+    /**
+     * Handles radio button selection and sets boolean flags.
+     * @param method - Selected method.
+     */
+     function handleRadioChange(method: string): void {
+        selectedMethod = method;
+        isLeipzig = method === "leipzig";
+        isBerlin = method === "berlin";
+    }
 
     /**
      * Handles the drop event to upload a file.
@@ -84,6 +99,12 @@
             return;
         }
 
+        // Validate method selection
+        if (!selectedMethod) {
+            showWarningToast("Bitte wählen Sie eine Methode aus (Berliner oder Leipziger).");
+            return;
+        }
+
         // Check if file is set
         if (!file) {
             showWarningToast("Bitte eine Aufnahme auswählen.");
@@ -112,9 +133,16 @@
             return;
         }
 
-        // Check if the file is a wav file
-        if (file.type !== "audio/wav" && file.type !== "audio/x-wav") {
-            showWarningToast("Bitte wählen Sie eine .wav-Datei aus.");
+        // Validate file type
+        const allowedFileTypes = isLeipzig
+            ? ["audio/mp3", "audio/wav"]
+            : isBerlin
+            ? ["audio/wav"]
+            : [];
+        if (!allowedFileTypes.includes(file.type)) {
+            showWarningToast(
+                `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
+            );
             return;
         }
 
@@ -148,7 +176,7 @@
 {:else}
     <!-- Displays drop area without selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-        <p>Ziehen Sie die Aufnahme (.wav) oder</p>
+        <p>Ziehen Sie die Aufnahme oder</p>
     </div>
 {/if}
 
@@ -162,7 +190,7 @@
 
 <div class="button-container">
     <!-- File input -->
-    <input type="file" accept=".wav " on:change={handleFileChange} />
+    <input type="file" accept=".wav, .mp3 " on:change={handleFileChange} />
     <div class="upload-button-container">
         <!-- Upload button -->
         <button on:click={uploadFile} class="upload-button">Hochladen</button>
