@@ -5,10 +5,9 @@
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
     import debounce from "lodash/debounce";
-    import { getColor, loadWordData, wordDataStore } from "$lib/dataStore";
-    import type { WordData } from "$lib/dataStore";
-    import { isHover, regionID, modalPosition, wordObj } from "$lib/errorHoverStore";
-    import type { position } from "$lib/components/HoverErrorMarkers/types";
+    import { getColor, filteredWords } from "$lib/dataStore";
+    import { isHover, regionID, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
+    import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -17,11 +16,10 @@
     import { WEBSOCKET_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
 
-    export let projectName;
-    export let sessionName;
     export let filePath;
 
     let wavesurfer: WaveSurfer;
+    let wsRegions: RegionsPlugin;
     const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
 
     let audioBufferList: ArrayBuffer[] = [];
@@ -40,7 +38,10 @@
     let zoomFactor = 1;
     let mouseLocation: position = { x: 0, y: 0 };
 
-    let words: WordData[] = [];
+    $: if ($isDelete) {
+        if (wsRegions) removeRegion($regionID);
+    }
+
     onMount(async () => {
         wavesurfer = WaveSurfer.create({
             container: "#waveform",
@@ -58,23 +59,14 @@
             autoCenter: true
         });
 
-        const wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
+        wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
         let regionsDrawn = false;
 
-        // Load word data and add regions based on status
-        // Loads the data when the component mounts and stores it in words
-        try {
-            words = await loadWordData(projectName, sessionName);
-            wordDataStore.set(words); // Saves data in store
-            console.log("Wörter erfolgreich geladen:", words);
-        } catch (error) {
-            console.error("Fehler beim Laden der Wörter:", error);
-        }
-        wordObj.set(words[0]);
+        wordObj.set($filteredWords[0]);
 
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
-                words
+                $filteredWords
                     .filter((word) =>
                         ["wrong in audio", "extra in audio", "missing in audio"].includes(
                             word.status
@@ -141,6 +133,15 @@
         window.addEventListener("resize", limitLength);
         window.addEventListener("mousemove", setLocation, false);
     });
+
+    function removeRegion(ID: string) {
+        const item = wsRegions.getRegions().find((obj: { id: string }) => obj.id === ID);
+        if (item) {
+            item.element.style.backgroundColor = "rgba(0, 0, 0, 0)";
+            //delete wsRegions.getRegions()[item];
+        }
+        isDelete.set(false);
+    }
 
     function setLocation(event: { pageX: number; pageY: number }) {
         mouseLocation = { x: event.pageX, y: event.pageY };
@@ -242,7 +243,7 @@
      */
     function nextMistake() {
         // Check if words are loaded
-        if (words.length === 0) {
+        if ($filteredWords.length === 0) {
             console.warn("Keine Wörter verfügbar. Laden die Daten noch?");
             return;
         }
@@ -250,7 +251,7 @@
         const current = wavesurfer.getCurrentTime();
 
         // Finds the next mistake
-        const nextWord = words.find(
+        const nextWord = $filteredWords.find(
             (word) => mistakeStatuses.includes(word.status) && (word.start ?? 0) > current
         );
 
