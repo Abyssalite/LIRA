@@ -27,7 +27,7 @@
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/errorHoverStore";
+    import { isHover, isDelete } from "$lib/errorHoverStore";
     import type { WordData } from "$lib/dataStore";
     import { loadWordData, filteredWords } from "$lib/dataStore";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
@@ -44,6 +44,9 @@
         transcription: 0
     };
     let words: WordData[] = [];
+    $: if ($isDelete) {
+        void fetchWordData();
+    }
 
     // Boolean to show the transcription even if it is not finished
     let viewButton = false;

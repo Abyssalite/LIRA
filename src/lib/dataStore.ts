@@ -15,7 +15,6 @@ export interface WordData {
 
 // Shared store for filtered words
 export const filteredWords = writable<WordData[]>([]);
-export const isReady = writable(false);
 
 // Color variables of mistakes
 export const audioWrong = writable("#CB0700");

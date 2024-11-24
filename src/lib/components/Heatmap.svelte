@@ -4,11 +4,16 @@
     import { currentTime, writeBack } from "$lib/audioStore";
     import { writable } from "svelte/store";
     import { getColor, filteredWords } from "$lib/dataStore";
+    import { isDelete } from "$lib/errorHoverStore";
     import type { WordData } from "$lib/dataStore";
     const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
+
+    $: if ($isDelete) {
+        redraw();
+    }
 
     /**
      * Initializes the heatmap component and handles subscriptions.
@@ -30,7 +35,6 @@
             currentMarkerX.set(xScale(time));
         });
 
-        // Update heatmap on resize
         window.addEventListener("resize", redraw);
     });
 
