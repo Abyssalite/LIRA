@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { scaleLinear, axisBottom, select } from "d3";
-    import { currentTime, writeBack } from "$lib/audioStore";
+    import { currentTime, writeBack, duration } from "$lib/audioStore";
     import { writable } from "svelte/store";
     import { getColor, filteredWords } from "$lib/dataStore";
     import { isDelete } from "$lib/errorHoverStore";
@@ -11,7 +11,7 @@
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
 
-    $: if ($isDelete) {
+    $: if ($isDelete || $duration) {
         redraw();
     }
 
@@ -46,9 +46,8 @@
         const containerWidth = heatmapContainer.clientWidth;
         const height = 95;
         const barHeight = 70;
-        const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
-            .domain([0, maxTime])
+            .domain([0, $duration])
             .range([2, containerWidth - 8]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
@@ -56,7 +55,7 @@
 
         const xAxis = axisBottom(xScale)
             // Set tick values every 10 seconds
-            .tickValues(Array.from({ length: Math.ceil(maxTime / 10) + 1 }, (_, i) => i * 10))
+            .tickValues(Array.from({ length: Math.ceil($duration / 10) + 1 }, (_, i) => i * 10))
             .tickFormat((d) => {
                 const tickValue = d as number;
                 const minutes = Math.floor(tickValue / 60);
@@ -76,8 +75,8 @@
 
         // Mark the end of timeline
         svg.append("line")
-            .attr("x1", xScale(maxTime))
-            .attr("x2", xScale(maxTime))
+            .attr("x1", xScale($duration + 0.2))
+            .attr("x2", xScale($duration + 0.2))
             .attr("y1", 30)
             .attr("y2", 40)
             .attr("stroke", "black")
@@ -95,7 +94,7 @@
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
         // Generate 1-second click area
-        const intervalData = Array.from({ length: maxTime }, (_, i) => i);
+        const intervalData = Array.from({ length: $duration }, (_, i) => i);
         // Transparent click area
         svg.selectAll("rect.transparent")
             .data(intervalData)
