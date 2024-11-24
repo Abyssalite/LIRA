@@ -4,7 +4,6 @@
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
-    import debounce from "lodash/debounce";
     import { getColor, filteredWords } from "$lib/dataStore";
     import { isHover, regionID, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
     import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
@@ -15,7 +14,6 @@
     import { Rewind, Volume2 } from "lucide-svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
-
     export let filePath;
 
     let wavesurfer: WaveSurfer;
@@ -58,12 +56,49 @@
             autoScroll: true,
             autoCenter: true
         });
+        wordObj.set($filteredWords[0]);
+        drawRegion();
 
+        // Audio process events
+        wavesurfer.on("audioprocess", () => {
+            if (!$writeBack) updateCurrentTime();
+        });
+        wavesurfer.on("seeking", updateCurrentTime);
+        wavesurfer.on("ready", () => {
+            const waveduration = wavesurfer.getDuration();
+            duration.set(waveduration);
+            formattedDuration = formatTime(waveduration);
+        });
+        wavesurfer.on("play", () => (isPlaying = true));
+        wavesurfer.on("pause", () => (isPlaying = false));
+
+        // Socket connection and audio chunk handling
+        socket.on("connect", () => socket.emit("request-audio"));
+        socket.on("audio-chunk", (chunk: ArrayBuffer) => {
+            audioBufferList.push(chunk);
+            const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
+            wavesurfer.empty();
+            void wavesurfer.loadBlob(audioBlob);
+        });
+
+        // Subscribe to writeBack to check if heatmap is seeking.
+        writeBack.subscribe((isEdit) => {
+            setTimeout(() => {
+                if (isEdit) {
+                    wavesurfer.seekTo($currentTime / wavesurfer.getDuration());
+                    updateCurrentTime();
+                    writeBack.set(false);
+                }
+            }, 2);
+        });
+
+        window.addEventListener("resize", limitLength);
+        window.addEventListener("mousemove", setLocation, false);
+    });
+
+    function drawRegion() {
         wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
         let regionsDrawn = false;
-
-        wordObj.set($filteredWords[0]);
-
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
                 $filteredWords
@@ -95,49 +130,12 @@
                 regionsDrawn = true;
             }
         });
-
-        // Subscribe to writeBack to check if heatmap is seeking.
-        writeBack.subscribe(
-            debounce((write: boolean) => {
-                if (write) {
-                    wavesurfer.seekTo($currentTime / wavesurfer.getDuration());
-                    updateCurrentTime();
-                    writeBack.set(false);
-                }
-            }, 1)
-        );
-
-        // Audio process events
-        wavesurfer.on("audioprocess", () => {
-            if (!$writeBack) updateCurrentTime();
-        });
-        wavesurfer.on("seeking", updateCurrentTime);
-        wavesurfer.on("ready", () => {
-            const waveduration = wavesurfer.getDuration();
-            duration.set(waveduration);
-            formattedDuration = formatTime(waveduration);
-        });
-        wavesurfer.on("play", () => (isPlaying = true));
-        wavesurfer.on("pause", () => (isPlaying = false));
-
-        // Socket connection and audio chunk handling
-        socket.on("connect", () => socket.emit("request-audio"));
-        socket.on("audio-chunk", (chunk: ArrayBuffer) => {
-            audioBufferList.push(chunk);
-            const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
-            wavesurfer.empty();
-            void wavesurfer.loadBlob(audioBlob);
-        });
-
-        window.addEventListener("resize", limitLength);
-        window.addEventListener("mousemove", setLocation, false);
-    });
+    }
 
     function removeRegion(ID: string) {
-        const item = wsRegions.getRegions().find((obj: { id: string }) => obj.id === ID);
+        const item = wsRegions.getRegions().findIndex((obj: { id: string }) => obj.id === ID);
         if (item) {
-            item.element.style.backgroundColor = "rgba(0, 0, 0, 0)";
-            //delete wsRegions.getRegions()[item];
+            wsRegions.getRegions()[item].remove();
         }
         isDelete.set(false);
     }
