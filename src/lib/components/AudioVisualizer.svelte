@@ -75,8 +75,7 @@
                             end: word.end,
                             drag: false,
                             resize: false,
-                            // 88 at the end of the hexcode translates to 50% opacity
-                            color: getColor(word.status) + "88"
+                            color: getColor(word.status, "wave")
                         });
                     });
                 regionsDrawn = true;
