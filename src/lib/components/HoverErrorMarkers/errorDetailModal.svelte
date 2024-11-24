@@ -1,12 +1,15 @@
 <script lang="ts">
     import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
-    //import { getColor } from "$lib/dataStore";
+    import { getColor } from "$lib/dataStore";
     import { addComment, getCommentByID, editCommentByID } from "./browser";
+    import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
 
     export let projectName: string;
     export let sessionName: string;
     let text = "";
     let isCommented = false;
+    let isOpen = false;
+    let message = "";
 
     $: if ($wordObj?.ID) {
         void fetchComment($wordObj.ID);
@@ -16,6 +19,7 @@
         try {
             text = (await getCommentByID(projectName, sessionName, id)).comment;
             isCommented = (await getCommentByID(projectName, sessionName, id)).isCommented;
+            message = $wordObj?.word;
         } catch (error) {
             console.error("Failed to fetch comment:", error);
         }
@@ -61,7 +65,7 @@
         </div>
         <div class="property">
             <h1>Error type:</h1>
-            <p>{$wordObj?.status}</p>
+            <p style="color: {getColor($wordObj?.status, `textview`)}">{$wordObj?.status}</p>
         </div>
         <div class="property">
             <h1>Timestamps:</h1>
@@ -71,13 +75,13 @@
             <h1>Comment</h1>
             <textarea bind:value={text} placeholder="Type your comment here..."></textarea>
         </div>
-
-        <div class="button">
-            <button on:click={onDelete}>Remove</button>
-
-            <button class="save" on:click={onSave}>Save</button>
-            <button on:click={onCancel}>Cancel</button>
-        </div>
+        <ErrorDeleteDialog
+            bind:message
+            bind:isOpen
+            on:delete={onDelete}
+            on:save={onSave}
+            on:cancel={onCancel}
+        />
     </div>
 {/if}
 
@@ -85,7 +89,7 @@
     .property {
         display: flex;
         flex-direction: row;
-        margin: 1em;
+        margin: 1em 0 1em 0;
     }
     .property h1 {
         font-weight: bold;
@@ -96,31 +100,15 @@
     .comment {
         display: flex;
         flex-direction: column;
-        margin: 1em 1em 0.6em 1em;
-    }
-
-    .button {
-        padding: 0 20px 0 20px;
-        display: flex;
-        position: absolute;
-        bottom: 0.8em;
-    }
-    .button button {
-        border-radius: 5px;
-        background-color: beige;
-        padding: 5px;
-    }
-    .save {
-        margin-left: 8em;
-        margin-right: 1.6em;
+        margin: 1em 0 0.8em 0;
     }
 
     .comment textarea {
         border: 1px solid lightgray;
         border-radius: 10px;
         width: 100%;
-        min-height: 100px;
-        max-height: 175px;
+        min-height: 50px;
+        max-height: 160px;
         height: 160px;
     }
 
@@ -129,12 +117,12 @@
         display: block;
         background: white;
         border: 1px solid #ccc;
-        padding: 0.5em 1em 1em 1em;
+        padding: 0.5em 2em 1em 2em;
         box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-        border-radius: 15px;
-        z-index: 999;
+        border-radius: 14px;
+        z-index: 10;
         transform: translateY(1.3em);
         width: 400px;
-        height: 400px;
+        max-height: 400px;
     }
 </style>
