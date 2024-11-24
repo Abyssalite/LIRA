@@ -1,0 +1,76 @@
+<script lang="ts">
+    import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
+    import { Trash } from "lucide-svelte";
+    import * as AlertDialog from "$lib/components/ui/shadcn-plugin/alert-dialog/index.js";
+    import { createEventDispatcher } from "svelte";
+
+    // Props
+    export let message: string;
+    export let isOpen: boolean;
+
+    // Dispatch events
+    const dispatch = createEventDispatcher();
+
+    function handleDelete() {
+        dispatch("delete");
+    }
+
+    function handleSave() {
+        dispatch("save");
+    }
+
+    function handleCancel() {
+        dispatch("cancel");
+    }
+    function handleCancelDelete() {
+        dispatch("cancelDelete");
+    }
+</script>
+
+<AlertDialog.Root bind:open={isOpen}>
+    <div class="flex justify-between items-center space-x-4">
+        <AlertDialog.Trigger let:builder>
+            <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 flex-1">
+                <Trash class="mr-2 h-4 w-4" />
+                Delete
+            </Button>
+        </AlertDialog.Trigger>
+
+        <div class="flex space-x-4">
+            <AlertDialog.Action
+                class="text-green-600 bg-green-100 hover:bg-green-300 flex-1"
+                on:click={handleSave}
+            >
+                Save
+            </AlertDialog.Action>
+
+            <AlertDialog.Action
+                class="text-gray-600 bg-gray-100 hover:bg-gray-300 flex-1"
+                on:click={handleCancel}
+            >
+                Cancel
+            </AlertDialog.Action>
+        </div>
+    </div>
+
+    <AlertDialog.Content>
+        <AlertDialog.Header>
+            <AlertDialog.Title>{"Do you want to delete '" + message + "'?"}</AlertDialog.Title>
+        </AlertDialog.Header>
+        <AlertDialog.Footer class="flex justify-between space-x-4">
+            <AlertDialog.Cancel
+                class="text-gray-600 bg-gray-100 hover:bg-gray-300 flex-1"
+                on:click={handleCancelDelete}
+            >
+                Cancel
+            </AlertDialog.Cancel>
+            <AlertDialog.Action
+                class="text-red-600 bg-red-100 hover:bg-red-300 flex-1"
+                on:click={handleDelete}
+            >
+                <Trash class="mr-2 h-4 w-4" />
+                Delete
+            </AlertDialog.Action>
+        </AlertDialog.Footer>
+    </AlertDialog.Content>
+</AlertDialog.Root>
