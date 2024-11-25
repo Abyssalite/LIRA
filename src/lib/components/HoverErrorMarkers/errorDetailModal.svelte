@@ -15,7 +15,7 @@
         void fetchComment($wordObj.ID);
     }
 
-    async function fetchComment(id: number): Promise<void> {
+    async function fetchComment(id: string): Promise<void> {
         try {
             text = (await getCommentByID(projectName, sessionName, id)).comment;
             isCommented = (await getCommentByID(projectName, sessionName, id)).isCommented;

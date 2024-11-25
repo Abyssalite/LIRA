@@ -93,7 +93,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
                 fs.writeFileSync(
                     "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
-                    JSON.stringify(result)
+                    JSON.stringify(result, null, 2)
                 );
 
                 resolve(
@@ -132,7 +132,7 @@ function compare(
         // in wordsA as 'extra in audio'
         if (j >= wordsB.length) {
             result[i + "_" + j] = {
-                ID: id,
+                ID: id + "_extra-in-audio",
                 word: wordsA[i],
                 status: "extra in audio",
                 start: voskAudioData[i].start,
@@ -147,7 +147,7 @@ function compare(
         const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
         if (similarity >= SIMILARITY_TRESHOLD) {
             result[i + "_" + j] = {
-                ID: id,
+                ID: id + "_ok",
                 word: wordsA[i],
                 status: "ok",
                 similarity,
@@ -169,13 +169,13 @@ function compare(
             // Only add to results if not already added, to avoid duplicates
             // when previously stated an error with missing words in audio
             result[i + "_" + j] = {
-                ID: id,
+                ID: id + "_missing-in-audio",
                 word: wordsB[j],
                 status: "missing in audio"
             };
             id++;
             result[i + "_" + (j + 1)] = {
-                ID: id,
+                ID: id + "_ok",
                 word: wordsB[j + 1],
                 status: "ok",
                 similarity: similarityNext,
@@ -201,7 +201,7 @@ function compare(
             );
             if (similarityPrev >= SIMILARITY_TRESHOLD) {
                 result[i + "_" + j] = {
-                    ID: id,
+                    ID: id + "_extra-in-audio",
                     word: wordsA[i],
                     status: "extra in audio",
                     start: voskAudioData[i].start,
@@ -217,7 +217,7 @@ function compare(
         // add the correct word for reference
         if (showError) {
             result[i + "_" + j] = {
-                ID: id,
+                ID: id + "_wrong-in-audio",
                 word: wordsA[i],
                 status: "wrong in audio",
                 similarity,
@@ -291,7 +291,7 @@ function compare(
             // the old position and the new one to the result list
             for (let o = nextBaseWordIndexA; o < indexA; o++) {
                 result[o + "_" + j] = {
-                    ID: id,
+                    ID: id + "_extra-in-audio",
                     word: wordsA[o],
                     status: "extra in audio",
                     start: voskAudioData[o].start,
@@ -303,7 +303,7 @@ function compare(
             if (showError) {
                 for (let k = j; k < indexB; k++) {
                     result[i + "_" + k] = {
-                        ID: id,
+                        ID: id + "_missing-in-audio",
                         word: wordsB[k],
                         status: "missing in audio"
                     };
