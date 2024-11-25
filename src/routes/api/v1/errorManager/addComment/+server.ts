@@ -3,7 +3,7 @@ import { init, addComment } from "$lib/errorManagerHelper";
 import { json } from "@sveltejs/kit";
 
 // Fetch all data
-export async function POST({ request }: { request: Request }) {
+export async function PUT({ request }: { request: Request }) {
     const { project, ID, comment } = await request.json();
     const projectPath = path.join(process.cwd(), "uploads", project, "errorComment.json");
     init(projectPath);

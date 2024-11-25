@@ -3,7 +3,7 @@ import { init } from "$lib/errorManagerHelper";
 import fs from "fs/promises";
 import { json } from "@sveltejs/kit";
 
-export async function PUT({ request }) {
+export async function PATCH({ request }) {
     const { project, ID, comment } = await request.json();
 
     if (!project || !ID) {
@@ -20,7 +20,7 @@ export async function PUT({ request }) {
         const data = JSON.parse(await fs.readFile(projectPath, "utf-8"));
 
         // Find the object by ID and update its comment
-        const itemIndex = data.findIndex((obj: { ID: number }) => obj.ID === ID);
+        const itemIndex = data.findIndex((obj: { ID: string }) => obj.ID === ID);
         if (itemIndex === -1) {
             return json({ error: "Item not found" }, { status: 404 });
         }

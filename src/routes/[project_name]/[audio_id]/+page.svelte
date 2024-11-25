@@ -49,9 +49,9 @@
     }
 
     // Boolean to show the transcription even if it is not finished
+    // Why!?
     let viewButton = false;
     let filePath: string;
-    let dataPromise: Promise<boolean>;
 
     /**
      * Fetches the progress of the transcription.
@@ -138,18 +138,14 @@
      */
     onMount(async () => {
         try {
-            await fetchProgress().then(() => {
-                console.log("done");
-                dataPromise = fetchWordData();
-            });
+            await fetchProgress();
         } catch (error) {
             console.error("Error fetching progress:", error);
         }
     });
 
     async function fetchWordData(): Promise<boolean> {
-        // Load word data and add regions based on status
-        // Loads the data when the component mounts and stores it in words
+        // Loads the data when the fetch finished and stores it in words
         try {
             words = await loadWordData(projectName, sessionName);
             filteredWords.set(words); // Saves data in store
@@ -245,19 +241,19 @@
             </button>
         </div>
     {:else}
-        {#await dataPromise}
-            <div class="loader-container">
+        {#await fetchWordData()}
+            <div class="loader-container" on:load={fetchWordData}>
                 <div class="progress-section">Loading data....</div>
                 <div class="loader"></div>
             </div>
         {:then result}
-            {#if result}
+            {#if result || viewButton}
                 <AudioVisualizer {filePath} />
                 <Heatmap />
                 <TextView />
             {:else}
                 <div class="loader-container">
-                    <div class="progress-section">Loading failed</div>
+                    <div class="progress-section">Loading failed!</div>
                 </div>
             {/if}
         {/await}

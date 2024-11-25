@@ -6,7 +6,7 @@ import { json } from "@sveltejs/kit";
 // Fetch all data
 export async function GET({ url }) {
     const filePath = url.searchParams.get("path"); // Extract the "path" query parameter
-    const id = Number(url.searchParams.get("id")); // Extract the "id" query parameter
+    const id = url.searchParams.get("id"); // Extract the "id" query parameter
 
     if (!filePath) {
         return json({ error: "Missing file path" }, { status: 400 });
@@ -21,7 +21,7 @@ export async function GET({ url }) {
 
         //  filter the data byid
         if (id) {
-            const item = data.find((obj: { ID: number }) => obj.ID === id);
+            const item = data.find((obj: { ID: string }) => obj.ID === id);
             if (!item) {
                 return json({ success: true, comment: "", isCommented: false });
             }
