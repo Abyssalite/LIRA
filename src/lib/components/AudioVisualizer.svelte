@@ -4,8 +4,8 @@
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
-    import { getColor, filteredWords } from "$lib/dataStore";
-    import { isHover, regionID, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
+    import { getColor, filteredWords, currentWord } from "$lib/dataStore";
+    import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
     import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
 
     import Play from "lucide-svelte/icons/play";
@@ -37,7 +37,7 @@
     let mouseLocation: position = { x: 0, y: 0 };
 
     $: if ($isDelete) {
-        if (wsRegions) removeRegion($regionID);
+        if (wsRegions) removeRegion(String($wordObj.ID));
     }
 
     onMount(() => {
@@ -81,6 +81,10 @@
             void wavesurfer.loadBlob(audioBlob);
         });
 
+        wsRegions.on("region-in", (region) => {
+            currentWord.set(region.id);
+        });
+
         // Subscribe to writeBack to check if heatmap is seeking.
         writeBack.subscribe((isEdit) => {
             setTimeout(() => {
@@ -101,20 +105,16 @@
         let regionsDrawn = false;
         wavesurfer.on("play", () => {
             if (!regionsDrawn) {
-                $filteredWords
-                    .filter((word) =>
-                        ["wrong in audio", "extra in audio", "missing in audio"].includes(
-                            word.status
-                        )
-                    )
-                    .forEach((word) => {
-                        const region = wsRegions.addRegion({
-                            start: word.start ?? 0,
-                            end: word.end,
-                            drag: false,
-                            resize: false,
-                            color: getColor(word.status, "wave")
-                        });
+                $filteredWords.forEach((word) => {
+                    const region = wsRegions.addRegion({
+                        id: String(word.ID),
+                        start: word.start ?? 0,
+                        end: word.end,
+                        drag: false,
+                        resize: false,
+                        color: getColor(word.status, "wave")
+                    });
+                    if (word.status !== "ok") {
                         region.on("over", () => {
                             region.element.style.border = "2px solid green";
                             const tmp = mouseLocation;
@@ -126,7 +126,8 @@
                         region.on("leave", () => {
                             region.element.style.border = "none";
                         });
-                    });
+                    }
+                });
                 regionsDrawn = true;
             }
         });
@@ -146,7 +147,6 @@
 
     function regionIn(region: string, word: WordData) {
         isHover.set(true);
-        regionID.set(region);
         modalPosition.set(mouseLocation);
         wordObj.set(word);
     }
@@ -267,6 +267,40 @@
         }
     }
 
+    function lastMistake() {
+        // Check if words are loaded
+        if ($filteredWords.length === 0) {
+            console.warn("Keine Wörter verfügbar. Laden die Daten noch?");
+            return;
+        }
+
+        const current = wavesurfer.getCurrentTime();
+
+        // Find the last mistake before the current time
+        const lastWord = $filteredWords
+            .filter((word) => mistakeStatuses.includes(word.status) && (word.start ?? 0) < current)
+            .reduce<WordData | null>((prev, currentWord) => {
+                if (!prev || (currentWord.start ?? 0) > (prev.start ?? 0)) {
+                    return currentWord;
+                }
+                return prev;
+            }, null);
+
+        if (lastWord) {
+            const startRatio = (lastWord.start ?? 0) / wavesurfer.getDuration();
+
+            // Jump to the last mistake
+            wavesurfer.seekTo(startRatio);
+
+            // Update the current time
+            currentTime.set(lastWord.start ?? 0);
+            updateCurrentTime();
+        } else {
+            console.log("Kein vorheriges Fehlerwort gefunden.");
+            // Change to alert later, if needed
+        }
+    }
+
     /**
      * Updates the current time and formatted current time.
      */
@@ -321,18 +355,24 @@ to a specific position. The user can also use the keyboard to seek to the center
 <div class="controls">
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>
-            Zoom: <input
+            Zoom:<input
                 type="range"
                 min={minZoom}
                 max={maxZoom}
                 bind:value={zoomValue}
                 on:input={zoom}
                 step="0.5"
+                style="margin-left: 5px;"
             />
         </label>
 
         <label>
-            <input type="checkbox" bind:checked={scroll} on:change={toggleCenter} />Zentrieren
+            <input
+                type="checkbox"
+                bind:checked={scroll}
+                on:change={toggleCenter}
+                style="margin-right: 5px;"
+            />Zentrieren
         </label>
 
         <div class="flex justify-between">
@@ -349,11 +389,13 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"
                 ><FastForward color="#fdfdfd" /></button
             >
+            <button on:click={lastMistake} class="rounded-full text-white">last Fehler</button>
+
             <button on:click={nextMistake} class="rounded-full text-white">Nächster Fehler</button>
         </div>
 
         <div class="flex items-center">
-            <Volume2 color="#a9a6a6" style="margin-left: 10px;" />
+            <Volume2 color="#a9a6a6" style="margin: 0 5px 0 10px;" />
             <input
                 id="volume"
                 type="range"
@@ -362,7 +404,6 @@ to a specific position. The user can also use the keyboard to seek to the center
                 bind:value={volumeValue}
                 on:input={volume}
                 step="0.05"
-                style="margin-left: 5px;"
             />
         </div>
 
@@ -396,6 +437,7 @@ to a specific position. The user can also use the keyboard to seek to the center
     .controls {
         overflow: hidden;
         margin-top: 40px;
+        padding-bottom: 5px;
     }
 
     .timestamp {

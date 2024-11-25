@@ -25,13 +25,13 @@ export async function getComments(
 export async function addComment(
     project: string,
     session: string,
-    ID: number,
+    ID: string,
     comment: string
 ): Promise<{ success: boolean }> {
     try {
         const url = `${SVELTE_URL}/api/v1/errorManager/addComment`;
         const response = await fetch(url, {
-            method: "POST",
+            method: "PUT",
             headers: { contentType: "application/json" },
             body: JSON.stringify({ project: project + "/" + session, ID: ID, comment: comment })
         });
@@ -46,7 +46,7 @@ export async function addComment(
 export async function getCommentByID(
     project: string,
     session: string,
-    ID: number
+    ID: string
 ): Promise<{ success: boolean; comment: string; isCommented: boolean }> {
     try {
         const response = await fetch(
@@ -68,13 +68,13 @@ export async function getCommentByID(
 export async function editCommentByID(
     project: string,
     session: string,
-    ID: number,
+    ID: string,
     comment: string
 ): Promise<{ success: boolean }> {
     try {
         const url = `${SVELTE_URL}/api/v1/errorManager/editCommentByID`;
         const response = await fetch(url, {
-            method: "PUT",
+            method: "PATCH",
             headers: { contentType: "application/json" },
             body: JSON.stringify({ project: project + "/" + session, ID: ID, comment: comment })
         });
