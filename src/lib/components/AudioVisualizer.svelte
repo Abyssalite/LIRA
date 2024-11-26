@@ -35,6 +35,12 @@
     let volumeValue = 1;
     let zoomFactor = 1;
     let mouseLocation: position = { x: 0, y: 0 };
+    /**
+     * Variable mistakeStatuses contains the possible mistake statuses.
+     * Makes it easy to change via settings
+     *
+     */
+    const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
 
     $: if ($isDelete) {
         if (wsRegions) removeRegion(String($wordObj.ID));
@@ -230,13 +236,6 @@
     }
 
     /**
-     * Variable mistakeStatuses contains the possible mistake statuses.
-     * Makes it easy to change via settings
-     *
-     */
-    const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
-
-    /**
      * Jumps to the next mistake word in the audio and updates the text view.
      */
     function nextMistake() {
@@ -265,40 +264,6 @@
         } else {
             console.log("Kein weiteres Fehlerwort gefunden nach der aktuellen Zeit.");
             // Change to alert later
-        }
-    }
-
-    function lastMistake() {
-        // Check if words are loaded
-        if ($filteredWords.length === 0) {
-            console.warn("Keine Wörter verfügbar. Laden die Daten noch?");
-            return;
-        }
-
-        const current = wavesurfer.getCurrentTime();
-
-        // Find the last mistake before the current time
-        const lastWord = $filteredWords
-            .filter((word) => mistakeStatuses.includes(word.status) && (word.start ?? 0) < current)
-            .reduce<WordData | null>((prev, currentWord) => {
-                if (!prev || (currentWord.start ?? 0) > (prev.start ?? 0)) {
-                    return currentWord;
-                }
-                return prev;
-            }, null);
-
-        if (lastWord) {
-            const startRatio = (lastWord.start ?? 0) / wavesurfer.getDuration();
-
-            // Jump to the last mistake
-            wavesurfer.seekTo(startRatio);
-
-            // Update the current time
-            currentTime.set(lastWord.start ?? 0);
-            updateCurrentTime();
-        } else {
-            console.log("Kein vorheriges Fehlerwort gefunden.");
-            // Change to alert later, if needed
         }
     }
 
@@ -390,8 +355,6 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"
                 ><FastForward color="#fdfdfd" /></button
             >
-            <button on:click={lastMistake} class="rounded-full text-white">last Fehler</button>
-
             <button on:click={nextMistake} class="rounded-full text-white">Nächster Fehler</button>
         </div>
 

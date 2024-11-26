@@ -1,6 +1,14 @@
 import { SVELTE_URL } from "$lib/environment";
 import type { comments } from "$lib/components/HoverErrorMarkers/types";
 
+/**
+ * Get all comments .
+ *
+ * @param project - The name of the project.
+ * @param session - The name of the session.
+ * @returns The array of all comments.
+ * @throws If an error occurs during the getting process.
+ */
 export async function getComments(
     project: string,
     session: string
@@ -22,6 +30,15 @@ export async function getComments(
     }
 }
 
+/**
+ * Add a new comment with to the given word error.
+ *
+ * @param project - The name of the project.
+ * @param session - The name of the session.
+ * @param ID - The ID of the word to be comment.
+ * @param comment - The comment to add.
+ * @throws If an error occurs during the adding process.
+ */
 export async function addComment(
     project: string,
     session: string,
@@ -43,6 +60,15 @@ export async function addComment(
     }
 }
 
+/**
+ * Get a comment by a given ID .
+ *
+ * @param project - The name of the project.
+ * @param session - The name of the session.
+ * @param ID - The ID of the word to get comment.
+ * @returns The comment of the given ID.
+ * @throws If an error occurs during the getting process.
+ */
 export async function getCommentByID(
     project: string,
     session: string,
@@ -65,6 +91,15 @@ export async function getCommentByID(
     }
 }
 
+/**
+ * Edit a comment by a given ID .
+ *
+ * @param project - The name of the project.
+ * @param session - The name of the session.
+ * @param ID - The ID of the word to egit comment.
+ * @param comment - The comment to edit.
+ * @throws If an error occurs during the editting process.
+ */
 export async function editCommentByID(
     project: string,
     session: string,
@@ -90,6 +125,14 @@ export async function editCommentByID(
     }
 }
 
+/**
+ * Remove a word by a given ID .
+ *
+ * @param project - The name of the project.
+ * @param session - The name of the session.
+ * @param ID - The ID of the word to be remove.
+ * @throws If an error occurs during the removal process.
+ */
 export async function removeWordByID(
     project: string,
     session: string,
@@ -114,6 +157,14 @@ export async function removeWordByID(
     }
 }
 
+/**
+ * Remove a comment by a given ID .
+ *
+ * @param project - The name of the project.
+ * @param session - The name of the session.
+ * @param ID - The ID of the comment to be remove.
+ * @throws If an error occurs during the removal process.
+ */
 export async function removeCommentByID(
     project: string,
     session: string,
