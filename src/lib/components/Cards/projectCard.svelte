@@ -87,14 +87,14 @@
         <Card.Title class="hover:whitespace-normal">{title}</Card.Title>
     </div>
 
-    <div slot="content" class="flex-grow">
+    <div slot="content">
         <form>
             <div class="grid w-full items-center gap-4">
                 <div class="flex flex-col space-y-1.5 truncate">
                     <Label>Verlag</Label>
                     <Card.Description class="hover:whitespace-normal">{publisher}</Card.Description>
                 </div>
-                <div class="flex flex-col space-y-1.5">
+                <div class="flex flex-col space-y-1.5 truncate">
                     <Label>Sprecher</Label>
                     <Card.Description class="hover:whitespace-normal">{speaker}</Card.Description>
                 </div>

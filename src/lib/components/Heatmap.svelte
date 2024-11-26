@@ -4,14 +4,13 @@
     import { currentTime, writeBack, duration } from "$lib/audioStore";
     import { writable } from "svelte/store";
     import { getColor, filteredWords } from "$lib/dataStore";
-    import { isDelete } from "$lib/errorHoverStore";
     import type { WordData } from "$lib/dataStore";
     const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
 
-    $: if ($isDelete || $duration) {
+    $: if ($duration || $filteredWords) {
         redraw();
     }
 

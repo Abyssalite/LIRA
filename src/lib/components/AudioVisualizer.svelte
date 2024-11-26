@@ -57,6 +57,7 @@
             autoCenter: true
         });
         wordObj.set($filteredWords[0]);
+        currentWord.set($filteredWords[0].ID);
         drawRegion();
 
         // Audio process events
