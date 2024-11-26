@@ -41,13 +41,13 @@
                     class="flex w-full items-center justify-center text-lg 
                     font-semibold tracking-tight"
                 >
-                    Choose your colours
+                    Farben für Fehler auswählen
                 </Dialog.Title>
                 <Separator.Root class="-mx-5 mb-6 mt-5 block h-px bg-muted" />
                 <div class="flex flex-col center gap-1 pb-11 pt-7">
                     <div class="relative w-full">
                         <Label.Root for="wrong" class="text-sm font-medium"
-                            >Wrong in audio</Label.Root
+                            >Falsch in der Audiospur</Label.Root
                         >
                         <input
                             type="color"
@@ -60,7 +60,7 @@
 
                     <div class="relative w-full">
                         <Label.Root for="extra" class="text-sm font-medium"
-                            >Extra in audio</Label.Root
+                            >Extra in der Audiospur</Label.Root
                         >
                         <input
                             type="color"
@@ -73,7 +73,7 @@
 
                     <div class="relative w-full">
                         <Label.Root for="missing" class="text-sm font-medium"
-                            >Missing in audio</Label.Root
+                            >Fehlend in der Audiospur</Label.Root
                         >
                         <input
                             type="color"
@@ -85,7 +85,7 @@
                     </div>
                 </div>
                 <Dialog.Footer>
-                    <Button type="submit" on:click={reloadPage}>Submit</Button>
+                    <Button type="submit" on:click={reloadPage}>Speichern</Button>
                 </Dialog.Footer>
             </Dialog.Header>
         </Dialog.Content>
