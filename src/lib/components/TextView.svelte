@@ -2,14 +2,7 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import {
-        getColor,
-        loadWordData,
-        filteredWords,
-        audioWrong,
-        audioExtra,
-        audioMissing
-    } from "$lib/dataStore";
+    import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
     export let projectName: string;
@@ -53,9 +46,9 @@
         });
 
         // Load colors
-        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
-        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
+        //audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
+        //audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
+        //audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
     });
 
     /**
