@@ -1,11 +1,11 @@
 <script lang="ts">
     import FileList from "$lib/components/fileList.svelte";
-    import Upload from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
     import { writable } from "svelte/store";
     import * as fm from "$lib/fileManagerBrowser";
     import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
+    import { Label } from "$lib/components/ui/shadcn-plugin/label";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -13,19 +13,34 @@
     // Session name for the recording day
     let sessionName = "";
 
-    // Flag to trigger file list update
-    let update = false;
+    // State for method selection
+    let selectedMethod: string | undefined = undefined;
 
-    // Store to track if the upload is complete
+    // Holds the selected file to be uploaded
+    let fileToUpload: File | null = null;
+
+    // Flags for file list update and upload completion
+    let update = false;
     let isUploadComplete = writable(false);
+
+    // Upload progress tracking
     let uploadProgress = writable(0);
     let isUploading = writable(false);
+
+    /**
+     * Triggers an update to refresh the file list and sets upload status to complete.
+     */
+    function triggerUpdate(): void {
+        update = true;
+        isUploadComplete.set(true);
+    }
 
     /**
      * Uploads a file and updates the progress bar.
      *
      * @param {FormData} formData - The form data containing the file to upload.
      * @param {string} uploadUrl - The endpoint URL for uploading the file.
+     * @returns {Promise<void>}
      */
     async function uploadFile(formData: FormData, uploadUrl: string): Promise<void> {
         const xhr = new XMLHttpRequest();
@@ -39,6 +54,7 @@
             }
         };
 
+        // Handle successful upload
         xhr.onload = () => {
             if (xhr.status === 200) {
                 console.log("Upload successful:", xhr.responseText);
@@ -51,26 +67,21 @@
             }
         };
 
+        // Handle upload errors
         xhr.onerror = () => {
             console.error("Error during upload.");
             isUploading.set(false);
         };
 
+        // Start the upload
         isUploading.set(true);
         uploadProgress.set(0);
         xhr.send(formData);
     }
 
     /**
-     * Triggers an update to refresh the file list and sets upload status to complete.
-     */
-    function triggerUpdate(): void {
-        update = true;
-        isUploadComplete.set(true);
-    }
-
-    /**
      * Starts the Vosk server for transcription.
+     * 
      * @returns {Promise<void>}
      * @throws {Error} - Error starting transcription
      */
@@ -93,7 +104,7 @@
                 method: "POST",
                 headers: myHeaders,
                 body: raw,
-                redirect: "follow" as RequestRedirect // Typkorrektur
+                redirect: "follow" as RequestRedirect
             };
 
             await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
@@ -104,7 +115,9 @@
         }
     }
 
-    // Function to check if the input length is 100 or more
+    /**
+     * Checks if the session name exceeds 100 characters and shows a warning toast if true.
+     */
     $: if (sessionName.length >= 100) {
         showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
     }
@@ -156,35 +169,29 @@
                 <input
                     type="file"
                     id="fileUpload"
-                    on:change={async (event) => {
+                    on:change={(event) => {
                         const fileInput = event.target as HTMLInputElement | null;
-                        if (!fileInput?.files || fileInput.files.length === 0) {
-                            console.error("No files selected or input is invalid");
-                            return;
-                        }
-
-                        const file = fileInput.files[0];
-                        if (file) {
-                            const formData = new FormData();
-                            formData.append("file", file);
-
-                            await uploadFile(
-                                formData,
-                                `/api/v1/upload?projectDir=${projectName}&session=${sessionName}`
-                            );
-                        }
+                        fileToUpload = fileInput?.files?.[0] || null;
                     }}
                 />
 
                 <!-- Upload Button -->
                 <button
                     class="btn-upload"
-                    on:click={() => {
-                        const fileInput = document.getElementById("fileUpload") as HTMLInputElement;
-                        if (fileInput) {
-                            fileInput.click();
+                    on:click={async () => {
+                        if (!fileToUpload) {
+                            console.error("No file selected for upload.");
+                            return;
                         }
+                        const formData = new FormData();
+                        formData.append("file", fileToUpload);
+
+                        await uploadFile(
+                            formData,
+                            `/api/v1/upload?projectDir=${projectName}&session=${sessionName}`
+                        );
                     }}
+                    disabled={!fileToUpload}
                 >
                     Datei hochladen
                 </button>
@@ -196,7 +203,6 @@
 
     <!-- Buttons -->
     <div class="button-container">
-        <!-- Back to audios button -->
         <button
             class="btn-back"
             on:click={async () => {
@@ -211,7 +217,6 @@
             Zurück zur Aufnahmeübersicht
         </button>
 
-        <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
@@ -263,7 +268,6 @@
         border: 1px solid #e5e7eb;
         border-radius: 0.25rem;
     }
-
     .progress-section {
         margin-top: 1rem;
         text-align: center;
@@ -281,7 +285,6 @@
         background-color: #4caf50;
         transition: width 0.4s ease;
     }
-
     .button-container {
         display: flex;
         justify-content: space-between;
@@ -313,32 +316,5 @@
     }
     .btn-start:hover:enabled {
         background-color: #c2410c;
-    }
-
-    .btn-upload {
-        background-color: #4caf50;
-        color: white;
-        font-weight: bold;
-        padding: 0.5rem 1rem;
-        border-radius: 4px;
-        cursor: pointer;
-        border: none;
-        margin-top: 1rem;
-    }
-    .btn-upload:hover {
-        background-color: #45a049;
-    }
-    .btn-upload:disabled {
-        background-color: #ccc;
-        cursor: not-allowed;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-        100% {
-            transform: rotate(360deg);
-        }
     }
 </style>
