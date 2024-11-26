@@ -165,7 +165,7 @@
      * @param event - The keyboard event.
      */
     function handleKey(event: KeyboardEvent) {
-        if (event.key === "Enter" || event.key === " ") {
+        if (event.key === "Enter") {
             const target = event.target as HTMLElement;
             if (target) {
                 const progress = target.clientWidth / 2;
@@ -279,6 +279,9 @@
         updateCurrentTime();
     }
 
+    /**
+     * Keyboard shortcuts for specific functions.s
+     */
     document.addEventListener("keydown", function (event) {
         if (event.key === "ArrowRight") {
             forward5s();
@@ -292,6 +295,11 @@
         // Should work properly when the lastMistake() function gets implemented
         if (event.key === "v") {
             //lastMistake();
+        }
+        if (event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            togglePlay();
         }
     });
 </script>
