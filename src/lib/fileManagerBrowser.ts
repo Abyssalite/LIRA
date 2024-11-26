@@ -191,7 +191,7 @@ export async function getProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
 
-        return response.json();
+        return Object.assign(await response.json(), { exists: true });
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while getting the project." + errorString);

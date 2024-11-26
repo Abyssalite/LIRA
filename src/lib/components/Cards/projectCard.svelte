@@ -87,7 +87,7 @@
         <Card.Title class="hover:whitespace-normal">{title}</Card.Title>
     </div>
 
-    <div slot="content">
+    <div slot="content" class="w-[300px] h-[270px]">
         <form>
             <div class="grid w-full items-center gap-4">
                 <div class="flex flex-col space-y-1.5 truncate">
