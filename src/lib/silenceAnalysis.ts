@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import pkg from "wavefile";
-const { WaveFile } = pkg;   
+const { WaveFile } = pkg;
 
 interface SilencePeriod {
     start: number;
