@@ -8,10 +8,10 @@
     // Exported properties
     export let projectName: string;
     export let sessionName: string;
+    export let method: string; // Selected method ("leipzig" or "berlin")
 
     // File to be uploaded
     let file: File;
-
     // Loading state for file upload
     let isLoading = writable(false);
 
@@ -20,6 +20,10 @@
 
     // Event dispatcher for "uploadComplete"
     const dispatch = createEventDispatcher();
+
+    // Reactive file type rules based on method
+    $: allowedFileTypes =
+        method === "leipzig" ? ["mp3", "wav"] : method === "berlin" ? ["wav"] : [];
 
     /**
      * Initializes file manager on component mount.
@@ -96,6 +100,18 @@
             return;
         }
 
+        function getFileExtension(fileName: string): string {
+            return fileName.split(".").pop()?.toLowerCase() ?? "";
+        }
+
+        // File type validation
+        if (!allowedFileTypes.includes(getFileExtension(file.name))) {
+            showWarningToast(
+                `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
+            );
+            return;
+        }
+
         // Check if session name already exists
         let allProjectFiles;
         try {
@@ -109,12 +125,6 @@
             showInfoToast(
                 "Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein."
             );
-            return;
-        }
-
-        // Check if the file is a wav file
-        if (file.type !== "audio/wav" && file.type !== "audio/x-wav") {
-            showWarningToast("Bitte wählen Sie eine .wav-Datei aus.");
             return;
         }
 
@@ -148,7 +158,7 @@
 {:else}
     <!-- Displays drop area without selected file -->
     <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
-        <p>Ziehen Sie die Aufnahme (.wav) oder</p>
+        <p>Ziehen Sie die Aufnahme hierher oder wählen Sie eine Datei aus.</p>
     </div>
 {/if}
 
@@ -162,7 +172,7 @@
 
 <div class="button-container">
     <!-- File input -->
-    <input type="file" accept=".wav " on:change={handleFileChange} />
+    <input type="file" accept=".wav, .mp3 " on:change={handleFileChange} />
     <div class="upload-button-container">
         <!-- Upload button -->
         <button on:click={uploadFile} class="upload-button">Hochladen</button>

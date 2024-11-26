@@ -2,14 +2,7 @@
     import { onMount } from "svelte";
     import { currentTime, duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import {
-        getColor,
-        loadWordData,
-        filteredWords,
-        audioWrong,
-        audioExtra,
-        audioMissing
-    } from "$lib/dataStore";
+    import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
     export let projectName: string;
@@ -53,9 +46,9 @@
         });
 
         // Load colors
-        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
-        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
+        //audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
+        //audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
+        //audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
     });
 
     /**
@@ -130,7 +123,7 @@
 </script>
 
 <div class="transcript-container">
-    <div class="title">Transcript</div>
+    <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each $filteredWords as word, i}
@@ -146,7 +139,7 @@
 </div>
 
 <div class="manuscript-container">
-    <div class="title">Manuscript</div>
+    <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
             {#each manuscriptWords as word, i}
