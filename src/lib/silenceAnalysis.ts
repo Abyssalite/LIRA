@@ -1,4 +1,7 @@
 import { readFileSync, writeFileSync } from "fs";
+import path from "path";
+import pkg from 'wavefile';
+const { WaveFile } = pkg;
 
 const waveFile = (await import("wavefile")).WaveFile;
 interface SilencePeriod {
@@ -26,7 +29,11 @@ export async function insertanalyzeSilence(
     silenceLengthThreshold: number,
     jsonPath: string
 ): Promise<void> {
-    const fileBuffer: Buffer = readFileSync(filePath);
+
+    const absoluteFilePath = path.resolve(process.cwd(), filePath);
+    const absoluteJsonPath = path.resolve(process.cwd(), jsonPath);
+
+    const fileBuffer: Buffer = readFileSync(absoluteFilePath);
     const silencePeriods = await analyzeSilenceBuffers(
         fileBuffer,
         silenceThreshold,
@@ -36,7 +43,7 @@ export async function insertanalyzeSilence(
     // bestehende JSON-Datei laden
     let comperatorData: WordPeriod[] = [];
     try {
-        const jsonData = readFileSync(jsonPath, "utf-8");
+        const jsonData = readFileSync(absoluteJsonPath, "utf-8");
         comperatorData = JSON.parse(jsonData);
     } catch (error) {
         console.error("Fehler beim Lesen der JSON-Datei: ", error);
@@ -68,7 +75,7 @@ export async function insertanalyzeSilence(
 
     //aktuelle Liste in comparator.json schreiben
     try {
-        writeFileSync(jsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
+        writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
         console.log("Stilleperioden erfolgreich hinzugefügt");
     } catch (error) {
         console.error("Fehler beim Schreiben der JSON-Datei", error);
@@ -98,11 +105,10 @@ function analyzeSilenceBuffers(
     silenceThreshold: number,
     silenceLengthThreshold: number
 ): Promise<SilencePeriod[]> {
-    const wav = new waveFile(fileBuffer);
+    const wav = new WaveFile(fileBuffer); // WaveFile als Konstruktor verwenden
     const silencePeriods: SilencePeriod[] = [];
 
     const sampleRate: number = (wav.fmt as { sampleRate: number }).sampleRate;
-
     const byteRate: number = (wav as unknown as { byteRate: number }).byteRate;
 
     let isSilent = false;
@@ -113,16 +119,16 @@ function analyzeSilenceBuffers(
         throw new Error("Stereo files are not supported");
     }
 
-    //iterator over all samples in the wav file
+    // iterator over all samples in the wav file
     wav.getSamples(false, Int16Array).forEach((sample, i) => {
         sample = Math.abs(sample);
-        //calculate timestamp of the current sample
+        // calculate timestamp of the current sample
         const currentTime: number = i / sampleRate;
-        //check if sample is below the silence threshold
+        // check if sample is below the silence threshold
         if (!isSilent && sample <= silenceThreshold) {
             isSilent = true;
             silenceStart = currentTime;
-            //check if the silence period is longer than 1 second
+            // check if the silence period is longer than 1 second
         } else if (isSilent && sample > silenceThreshold) {
             isSilent = false;
             if (silenceStart !== null && currentTime - silenceStart >= silenceLengthThreshold) {
@@ -131,7 +137,8 @@ function analyzeSilenceBuffers(
             silenceStart = null;
         }
     });
-    //if the file ends in silence, add the silence period to the result array
+
+    // if the file ends in silence, add the silence period to the result array
     if (isSilent && silenceStart !== null) {
         const finalTime: number = wav.chunkSize / byteRate;
         if (finalTime - silenceStart >= 1) {
