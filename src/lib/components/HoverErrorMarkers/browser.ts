@@ -80,12 +80,60 @@ export async function editCommentByID(
         });
 
         if (!response.ok) {
-            throw new Error(`Error editing comment: ${response.statusText}`);
+            throw new Error(response.statusText);
         }
 
         return response.json();
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while editing the comment. " + errorString);
+    }
+}
+
+export async function removeWordByID(
+    project: string,
+    session: string,
+    ID: string
+): Promise<{ success: boolean }> {
+    try {
+        const url = `${SVELTE_URL}/api/v1/errorManager/removeWordByID`;
+        const response = await fetch(url, {
+            method: "DELETE",
+            headers: { contentType: "application/json" },
+            body: JSON.stringify({ project: project + "/" + session, ID: ID })
+        });
+
+        if (!response.ok) {
+            throw new Error(response.statusText);
+        }
+
+        return response.json();
+    } catch (error) {
+        const errorString = error as string;
+        throw new Error("An error occurred while remove the word. " + errorString);
+    }
+}
+
+export async function removeCommentByID(
+    project: string,
+    session: string,
+    ID: string
+): Promise<{ success: boolean }> {
+    try {
+        const url = `${SVELTE_URL}/api/v1/errorManager/removeCommentByID`;
+        const response = await fetch(url, {
+            method: "DELETE",
+            headers: { contentType: "application/json" },
+            body: JSON.stringify({ project: project + "/" + session, ID: ID })
+        });
+
+        if (!response.ok) {
+            throw new Error(response.statusText);
+        }
+
+        return response.json();
+    } catch (error) {
+        const errorString = error as string;
+        throw new Error("An error occurred while remove the comment. " + errorString);
     }
 }

@@ -8,22 +8,16 @@
     let manuscriptWords: WordData[] = []; // Separate manuscript words
     let previous = "";
 
+    $: if ($filteredWords) {
+        mapWord();
+    }
+
     /**
      * Lifecycle method that runs when the component is mounted.
      */
     onMount(() => {
         // Load word data and filter for manuscript-specific words
-        manuscriptWords = $filteredWords
-            .map((item) => {
-                if (item.status === "ok" || item.status === "wrong in audio") {
-                    return { ...item, word: item.comparedTo ?? item.word };
-                } else if (item.status === "missing in audio") {
-                    return { ...item };
-                } else {
-                    return { word: "", status: "", similarity: 0, ID: "" };
-                }
-            })
-            .filter((word) => word.word !== "");
+        mapWord();
 
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
@@ -48,6 +42,20 @@
         //audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c688");
         //audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
     });
+
+    function mapWord() {
+        manuscriptWords = $filteredWords
+            .map((item) => {
+                if (item.status === "ok" || item.status === "wrong in audio") {
+                    return { ...item, word: item.comparedTo ?? item.word };
+                } else if (item.status === "missing in audio") {
+                    return { ...item };
+                } else {
+                    return { word: "", status: "", similarity: 0, ID: "" };
+                }
+            })
+            .filter((word) => word.word !== "");
+    }
 
     /**
      * Highlights the current word and scrolls to it.
