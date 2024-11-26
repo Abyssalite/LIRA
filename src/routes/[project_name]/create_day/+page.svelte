@@ -27,7 +27,7 @@
      * @param {FormData} formData - The form data containing the file to upload.
      * @param {string} uploadUrl - The endpoint URL for uploading the file.
      */
-     async function uploadFile(formData: FormData, uploadUrl: string): Promise<void> {
+    async function uploadFile(formData: FormData, uploadUrl: string): Promise<void> {
         const xhr = new XMLHttpRequest();
         xhr.open("POST", uploadUrl);
 
@@ -90,12 +90,11 @@
             });
 
             const requestOptions: RequestInit = {
-            method: "POST",
-            headers: myHeaders,
-            body: raw,
-            redirect: "follow" as RequestRedirect // Typkorrektur
-                };
-
+                method: "POST",
+                headers: myHeaders,
+                body: raw,
+                redirect: "follow" as RequestRedirect // Typkorrektur
+            };
 
             await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
                 console.error("Error in fetch:", error);
@@ -230,8 +229,6 @@
     </div>
 </div>
 
-
-
 <style>
     .container {
         max-width: 800px;
@@ -319,23 +316,22 @@
     }
 
     .btn-upload {
-    background-color: #4caf50;
-    color: white;
-    font-weight: bold;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    border: none;
-    margin-top: 1rem;
-}
-.btn-upload:hover {
-    background-color: #45a049;
-}
-.btn-upload:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-}
-
+        background-color: #4caf50;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        cursor: pointer;
+        border: none;
+        margin-top: 1rem;
+    }
+    .btn-upload:hover {
+        background-color: #45a049;
+    }
+    .btn-upload:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
 
     @keyframes spin {
         0% {
