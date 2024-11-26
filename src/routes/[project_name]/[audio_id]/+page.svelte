@@ -22,6 +22,8 @@
 
     let viewButton = false;
 
+    let fetchingProgressFinished = false;
+
     async function fetchProgress(): Promise<void> {
         let files: Record<string, string> = await fm.listFiles(projectName);
         let file: string;
@@ -39,6 +41,10 @@
                 SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
             progress = await response.json();
+            if (Number(progress.conversion) === 100 && Number(progress.transcription) === 100) {
+                fetchingProgressFinished = true;
+                return;
+            }
         } catch (error) {
             console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
@@ -55,10 +61,12 @@
 
     onMount(async () => {
         if (projectExists && fileExists) {
-            try {
-                await fetchProgress();
-            } catch (error) {
-                console.error("Error fetching progress:", error);
+            if (!fetchingProgressFinished) {
+                try {
+                    await fetchProgress();
+                } catch (error) {
+                    console.error("Error fetching progress:", error);
+                }
             }
         }
     });
