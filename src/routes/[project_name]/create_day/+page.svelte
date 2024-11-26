@@ -18,6 +18,48 @@
 
     // Store to track if the upload is complete
     let isUploadComplete = writable(false);
+    let uploadProgress = writable(0);
+    let isUploading = writable(false);
+
+    /**
+     * Uploads a file and updates the progress bar.
+     *
+     * @param {FormData} formData - The form data containing the file to upload.
+     * @param {string} uploadUrl - The endpoint URL for uploading the file.
+     */
+     async function uploadFile(formData: FormData, uploadUrl: string): Promise<void> {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", uploadUrl);
+
+        // Monitor the upload progress
+        xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) {
+                const percentComplete = (event.loaded / event.total) * 100;
+                uploadProgress.set(percentComplete);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                console.log("Upload successful:", xhr.responseText);
+                isUploading.set(false);
+                isUploadComplete.set(true);
+                triggerUpdate();
+            } else {
+                console.error("Upload failed:", xhr.statusText);
+                isUploading.set(false);
+            }
+        };
+
+        xhr.onerror = () => {
+            console.error("Error during upload.");
+            isUploading.set(false);
+        };
+
+        isUploading.set(true);
+        uploadProgress.set(0);
+        xhr.send(formData);
+    }
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
@@ -47,12 +89,13 @@
                 file: `${projectName}/${sessionName}/${file}`
             });
 
-            const requestOptions = {
-                method: "POST",
-                headers: myHeaders,
-                body: raw,
-                redirect: "follow"
-            };
+            const requestOptions: RequestInit = {
+            method: "POST",
+            headers: myHeaders,
+            body: raw,
+            redirect: "follow" as RequestRedirect // Typkorrektur
+                };
+
 
             await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
                 console.error("Error in fetch:", error);
@@ -90,22 +133,69 @@
             </div>
         </div>
 
-        <!-- File list -->
+        <!-- File List -->
         <div class="section">
             <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
             <FileList {projectName} {sessionName} {update} />
         </div>
 
-        <!-- Upload -->
+        <!-- Upload Section -->
         <div class="section">
             <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
-            <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
+            <div class="upload-container">
+                <!-- Progress Bar -->
+                {#if $isUploading}
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="bar" style="width: {$uploadProgress}%"></div>
+                        </div>
+                        <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
+                    </div>
+                {/if}
+
+                <!-- File Input -->
+                <input
+                    type="file"
+                    id="fileUpload"
+                    on:change={async (event) => {
+                        const fileInput = event.target as HTMLInputElement | null;
+                        if (!fileInput?.files || fileInput.files.length === 0) {
+                            console.error("No files selected or input is invalid");
+                            return;
+                        }
+
+                        const file = fileInput.files[0];
+                        if (file) {
+                            const formData = new FormData();
+                            formData.append("file", file);
+
+                            await uploadFile(
+                                formData,
+                                `/api/v1/upload?projectDir=${projectName}&session=${sessionName}`
+                            );
+                        }
+                    }}
+                />
+
+                <!-- Upload Button -->
+                <button
+                    class="btn-upload"
+                    on:click={() => {
+                        const fileInput = document.getElementById("fileUpload") as HTMLInputElement;
+                        if (fileInput) {
+                            fileInput.click();
+                        }
+                    }}
+                >
+                    Datei hochladen
+                </button>
+            </div>
         </div>
     {:else}
         <p>Projektname nicht gefunden</p>
     {/if}
 
-    <!-- Buttons-->
+    <!-- Buttons -->
     <div class="button-container">
         <!-- Back to audios button -->
         <button
@@ -139,6 +229,8 @@
         </button>
     </div>
 </div>
+
+
 
 <style>
     .container {
@@ -175,6 +267,24 @@
         border-radius: 0.25rem;
     }
 
+    .progress-section {
+        margin-top: 1rem;
+        text-align: center;
+    }
+    .progress-bar {
+        width: 100%;
+        height: 20px;
+        background-color: #e0e0e0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    .bar {
+        height: 100%;
+        background-color: #4caf50;
+        transition: width 0.4s ease;
+    }
+
     .button-container {
         display: flex;
         justify-content: space-between;
@@ -207,6 +317,25 @@
     .btn-start:hover:enabled {
         background-color: #c2410c;
     }
+
+    .btn-upload {
+    background-color: #4caf50;
+    color: white;
+    font-weight: bold;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    margin-top: 1rem;
+}
+.btn-upload:hover {
+    background-color: #45a049;
+}
+.btn-upload:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
 
     @keyframes spin {
         0% {
