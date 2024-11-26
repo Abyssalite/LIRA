@@ -81,7 +81,7 @@
 
     /**
      * Starts the Vosk server for transcription.
-     * 
+     *
      * @returns {Promise<void>}
      * @throws {Error} - Error starting transcription
      */
