@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from "fs";
 import path from "path";
-import pkg from 'wavefile';
+import pkg from "wavefile";
 const { WaveFile } = pkg;
 
 const waveFile = (await import("wavefile")).WaveFile;
@@ -29,7 +29,6 @@ export async function insertanalyzeSilence(
     silenceLengthThreshold: number,
     jsonPath: string
 ): Promise<void> {
-
     const absoluteFilePath = path.resolve(process.cwd(), filePath);
     const absoluteJsonPath = path.resolve(process.cwd(), jsonPath);
 

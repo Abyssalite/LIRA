@@ -9,9 +9,8 @@ export async function POST({ request }: { request: Request }): Promise<Response>
         const silenceLengthThreshold = Number(formData.get("silenceLengthThreshold"));
 
         if (!filePath || !jsonPath || isNaN(silenceThreshold) || isNaN(silenceLengthThreshold)) {
-            return new Response (null, {status: 400});
+            return new Response(null, { status: 400 });
         }
-
 
         await insertanalyzeSilence(filePath, silenceThreshold, silenceLengthThreshold, jsonPath);
 
@@ -19,6 +18,6 @@ export async function POST({ request }: { request: Request }): Promise<Response>
     } catch (error) {
         console.error("Fehler bei der Verarbeitung:", error);
 
-        return new Response(null, {status: 500});
+        return new Response(null, { status: 500 });
     }
 }
