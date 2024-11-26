@@ -138,6 +138,14 @@
     }
 </script>
 
+<!-- 
+@component
+Heatmap Component
+This component displays a heatmap visualization of the word data for a given project and session.
+The visualization includes a timeline with word data represented as colored rectangles.
+Controls are provided to navigate the timeline and select a specific time point. 
+-->
+
 <div class="heatmap" bind:this={heatmapContainer}>
     <svg bind:this={svgElement}></svg>
 </div>
