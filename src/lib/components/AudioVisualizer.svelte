@@ -267,39 +267,42 @@
         }
     }
 
+    /**
+     * Jumps to the earlier mistake word in the audio and updates the text view.
+     */
     function lastMistake() {
-    // Check if words are loaded
-    if (words.length === 0) {
-        console.warn("Keine Wörter verfügbar. Laden die Daten noch?");
-        return;
+        // Check if words are loaded
+        if ($filteredWords.length === 0) {
+            console.warn("Keine Wörter verfügbar. Laden die Daten noch?");
+            return;
+        }
+
+        const current = wavesurfer.getCurrentTime();
+
+        // Find the last mistake before the current time
+        const lastWord = $filteredWords
+            .filter((word) => mistakeStatuses.includes(word.status) && (word.start ?? 0) < current)
+            .reduce<WordData | null>((prev, currentWord) => {
+                if (!prev || (currentWord.start ?? 0) > (prev.start ?? 0)) {
+                    return currentWord;
+                }
+                return prev;
+            }, null);
+
+        if (lastWord) {
+            const startRatio = (lastWord.start ?? 0) / wavesurfer.getDuration();
+
+            // Jump to the last mistake
+            wavesurfer.seekTo(startRatio);
+
+            // Update the current time
+            currentTime.set(lastWord.start ?? 0);
+            updateCurrentTime();
+        } else {
+            console.log("Kein vorheriges Fehlerwort gefunden.");
+            // Change to alert
+        }
     }
-
-    const current = wavesurfer.getCurrentTime();
-
-    // Find the last mistake before the current time
-    const lastWord = words
-        .filter((word) => mistakeStatuses.includes(word.status) && (word.start ?? 0) < current)
-        .reduce<WordData | null>((prev, currentWord) => {
-            if (!prev || (currentWord.start ?? 0) > (prev.start ?? 0)) {
-                return currentWord;
-            }
-            return prev;
-        }, null);
-
-    if (lastWord) {
-        const startRatio = (lastWord.start ?? 0) / wavesurfer.getDuration();
-
-        // Jump to the last mistake
-        wavesurfer.seekTo(startRatio);
-
-        // Update the current time
-        currentTime.set(lastWord.start ?? 0);
-        updateCurrentTime();
-    } else {
-        console.log("Kein vorheriges Fehlerwort gefunden.");
-        // Change to alert later, if needed
-    }
-}
 
     /**
      * Updates the current time and formatted current time.
@@ -389,7 +392,9 @@ to a specific position. The user can also use the keyboard to seek to the center
             <button id="forward" on:click={forward5s} class="rounded-full"
                 ><FastForward color="#fdfdfd" /></button
             >
-            <button on:click={lastMistake} class="rounded-full text-white"> Last Mistake</button>
+            <button on:click={lastMistake} class="rounded-full text-white">
+                Vorheriger Fehler</button
+            >
             <button on:click={nextMistake} class="rounded-full text-white">Nächster Fehler</button>
         </div>
 
