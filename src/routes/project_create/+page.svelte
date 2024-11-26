@@ -19,7 +19,7 @@
 
     // Function to check if the input length is 100 or more
     $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
-        showWarningToast("You have reached a limit of 100");
+        showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
     }
 </script>
 
@@ -55,7 +55,7 @@
 
         <!-- Input fields for Sprecher and Projektbeschreibung -->
         <div class="input-group">
-            <label for="sprecher">Sprecher/innnen:</label>
+            <label for="sprecher">Sprecher/innen:</label>
             <input
                 type="text"
                 id="sprecher"
@@ -67,7 +67,7 @@
     </div>
 
     <div class="section">
-        <h2 class="text-xl font-semibold">Upload Manuskript (max 2 GB)</h2>
+        <h2 class="text-xl font-semibold">Manuskript hochladen (max 2 GB)</h2>
         <Upload {projectName} {publisher} {speaker} on:projectUploadComplete={triggerUpdate} />
     </div>
     <div class="button-container">
