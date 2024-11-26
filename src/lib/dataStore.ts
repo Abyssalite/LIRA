@@ -72,6 +72,8 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
                 return get(audioExtra) + (context == "heatmap" ? "" : "88");
             case "missing in audio":
                 return get(audioMissing) + (context == "heatmap" ? "" : "88");
+            case "silence":
+                return "rgba(86, 56, 93, 0.5)";
             case "ok":
                 return "rgba(0, 0, 0, 0)";
             default:

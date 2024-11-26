@@ -16,7 +16,6 @@
      * Lifecycle method that runs when the component is mounted.
      */
     onMount(() => {
-        // Load word data and filter for manuscript-specific words
         mapWord();
 
         // Subscribe to currentTime store to sync scrolling
@@ -36,13 +35,11 @@
             }
             previous = word;
         });
-
-        // Load colors
-        //audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        //audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c688");
-        //audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
     });
 
+    /**
+     * Load word data and filter for manuscript-specific words
+     */
     function mapWord() {
         manuscriptWords = $filteredWords
             .map((item) => {
@@ -61,7 +58,7 @@
      * Highlights the current word and scrolls to it.
      *
      * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
+     * @param view - The id of current text view.
      * @param index - The index of the current word.
      */
     function highlightWord(element: HTMLElement, index: string, view: string) {
@@ -96,7 +93,6 @@
      * Resets the color of the word to its original color based on its status.
      *
      * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
      * @param index - The index of the word to reset.
      */
     function resetWordColor(element: HTMLElement, index: string) {

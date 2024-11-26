@@ -30,12 +30,6 @@
 
     let viewButton = false;
 
-    /**
-     * Fetches the progress of the transcription.
-     * is called recursively every 3 seconds.
-     * @returns {Promise<void>}
-     * @throws {Error} - Error fetching progress
-     */
     async function fetchProgress(): Promise<void> {
         let files: Record<string, string> = await fm.listFiles(projectName);
         let file: string;
@@ -77,6 +71,9 @@
         }
     });
 
+    /**
+     * Fetch word data when transcript is done
+     */
     async function fetchWordData(): Promise<boolean> {
         // Loads the data when the fetch finished and stores it in words
         try {
@@ -187,6 +184,7 @@
                 </button>
             </div>
         {:else}
+            <!-- Waiting all data to load before show page -->
             {#await fetchWordData()}
                 <div class="loader-container" on:load={fetchWordData}>
                     <div class="progress-section">Loading data....</div>
