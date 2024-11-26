@@ -15,6 +15,9 @@
         void fetchComment($wordObj.ID);
     }
 
+    /**
+     * Fetch comment when hovered on different word.
+     */
     async function fetchComment(id: string): Promise<void> {
         try {
             text = (await em.getCommentByID(projectName, sessionName, id)).comment;
@@ -25,12 +28,20 @@
         }
     }
 
+    /**
+     * Calculate position of the modal on x axis
+     * @returns position in px.
+     */
     function calPositionX(): number {
         if ($modalPosition.x < 200) return $modalPosition.x - 50;
         else if (window.innerWidth < $modalPosition.x + 200) return $modalPosition.x - 350;
         else return $modalPosition.x - 200;
     }
 
+    /**
+     * Calculate position of the modal on y axis
+     * @returns position in px.
+     */
     function calPositionY(): number {
         if ($modalPosition.y < window.innerHeight / 3 || $modalPosition.y > window.innerHeight / 2)
             return window.innerHeight / 3;
@@ -70,20 +81,21 @@
 {#if $isHover}
     <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
         <div class="property">
-            <h1>Transcript word:</h1>
+            <h1>Transkriptwort:</h1>
             <p>{$wordObj?.word}</p>
         </div>
         <div class="property">
-            <h1>Error type:</h1>
+            <h1>Fehlertyp:</h1>
             <p style="color: {getColor($wordObj?.status, `textview`)}">{$wordObj?.status}</p>
         </div>
         <div class="property">
-            <h1>Timestamps:</h1>
+            <h1>Zeitstempel:</h1>
             <p>{$wordObj?.start} - {$wordObj?.end}</p>
         </div>
         <div class="comment">
-            <h1>Comment</h1>
-            <textarea bind:value={text} placeholder="Type your comment here..."></textarea>
+            <h1>Kommentar</h1>
+            <textarea bind:value={text} placeholder="Geben Sie hier Ihren Kommentar ein ..."
+            ></textarea>
         </div>
         <ErrorDeleteDialog
             bind:message

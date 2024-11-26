@@ -18,11 +18,6 @@
      * Initializes the heatmap component and handles subscriptions.
      */
     onMount(() => {
-        // Load colors
-        //audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        //audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
-        //audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
-
         // Load word data and initialize heatmap visualization
         drawHeatmap($filteredWords);
 

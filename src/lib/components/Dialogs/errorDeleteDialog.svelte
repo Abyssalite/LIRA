@@ -32,7 +32,7 @@
         <AlertDialog.Trigger let:builder>
             <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 flex-1">
                 <Trash class="mr-2 h-4 w-4" />
-                Delete
+                Löschen
             </Button>
         </AlertDialog.Trigger>
 
@@ -41,14 +41,14 @@
                 class="text-green-600 bg-green-100 hover:bg-green-300 flex-1"
                 on:click={handleSave}
             >
-                Save
+                Speichern
             </AlertDialog.Action>
 
             <AlertDialog.Action
                 class="text-gray-600 bg-gray-100 hover:bg-gray-300 flex-1"
                 on:click={handleCancel}
             >
-                Cancel
+                Abbrechen
             </AlertDialog.Action>
         </div>
     </div>
@@ -62,14 +62,14 @@
                 class="text-gray-600 bg-gray-100 hover:bg-gray-300 flex-1"
                 on:click={handleCancelDelete}
             >
-                Cancel
+                Abbrechen
             </AlertDialog.Cancel>
             <AlertDialog.Action
                 class="text-red-600 bg-red-100 hover:bg-red-300 flex-1"
                 on:click={handleDelete}
             >
                 <Trash class="mr-2 h-4 w-4" />
-                Delete
+                Löschen
             </AlertDialog.Action>
         </AlertDialog.Footer>
     </AlertDialog.Content>
