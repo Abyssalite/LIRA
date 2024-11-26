@@ -6,12 +6,17 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
+    import { Label } from "$lib/components/ui/shadcn-plugin/label";
+    import * as RadioGroup from "$lib/components/ui/radio-group";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
 
     // Session name for the recording day
     let sessionName = "";
+
+    // State for method selection
+    let selectedMethod: string | undefined = undefined;
 
     // Flag to trigger file list update
     let update = false;
@@ -99,7 +104,28 @@
         <!-- Upload -->
         <div class="section">
             <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
-            <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
+            <div class="py-5">
+                <RadioGroup.Root bind:value={selectedMethod}>
+                    <div class="flex items-center space-x-2">
+                        <RadioGroup.Item value="berlin" id="berlin" />
+                        <Label for="berlin">Berliner Methode</Label>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <RadioGroup.Item value="leipzig" id="leipzig" />
+                        <Label for="leipzig">Leipziger Methode</Label>
+                    </div>
+                </RadioGroup.Root>
+            </div>
+            {#if selectedMethod}
+                <Upload
+                    {projectName}
+                    {sessionName}
+                    on:uploadComplete={triggerUpdate}
+                    method={selectedMethod}
+                />
+            {:else}
+                <p>Bitte wählen Sie eine Methode aus</p>
+            {/if}
         </div>
     {:else}
         <p>Projektname nicht gefunden</p>
