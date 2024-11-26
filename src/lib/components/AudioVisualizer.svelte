@@ -279,7 +279,7 @@
     }
 </script>
 
-<!--
+<!-- 
 @component
 WaveSurfer Component
 This component initializes WaveSurfer and manages audio streaming via socket.io.
