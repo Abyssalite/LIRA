@@ -1,4 +1,4 @@
-<script lang="ts">
+n<script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
     import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
@@ -6,6 +6,7 @@
     let projectName = "";
     let speaker = "";
     let publisher = "";
+    let methode = "";
 
     // Store if the project is uploaded and complete
     let isProjectUploadComplete = writable(false);
@@ -64,6 +65,18 @@
                 maxlength="100"
             />
         </div>
+
+        <!-- Input fields for Methode -->
+         <div class="input-group">
+            <label for="methode">Methode:</label>
+            <input
+                type="text"
+                id="methode"
+                bind:value={methode}
+                placeholder="(methode)"
+                maxlength="100"
+            />
+         </div>
     </div>
 
     <div class="section">
