@@ -1,7 +1,7 @@
 <script lang="ts">
     import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
     import { getColor } from "$lib/dataStore";
-    import { addComment, getCommentByID, editCommentByID } from "./browser";
+    import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
 
     export let projectName: string;
@@ -17,11 +17,11 @@
 
     async function fetchComment(id: string): Promise<void> {
         try {
-            text = (await getCommentByID(projectName, sessionName, id)).comment;
-            isCommented = (await getCommentByID(projectName, sessionName, id)).isCommented;
+            text = (await em.getCommentByID(projectName, sessionName, id)).comment;
+            isCommented = (await em.getCommentByID(projectName, sessionName, id)).isCommented;
             message = $wordObj?.word;
         } catch (error) {
-            console.error("Failed to fetch comment:", error);
+            console.error(error);
         }
     }
 
@@ -38,9 +38,12 @@
     }
 
     async function onSave() {
-        if (isCommented) await editCommentByID(projectName, sessionName, $wordObj.ID, text);
-        else await addComment(projectName, sessionName, $wordObj.ID, text);
-
+        try {
+            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
+            else await em.addComment(projectName, sessionName, $wordObj.ID, text);
+        } catch (error) {
+            console.error(error);
+        }
         text = "";
         isHover.set(false);
     }
@@ -50,8 +53,15 @@
         isHover.set(false);
     }
 
-    function onDelete() {
+    async function onDelete() {
         text = "";
+        try {
+            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
+            await em.removeWordByID(projectName, sessionName, $wordObj.ID);
+        } catch (error) {
+            console.error(error);
+        }
+
         isDelete.set(true);
         isHover.set(false);
     }
