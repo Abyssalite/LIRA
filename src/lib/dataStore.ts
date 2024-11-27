@@ -21,6 +21,9 @@ export const currentWord = writable<string>("");
 export const audioWrong = writable("#CB0700");
 export const audioExtra = writable("#0094c6");
 export const audioMissing = writable("#E312AB");
+export const audioSilence = writable("#56385D");
+export const audioErrors = writable("#CB070088");
+
 
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
@@ -40,8 +43,19 @@ export function updateColor(status: string, color: string) {
             saveColor("audioMissing", color);
             console.log("Set audioMissing color:", color); // Debug log
             break;
+        case "audioSilence":
+            audioSilence.set(color);
+            saveColor("audioSilence", color);
+            console.log("Set audioSilence color:", color); // Debug log
+            break;
+        case "audioErrors":
+            audioErrors.set(color);
+            saveColor("audioErrors", color);
+            console.log("Set audioErrors color:", color); // Debug log
+            break;
     }
 }
+
 
 // Save color to local storage
 function saveColor(status: string, color: string) {
@@ -74,6 +88,8 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
                 return get(audioMissing) + (context == "heatmap" ? "" : "88");
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
+            case "audioErrors":
+                return "rgba(203, 7, 0, 0.5)";
             case "ok":
                 return "rgba(0, 0, 0, 0)";
             default:
@@ -108,5 +124,34 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
         } else {
             throw new Error("Error loading JSON data: unknown error");
         }
+    }
+}
+
+export async function loadAudioErrors(
+    projectName: string,
+    sessionName: string
+): Promise<{ startTime: number; endTime: number; value: number }[]> {
+    try {
+        const url = `${SVELTE_URL}/api/v1/audio-errors`;
+        console.log("Fetching audio errors from API:", url);
+
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projektName: projectName, aufnahmeTag: sessionName })
+        });
+
+        if (!response.ok) {
+            throw new Error(`Network response was not ok: ${response.status}`);
+        }
+
+        const data: { startTime: number; endTime: number; value: number }[] = await response.json();
+        console.log("Audio errors loaded:", data);
+        return data;
+    } catch (error) {
+        console.error("Error fetching audio errors:", error);
+        return []; // Leere Liste zurückgeben, um Abstürze zu vermeiden
     }
 }
