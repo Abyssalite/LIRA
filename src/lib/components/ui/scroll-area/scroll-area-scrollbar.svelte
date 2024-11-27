@@ -13,6 +13,8 @@
 
 <!-- 
 @component
+This component is a scrollbar for the ScrollArea component. 
+It is a child component of the ScrollArea component.
 -->
 
 <ScrollAreaPrimitive.Scrollbar
