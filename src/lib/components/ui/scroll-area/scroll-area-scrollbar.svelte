@@ -10,6 +10,7 @@
     export let orientation: $$Props["orientation"] = "vertical";
     export { className as class };
 </script>
+
 <!-- 
 @component
 -->
