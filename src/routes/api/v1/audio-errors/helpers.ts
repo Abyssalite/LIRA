@@ -66,7 +66,7 @@ export function detectArtifacts(
     return mergeCloseRanges(artifacts);
 }
 
-export function mergeCloseRanges(ranges: AudioRange[], maxGapMs: number = 500): AudioRange[] {
+export function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRange[] {
     if (ranges.length < 2) return ranges;
 
     // Sort ranges by start time
