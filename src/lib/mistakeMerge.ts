@@ -10,7 +10,7 @@ interface DataItem {
     end: number;
     vosk_confidence?: number;
 }
-const timeTolerance = 0.2;
+const timeTolerance = 1;
 function compStatus(item1: DataItem, item2: DataItem): boolean {
     return JSON.stringify(item1.status) === JSON.stringify(item2.status);
 }
@@ -18,14 +18,19 @@ function compStart(item1: DataItem, item2: DataItem): boolean {
     return Math.abs(item1.end - item2.start) <= timeTolerance;
 }
 function mergeItems(item1: DataItem, item2: DataItem): DataItem {
-    return {
+    const mergedItem: DataItem = {
         word: item1.word + " " + item2.word,
         status: item1.status,
         start: item1.start,
-        end: item2.end,
-        similarity: ((item1.similarity ?? 0) + (item2.similarity ?? 0)) / 2,
-        comparedTo: item1.comparedTo + " " + item2.comparedTo
+        end: item2.end
     };
+    if (item1.similarity !== undefined && item2.similarity !== undefined) {
+        mergedItem.similarity = (item1.similarity + item2.similarity) / 2;
+    }
+    if (item1.comparedTo !== undefined && item2.comparedTo !== undefined) {
+        mergedItem.comparedTo = item1.comparedTo + " " + item2.comparedTo;
+    }
+    return mergedItem;
 }
 export function mistakeMerge(jsonPath: string): void {
     const data: DataItem[] = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
