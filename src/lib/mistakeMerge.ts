@@ -10,11 +10,11 @@ interface DataItem {
     end: number;
     vosk_confidence?: number;
 }
-const timeTolerance = 1;
+
 function compStatus(item1: DataItem, item2: DataItem): boolean {
     return JSON.stringify(item1.status) === JSON.stringify(item2.status);
 }
-function compStart(item1: DataItem, item2: DataItem): boolean {
+function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boolean {
     return Math.abs(item1.end - item2.start) <= timeTolerance;
 }
 function mergeItems(item1: DataItem, item2: DataItem): DataItem {
@@ -32,14 +32,15 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
     }
     return mergedItem;
 }
-export function mistakeMerge(jsonPath: string): void {
+export function mistakeMerge(jsonPath: string, timeTolerance: number): void {
     const data: DataItem[] = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
     let n = 0;
     for (let i = 0; i < data.length - 1; i++) {
-        if (compStatus(data[i], data[i + 1]) && compStart(data[i], data[i + 1])) {
+        if (compStatus(data[i], data[i + 1]) && compStart(data[i], data[i + 1], timeTolerance)) {
             data[i] = mergeItems(data[i], data[i + 1]);
             data.splice(i + 1, 1);
             n += 1;
+            i = i - 1;
         }
     }
     fs.writeFileSync("merged_" + jsonPath, JSON.stringify(data));
