@@ -11,22 +11,22 @@
     export let method: string; // Selected method ("leipzig" or "berlin")
 
     // File to be uploaded
-    let file: File;
-    // Loading state for file upload
-    let isLoading = writable(false);
+    let file: File | null = null;
 
-    // Store for selected file name
-    let selectedFileName = writable<string | null>(null);
+    // Reactive stores
+    let isLoading = writable(false); // Loading state for file upload
+    let progress = writable(0); // Progress percentage for file upload
+    let selectedFileName = writable<string | null>(null); // Store for selected file name
 
-    // Event dispatcher for "uploadComplete"
+    // Event dispatcher
     const dispatch = createEventDispatcher();
 
-    // Reactive file type rules based on method
+    // Reactive file type rules based on the selected method
     $: allowedFileTypes =
         method === "leipzig" ? ["mp3", "wav"] : method === "berlin" ? ["wav"] : [];
 
     /**
-     * Initializes file manager on component mount.
+     * Initializes the file manager on component mount.
      */
     onMount(async () => {
         try {
@@ -37,7 +37,7 @@
     });
 
     /**
-     * Handles the drop event to upload a file.
+     * Handles file drop into the drop area.
      * @param event - The drop event.
      */
     function handleDrop(event: DragEvent): void {
@@ -58,7 +58,7 @@
     }
 
     /**
-     * Handles the change event for file input.
+     * Handles file selection via the file input.
      * @param event - The change event.
      */
     function handleFileChange(event: Event): void {
@@ -71,40 +71,30 @@
 
     /**
      * Uploads the selected file to the server.
-     * Performs various checks before uploading,
-     * such as file type, file size, and session name uniqueness.
-     * @returns {Promise<void>} - A promise that resolves when the file is uploaded.
-     * @throws {Error} - An error if the file cannot be uploaded.
-     * @fires isLoading
-     * @fires alert
+     * @throws {Error} - If any validation fails or the upload encounters an issue.
+     * Emits `progress` and `uploadComplete` events.
      */
     async function uploadFile(): Promise<void> {
-        const formData = new FormData();
-        formData.append("file", file);
-
         // Check if session name is set
-        if (!sessionName || sessionName === "") {
+        if (!sessionName) {
             showWarningToast("Bitte geben Sie einen Namen für den Aufnahmetag ein.");
             return;
         }
 
-        // Check if file is set
+        // Check if a file is selected
         if (!file) {
             showWarningToast("Bitte eine Aufnahme auswählen.");
             return;
         }
 
-        // Check file size
+        // Validate file size
         if (file.size > 2000000000) {
             showWarningToast("Aufnahme ist zu groß. Maximale Größe: 2 GB.");
             return;
         }
 
-        function getFileExtension(fileName: string): string {
-            return fileName.split(".").pop()?.toLowerCase() ?? "";
-        }
-
-        // File type validation
+        // Validate file type
+        const getFileExtension = (fileName: string) => fileName.split(".").pop()?.toLowerCase() || "";
         if (!allowedFileTypes.includes(getFileExtension(file.name))) {
             showWarningToast(
                 `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
@@ -112,71 +102,95 @@
             return;
         }
 
-        // Check if session name already exists
-        let allProjectFiles;
+        // Check if the session name already exists
         try {
-            allProjectFiles = await fm.listFiles(projectName);
+            const allProjectFiles = await fm.listFiles(projectName);
+            if (allProjectFiles[sessionName]) {
+                showInfoToast(
+                    "Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein."
+                );
+                return;
+            }
         } catch (error) {
             console.error("Error listing project files:", error);
             showErrorToast("Fehler beim Überprüfen des Aufnahmetagsnamens.");
             return;
         }
-        if (allProjectFiles[sessionName]) {
-            showInfoToast(
-                "Aufnahmetag existiert bereits. Bitte geben Sie einen anderen Namen ein."
-            );
-            return;
-        }
 
-        // Upload the file
+        // Perform the upload
         try {
             isLoading.set(true);
-            await fm.addFile(projectName, sessionName, file);
-            showSuccessToast("Aufnahme erfolgreich hochgeladen.");
+            progress.set(0);
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", `/api/v1/upload?projectDir=${projectName}&session=${sessionName}`);
+
+            xhr.upload.onprogress = (event) => {
+                if (event.lengthComputable) {
+                    const percentComplete = (event.loaded / event.total) * 100;
+                    progress.set(percentComplete);
+                    dispatch("progress", { progress: percentComplete });
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status === 200) {
+                    showSuccessToast("Aufnahme erfolgreich hochgeladen.");
+                    dispatch("uploadComplete");
+                } else {
+                    console.error("Upload failed:", xhr.statusText);
+                    showErrorToast("Fehler beim Hochladen der Aufnahme.");
+                }
+            };
+
+            xhr.onerror = () => {
+                console.error("Error during upload.");
+                showErrorToast("Fehler beim Hochladen der Aufnahme.");
+            };
+
+            const formData = new FormData();
+            formData.append("file", file);
+            xhr.send(formData);
         } catch (error) {
             console.error("Error:", error);
             showErrorToast("Fehler beim Hochladen der Aufnahme.");
         } finally {
             isLoading.set(false);
-            dispatch("uploadComplete");
+            file = null;
+            selectedFileName.set(null);
         }
-
-        // Reset file input
-        const input = document.querySelector("input[type=file]")!;
-        input.value = "";
-        file = null;
-        selectedFileName.set(null);
     }
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
-{#if $selectedFileName}
-    <!-- Displays drop area with selected file -->
-    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+<!-- Template -->
+<div>
+    <!-- Drop Area -->
+    <div
+    class="drop-area"
+    on:drop={handleDrop}
+    on:dragover={handleDragOver}
+    role="region"
+    aria-label="Dateien hierher ziehen oder klicken, um eine Datei auszuwählen"
+>
+    {#if $selectedFileName}
         <p>Ausgewählte Aufnahme: {$selectedFileName}</p>
-    </div>
-{:else}
-    <!-- Displays drop area without selected file -->
-    <div class="drop-area" on:drop={handleDrop} on:dragover={handleDragOver}>
+    {:else}
         <p>Ziehen Sie die Aufnahme hierher oder wählen Sie eine Datei aus.</p>
-    </div>
-{/if}
+    {/if}
+</div>
 
-<!-- Displays loader animation while uploading -->
-{#if $isLoading}
-    <div class="loader-container">
-        <p class="loading">Lädt...</p>
-        <div class="loader"></div>
-    </div>
-{/if}
 
-<div class="button-container">
-    <!-- File input -->
-    <input type="file" accept=".wav, .mp3 " on:change={handleFileChange} />
-    <div class="upload-button-container">
-        <!-- Upload button -->
-        <button on:click={uploadFile} class="upload-button">Hochladen</button>
-    </div>
+    <!-- File Input -->
+    <input type="file" accept=".mp3,.wav" on:change={handleFileChange} />
+
+    <!-- Progress Bar -->
+    {#if $isLoading}
+        <div class="progress-bar">
+            <div class="progress" style="width: {$progress}%"></div>
+        </div>
+    {/if}
+
+    <!-- Upload Button -->
+    <button on:click={uploadFile} class="upload-button">Hochladen</button>
 </div>
 
 <style>
@@ -184,57 +198,34 @@
         border: 2px dashed #ccc;
         padding: 20px;
         text-align: center;
+        margin-bottom: 1rem;
     }
 
-    .button-container {
-        display: flex;
-        margin-top: 1rem;
+    .progress-bar {
+        width: 100%;
+        height: 10px;
+        background-color: #e0e0e0;
+        border-radius: 5px;
+        margin: 1rem 0;
     }
 
-    .upload-button-container {
-        margin-left: auto;
+    .progress {
+        height: 100%;
+        background-color: #4caf50;
+        border-radius: 5px;
+        transition: width 0.4s ease;
     }
 
     .upload-button {
         background-color: #f97316;
         color: white;
-        font-weight: bold;
-        padding: 0.5rem;
-        margin: 1rem 0;
-        border-radius: 4px;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
     }
+
     .upload-button:hover {
         background-color: #c2410c;
-    }
-    .loading {
-        color: #f97316;
-        font-weight: bold;
-    }
-
-    .loader-container {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 1rem 0;
-        gap: 10px;
-    }
-
-    .loader {
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #f97316;
-        border-radius: 50%;
-        width: 30px;
-        height: 30px;
-        animation: spin 1s linear infinite;
-        display: inline-block;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-        100% {
-            transform: rotate(360deg);
-        }
     }
 </style>
