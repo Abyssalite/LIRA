@@ -1,116 +1,91 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { currentTime, duration } from "$lib/audioStore";
+    import { duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import {
-        getColor,
-        loadWordData,
-        filteredWords,
-        audioWrong,
-        audioExtra,
-        audioMissing
-    } from "$lib/dataStore";
+    import { getColor, filteredWords, currentWord } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
-    export let projectName: string;
-    export let sessionName: string;
-
     let manuscriptWords: WordData[] = []; // Separate manuscript words
+    let previous = "";
+
+    $: if ($filteredWords) {
+        mapWord();
+    }
 
     /**
      * Lifecycle method that runs when the component is mounted.
      */
-    onMount(async () => {
-        // Load word data and filter for manuscript-specific words
-        const wordData = await loadWordData(projectName, sessionName);
-        manuscriptWords = wordData
-            .map((item) => {
-                if (item.status === "ok" || item.status === "wrong in audio") {
-                    return { ...item, word: item.comparedTo ?? item.word };
-                } else if (item.status === "missing in audio") {
-                    return { ...item };
-                } else {
-                    return { word: "", status: "", similarity: 0 };
-                }
-            })
-            .filter((word) => word.word !== "");
+    onMount(() => {
+        mapWord();
 
         // Subscribe to currentTime store to sync scrolling
-        currentTime.subscribe((time: number) => {
+        currentWord.subscribe((word: string) => {
             const durationValue = get(duration);
             const transcriptElement = document.getElementById("transcript");
             const manuscriptElement = document.getElementById("manuscript");
 
             // Scroll transcript based on current time
             if (transcriptElement && durationValue > 0) {
-                scrollElement(transcriptElement, $filteredWords, time);
+                highlightWord(transcriptElement, word, "transcript");
             }
 
             // Scroll manuscript based on current time
             if (manuscriptElement && durationValue > 0) {
-                scrollElement(manuscriptElement, manuscriptWords, time);
+                highlightWord(manuscriptElement, word, "manuscript");
             }
+            previous = word;
         });
-
-        // Load colors
-        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
-        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
     });
 
     /**
-     * Scrolls the given element to the word corresponding to the current time.
-     *
-     * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
-     * @param time - The current time in the audio.
+     * Load word data and filter for manuscript-specific words
      */
-    function scrollElement(element: HTMLElement, words: WordData[], time: number): void {
-        for (let i = 0; i < words.length; i++) {
-            const wordStart = words[i]?.start;
-            const wordEnd = words[i]?.end;
-
-            // Check if the current word is within the time range.
-            if (
-                wordStart !== undefined &&
-                wordEnd !== undefined &&
-                wordStart <= time &&
-                wordEnd >= time
-            ) {
-                highlightWord(element, words, i);
-                break;
-            } else {
-                resetWordColor(element, words, i);
-            }
-        }
+    function mapWord() {
+        manuscriptWords = $filteredWords
+            .map((item) => {
+                if (item.status === "ok" || item.status === "wrong in audio") {
+                    return { ...item, word: item.comparedTo ?? item.word };
+                } else if (item.status === "missing in audio") {
+                    return { ...item };
+                } else {
+                    return { word: "", status: "", similarity: 0, ID: "" };
+                }
+            })
+            .filter((word) => word.word !== "");
     }
 
     /**
      * Highlights the current word and scrolls to it.
      *
      * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
+     * @param view - The id of current text view.
      * @param index - The index of the current word.
      */
-    function highlightWord(element: HTMLElement, words: WordData[], index: number) {
-        const wordElement = document.getElementById(`word-${element.id}-${index}`);
-        if (wordElement) {
-            wordElement.style.fontWeight = "bold";
-
-            const parentRect = element.getBoundingClientRect();
-            const wordRect = wordElement.getBoundingClientRect();
-
-            const offsetX =
-                wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
-            const offsetY =
-                wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
-
-            element.scrollTo({
-                left: element.scrollLeft + offsetX,
-                top: element.scrollTop + offsetY
-            });
+    function highlightWord(element: HTMLElement, index: string, view: string) {
+        const words = index.split("_");
+        if (view === "manuscript" && words[1] === "extra-in-audio") {
+            console.log("Not in manuscript");
         } else {
-            console.error(`Word element not found: word-${element.id}-${index}`);
+            const wordElement = document.getElementById(`word-${element.id}-${index}`);
+            if (wordElement) {
+                wordElement.style.fontWeight = "bold";
+
+                const parentRect = element.getBoundingClientRect();
+                const wordRect = wordElement.getBoundingClientRect();
+
+                const offsetX =
+                    wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+                const offsetY =
+                    wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
+
+                element.scrollTo({
+                    left: element.scrollLeft + offsetX,
+                    top: element.scrollTop + offsetY
+                });
+                resetWordColor(element, previous);
+            } else {
+                console.error(`Word element not found: word-${element.id}-${index}`);
+            }
         }
     }
 
@@ -118,10 +93,9 @@
      * Resets the color of the word to its original color based on its status.
      *
      * @param element - The HTML element to scroll.
-     * @param words - The array of word data.
      * @param index - The index of the word to reset.
      */
-    function resetWordColor(element: HTMLElement, words: WordData[], index: number) {
+    function resetWordColor(element: HTMLElement, index: string) {
         const wordElement = document.getElementById(`word-${element.id}-${index}`);
         if (wordElement) {
             wordElement.style.fontWeight = "normal";
@@ -133,10 +107,10 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each $filteredWords as word, i}
+            {#each $filteredWords as word}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
-                    id={"word-transcript-" + i}
+                    id={"word-transcript-" + word.ID}
                 >
                     {word.word}
                 </span>
@@ -149,10 +123,10 @@
     <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
-            {#each manuscriptWords as word, i}
+            {#each manuscriptWords as word}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
-                    id={"word-manuscript-" + i}
+                    id={"word-manuscript-" + word.ID}
                 >
                     {word.word}
                 </span>
