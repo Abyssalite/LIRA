@@ -8,20 +8,33 @@
     import { Label } from "$lib/components/ui/shadcn-plugin/label";
     import * as RadioGroup from "$lib/components/ui/radio-group";
 
-    $: projectName = $page.params.project_name;
+        // Reactive assignment to get the project name from the URL parameters
+        $: projectName = $page.params.project_name;
 
-    let sessionName = "";
-    let selectedMethod: string | undefined = undefined;
-    let update = false;
-    let fileToUpload: File | null = null;
-    let isUploadComplete = writable(false);
-    let uploadProgress = writable(0);
+// Session name for the recording day
+let sessionName = "";
+
+// State for method selection
+let selectedMethod: string | undefined = undefined;
+
+// Flag to trigger file list update
+let update = false;
+
+// Store to track if the upload is complete
+let fileToUpload: File | null = null;
+let isUploadComplete = writable(false);
+let uploadProgress = writable(0);
     let isUploading = writable(false);
 
-    function triggerUpdate(): void {
-        update = true;
-        isUploadComplete.set(true);
-    }
+/**
+ * Triggers an update to refresh the file list and sets upload status to complete.
+ */
+function triggerUpdate(): void {
+    update = true;
+    isUploadComplete.set(true);
+}
+
+
 
     async function uploadFile(formData: FormData, uploadUrl: string): Promise<void> {
         const xhr = new XMLHttpRequest();
@@ -55,7 +68,12 @@
         uploadProgress.set(0);
         xhr.send(formData);
     }
-
+    
+    /**
+     * Starts the Vosk server for transcription.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error starting transcription
+     */
     async function startTranscription(): Promise<void> {
         console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
         let files = await fm.listFiles(projectName);
