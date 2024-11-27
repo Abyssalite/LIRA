@@ -1,4 +1,5 @@
 import * as fs from "fs";
+import * as path from "path";
 
 //change this to import from somewhere at some point
 interface DataItem {
@@ -41,5 +42,6 @@ export function mistakeMerge(jsonPath: string, timeTolerance: number): void {
             i = i - 1;
         }
     }
-    fs.writeFileSync("merged_" + jsonPath, JSON.stringify(data));
+    const mergedPath = path.join(path.dirname(jsonPath), "merged_" + path.basename(jsonPath));
+    fs.writeFileSync(mergedPath, JSON.stringify(data));
 }
