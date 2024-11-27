@@ -28,5 +28,3 @@ export function merge(jsonPath: string): void {
         }
     }
 }
-
-
