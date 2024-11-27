@@ -1,12 +1,12 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import WaveSurfer from "wavesurfer.js";
-    import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
     import { getColor, filteredWords, currentWord } from "$lib/dataStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
     import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
+    import { scaleLinear, select } from "d3";
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -17,7 +17,6 @@
     export let filePath;
 
     let wavesurfer: WaveSurfer;
-    let wsRegions: RegionsPlugin;
     const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
 
     let audioBufferList: ArrayBuffer[] = [];
@@ -35,6 +34,8 @@
     let volumeValue = 1;
     let zoomFactor = 1;
     let mouseLocation: position = { x: 0, y: 0 };
+    let regionContainer: HTMLDivElement;
+    let svgElement: SVGSVGElement;
     /**
      * Variable mistakeStatuses contains the possible mistake statuses.
      * Makes it easy to change via settings
@@ -42,8 +43,8 @@
      */
     const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
 
-    $: if ($isDelete) {
-        if (wsRegions) removeRegion(String($wordObj.ID));
+    $: if ($duration || $filteredWords) {
+        redraw();
     }
 
     onMount(() => {
@@ -64,18 +65,19 @@
         });
         wordObj.set($filteredWords[0]);
         currentWord.set($filteredWords[0].ID);
-        drawRegion();
+
+        wavesurfer.on("ready", () => {
+            const waveduration = wavesurfer.getDuration();
+            duration.set(waveduration);
+            formattedDuration = formatTime(waveduration);
+            drawSVGRegions($filteredWords);
+        });
 
         // Audio process events
         wavesurfer.on("audioprocess", () => {
             if (!$writeBack) updateCurrentTime();
         });
         wavesurfer.on("seeking", updateCurrentTime);
-        wavesurfer.on("ready", () => {
-            const waveduration = wavesurfer.getDuration();
-            duration.set(waveduration);
-            formattedDuration = formatTime(waveduration);
-        });
         wavesurfer.on("play", () => (isPlaying = true));
         wavesurfer.on("pause", () => (isPlaying = false));
 
@@ -86,10 +88,6 @@
             const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
             wavesurfer.empty();
             void wavesurfer.loadBlob(audioBlob);
-        });
-
-        wsRegions.on("region-in", (region) => {
-            currentWord.set(region.id);
         });
 
         // Subscribe to writeBack to check if heatmap is seeking.
@@ -105,47 +103,59 @@
 
         window.addEventListener("resize", limitLength);
         window.addEventListener("mousemove", setLocation, false);
+        window.addEventListener("resize", redraw);
     });
 
-    function drawRegion() {
-        wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
-        let regionsDrawn = false;
-        wavesurfer.on("play", () => {
-            if (!regionsDrawn) {
-                $filteredWords.forEach((word) => {
-                    const region = wsRegions.addRegion({
-                        id: String(word.ID),
-                        start: word.start ?? 0,
-                        end: word.end,
-                        drag: false,
-                        resize: false,
-                        color: getColor(word.status, "wave")
-                    });
-                    if (word.status !== "ok") {
-                        region.on("over", () => {
-                            region.element.style.border = "2px solid green";
-                            const tmp = mouseLocation;
-                            setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 60 && mouseLocation.x <= tmp.x + 60)
-                                    regionIn(region.id, word);
-                            }, 200);
-                        });
-                        region.on("leave", () => {
-                            region.element.style.border = "none";
-                        });
-                    }
-                });
-                regionsDrawn = true;
-            }
-        });
+    // Draw SVG regions
+
+    function drawSVGRegions(data: WordData[]) {
+        if (!regionContainer || !svgElement) {
+            console.error("Region container or SVG element not initialized.");
+            return;
+        }
+
+        // Map time to pixel scale
+        const containerWidth = regionContainer.getBoundingClientRect().width;
+        const xScale = scaleLinear().domain([0, $duration]).range([0, containerWidth]);
+        const height = 95;
+        const barHeight = 70;
+        const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
+        svg.selectAll("*").remove();
+
+        // Draw or update regions
+        svg.selectAll("rect")
+            .data(data)
+            .join(
+                (enter) =>
+                    enter
+                        .append("rect")
+                        .attr("x", (d) => xScale(d.start ?? 0))
+                        .attr("y", 0)
+                        .attr("width", (d) => xScale(d.end ?? 0) - xScale(d.start ?? 0))
+                        .attr("height", 100)
+                        .attr("fill", (d) => getColor(d.status, "wave"))
+                        .on("mouseover", (event, d) => {
+                            select(event.target).style("stroke", "green").style("stroke-width", 2);
+                            regionIn(d.ID, d);
+                        })
+                        .on("mouseout", (event) => {
+                            select(event.target).style("stroke", "none");
+                        })
+                        .on("click", (event, d) => {
+                            currentWord.set(d.ID);
+                        }),
+                (update) =>
+                    update
+                        .attr("x", (d) => xScale(d.start ?? 0))
+                        .attr("width", (d) => xScale(d.end ?? 0) - xScale(d.start ?? 0)),
+                (exit) => exit.remove()
+            );
     }
 
-    function removeRegion(ID: string) {
-        const item = wsRegions.getRegions().findIndex((obj: { id: string }) => obj.id === ID);
-        if (item) {
-            wsRegions.getRegions()[item].remove();
+    function redraw() {
+        if (regionContainer && svgElement) {
+            drawSVGRegions($filteredWords);
         }
-        isDelete.set(false);
     }
 
     function setLocation(event: { pageX: number; pageY: number }) {
@@ -353,7 +363,12 @@ The waveform is displayed in a canvas element. The user can click on the wavefor
 to a specific position. The user can also use the keyboard to seek to the center of the waveform.
 -->
 
-<div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
+<div>
+    <div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
+    <div class="regions" bind:this={regionContainer}>
+        <svg bind:this={svgElement}></svg>
+    </div>
+</div>
 
 <div class="controls">
     <div class="flex items-center space-x-4 mt-4 w-full">
@@ -434,8 +449,13 @@ to a specific position. The user can also use the keyboard to seek to the center
 <style>
     #waveform {
         width: 100%;
-        height: 180px;
+        height: 0;
         cursor: pointer;
+    }
+
+    .regions {
+        height: 180px;
+        z-index: 999;
     }
 
     .controls {
