@@ -17,13 +17,13 @@ export const POST: RequestHandler = async ({ request }) => {
         });
     }
 
-    if (!fs.existsSync("uploads/" + body.file)) {
+    if (!fs.existsSync(body.file)) {
         return new Response("File not found", {
             status: 400
         });
     }
 
-    const filePath = "uploads/" + body.file;
+    const filePath = body.file;
 
     const audioBuffer = await processFile(fs.readFileSync(filePath).buffer);
     const artifactRanges = detectArtifacts(audioBuffer);
