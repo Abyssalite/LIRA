@@ -128,8 +128,9 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
     }
 }
 
-export async function loadAudioErrors(filePath: string): 
-Promise<{ startTime: number; endTime: number; value: number }[]> {
+export async function loadAudioErrors(
+    filePath: string
+): Promise<{ startTime: number; endTime: number; value: number }[]> {
     try {
         // Konvertiere .wav in .mp3, falls nötig
         if (filePath.endsWith(".wav")) {
@@ -149,8 +150,11 @@ Promise<{ startTime: number; endTime: number; value: number }[]> {
         const response = await fetch(url);
 
         if (!response.ok) {
-            console.error("Fehler beim Abrufen der Audiofehler:", 
-                response.status, response.statusText);
+            console.error(
+                "Fehler beim Abrufen der Audiofehler:",
+                response.status,
+                response.statusText
+            );
             return [];
         }
 
