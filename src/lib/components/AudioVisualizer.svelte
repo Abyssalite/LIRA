@@ -122,6 +122,7 @@ audioErrorsData.subscribe((errors) => {
         });
     });
 });
+    });
 
     function drawRegion(audioErrorData: { startTime: number; endTime: number; value: number }[]) {
     wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
@@ -375,6 +376,7 @@ audioErrorsData.subscribe((errors) => {
         wavesurfer.seekTo(totalSeconds / waveduration);
         updateCurrentTime();
     }
+
 </script>
 
 <!--
