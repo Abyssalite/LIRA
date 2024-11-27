@@ -61,9 +61,9 @@
     });
 </script>
 
-<BaseCard {link} rootClass="w-[330px] h-[330px]">
-    <div slot="header" style="max-height: 3.1em; overflow: auto;">
-        <Card.Title class="text-xl">{sessionName}</Card.Title>
+<BaseCard {link} rootClass="w-[330px] min-h-[330px] flex flex-col justify-between">
+    <div slot="header" class="flex flex-col space-y-1.5 truncate">
+        <Card.Title class="text-xl hover:whitespace-normal">{sessionName}</Card.Title>
     </div>
 
     <div slot="content">
