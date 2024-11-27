@@ -2,6 +2,7 @@
     import FileList from "$lib/components/fileList.svelte";
     import UploadWav from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
+    import * as fm from "$lib/fileManagerBrowser";
     import { writable } from "svelte/store";
     import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
@@ -23,38 +24,58 @@
     // Upload progress
     let uploadProgress = writable(0);
 
+    let isUploadComplete = writable(false)
+
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
-    function triggerUpdate(): void {
+     function triggerUpdate(): void {
         update = true;
+        isUploadComplete.set(true);
     }
 
-    /**
+
+     /**
      * Starts the Vosk server for transcription.
      * @returns {Promise<void>}
      * @throws {Error} - Error starting transcription
      */
-    async function startTranscription(): Promise<void> {
+     async function startTranscription(): Promise<void> {
         console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
+        let files = await fm.listFiles(projectName);
+        let file = files[sessionName];
+        console.log("files", files);
+        console.log("file", file);
+
         try {
-            const response = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    file: `${projectName}/${sessionName}`
-                })
+            const myHeaders = new Headers();
+            myHeaders.append("Content-Type", "application/json");
+
+            const raw = JSON.stringify({
+                file: `${projectName}/${sessionName}/${file}`
             });
-            if (!response.ok) throw new Error("Fehler bei der Transkription.");
+
+            const requestOptions: RequestInit = {
+    method: "POST",
+    headers: myHeaders,
+    body: raw,
+};
+
+
+            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
+                console.error("Error in fetch:", error);
+            });
         } catch (error) {
             console.error("Error starting transcription:", error);
         }
     }
 
+    // Function to check if the input length is 100 or more
     $: if (sessionName.length >= 100) {
-        showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
+        showWarningToast("You have reached a limit of 100");
     }
 </script>
+
 
 <div class="container">
     <div class="header">
@@ -104,9 +125,9 @@
                 <UploadWav
                     {projectName}
                     {sessionName}
-                    method={selectedMethod}
                     on:progress={(e) => uploadProgress.set(e.detail.progress)}
                     on:uploadComplete={triggerUpdate}
+                    method={selectedMethod}
                 />
                 {#if $uploadProgress > 0}
                     <div class="progress-section">
@@ -126,13 +147,37 @@
 
     <!-- Buttons -->
     <div class="button-container">
-        <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+        <!-- Back to audios button -->
+        <button
+            class="btn-back"
+            on:click={async () => {
+                try {
+                    window.location.href = `/${projectName}`;
+                    await startTranscription();
+                } catch (error) {
+                    console.error("Error starting transcription:", error);
+                }
+            }}
+        >
             Zurück zur Aufnahmeübersicht
         </button>
 
-        <button class="btn-start" on:click={startTranscription} disabled={$uploadProgress !== 100}>
+        <!-- Start transcription button -->
+        <button
+            class="btn-start"
+            on:click={async () => {
+                try {
+                    window.location.href = `/${projectName}/${sessionName}`;
+                    await startTranscription();
+                } catch (error) {
+                    console.error("Error starting transcription:", error);
+                }
+            }}
+            disabled={$isUploadComplete === false}
+        >
             Zur Visualisierung
         </button>
+
     </div>
 </div>
 
@@ -184,7 +229,7 @@
     }
     .bar {
         height: 100%;
-        background-color: #4caf50;
+        background-color: #f97316;
         transition: width 0.4s ease;
     }
     .button-container {
