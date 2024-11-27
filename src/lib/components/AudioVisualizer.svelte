@@ -5,6 +5,7 @@
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
     import { getColor, filteredWords, currentWord } from "$lib/dataStore";
+    import {loadAudioErrors} from "$lib/dataStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
     import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
 
@@ -46,99 +47,141 @@
         if (wsRegions) removeRegion(String($wordObj.ID));
     }
 
-    onMount(() => {
-        wavesurfer = WaveSurfer.create({
-            container: "#waveform",
-            waveColor: "rgb(227, 125, 0)",
-            progressColor: "rgb(186, 102, 0)",
-            cursorColor: "rgb(169,166,166)",
-            cursorWidth: 2,
-            barWidth: 2,
-            barGap: 1,
-            barRadius: 2,
-            minPxPerSec: minZoom,
-            dragToSeek: true,
-            height: 200,
-            autoScroll: true,
-            autoCenter: true
-        });
-        wordObj.set($filteredWords[0]);
-        currentWord.set($filteredWords[0].ID);
-        drawRegion();
-
-        // Audio process events
-        wavesurfer.on("audioprocess", () => {
-            if (!$writeBack) updateCurrentTime();
-        });
-        wavesurfer.on("seeking", updateCurrentTime);
-        wavesurfer.on("ready", () => {
-            const waveduration = wavesurfer.getDuration();
-            duration.set(waveduration);
-            formattedDuration = formatTime(waveduration);
-        });
-        wavesurfer.on("play", () => (isPlaying = true));
-        wavesurfer.on("pause", () => (isPlaying = false));
-
-        // Socket connection and audio chunk handling
-        socket.on("connect", () => socket.emit("request-audio"));
-        socket.on("audio-chunk", (chunk: ArrayBuffer) => {
-            audioBufferList.push(chunk);
-            const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
-            wavesurfer.empty();
-            void wavesurfer.loadBlob(audioBlob);
-        });
-
-        wsRegions.on("region-in", (region) => {
-            currentWord.set(region.id);
-        });
-
-        // Subscribe to writeBack to check if heatmap is seeking.
-        writeBack.subscribe((isEdit) => {
-            setTimeout(() => {
-                if (isEdit) {
-                    wavesurfer.seekTo($currentTime / wavesurfer.getDuration());
-                    updateCurrentTime();
-                    writeBack.set(false);
-                }
-            }, 2);
-        });
-
-        window.addEventListener("resize", limitLength);
-        window.addEventListener("mousemove", setLocation, false);
+    onMount(async () => {
+    wavesurfer = WaveSurfer.create({
+        container: "#waveform",
+        waveColor: "rgb(227, 125, 0)",
+        progressColor: "rgb(186, 102, 0)",
+        cursorColor: "rgb(169,166,166)",
+        cursorWidth: 2,
+        barWidth: 2,
+        barGap: 1,
+        barRadius: 2,
+        minPxPerSec: minZoom,
+        dragToSeek: true,
+        height: 200,
+        autoScroll: true,
+        autoCenter: true
     });
 
-    function drawRegion() {
-        wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
-        let regionsDrawn = false;
-        wavesurfer.on("play", () => {
-            if (!regionsDrawn) {
-                $filteredWords.forEach((word) => {
-                    const region = wsRegions.addRegion({
-                        id: String(word.ID),
-                        start: word.start ?? 0,
-                        end: word.end,
-                        drag: false,
-                        resize: false,
-                        color: getColor(word.status, "wave")
-                    });
-                    if (word.status !== "ok") {
-                        region.on("over", () => {
-                            region.element.style.border = "2px solid green";
-                            const tmp = mouseLocation;
-                            setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 60 && mouseLocation.x <= tmp.x + 60)
-                                    regionIn(region.id, word);
-                            }, 200);
-                        });
-                        region.on("leave", () => {
-                            region.element.style.border = "none";
-                        });
-                    }
-                });
-                regionsDrawn = true;
+    wordObj.set($filteredWords[0]);
+    currentWord.set($filteredWords[0]?.ID || "");
+
+    // Lade Audio-Fehler
+    const projectName = "testProject"; // Ersetze durch dynamische Projektparameter
+    const sessionName = "testSession";
+    const audioErrors = await loadAudioErrors(projectName, sessionName);
+
+    // Regionen zeichnen
+    drawRegion(audioErrors);
+
+    // Audio process events
+    wavesurfer.on("audioprocess", () => {
+        if (!$writeBack) updateCurrentTime();
+    });
+    wavesurfer.on("seeking", updateCurrentTime);
+    wavesurfer.on("ready", () => {
+        const waveduration = wavesurfer.getDuration();
+        duration.set(waveduration);
+        formattedDuration = formatTime(waveduration);
+    });
+    wavesurfer.on("play", () => (isPlaying = true));
+    wavesurfer.on("pause", () => (isPlaying = false));
+
+    // Socket-Verbindung und Audio-Chunk-Handling
+    socket.on("connect", () => socket.emit("request-audio"));
+    socket.on("audio-chunk", (chunk: ArrayBuffer) => {
+        audioBufferList.push(chunk);
+        const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
+        wavesurfer.empty();
+        void wavesurfer.loadBlob(audioBlob);
+    });
+
+    wsRegions.on("region-in", (region) => {
+        currentWord.set(region.id);
+    });
+
+    // Event-Listener
+    writeBack.subscribe((isEdit) => {
+        setTimeout(() => {
+            if (isEdit) {
+                wavesurfer.seekTo($currentTime / wavesurfer.getDuration());
+                updateCurrentTime();
+                writeBack.set(false);
             }
+        }, 2);
+    });
+
+    window.addEventListener("resize", limitLength);
+    window.addEventListener("mousemove", setLocation, false);
+
+    // Zeichne Regionen für Audiofehler
+    if (audioErrors && audioErrors.length > 0) {
+        audioErrors.forEach((error, index) => {
+            wsRegions.addRegion({
+                id: `audioError-${index}`,
+                start: error.startTime / 1000, // Umrechnen von Millisekunden in Sekunden
+                end: error.endTime / 1000,
+                drag: false,
+                resize: false,
+                color: getColor("audioErrors", "wave") // Fehlerfarbe nutzen
+            });
         });
     }
+});
+
+
+
+
+function drawRegion(audioErrors: { startTime: number, endTime: number, value: number }[]) {
+    wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
+    let regionsDrawn = false;
+
+    wavesurfer.on("play", () => {
+        if (!regionsDrawn) {
+            // Regionen für Wörter
+            $filteredWords.forEach((word) => {
+                const region = wsRegions.addRegion({
+                    id: String(word.ID),
+                    start: word.start ?? 0,
+                    end: word.end,
+                    drag: false,
+                    resize: false,
+                    color: getColor(word.status, "wave")
+                });
+                if (word.status !== "ok") {
+                    region.on("over", () => {
+                        region.element.style.border = "2px solid green";
+                        const tmp = mouseLocation;
+                        setTimeout(() => {
+                            if (mouseLocation.x >= tmp.x - 60 && mouseLocation.x <= tmp.x + 60)
+                                regionIn(region.id, word);
+                        }, 200);
+                    });
+                    region.on("leave", () => {
+                        region.element.style.border = "none";
+                    });
+                }
+            });
+
+            // Regionen für Audio Errors
+            audioErrors.forEach((error, index) => {
+                wsRegions.addRegion({
+                    id: `audioError-${index}`,
+                    start: error.startTime / 1000, // Umrechnen in Sekunden
+                    end: error.endTime / 1000,
+                    drag: false,
+                    resize: false,
+                    color: getColor("audioErrors", "wave")
+                });
+            });
+
+            regionsDrawn = true;
+        }
+    });
+}
+
+
 
     function removeRegion(ID: string) {
         const item = wsRegions.getRegions().findIndex((obj: { id: string }) => obj.id === ID);
