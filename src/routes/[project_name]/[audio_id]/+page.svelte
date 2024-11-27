@@ -8,6 +8,10 @@
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
+    import { isHover, isDelete } from "$lib/errorHoverStore";
+    import type { WordData } from "$lib/dataStore";
+    import { loadWordData, filteredWords } from "$lib/dataStore";
+    import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -19,6 +23,10 @@
         conversion: 0,
         transcription: 0
     };
+    let words: WordData[] = [];
+    $: if ($isDelete) {
+        void fetchWordData();
+    }
 
     let viewButton = false;
 
@@ -72,11 +80,33 @@
     });
 
     /**
+     * Fetch word data when transcript is done
+     */
+    async function fetchWordData(): Promise<boolean> {
+        // Loads the data when the fetch finished and stores it in words
+        try {
+            words = await loadWordData(projectName, sessionName);
+            filteredWords.set(words); // Saves data in store
+            console.log("Wörter erfolgreich geladen:", words);
+            return true;
+        } catch (error) {
+            console.error("Fehler beim Laden der Wörter:", error);
+            return false;
+        }
+    }
+
+    /**
      * Sets the viewButton to true.
      * This is used to show the transcription even if it is not finished.
      */
     function setViewButtonTrue(): void {
         viewButton = true;
+    }
+
+    function handleClick() {
+        if ($isHover) {
+            isHover.set(false); // Close the dropdown if the click is outside
+        }
     }
 </script>
 
@@ -99,7 +129,16 @@
     </div>
 
     <!-- Sections -->
-    <div class="section">
+    <div
+        class="section"
+        on:click={handleClick}
+        role="presentation"
+        on:keydown={(event) => {
+            if (event.key === "Escape") {
+                handleClick(); // Close dropdown on Escape key
+            }
+        }}
+    >
         <!-- If file is converting -->
         {#if progress.transcription == 0 && viewButton === false}
             <div class="loader-container">
@@ -153,11 +192,28 @@
                 </button>
             </div>
         {:else}
-            <AudioVisualizer {projectName} {sessionName} {filePath} />
-            <Heatmap {projectName} {sessionName} />
-            <TextView {projectName} {sessionName} />
+            <!-- Waiting all data to load before show page -->
+            {#await fetchWordData()}
+                <div class="loader-container" on:load={fetchWordData}>
+                    <div class="progress-section">Loading data....</div>
+                    <div class="loader"></div>
+                </div>
+            {:then result}
+                {#if result || viewButton}
+                    <AudioVisualizer {filePath} />
+                    <Heatmap />
+                    <TextView />
+                {:else}
+                    <div class="loader-container">
+                        <div class="progress-section">Loading failed!</div>
+                    </div>
+                {/if}
+            {/await}
         {/if}
     </div>
+    {#if progress.transcription == 100 && progress.conversion == 100}
+        <ErrorDetailModal {projectName} {sessionName} />
+    {/if}
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
