@@ -24,7 +24,6 @@ export const audioMissing = writable("#E312AB");
 export const audioSilence = writable("#56385D");
 export const audioErrors = writable("#CB070088");
 
-
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
     switch (status) {
@@ -55,7 +54,6 @@ export function updateColor(status: string, color: string) {
             break;
     }
 }
-
 
 // Save color to local storage
 function saveColor(status: string, color: string) {
