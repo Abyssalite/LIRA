@@ -23,11 +23,9 @@ export const audioExtra = writable("#0094c6");
 export const audioMissing = writable("#E312AB");
 export const audioSilence = writable("#56385D");
 export const audioErrors = writable("#CB070088");
-export const audioErrorsData = writable<{ startTime: number; 
-    endTime: number; value: number }[]>([]);
-
-
-
+export const audioErrorsData = writable<{ startTime: number; endTime: number; value: number }[]>(
+    []
+);
 
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
@@ -59,7 +57,6 @@ export function updateColor(status: string, color: string) {
             break;
     }
 }
-
 
 // Save color to local storage
 function saveColor(status: string, color: string) {
@@ -131,8 +128,9 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
     }
 }
 
-export async function loadAudioErrors(filePath: string): 
-Promise<{ startTime: number, endTime: number, value: number }[]> {
+export async function loadAudioErrors(
+    filePath: string
+): Promise<{ startTime: number; endTime: number; value: number }[]> {
     try {
         const url = `${SVELTE_URL}/api/v1/audio-errors?file=${encodeURIComponent(filePath)}`;
         console.log("Fetching audio errors from:", url);
@@ -144,4 +142,3 @@ Promise<{ startTime: number, endTime: number, value: number }[]> {
         return [];
     }
 }
-
