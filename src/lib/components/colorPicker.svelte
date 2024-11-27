@@ -3,13 +3,13 @@
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { Label, Separator } from "bits-ui";
-    import { 
-        audioExtra, 
-        audioMissing, 
-        audioWrong, 
-        audioErrors, 
-        audioSilence, 
-        updateColor 
+    import {
+        audioExtra,
+        audioMissing,
+        audioWrong,
+        audioErrors,
+        audioSilence,
+        updateColor
     } from "$lib/dataStore";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
