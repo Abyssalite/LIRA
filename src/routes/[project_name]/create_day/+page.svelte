@@ -1,6 +1,5 @@
 <script lang="ts">
     import FileList from "$lib/components/fileList.svelte";
-    import Upload from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
     import { writable } from "svelte/store";
     import * as fm from "$lib/fileManagerBrowser";
@@ -9,34 +8,54 @@
     import { Label } from "$lib/components/ui/shadcn-plugin/label";
     import * as RadioGroup from "$lib/components/ui/radio-group";
 
-    // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
 
-    // Session name for the recording day
     let sessionName = "";
-
-    // State for method selection
     let selectedMethod: string | undefined = undefined;
-
-    // Flag to trigger file list update
     let update = false;
-
-    // Store to track if the upload is complete
+    let fileToUpload: File | null = null;
     let isUploadComplete = writable(false);
+    let uploadProgress = writable(0);
+    let isUploading = writable(false);
 
-    /**
-     * Triggers an update to refresh the file list and sets upload status to complete.
-     */
     function triggerUpdate(): void {
         update = true;
         isUploadComplete.set(true);
     }
 
-    /**
-     * Starts the Vosk server for transcription.
-     * @returns {Promise<void>}
-     * @throws {Error} - Error starting transcription
-     */
+    async function uploadFile(formData: FormData, uploadUrl: string): Promise<void> {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", uploadUrl);
+
+        xhr.upload.onprogress = (event) => {
+            if (event.lengthComputable) {
+                const percentComplete = (event.loaded / event.total) * 100;
+                uploadProgress.set(percentComplete);
+            }
+        };
+
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                console.log("Upload successful:", xhr.responseText);
+                isUploading.set(false);
+                isUploadComplete.set(true);
+                triggerUpdate();
+            } else {
+                console.error("Upload failed:", xhr.statusText);
+                isUploading.set(false);
+            }
+        };
+
+        xhr.onerror = () => {
+            console.error("Error during upload.");
+            isUploading.set(false);
+        };
+
+        isUploading.set(true);
+        uploadProgress.set(0);
+        xhr.send(formData);
+    }
+
     async function startTranscription(): Promise<void> {
         console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
         let files = await fm.listFiles(projectName);
@@ -67,21 +86,17 @@
         }
     }
 
-    // Function to check if the input length is 100 or more
     $: if (sessionName.length >= 100) {
         showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
     }
 </script>
 
 <div class="container">
-    <!-- Header -->
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Audioupload für {projectName} / {sessionName}</h1>
     </div>
 
-    <!-- Sections -->
     {#if projectName}
-        <!-- Insert session name -->
         <div class="section">
             <div class="input-group">
                 <label for="sessionName">Name des Aufnahmetages:</label>
@@ -95,13 +110,11 @@
             </div>
         </div>
 
-        <!-- File list -->
         <div class="section">
             <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
             <FileList {projectName} {sessionName} {update} />
         </div>
 
-        <!-- Upload -->
         <div class="section">
             <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
             <div class="py-5">
@@ -117,12 +130,43 @@
                 </RadioGroup.Root>
             </div>
             {#if selectedMethod}
-                <Upload
-                    {projectName}
-                    {sessionName}
-                    on:uploadComplete={triggerUpdate}
-                    method={selectedMethod}
-                />
+                <div class="upload-section">
+                    <input
+                        type="file"
+                        id="fileUpload"
+                        on:change={(event) => {
+                            const fileInput = event.target as HTMLInputElement | null;
+                            fileToUpload = fileInput?.files?.[0] || null;
+                        }}
+                    />
+                    <button
+                        class="btn-upload"
+                        on:click={async () => {
+                            if (!fileToUpload) {
+                                console.error("No file selected.");
+                                return;
+                            }
+                            const formData = new FormData();
+                            formData.append("file", fileToUpload);
+
+                            await uploadFile(
+                                formData,
+                                `/api/v1/upload?projectDir=${projectName}&session=${sessionName}`
+                            );
+                        }}
+                        disabled={!fileToUpload || !selectedMethod}
+                    >
+                        Datei hochladen
+                    </button>
+                </div>
+                {#if $isUploading}
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="bar" style="width: {$uploadProgress}%"></div>
+                        </div>
+                        <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
+                    </div>
+                {/if}
             {:else}
                 <p>Bitte wählen Sie eine Methode aus</p>
             {/if}
@@ -131,9 +175,7 @@
         <p>Projektname nicht gefunden</p>
     {/if}
 
-    <!-- Buttons-->
     <div class="button-container">
-        <!-- Back to audios button -->
         <button
             class="btn-back"
             on:click={async () => {
@@ -148,7 +190,6 @@
             Zurück zur Aufnahmeübersicht
         </button>
 
-        <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
@@ -200,14 +241,29 @@
         border: 1px solid #e5e7eb;
         border-radius: 0.25rem;
     }
-
+    .progress-section {
+        margin-top: 1rem;
+        text-align: center;
+    }
+    .progress-bar {
+        width: 100%;
+        height: 20px;
+        background-color: #e0e0e0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    .bar {
+        height: 100%;
+        background-color: #4caf50;
+        transition: width 0.4s ease;
+    }
     .button-container {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-top: 1rem;
     }
-
     .btn-back {
         background-color: #c7c6c6;
         color: white;
@@ -218,7 +274,23 @@
     .btn-back:hover {
         background-color: #f97316;
     }
-
+    .btn-upload {
+        background-color: #4caf50;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        border-radius: 4px;
+        cursor: pointer;
+        border: none;
+        margin-top: 1rem;
+    }
+    .btn-upload:hover {
+        background-color: #45a049;
+    }
+    .btn-upload:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
     .btn-start {
         background-color: #f97316;
         color: white;
@@ -232,14 +304,5 @@
     }
     .btn-start:hover:enabled {
         background-color: #c2410c;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-        100% {
-            transform: rotate(360deg);
-        }
     }
 </style>
