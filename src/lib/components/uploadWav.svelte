@@ -94,7 +94,8 @@
         }
 
         // Validate file type
-        const getFileExtension = (fileName: string) => fileName.split(".").pop()?.toLowerCase() || "";
+        const getFileExtension = (fileName: string) =>
+            fileName.split(".").pop()?.toLowerCase() || "";
         if (!allowedFileTypes.includes(getFileExtension(file.name))) {
             showWarningToast(
                 `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
@@ -165,19 +166,18 @@
 <div>
     <!-- Drop Area -->
     <div
-    class="drop-area"
-    on:drop={handleDrop}
-    on:dragover={handleDragOver}
-    role="region"
-    aria-label="Dateien hierher ziehen oder klicken, um eine Datei auszuwählen"
->
-    {#if $selectedFileName}
-        <p>Ausgewählte Aufnahme: {$selectedFileName}</p>
-    {:else}
-        <p>Ziehen Sie die Aufnahme hierher oder wählen Sie eine Datei aus.</p>
-    {/if}
-</div>
-
+        class="drop-area"
+        on:drop={handleDrop}
+        on:dragover={handleDragOver}
+        role="region"
+        aria-label="Dateien hierher ziehen oder klicken, um eine Datei auszuwählen"
+    >
+        {#if $selectedFileName}
+            <p>Ausgewählte Aufnahme: {$selectedFileName}</p>
+        {:else}
+            <p>Ziehen Sie die Aufnahme hierher oder wählen Sie eine Datei aus.</p>
+        {/if}
+    </div>
 
     <!-- File Input -->
     <input type="file" accept=".mp3,.wav" on:change={handleFileChange} />
