@@ -42,8 +42,8 @@
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    file: `${projectName}/${sessionName}`,
-                }),
+                    file: `${projectName}/${sessionName}`
+                })
             });
             if (!response.ok) throw new Error("Fehler bei der Transkription.");
         } catch (error) {
@@ -102,20 +102,20 @@
             {#if selectedMethod}
                 <!-- UploadWav Komponente -->
                 <UploadWav
-    {projectName}
-    {sessionName}
-    method={selectedMethod}
-    on:progress={(e) => uploadProgress.set(e.detail.progress)}
-    on:uploadComplete={triggerUpdate}
-/>
-{#if $uploadProgress > 0}
-    <div class="progress-section">
-        <div class="progress-bar">
-            <div class="bar" style="width: {$uploadProgress}%"></div>
-        </div>
-        <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
-    </div>
-{/if}
+                    {projectName}
+                    {sessionName}
+                    method={selectedMethod}
+                    on:progress={(e) => uploadProgress.set(e.detail.progress)}
+                    on:uploadComplete={triggerUpdate}
+                />
+                {#if $uploadProgress > 0}
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="bar" style="width: {$uploadProgress}%"></div>
+                        </div>
+                        <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
+                    </div>
+                {/if}
             {:else}
                 <p>Bitte wählen Sie eine Methode aus</p>
             {/if}
@@ -126,18 +126,11 @@
 
     <!-- Buttons -->
     <div class="button-container">
-        <button
-            class="btn-back"
-            on:click={() => (window.location.href = `/${projectName}`)}
-        >
+        <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
             Zurück zur Aufnahmeübersicht
         </button>
 
-        <button
-            class="btn-start"
-            on:click={startTranscription}
-            disabled={$uploadProgress !== 100}
-        >
+        <button class="btn-start" on:click={startTranscription} disabled={$uploadProgress !== 100}>
             Zur Visualisierung
         </button>
     </div>
