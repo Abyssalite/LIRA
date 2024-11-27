@@ -8,33 +8,31 @@
     import { Label } from "$lib/components/ui/shadcn-plugin/label";
     import * as RadioGroup from "$lib/components/ui/radio-group";
 
-        // Reactive assignment to get the project name from the URL parameters
-        $: projectName = $page.params.project_name;
+    // Reactive assignment to get the project name from the URL parameters
+    $: projectName = $page.params.project_name;
 
-// Session name for the recording day
-let sessionName = "";
+    // Session name for the recording day
+    let sessionName = "";
 
-// State for method selection
-let selectedMethod: string | undefined = undefined;
+    // State for method selection
+    let selectedMethod: string | undefined = undefined;
 
-// Flag to trigger file list update
-let update = false;
+    // Flag to trigger file list update
+    let update = false;
 
-// Store to track if the upload is complete
-let fileToUpload: File | null = null;
-let isUploadComplete = writable(false);
-let uploadProgress = writable(0);
+    // Store to track if the upload is complete
+    let fileToUpload: File | null = null;
+    let isUploadComplete = writable(false);
+    let uploadProgress = writable(0);
     let isUploading = writable(false);
 
-/**
- * Triggers an update to refresh the file list and sets upload status to complete.
- */
-function triggerUpdate(): void {
-    update = true;
-    isUploadComplete.set(true);
-}
-
-
+    /**
+     * Triggers an update to refresh the file list and sets upload status to complete.
+     */
+    function triggerUpdate(): void {
+        update = true;
+        isUploadComplete.set(true);
+    }
 
     async function uploadFile(formData: FormData, uploadUrl: string): Promise<void> {
         const xhr = new XMLHttpRequest();
@@ -68,7 +66,7 @@ function triggerUpdate(): void {
         uploadProgress.set(0);
         xhr.send(formData);
     }
-    
+
     /**
      * Starts the Vosk server for transcription.
      * @returns {Promise<void>}
