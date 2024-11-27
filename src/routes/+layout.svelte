@@ -15,7 +15,7 @@
         --toastContainerTop: 3rem;
         --toastContainerRight: auto;
         --toastContainerBottom: auto;
-        --toastContainerLeft: calc(50vw - 8rem);
+        --toastContainerLeft: calc(50vw - 10rem);
 
         --toastWidth: 350px;
         --toastHeight: auto;
