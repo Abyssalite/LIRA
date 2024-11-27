@@ -41,5 +41,5 @@ export function mistakeMerge(jsonPath: string, timeTolerance: number): void {
             i = i - 1;
         }
     }
-    fs.writeFileSync("merged" + jsonPath, JSON.stringify(data));
+    fs.writeFileSync("merged_" + jsonPath, JSON.stringify(data));
 }
