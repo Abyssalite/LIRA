@@ -128,17 +128,38 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
     }
 }
 
-export async function loadAudioErrors(
-    filePath: string
-): Promise<{ startTime: number; endTime: number; value: number }[]> {
+export async function loadAudioErrors(filePath: string): 
+Promise<{ startTime: number; endTime: number; value: number }[]> {
     try {
+        // Konvertiere .wav in .mp3, falls nötig
+        if (filePath.endsWith(".wav")) {
+            filePath = filePath.replace(".wav", ".mp3");
+            console.log("Dateipfad wurde angepasst auf:", filePath);
+        }
+
+        // Überprüfe, ob der Dateipfad auf .mp3 endet
+        if (!filePath.endsWith(".mp3")) {
+            throw new Error("Der Dateipfad muss auf eine .mp3-Datei zeigen.");
+        }
+
+        // Anfrage vorbereiten
         const url = `${SVELTE_URL}/api/v1/audio-errors?file=${encodeURIComponent(filePath)}`;
         console.log("Fetching audio errors from:", url);
+
         const response = await fetch(url);
-        if (!response.ok) throw new Error("Network response was not ok");
-        return await response.json();
+
+        if (!response.ok) {
+            console.error("Fehler beim Abrufen der Audiofehler:", 
+                response.status, response.statusText);
+            return [];
+        }
+
+        const data = await response.json();
+        console.log("Geladene Audiofehlerdaten:", data);
+
+        return data as { startTime: number; endTime: number; value: number }[];
     } catch (error) {
-        console.error("Error fetching audio errors:", error);
+        console.error("Fehler beim Laden der Audiofehlerdaten:", error);
         return [];
     }
 }
