@@ -24,7 +24,6 @@
     interface AudioRange {
         startTime: number; // milliseconds
         endTime: number; // milliseconds
-        type: "artifact" | "noise";
         value?: number;
     }
 
@@ -73,7 +72,6 @@
                 artifacts.push({
                     startTime: (artifactStart / sampleRate) * 1000 - 200,
                     endTime: (start / sampleRate) * 1000 + 200,
-                    type: "artifact",
                     value: range
                 });
                 artifactStart = null;
@@ -83,8 +81,6 @@
         // Merge close ranges before returning
         return mergeCloseRanges(artifacts);
     }
-
-    import Meyda from "meyda";
 
     function mergeCloseRanges(ranges: AudioRange[], maxGapMs: number = 500): AudioRange[] {
         if (ranges.length < 2) return ranges;
@@ -101,8 +97,7 @@
             if (nextRange.startTime - currentRange.endTime <= maxGapMs) {
                 currentRange = {
                     startTime: currentRange.startTime,
-                    endTime: Math.max(currentRange.endTime, nextRange.endTime),
-                    type: currentRange.type
+                    endTime: Math.max(currentRange.endTime, nextRange.endTime)
                 };
             } else {
                 mergedRanges.push(currentRange);
@@ -158,21 +153,15 @@
 
     async function analyzeAudio(_audioBuffer: AudioBuffer) {
         const artifactRanges = detectArtifacts(_audioBuffer);
-        const noiseRanges: any[] = []; //detectBackgroundNoise(_audioBuffer);
 
         audioBuffer = _audioBuffer;
-        detectedRanges = [...artifactRanges, ...noiseRanges];
+        detectedRanges = [...artifactRanges];
 
         console.log("Artifacts detected in these ranges:");
         artifactRanges.forEach((range) => {
             console.log(
                 `${range.startTime.toFixed(2)}ms - ${range.endTime.toFixed(2)}ms - ${range.value}`
             );
-        });
-
-        console.log("Noise detected in these ranges:");
-        noiseRanges.forEach((range) => {
-            console.log(`${range.startTime.toFixed(2)}ms - ${range.endTime.toFixed(2)}ms`);
         });
     }
 </script>
