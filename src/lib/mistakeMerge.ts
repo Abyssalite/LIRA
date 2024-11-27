@@ -33,16 +33,13 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
     return mergedItem;
 }
 export function mistakeMerge(jsonPath: string, timeTolerance: number): void {
-    const data: DataItem[] = JSON.parse(fs.readFileSync(jsonPath, "utf8"));
-    let n = 0;
+    const data: DataItem[] = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as DataItem[];
     for (let i = 0; i < data.length - 1; i++) {
         if (compStatus(data[i], data[i + 1]) && compStart(data[i], data[i + 1], timeTolerance)) {
             data[i] = mergeItems(data[i], data[i + 1]);
             data.splice(i + 1, 1);
-            n += 1;
             i = i - 1;
         }
     }
-    fs.writeFileSync("merged_" + jsonPath, JSON.stringify(data));
-    console.log(`Merge complete, merged ${n} items`);
+    fs.writeFileSync("merged" + jsonPath, JSON.stringify(data));
 }
