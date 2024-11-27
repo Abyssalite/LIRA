@@ -11,11 +11,10 @@ interface DataItem {
     vosk_confidence?: number;
 }
 function compStatus(item1: DataItem, item2: DataItem): boolean {
-
     return JSON.stringify(item1.status) === JSON.stringify(item2.status);
 }
 function compStart(item1: DataItem, item2: DataItem): boolean {
-    console.log(item1.end + " " + item2.start );
+    console.log(item1.end + " " + item2.start);
     return JSON.stringify(item1.end) === JSON.stringify(item2.start);
 }
 export function mistakeMerge(jsonPath: string): void {
@@ -25,7 +24,7 @@ export function mistakeMerge(jsonPath: string): void {
         for (let j = i + 1; j < data.length; j++) {
             if (compStatus(data[i], data[j]) && compStart(data[i], data[j])) {
                 console.log("Merging items");
-                n+=1;
+                n += 1;
             }
         }
     }
