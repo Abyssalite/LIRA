@@ -24,23 +24,22 @@
     // Upload progress
     let uploadProgress = writable(0);
 
-    let isUploadComplete = writable(false)
+    let isUploadComplete = writable(false);
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
-     function triggerUpdate(): void {
+    function triggerUpdate(): void {
         update = true;
         isUploadComplete.set(true);
     }
 
-
-     /**
+    /**
      * Starts the Vosk server for transcription.
      * @returns {Promise<void>}
      * @throws {Error} - Error starting transcription
      */
-     async function startTranscription(): Promise<void> {
+    async function startTranscription(): Promise<void> {
         console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
         let files = await fm.listFiles(projectName);
         let file = files[sessionName];
@@ -56,11 +55,10 @@
             });
 
             const requestOptions: RequestInit = {
-    method: "POST",
-    headers: myHeaders,
-    body: raw,
-};
-
+                method: "POST",
+                headers: myHeaders,
+                body: raw
+            };
 
             await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
                 console.error("Error in fetch:", error);
@@ -75,7 +73,6 @@
         showWarningToast("You have reached a limit of 100");
     }
 </script>
-
 
 <div class="container">
     <div class="header">
@@ -177,7 +174,6 @@
         >
             Zur Visualisierung
         </button>
-
     </div>
 </div>
 
