@@ -21,7 +21,8 @@ export async function load({ params }) {
                 created: "",
                 sprecher: "",
                 beschreibung: ""
-            }
+            },
+            exists: false
         };
     }
 
