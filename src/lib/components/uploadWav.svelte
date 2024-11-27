@@ -95,7 +95,7 @@
 
         // Validate file type
         const getFileExtension = (fileName: string) =>
-            fileName.split(".").pop()?.toLowerCase() || "";
+            fileName.split(".").pop()?.toLowerCase() ?? "";
         if (!allowedFileTypes.includes(getFileExtension(file.name))) {
             showWarningToast(
                 `Ungültiger Dateityp. Erlaubte Dateitypen: ${allowedFileTypes.join(", ")}`
