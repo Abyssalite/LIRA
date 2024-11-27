@@ -5,10 +5,10 @@
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
     import { getColor, filteredWords, currentWord } from "$lib/dataStore";
-    import { loadAudioErrors } from "$lib/dataStore";
+    import { audioErrors, audioErrorsData } from "$lib/dataStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
     import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
-
+    import { get } from "svelte/store";
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
@@ -42,10 +42,8 @@
      *
      */
     const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
+    const audioErrorData: { startTime: number; endTime: number; value: number }[] = get(audioErrorsData);
 
-    $: if ($isDelete) {
-        if (wsRegions) removeRegion(String($wordObj.ID));
-    }
 
     onMount(async () => {
         wavesurfer = WaveSurfer.create({
@@ -67,13 +65,9 @@
         wordObj.set($filteredWords[0]);
         currentWord.set($filteredWords[0]?.ID || "");
 
-        // Lade Audio-Fehler
-        const projectName = "testProject"; // Ersetze durch dynamische Projektparameter
-        const sessionName = "testSession";
-        const audioErrors = await loadAudioErrors(projectName, sessionName);
-
+        const audioErrorData = get(audioErrorsData);
         // Regionen zeichnen
-        drawRegion(audioErrors);
+        drawRegion(audioErrorData);
 
         // Audio process events
         wavesurfer.on("audioprocess", () => {
@@ -115,68 +109,68 @@
         window.addEventListener("resize", limitLength);
         window.addEventListener("mousemove", setLocation, false);
 
-        // Zeichne Regionen für Audiofehler
-        if (audioErrors && audioErrors.length > 0) {
-            audioErrors.forEach((error, index) => {
-                wsRegions.addRegion({
-                    id: `audioError-${index}`,
-                    start: error.startTime / 1000, // Umrechnen von Millisekunden in Sekunden
-                    end: error.endTime / 1000,
+        // Zeichne Fehlerregionen mit der Farbe
+audioErrorsData.subscribe((errors) => {
+    errors.forEach((error, index) => {
+        wsRegions.addRegion({
+            id: `audioError-${index}`,
+            start: error.startTime / 1000,
+            end: error.endTime / 1000,
+            drag: false,
+            resize: false,
+            color: get(audioErrors) // Hole die Farbe aus dem Farb-Store
+        });
+    });
+});
+
+    function drawRegion(audioErrorData: { startTime: number; endTime: number; value: number }[]) {
+    wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
+    let regionsDrawn = false;
+
+    wavesurfer.on("play", () => {
+        if (!regionsDrawn) {
+            // Regionen für Wörter
+            $filteredWords.forEach((word) => {
+                const region = wsRegions.addRegion({
+                    id: String(word.ID),
+                    start: word.start ?? 0,
+                    end: word.end,
                     drag: false,
                     resize: false,
-                    color: getColor("audioErrors", "wave") // Fehlerfarbe nutzen
+                    color: getColor(word.status, "wave")
                 });
+                if (word.status !== "ok") {
+                    region.on("over", () => {
+                        region.element.style.border = "2px solid green";
+                        const tmp = mouseLocation;
+                        setTimeout(() => {
+                            if (mouseLocation.x >= tmp.x - 60 && mouseLocation.x <= tmp.x + 60)
+                                regionIn(region.id, word);
+                        }, 200);
+                    });
+                    region.on("leave", () => {
+                        region.element.style.border = "none";
+                    });
+                }
             });
+
+            audioErrorData.forEach((error: { startTime: number; endTime: number; value: number }, index: number) => {
+    wsRegions.addRegion({
+        id: `audioError-${index}`,
+        start: error.startTime / 1000, // Umrechnen in Sekunden
+        end: error.endTime / 1000,
+        drag: false,
+        resize: false,
+        color: getColor("audioErrors", "wave")
+    });
+});
+
+
+            regionsDrawn = true;
         }
     });
+}
 
-    function drawRegion(audioErrors: { startTime: number; endTime: number; value: number }[]) {
-        wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
-        let regionsDrawn = false;
-
-        wavesurfer.on("play", () => {
-            if (!regionsDrawn) {
-                // Regionen für Wörter
-                $filteredWords.forEach((word) => {
-                    const region = wsRegions.addRegion({
-                        id: String(word.ID),
-                        start: word.start ?? 0,
-                        end: word.end,
-                        drag: false,
-                        resize: false,
-                        color: getColor(word.status, "wave")
-                    });
-                    if (word.status !== "ok") {
-                        region.on("over", () => {
-                            region.element.style.border = "2px solid green";
-                            const tmp = mouseLocation;
-                            setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 60 && mouseLocation.x <= tmp.x + 60)
-                                    regionIn(region.id, word);
-                            }, 200);
-                        });
-                        region.on("leave", () => {
-                            region.element.style.border = "none";
-                        });
-                    }
-                });
-
-                // Regionen für Audio Errors
-                audioErrors.forEach((error, index) => {
-                    wsRegions.addRegion({
-                        id: `audioError-${index}`,
-                        start: error.startTime / 1000, // Umrechnen in Sekunden
-                        end: error.endTime / 1000,
-                        drag: false,
-                        resize: false,
-                        color: getColor("audioErrors", "wave")
-                    });
-                });
-
-                regionsDrawn = true;
-            }
-        });
-    }
 
     function removeRegion(ID: string) {
         const item = wsRegions.getRegions().findIndex((obj: { id: string }) => obj.id === ID);
@@ -185,6 +179,11 @@
         }
         isDelete.set(false);
     }
+
+    $: if ($isDelete) {
+        if (wsRegions) removeRegion(String($wordObj.ID));
+    }
+
 
     function setLocation(event: { pageX: number; pageY: number }) {
         mouseLocation = { x: event.pageX, y: event.pageY };
