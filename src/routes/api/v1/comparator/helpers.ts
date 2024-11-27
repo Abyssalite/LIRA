@@ -1,6 +1,7 @@
 import stringSimilarity from "string-similarity";
 
 export interface CompareResult {
+    ID?: string;
     word?: string;
     status?: string;
     similarity?: number;
