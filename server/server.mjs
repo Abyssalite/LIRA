@@ -24,6 +24,11 @@ app.use(
     })
 );
 
+// Statisches Verzeichnis für die Dateien
+app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+
+
+
 const io = new Server(server, {
     cors: {
         origin: "*",

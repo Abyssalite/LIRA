@@ -17,6 +17,13 @@ export default defineConfig({
                 changeOrigin: true
             }
         },
-        port: 5173
+        port: 5173,
+        fs: {
+            // Erlaube Zugriff auf den Ordner `uploads`
+            allow: [
+                "src", // Standardpfad
+                "C:/Users/Home/Desktop/Gitt/buchfunk/uploads" // Absoluter Pfad zum Ordner `uploads`
+            ]
+        }
     }
 });
