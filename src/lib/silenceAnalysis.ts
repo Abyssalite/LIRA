@@ -23,9 +23,9 @@ interface WordPeriod {
     status: string;
 }
 /**
- * the function analyze and integrates periods of silence from a given mono .wav audio file into an given 
+ * the function analyze and integrates periods of silence from a given mono .wav audio file into an given
  * comparator.json file that describes word or sound periods.
- * 
+ *
  * @param filePath the path to the MONO(!!!) .wav file, to be analyzed.
  * @param silenceThreshold the threshold below which a sample is considered silent. Default is 1000.
  * @param silenceLengthThreshold the minimum length of a silence period in seconds. Default is 3.
