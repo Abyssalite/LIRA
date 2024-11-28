@@ -352,9 +352,8 @@
         if (event.key === "n") {
             nextMistake();
         }
-        // Should work properly when the lastMistake() function gets implemented
         if (event.key === "v") {
-            //lastMistake();
+            lastMistake();
         }
         if (event.key === " ") {
             event.preventDefault();
