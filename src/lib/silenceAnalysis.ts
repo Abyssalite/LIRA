@@ -22,7 +22,15 @@ interface WordPeriod {
     end: number;
     status: string;
 }
-
+/**
+ * the function analyze and integrates periods of silence from a given mono .wav audio file into an given 
+ * comparator.json file that describes word or sound periods.
+ * 
+ * @param filePath the path to the MONO(!!!) .wav file, to be analyzed.
+ * @param silenceThreshold the threshold below which a sample is considered silent. Default is 1000.
+ * @param silenceLengthThreshold the minimum length of a silence period in seconds. Default is 3.
+ * @param jsonPath the path to the comparator.json of the given .wav file.
+ */
 export async function insertanalyzeSilence(
     filePath: string,
     silenceThreshold: number,
@@ -39,7 +47,7 @@ export async function insertanalyzeSilence(
         silenceLengthThreshold
     );
 
-    // bestehende JSON-Datei laden
+    // read existing json file
     let comperatorData: WordPeriod[] = [];
     try {
         const jsonData = readFileSync(absoluteJsonPath, "utf-8");
@@ -49,12 +57,12 @@ export async function insertanalyzeSilence(
         return;
     }
 
-    //Stille Perioden an die richtige Stelle in dem Array einfügen
+    //Insert silent periods in the correct place in the array
     const mergedData: WordPeriod[] = [];
     let silenceIndex = 0;
 
     comperatorData.forEach((entry) => {
-        //alle SilencePerioden die vor diesen Eintrag kommen einfügen
+        //Insert all silence periods that come before this entry
         while (
             silenceIndex < silencePeriods.length &&
             silencePeriods[silenceIndex].end <= entry.start
@@ -62,17 +70,17 @@ export async function insertanalyzeSilence(
             mergedData.push(silencePeriods[silenceIndex]);
             silenceIndex++;
         }
-        // aktuellen Eintrag hinzufügen
+        // add current entry
         mergedData.push(entry);
     });
 
-    //verbleibende Stilleperioden einfügen
+    //Insert remaining periods of silence
     while (silenceIndex < silencePeriods.length) {
         mergedData.push(silencePeriods[silenceIndex]);
         silenceIndex++;
     }
 
-    //aktuelle Liste in comparator.json schreiben
+    //Write current list in comparator.json
     try {
         writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
         console.log("Stilleperioden erfolgreich hinzugefügt");
