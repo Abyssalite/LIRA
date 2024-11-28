@@ -206,7 +206,7 @@
      * @param event - The keyboard event.
      */
     function handleKey(event: KeyboardEvent) {
-        if (event.key === "Enter" || event.key === " ") {
+        if (event.key === "Enter") {
             const target = event.target as HTMLElement;
             if (target) {
                 const progress = target.clientWidth / 2;
@@ -338,6 +338,30 @@
         wavesurfer.seekTo(totalSeconds / waveduration);
         updateCurrentTime();
     }
+
+    /**
+     * Keyboard shortcuts for specific functions.s
+     */
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight") {
+            forward5s();
+        }
+        if (event.key === "ArrowLeft") {
+            backward5s();
+        }
+        if (event.key === "n") {
+            nextMistake();
+        }
+        // Should work properly when the lastMistake() function gets implemented
+        if (event.key === "v") {
+            //lastMistake();
+        }
+        if (event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            togglePlay();
+        }
+    });
 </script>
 
 <!--
