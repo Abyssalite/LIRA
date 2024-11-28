@@ -4,26 +4,26 @@
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
-    import { getColor, filteredWords, currentWord } from "$lib/dataStore";
+    import { getColor, filteredWords, currentWord, type WordData } from "$lib/dataStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
-    import type { position, WordData } from "$lib/components/HoverErrorMarkers/types";
+    import type { position } from "$lib/components/HoverErrorMarkers/types";
 
-    import Play from "lucide-svelte/icons/play";
-    import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
-    import { Rewind, Volume2 } from "lucide-svelte";
+    import { Rewind, Volume2, Play, Pause } from "lucide-svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
     export let filePath;
 
     let wavesurfer: WaveSurfer;
     let wsRegions: RegionsPlugin;
+    let audioBufferList: ArrayBuffer[] = [];
+    let wave: HTMLDivElement;
     const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
 
-    let audioBufferList: ArrayBuffer[] = [];
     let formattedCurrentTime = "00:00:00";
     let formattedDuration = "00:00:00";
     let isPlaying = false;
+    let regionsDrawn = false;
 
     let inputHours = 0;
     let inputMinutes = 0;
@@ -43,7 +43,7 @@
     const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
 
     $: if ($isDelete) {
-        if (wsRegions) removeRegion(String($wordObj.ID));
+        if (wsRegions) removeRegion($wordObj.ID);
     }
 
     onMount(() => {
@@ -64,20 +64,23 @@
         });
         wordObj.set($filteredWords[0]);
         currentWord.set($filteredWords[0].ID);
-        drawRegion();
+        wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
 
         // Audio process events
-        wavesurfer.on("audioprocess", () => {
-            if (!$writeBack) updateCurrentTime();
-        });
-        wavesurfer.on("seeking", updateCurrentTime);
         wavesurfer.on("ready", () => {
             const waveduration = wavesurfer.getDuration();
             duration.set(waveduration);
             formattedDuration = formatTime(waveduration);
         });
-        wavesurfer.on("play", () => (isPlaying = true));
+        wavesurfer.on("play", () => {
+            isPlaying = true;
+            drawRegion(wsRegions);
+        });
         wavesurfer.on("pause", () => (isPlaying = false));
+        wavesurfer.on("audioprocess", () => {
+            if (!$writeBack) updateCurrentTime();
+        });
+        wavesurfer.on("seeking", updateCurrentTime);
 
         // Socket connection and audio chunk handling
         socket.on("connect", () => socket.emit("request-audio"));
@@ -104,40 +107,34 @@
         });
 
         window.addEventListener("resize", limitLength);
-        window.addEventListener("mousemove", setLocation, false);
+        wave.addEventListener("mousemove", setLocation, false);
     });
 
-    function drawRegion() {
-        wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
-        let regionsDrawn = false;
-        wavesurfer.on("play", () => {
-            if (!regionsDrawn) {
-                $filteredWords.forEach((word) => {
-                    const region = wsRegions.addRegion({
-                        id: String(word.ID),
-                        start: word.start ?? 0,
-                        end: word.end,
-                        drag: false,
-                        resize: false,
-                        color: getColor(word.status, "wave")
-                    });
-                    if (word.status !== "ok") {
-                        region.on("over", () => {
-                            region.element.style.border = "2px solid green";
-                            const tmp = mouseLocation;
-                            setTimeout(() => {
-                                if (mouseLocation.x >= tmp.x - 60 && mouseLocation.x <= tmp.x + 60)
-                                    regionIn(region.id, word);
-                            }, 200);
-                        });
-                        region.on("leave", () => {
-                            region.element.style.border = "none";
-                        });
-                    }
+    function drawRegion(wsRegions: RegionsPlugin) {
+        if (!regionsDrawn) {
+            $filteredWords.forEach((word) => {
+                const region = wsRegions.addRegion({
+                    id: String(word.ID),
+                    start: word.start ?? 0,
+                    end: word.end,
+                    drag: false,
+                    resize: false,
+                    color: getColor(word.status, "wave")
                 });
-                regionsDrawn = true;
-            }
-        });
+                if (word.status !== "ok") {
+                    region.on("over", () => {
+                        region.element.style.border = "2px solid green";
+                        setTimeout(() => {
+                            regionIn(region.id, word);
+                        }, 300);
+                    });
+                    region.on("leave", () => {
+                        region.element.style.border = "none";
+                    });
+                }
+            });
+            regionsDrawn = true;
+        }
     }
 
     function removeRegion(ID: string) {
@@ -259,7 +256,6 @@
             wavesurfer.seekTo(startRatio);
 
             // Set current time
-            currentTime.set(nextWord.start ?? 0);
             updateCurrentTime();
         } else {
             console.log("Kein weiteres Fehlerwort gefunden nach der aktuellen Zeit.");
@@ -296,7 +292,6 @@
             wavesurfer.seekTo(startRatio);
 
             // Update the current time
-            currentTime.set(lastWord.start ?? 0);
             updateCurrentTime();
         } else {
             console.log("Kein vorheriges Fehlerwort gefunden.");
@@ -334,7 +329,6 @@
     function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
         const totalSeconds = inputHours * 3600 + inputMinutes * 60 + inputSeconds;
         const waveduration = wavesurfer.getDuration();
-        currentTime.set(totalSeconds);
         wavesurfer.seekTo(totalSeconds / waveduration);
         updateCurrentTime();
     }
@@ -376,8 +370,7 @@ The waveform is displayed in a canvas element. The user can click on the wavefor
 to a specific position. The user can also use the keyboard to seek to the center of the waveform.
 -->
 
-<div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
-
+<div id="waveform" role="button" tabindex="0" on:keydown={handleKey} bind:this={wave}></div>
 <div class="controls">
     <div class="flex items-center space-x-4 mt-4 w-full">
         <label>

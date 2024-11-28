@@ -9,8 +9,7 @@
     import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
     import { isHover, isDelete } from "$lib/errorHoverStore";
-    import type { WordData } from "$lib/dataStore";
-    import { loadWordData, filteredWords } from "$lib/dataStore";
+    import { loadWordData, filteredWords, type WordData } from "$lib/dataStore";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     let projectName = $page.params.project_name;
@@ -29,7 +28,6 @@
     }
 
     let viewButton = false;
-
     let fetchingProgressFinished = false;
 
     async function fetchProgress(): Promise<void> {

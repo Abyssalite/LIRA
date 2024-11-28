@@ -3,8 +3,7 @@
     import { scaleLinear, axisBottom, select } from "d3";
     import { currentTime, writeBack, duration } from "$lib/audioStore";
     import { writable } from "svelte/store";
-    import { getColor, filteredWords } from "$lib/dataStore";
-    import type { WordData } from "$lib/dataStore";
+    import { getColor, filteredWords, type WordData } from "$lib/dataStore";
     const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
