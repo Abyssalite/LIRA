@@ -38,12 +38,9 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                 });
             } catch (error) {
                 console.log(error);
-                return new Response(
-                    JSON.stringify({ error: "Error reading or parsing the file" }),
-                    {
-                        headers: { "content-type": "application/json" }
-                    }
-                );
+                return new Response(JSON.stringify({}), {
+                    headers: { "content-type": "application/json" }
+                });
             }
         }
 
@@ -59,12 +56,9 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
                 });
             } catch (error) {
                 console.log(error);
-                return new Response(
-                    JSON.stringify({ error: "Error reading or parsing the file" }),
-                    {
-                        headers: { "content-type": "application/json" }
-                    }
-                );
+                return new Response(JSON.stringify({}), {
+                    headers: { "content-type": "application/json" }
+                });
             }
         }
 
