@@ -30,6 +30,7 @@
     import { page } from "$app/stores";
     import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
+    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
 
     // Get project name and session name from URL
     let projectName = $page.params.project_name;
@@ -211,6 +212,9 @@
         <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
+        <div class="flex justify-end mt-4">
+            <ErrorExportButton {projectName} {sessionName} />
+        </div>
     {/if}
 </div>
 
