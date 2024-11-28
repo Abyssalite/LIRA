@@ -2,8 +2,7 @@
     import { onMount } from "svelte";
     import { duration } from "$lib/audioStore";
     import { get } from "svelte/store";
-    import { getColor, filteredWords, currentWord } from "$lib/dataStore";
-    import type { WordData } from "$lib/dataStore";
+    import { getColor, filteredWords, currentWord, type WordData } from "$lib/dataStore";
 
     let manuscriptWords: WordData[] = []; // Separate manuscript words
     let previous = "";
