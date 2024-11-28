@@ -47,77 +47,75 @@
     }
 
     onMount(() => {
-    wavesurfer = WaveSurfer.create({
-        container: "#waveform",
-        waveColor: "rgb(227, 125, 0)",
-        progressColor: "rgb(186, 102, 0)",
-        cursorColor: "rgb(169,166,166)",
-        cursorWidth: 2,
-        barWidth: 2,
-        barGap: 1,
-        barRadius: 2,
-        minPxPerSec: minZoom,
-        dragToSeek: true,
-        height: 200,
-        autoScroll: true,
-        autoCenter: true,
-        normalize: true
-    });
-
-    // Lade Peaks aus der API
-    fetch("http://localhost:5173/api/v1/fileManager/getJSON", {
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-        projektName: "testaudio",    // Name des Projekts
-        aufnahmeTag: "tag1",        // Session-Name
-        dateiname: "bulletproof.json" // Die gewünschte JSON-Datei
-    }),
-})
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("HTTP error " + response.status);
-        }
-        return response.json();
-    })
-    .then(peaks => {
-        console.log("Geladene Peaks:", peaks);
-
-        // Lade die Peaks in Wavesurfer
-        wavesurfer.load("../../uploads/testaudio/tag1/Bulletproof_Becoming_bulletproof_01.mp3", peaks.data);
-
-    })
-    .catch(e => {
-        console.error("Fehler beim Laden der Peaks:", e);
- 
-
-
-            // Wenn die Peaks geladen sind, setze die Dauer
-            wavesurfer.on("ready", () => {
-                const waveduration = wavesurfer.getDuration();
-                duration.set(waveduration);
-                formattedDuration = formatTime(waveduration);
-            });
-
-            // Initialisiere Regionen
-            drawRegion();
+        wavesurfer = WaveSurfer.create({
+            container: "#waveform",
+            waveColor: "rgb(227, 125, 0)",
+            progressColor: "rgb(186, 102, 0)",
+            cursorColor: "rgb(169,166,166)",
+            cursorWidth: 2,
+            barWidth: 2,
+            barGap: 1,
+            barRadius: 2,
+            minPxPerSec: minZoom,
+            dragToSeek: true,
+            height: 200,
+            autoScroll: true,
+            autoCenter: true,
+            normalize: true
         });
 
-    // Event-Listener und restliche Logik
-    wavesurfer.on("audioprocess", () => {
-        if (!$writeBack) updateCurrentTime();
+        // Lade Peaks aus der API
+        fetch("http://localhost:5173/api/v1/fileManager/getJSON", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                projektName: "testaudio", // Name des Projekts
+                aufnahmeTag: "tag1", // Session-Name
+                dateiname: "bulletproof.json" // Die gewünschte JSON-Datei
+            })
+        })
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("HTTP error " + response.status);
+                }
+                return response.json();
+            })
+            .then((peaks) => {
+                console.log("Geladene Peaks:", peaks);
+
+                // Lade die Peaks in Wavesurfer
+                wavesurfer.load(
+                    "../../uploads/testaudio/tag1/Bulletproof_Becoming_bulletproof_01.mp3",
+                    peaks.data
+                );
+            })
+            .catch((e) => {
+                console.error("Fehler beim Laden der Peaks:", e);
+
+                // Wenn die Peaks geladen sind, setze die Dauer
+                wavesurfer.on("ready", () => {
+                    const waveduration = wavesurfer.getDuration();
+                    duration.set(waveduration);
+                    formattedDuration = formatTime(waveduration);
+                });
+
+                // Initialisiere Regionen
+                drawRegion();
+            });
+
+        // Event-Listener und restliche Logik
+        wavesurfer.on("audioprocess", () => {
+            if (!$writeBack) updateCurrentTime();
+        });
+        wavesurfer.on("seeking", updateCurrentTime);
+        wavesurfer.on("play", () => (isPlaying = true));
+        wavesurfer.on("pause", () => (isPlaying = false));
+
+        window.addEventListener("resize", limitLength);
+        window.addEventListener("mousemove", setLocation, false);
     });
-    wavesurfer.on("seeking", updateCurrentTime);
-    wavesurfer.on("play", () => (isPlaying = true));
-    wavesurfer.on("pause", () => (isPlaying = false));
-
-    window.addEventListener("resize", limitLength);
-    window.addEventListener("mousemove", setLocation, false);
-});
-
-
 
     function drawRegion() {
         wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
