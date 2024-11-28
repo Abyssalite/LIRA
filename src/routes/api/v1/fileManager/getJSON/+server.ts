@@ -29,23 +29,16 @@ import fs from "fs";
  */
 export async function POST({ request }: { request: Request }) {
     const { projektName, aufnahmeTag, dateiname = "comparator.json" } = await request.json();
-        
+
     // Dynamischer Pfad basierend auf dem Dateinamen
-    const projectPath = path.join(
-        process.cwd(),
-        "uploads",
-        projektName,
-        aufnahmeTag,
-        dateiname
-    );
-        
+    const projectPath = path.join(process.cwd(), "uploads", projektName, aufnahmeTag, dateiname);
+
     if (!fs.existsSync(projectPath)) {
         return new Response(`File ${dateiname} not found`, { status: 404 });
     }
-        
+
     const fileContent = fs.readFileSync(projectPath, "utf-8");
     return new Response(fileContent, {
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" }
     });
 }
-        
