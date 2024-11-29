@@ -4,9 +4,15 @@
     import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
     import { io, Socket } from "socket.io-client";
     import { currentTime, duration, writeBack } from "$lib/audioStore";
-    import { getColor, filteredWords, loadWordData, type WordData,currentWord } from "$lib/dataStore";
+    import {
+        getColor,
+        filteredWords,
+        loadWordData,
+        type WordData,
+        currentWord
+    } from "$lib/dataStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
-    import type { position} from "$lib/components/HoverErrorMarkers/types"; //WordData removed cause not existent
+    import type { position } from "$lib/components/HoverErrorMarkers/types"; //WordData removed cause not existent
 
     import Play from "lucide-svelte/icons/play";
     import Pause from "lucide-svelte/icons/pause";
@@ -47,66 +53,65 @@
     }
 
     onMount(() => {
-    wavesurfer = WaveSurfer.create({
-        container: "#waveform",
-        waveColor: "rgb(227, 125, 0)",
-        progressColor: "rgb(186, 102, 0)",
-        cursorColor: "rgb(169,166,166)",
-        cursorWidth: 2,
-        barWidth: 2,
-        barGap: 1,
-        barRadius: 2,
-        minPxPerSec: minZoom,
-        dragToSeek: true,
-        height: 200,
-        autoScroll: true,
-        autoCenter: true,
-        normalize: true,
-        plugins: [RegionsPlugin.create()]
-    });
-
-    fetch("http://localhost:5173/api/v1/fileManager/getJSON", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            projektName: "testaudio",
-            aufnahmeTag: "tag1",
-            dateiname: "bulletproof.json"
-        })
-    })
-        .then((response) => {
-            if (!response.ok) throw new Error("HTTP error " + response.status);
-            return response.json();
-        })
-        .then((peaks) => {
-            console.log("Geladene Peaks:", peaks);
-            wavesurfer.load(
-                "../../uploads/testaudio/tag1/Bulletproof_Becoming_bulletproof_01.mp3",
-                peaks.data
-            );
-        })
-        .catch((e) => {
-            console.error("Fehler beim Laden der Peaks:", e);
+        wavesurfer = WaveSurfer.create({
+            container: "#waveform",
+            waveColor: "rgb(227, 125, 0)",
+            progressColor: "rgb(186, 102, 0)",
+            cursorColor: "rgb(169,166,166)",
+            cursorWidth: 2,
+            barWidth: 2,
+            barGap: 1,
+            barRadius: 2,
+            minPxPerSec: minZoom,
+            dragToSeek: true,
+            height: 200,
+            autoScroll: true,
+            autoCenter: true,
+            normalize: true,
+            plugins: [RegionsPlugin.create()]
         });
 
-    wavesurfer.on("ready", () => {
-        const waveduration = wavesurfer.getDuration();
-        duration.set(waveduration);
-        formattedDuration = formatTime(waveduration);
-        drawRegion();
+        fetch("http://localhost:5173/api/v1/fileManager/getJSON", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                projektName: "testaudio",
+                aufnahmeTag: "tag1",
+                dateiname: "bulletproof.json"
+            })
+        })
+            .then((response) => {
+                if (!response.ok) throw new Error("HTTP error " + response.status);
+                return response.json();
+            })
+            .then((peaks) => {
+                console.log("Geladene Peaks:", peaks);
+                wavesurfer.load(
+                    "../../uploads/testaudio/tag1/Bulletproof_Becoming_bulletproof_01.mp3",
+                    peaks.data
+                );
+            })
+            .catch((e) => {
+                console.error("Fehler beim Laden der Peaks:", e);
+            });
+
+        wavesurfer.on("ready", () => {
+            const waveduration = wavesurfer.getDuration();
+            duration.set(waveduration);
+            formattedDuration = formatTime(waveduration);
+            drawRegion();
+        });
+
+        wavesurfer.on("audioprocess", () => {
+            if (!$writeBack) updateCurrentTime();
+        });
+        wavesurfer.on("seeking", updateCurrentTime);
+        wavesurfer.on("play", () => (isPlaying = true));
+        wavesurfer.on("pause", () => (isPlaying = false));
+
+        window.addEventListener("resize", limitLength);
+        window.addEventListener("mousemove", setLocation, false);
     });
-
-    wavesurfer.on("audioprocess", () => {
-        if (!$writeBack) updateCurrentTime();
-    });
-    wavesurfer.on("seeking", updateCurrentTime);
-    wavesurfer.on("play", () => (isPlaying = true));
-    wavesurfer.on("pause", () => (isPlaying = false));
-
-    window.addEventListener("resize", limitLength);
-    window.addEventListener("mousemove", setLocation, false);
-});
-
 
     function drawRegion() {
         wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
