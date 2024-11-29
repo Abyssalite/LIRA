@@ -46,7 +46,8 @@
      * Makes it easy to change via settings
      *
      */
-    const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
+   // const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
+    const mistakeStatuses = ["wrong in audio", "missing in audio"];
 
     $: if ($isDelete) {
         if (wsRegions) removeRegion(String($wordObj.ID));
@@ -77,7 +78,7 @@
             body: JSON.stringify({
                 projektName: "testaudio",
                 aufnahmeTag: "tag1",
-                dateiname: "bulletproof.json"
+                dateiname: "bulletproof1.json"
             })
         })
             .then((response) => {
