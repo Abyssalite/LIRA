@@ -97,7 +97,7 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
         const filtered = data.filter(
             (item) =>
                 item.status === "ok" ||
-                item.status === "extra in audio" ||
+                // item.status === "extra in audio" ||
                 item.status === "wrong in audio" ||
                 item.status === "missing in audio"
         );
