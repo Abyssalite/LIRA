@@ -46,7 +46,7 @@
      * Makes it easy to change via settings
      *
      */
-   // const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
+    // const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
     const mistakeStatuses = ["wrong in audio", "missing in audio"];
 
     $: if ($isDelete) {
