@@ -92,8 +92,10 @@
             audioElement!.controls = true;
             initPeaks();
         });
-        audioElement!.onloadedmetadata = function () {
-            duration.set(audioElement!.duration);
+        audioElement!.oncanplaythrough = function () {
+            if (!isNaN(audioElement!.duration)) {
+                duration.set(audioElement!.duration);
+            }
         };
         wave.addEventListener("mousemove", setLocation, false);
     });
