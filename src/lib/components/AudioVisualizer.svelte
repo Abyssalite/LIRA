@@ -9,6 +9,9 @@
     let Peaks: {
         init: (options: PeaksOptions, callback?: PeaksInitCallback | undefined) => void;
     };
+    let peaksInstance: PeaksInstance;
+    
+
     let audioElement = new Audio();
     audioElement.controls = true;
     document.body.appendChild(audioElement);
@@ -28,6 +31,7 @@
             const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
             audioElement.src = URL.createObjectURL(audioBlob);
         });
+
     }
 
     onMount(async () => {
@@ -44,11 +48,11 @@
             zoomview: {
                 container: document.getElementById("waveform-container")
             },
+            mediaElement: audioElement,
+
             overview: {
                 container: document.getElementById("overview-container")
             },
-            mediaElement: audioElement,
-
             webAudio: {
                 audioContext: new AudioContext(),
                 multiChannel: false
@@ -58,27 +62,39 @@
             logger: console.warn
         };
 
-        Peaks.init(options, function (err, peaks) {
-            if (err) {
-                console.error("Failed to initialize Peaks instance: " + err.message);
+        Peaks.init(options, function (error, peaks) {
+            if (error) {
+                console.error("Failed to initialize Peaks instance: " + error);
                 return;
             }
             // Do something when the waveform is displayed and ready
             peaks?.on("peaks.ready", () => {
                 console.log("Peaks.js initialized successfully!");
+                peaksInstance=peaks;
                 isReady = true;
             });
+        });
+    }
+
+    function setData () {
+      const options = {
+            mediaElement: audioElement,
+            webAudio: {
+            },
+
+        };
+
+       peaksInstance.setSource(options, function(error) {
+          if (error) {
+                console.error('setSource error', error);
+                return;
+          }
         });
     }
 </script>
 
 <div>
-    {#if !isReady}
-        <div class="loader-container">
-            <div class="progress-section">Loading data....</div>
-            <div class="loader"></div>
-        </div>
-    {/if}
+
     <!-- Waveform container -->
     <div id="waveform-container"></div>
     <!-- Overview container -->
