@@ -4,11 +4,8 @@ import http from "http";
 import { Server } from "socket.io";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 import cors from "cors";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 const app = express();
 const server = http.createServer(app);
 
@@ -19,7 +16,7 @@ app.use(
     cors({
         origin: "*",
         methods: ["GET", "POST"],
-        allowedHeaders: ["lira-audio-stream"],
+        allowedHeaders: ["Content-Type", "lira-audio-stream"],
         credentials: true
     })
 );
@@ -33,11 +30,37 @@ const io = new Server(server, {
     }
 });
 
-const CHUNK_SIZE = 2048 * 1024; // 512 KB
+app.post("/fetch-json", express.json(), (req, res) => {
+    const { jsonPath } = req.body;
+
+    if (!jsonPath) {
+        return res.status(400).json({ error: "No JSON path provided" });
+    }
+
+    const resolvedPath = path.resolve("../uploads/", jsonPath + "_decode.json");
+    console.log(resolvedPath);
+
+    fs.readFile(resolvedPath, "utf8", (err, data) => {
+        if (err) {
+            console.error("Error reading JSON file:", err);
+            return res.status(500).json({ error: "Failed to read JSON file" });
+        }
+
+        try {
+            const jsonData = JSON.parse(data);
+            res.json(jsonData);
+        } catch (parseError) {
+            console.error("Error parsing JSON file:", parseError);
+            res.status(500).json({ error: "Invalid JSON format" });
+        }
+    });
+});
+
+const CHUNK_SIZE = 1024 * 1024; // 512 KB
 
 io.on("connection", (socket) => {
     console.log("New client connected");
-    const _filePath = "../uploads/" + socket.handshake.query.filePath.split(".")[0] + ".mp3";
+    const _filePath = "../uploads/" + socket.handshake.query.filePath + ".mp3";
     console.log(_filePath);
 
     const streamAudioFile = (filePath) => {
