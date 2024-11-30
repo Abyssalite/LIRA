@@ -1,13 +1,27 @@
 <script lang="ts">
     import { onMount } from "svelte";
+    import { onDestroy } from "svelte";
     import { io, Socket } from "socket.io-client";
     import { WEBSOCKET_URL } from "$lib/environment";
     import type {
         PeaksInitCallback,
         PeaksOptions,
-        JsonWaveformData
+        JsonWaveformData,
+        PeaksInstance,
+        SegmentOptions
     } from "peaks.js";
-    import { isReady, loadWordData } from "$lib/dataStore";
+    import {
+        currentWord,
+        filteredWords,
+        getColor,
+        isReady,
+        loadWordData,
+        type WordData
+    } from "$lib/dataStore";
+    import { currentTime, duration } from "$lib/audioStore";
+    import { showSuccessToast } from "$lib/toasts";
+    import { isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
+    import type { position } from "./HoverErrorMarkers/types";
 
     export let file: string;
     export let filePath: string;
@@ -15,9 +29,13 @@
     let Peaks: {
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
     };
+
     //let peaksInstance: PeaksInstance;
+    let audioContainer: HTMLElement | null;
     let responseData: JsonWaveformData;
-    let audioElement = new Audio();
+    let wave: HTMLDivElement;
+    let audioElement: HTMLAudioElement | null = new Audio();
+    let mouseLocation: position = { x: 0, y: 0 };
 
     async function fetchJson() {
         try {
@@ -40,32 +58,65 @@
     // Set up WebSocket to receive audio data
     function setupSocket() {
         let audioBufferList: ArrayBuffer[] = [];
-
+        let numberOfChunks: number;
         const socket: Socket = io(
             WEBSOCKET_URL + "?filePath=" + filePath + "/" + file.split(".")[0]
         );
-
         socket.on("connect", () => {
             console.log("Socket connected");
             socket.emit("request-audio");
         });
+        socket.on("num-data", (num) => {
+            numberOfChunks = num;
+        });
         socket.on("audio-chunk", (chunk) => {
             audioBufferList.push(chunk);
             const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
-            audioElement.src = URL.createObjectURL(audioBlob);
+            console.log(audioBufferList.length);
+            if (numberOfChunks === audioBufferList.length)
+                audioElement!.src = URL.createObjectURL(audioBlob);
         });
     }
 
     onMount(async () => {
+        audioContainer = document.getElementById("audio-container");
         setupSocket();
         const module = await import("peaks.js");
         Peaks = module.default;
-        void loadWordData(filePath);
-        await fetchJson().finally(() => {
-            initPeaks();
-            isReady.set(true);
+        await loadWordData(filePath).catch((error) => {
+            console.error("Problem with fetching word " + error);
         });
+        await fetchJson().finally(() => {
+            isReady.set(true);
+            audioContainer!.appendChild(audioElement!);
+            audioElement!.controls = true;
+            initPeaks();
+        });
+        audioElement!.onloadedmetadata = function () {
+            duration.set(audioElement!.duration);
+        };
+        wave.addEventListener("mousemove", setLocation, false);
     });
+
+    onDestroy(() => {
+        audioContainer!.removeChild(audioElement!);
+        audioElement = null;
+        isReady.set(false);
+    });
+
+    function drawRegion(peaks: PeaksInstance) {
+        let segments: SegmentOptions[] = [];
+        $filteredWords.forEach((word) => {
+            segments.push({
+                id: word.ID,
+                startTime: word.start ?? 0,
+                endTime: word.end ?? 0,
+                editable: false,
+                color: getColor(word.status, "wave")
+            });
+        });
+        peaks.segments.add(segments);
+    }
 
     // Initialize Peaks.js
     function initPeaks() {
@@ -73,7 +124,7 @@
             zoomview: {
                 container: document.getElementById("waveform-container")
             },
-            mediaElement: audioElement,
+            mediaElement: audioElement!,
 
             overview: {
                 container: document.getElementById("overview-container")
@@ -81,6 +132,7 @@
             waveformData: {
                 json: responseData
             },
+            emitCueEvents: true,
             height: 200,
             zoomLevels: [256, 512, 1024, 2048],
             logger: console.warn
@@ -93,16 +145,41 @@
             }
             // Do something when the waveform is displayed and ready
             peaks?.on("peaks.ready", () => {
-                console.log("Peaks.js initialized successfully!");
                 //peaksInstance = peaks;
+                drawRegion(peaks);
+                showSuccessToast("Peaks.js initialized successfully!");
+            });
+            peaks?.on("segments.enter", function (event) {
+                currentWord.set(event.segment.id ?? "");
+            });
+            peaks?.on("segments.mouseenter", function (event) {
+                regionIn(event.segment.id);
+            });
+            peaks?.on("player.playing", function (time) {
+                currentTime.set(time);
             });
         });
+    }
+
+    function setLocation(event: { pageX: number; pageY: number }) {
+        mouseLocation = { x: event.pageX, y: event.pageY };
+    }
+
+    function regionIn(id: string | undefined) {
+        const word: WordData | undefined = $filteredWords.find(
+            (obj: { ID: string }) => obj.ID === id
+        );
+        if (word) {
+            isHover.set(true);
+            modalPosition.set(mouseLocation);
+            wordObj.set(word);
+        }
     }
 </script>
 
 <div>
     <!-- Waveform container -->
-    <div id="waveform-container"></div>
+    <div id="waveform-container" bind:this={wave}></div>
     <!-- Overview container -->
     <div id="overview-container"></div>
     {#if !$isReady}
@@ -110,11 +187,8 @@
             <div class="progress-section">Loading data....</div>
             <div class="loader"></div>
         </div>
-    {:else}
-        <audio bind:this={audioElement} controls>
-            Your browser does not support the audio element.
-        </audio>
     {/if}
+    <div id="audio-container"></div>
 </div>
 
 <style>
@@ -127,6 +201,10 @@
         width: 100%;
         height: 50px;
     }
+    #audio-container {
+        width: 100%;
+        height: auto;
+    }
 
     .loader-container {
         display: flex;
@@ -135,6 +213,7 @@
         gap: 10px;
         transform: translateY(-10em);
     }
+
     .loader {
         border: 4px solid #f3f3f3;
         border-top: 4px solid #f97316;

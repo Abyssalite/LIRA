@@ -1,7 +1,5 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { duration } from "$lib/audioStore";
-    import { get } from "svelte/store";
     import { getColor, filteredWords, currentWord } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
@@ -20,17 +18,16 @@
 
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
-            const durationValue = get(duration);
             const transcriptElement = document.getElementById("transcript");
             const manuscriptElement = document.getElementById("manuscript");
 
             // Scroll transcript based on current time
-            if (transcriptElement && durationValue > 0) {
+            if (transcriptElement) {
                 highlightWord(transcriptElement, word, "transcript");
             }
 
             // Scroll manuscript based on current time
-            if (manuscriptElement && durationValue > 0) {
+            if (manuscriptElement) {
                 highlightWord(manuscriptElement, word, "manuscript");
             }
             previous = word;
