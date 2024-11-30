@@ -73,21 +73,20 @@
         });
 
         fetch(`http://localhost:5173/api/getJSON?file=${filePath}.json`)
-    .then((response) => {
-        if (!response.ok) throw new Error("HTTP error " + response.status);
-        return response.json();
-    })
-    .then((peaks) => {
-        console.log("Geladene Peaks:", peaks);
-        wavesurfer.load(
-            `/uploads/${filePath}.mp3`, // Audio-URL dynamisch generieren
-            peaks.data
-        );
-    })
-    .catch((e) => {
-        console.error("Fehler beim Laden der Peaks:", e);
-    });
-
+            .then((response) => {
+                if (!response.ok) throw new Error("HTTP error " + response.status);
+                return response.json();
+            })
+            .then((peaks) => {
+                console.log("Geladene Peaks:", peaks);
+                wavesurfer.load(
+                    `/uploads/${filePath}.mp3`, // Audio-URL dynamisch generieren
+                    peaks.data
+                );
+            })
+            .catch((e) => {
+                console.error("Fehler beim Laden der Peaks:", e);
+            });
 
         wavesurfer.on("ready", () => {
             const waveduration = wavesurfer.getDuration();
