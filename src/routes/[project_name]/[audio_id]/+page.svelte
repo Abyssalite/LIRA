@@ -34,7 +34,7 @@
             console.error("Session nicht gefunden");
             return;
         } else {
-            file = files[sessionName];
+            file = files[sessionName] + "";
             filePath = `${projectName}/${sessionName}/`;
         }
 
@@ -58,7 +58,7 @@
                     console.error("Error fetching progress:", error);
                 }
             })();
-        }, 3000);
+        }, 2000);
     }
 
     onMount(async () => {
