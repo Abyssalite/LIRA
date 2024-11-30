@@ -27,7 +27,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Lade das audiowaveform .deb-Paket herunter (für Debian 10/Buster)
-RUN wget https://github.com/ChrisNeedham/audiowaveform/releases/download/v1.8.1/audiowaveform-1.8.1-1-10.amd64.deb -O /tmp/audiowaveform.deb
+RUN wget https://github.com/ChrisNeedham/audiowaveform/releases/download/v1.10.1/audiowaveform-1.10.1-1-10.amd64.deb -O /tmp/audiowaveform.deb
 
 # Installiere das .deb-Paket und behebe etwaige Abhängigkeitsprobleme
 RUN dpkg -i /tmp/audiowaveform.deb \
