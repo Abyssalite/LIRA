@@ -1,20 +1,17 @@
 # Schritt 1: Build stage
 FROM node:20.14.0-buster AS builder
 
-# System-Updates und notwendige Pakete installieren
+# Installiere Abhängigkeiten für Audiowaveform und andere erforderliche Bibliotheken
 RUN apt-get update && apt-get install -y \
-    curl \
-    wget \
-    build-essential \
+    libmad0 \
+    libid3tag0 \
+    libgd-dev \
     cmake \
     git \
-    libmad0-dev \
-    libid3tag0-dev \
-    libsndfile1-dev \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    build-essential \
+    && apt-get clean
 
-# Audiowaveform aus dem Sourcecode kompilieren
+# Audiowaveform aus dem Git-Repository klonen und bauen
 RUN git clone https://github.com/bbc/audiowaveform.git /audiowaveform && \
     cd /audiowaveform && \
     mkdir build && cd build && \
@@ -38,13 +35,15 @@ RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local
 # Schritt 2: Production stage
 FROM node:20.14.0-buster
 
-# System-Updates und notwendige Pakete installieren
+# Installiere Abhängigkeiten für Audiowaveform und andere erforderliche Bibliotheken
 RUN apt-get update && apt-get install -y \
     libmad0 \
     libid3tag0 \
-    libsndfile1 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    libgd-dev \
+    cmake \
+    git \
+    build-essential \
+    && apt-get clean
 
 # Kopieren der Audiowaveform-Binärdatei aus der Build-Stage
 COPY --from=builder /usr/local/bin/audiowaveform /usr/local/bin/audiowaveform
