@@ -72,29 +72,22 @@
             plugins: [RegionsPlugin.create()]
         });
 
-        fetch("http://localhost:5173/api/v1/fileManager/getJSON", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                projektName: "testaudio",
-                aufnahmeTag: "tag1",
-                dateiname: "bulletproof1.json"
-            })
-        })
-            .then((response) => {
-                if (!response.ok) throw new Error("HTTP error " + response.status);
-                return response.json();
-            })
-            .then((peaks) => {
-                console.log("Geladene Peaks:", peaks);
-                wavesurfer.load(
-                    "../../uploads/testaudio/tag1/Bulletproof_Becoming_bulletproof_01.mp3",
-                    peaks.data
-                );
-            })
-            .catch((e) => {
-                console.error("Fehler beim Laden der Peaks:", e);
-            });
+        fetch(`http://localhost:5173/api/getJSON?file=${filePath}.json`)
+    .then((response) => {
+        if (!response.ok) throw new Error("HTTP error " + response.status);
+        return response.json();
+    })
+    .then((peaks) => {
+        console.log("Geladene Peaks:", peaks);
+        wavesurfer.load(
+            `/uploads/${filePath}.mp3`, // Audio-URL dynamisch generieren
+            peaks.data
+        );
+    })
+    .catch((e) => {
+        console.error("Fehler beim Laden der Peaks:", e);
+    });
+
 
         wavesurfer.on("ready", () => {
             const waveduration = wavesurfer.getDuration();
