@@ -33,7 +33,7 @@ const io = new Server(server, {
     }
 });
 
-const CHUNK_SIZE = 512 * 1024; // 512 KB
+const CHUNK_SIZE = 2048 * 1024; // 512 KB
 
 io.on("connection", (socket) => {
     console.log("New client connected");

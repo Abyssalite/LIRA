@@ -2,15 +2,15 @@
 <script lang="ts">
     export let data;
     import { onMount } from "svelte";
-    import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
-    import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
-    import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
     import { isHover, isDelete } from "$lib/errorHoverStore";
-    import type { WordData } from "$lib/dataStore";
-    import { loadWordData, filteredWords } from "$lib/dataStore";
+    import { loadWordData, filteredWords, type WordData } from "$lib/dataStore";
+
+    import Heatmap from "$lib/components/Heatmap.svelte";
+    import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
+    import TextView from "$lib/components/TextView.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     let projectName = $page.params.project_name;
@@ -80,22 +80,6 @@
     });
 
     /**
-     * Fetch word data when transcript is done
-     */
-    async function fetchWordData(): Promise<boolean> {
-        // Loads the data when the fetch finished and stores it in words
-        try {
-            words = await loadWordData(projectName, sessionName);
-            filteredWords.set(words); // Saves data in store
-            console.log("Wörter erfolgreich geladen:", words);
-            return true;
-        } catch (error) {
-            console.error("Fehler beim Laden der Wörter:", error);
-            return false;
-        }
-    }
-
-    /**
      * Sets the viewButton to true.
      * This is used to show the transcription even if it is not finished.
      */
@@ -106,6 +90,22 @@
     function handleClick() {
         if ($isHover) {
             isHover.set(false); // Close the dropdown if the click is outside
+        }
+    }
+
+    /**
+     * Fetch word data when transcript is done
+     */
+    async function fetchWordData(): Promise<boolean> {
+        // Loads the data when the fetch finished and stores it in words
+        try {
+            words = await loadWordData(projectName, sessionName);
+            filteredWords.set(words); // Saves data in store
+            console.log("Wörter erfolgreich geladen:", words);
+            return true;
+        } catch (error) {
+            const errorString = error as string;
+            throw new Error(`Error editing JSON data: ` + errorString);
         }
     }
 </script>
@@ -194,7 +194,7 @@
         {:else}
             <!-- Waiting all data to load before show page -->
             {#await fetchWordData()}
-                <div class="loader-container" on:load={fetchWordData}>
+                <div class="loader-container">
                     <div class="progress-section">Loading data....</div>
                     <div class="loader"></div>
                 </div>
