@@ -22,21 +22,17 @@ ARG DEBIAN_FRONTEND=noninteractive
 
 # Update der Paketquellen und Installation der Abhängigkeiten
 RUN apt-get update && apt-get install -y \
-    software-properties-common \
-    curl \
-    gnupg2 \
-    lsb-release \
+    wget \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Füge das Ubuntu-Repository für audiowaveform hinzu
-RUN add-apt-repository ppa:chris-needham/ppa
+# Lade das audiowaveform .deb-Paket herunter (für Debian 10/Buster)
+RUN wget https://github.com/ChrisNeedham/audiowaveform/releases/download/v1.8.1/audiowaveform-1.8.1-1-10.amd64.deb -O /tmp/audiowaveform.deb
 
-# Update der Paketquellen nach dem Hinzufügen des Repositories
-RUN apt-get update
-
-# Installiere audiowaveform
-RUN apt-get install -y audiowaveform
+# Installiere das .deb-Paket und behebe etwaige Abhängigkeitsprobleme
+RUN dpkg -i /tmp/audiowaveform.deb \
+    && apt-get -f install -y \
+    && rm -f /tmp/audiowaveform.deb
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
