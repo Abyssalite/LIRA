@@ -2,12 +2,14 @@
 FROM ubuntu:20.04 AS builder
 
 # System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
-RUN apt-get update && \
-    apt-get install -y software-properties-common && \
-    rm -rf /var/lib/apt/lists/*
-    
-# Node.js installieren
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs
+RUN apt-get update && apt-get install -y \
+    curl \
+    ca-certificates \
+    software-properties-common \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
@@ -26,15 +28,18 @@ RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local
 FROM ubuntu:20.04
 
 # System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
-RUN apt-get update && \
-    apt-get install -y software-properties-common && \
-    rm -rf /var/lib/apt/lists/*
+# System-Updates und notwendige Tools installieren
+RUN apt-get update && apt-get install -y \
+    curl \
+    ca-certificates \
+    software-properties-common \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 RUN add-apt-repository ppa:chris-needham/ppa
 RUN apt-get update
 RUN apt-get install audiowaveform
-
-# Node.js installieren
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
