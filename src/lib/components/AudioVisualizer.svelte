@@ -1,11 +1,14 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Peaks from "peaks.js";
     import { io, Socket } from "socket.io-client";
     import { WEBSOCKET_URL } from "$lib/environment";
+    import type { PeaksInitCallback, PeaksInstance, PeaksOptions } from "peaks.js";
 
     export let filePath: string;
-    let peaksInstance;
+    let isReady = false;
+    let Peaks: {
+        init: (options: PeaksOptions, callback?: PeaksInitCallback | undefined) => void;
+    };
     let audioElement = new Audio();
     audioElement.controls = true;
     document.body.appendChild(audioElement);
@@ -27,7 +30,10 @@
         });
     }
 
-    onMount(() => {
+    onMount(async () => {
+        const module = await import("peaks.js");
+        Peaks = module.default;
+
         initPeaks();
         setupSocket();
     });
@@ -60,13 +66,19 @@
             // Do something when the waveform is displayed and ready
             peaks?.on("peaks.ready", () => {
                 console.log("Peaks.js initialized successfully!");
-                peaksInstance = peaks;
+                isReady = true;
             });
         });
     }
 </script>
 
 <div>
+    {#if !isReady}
+        <div class="loader-container">
+            <div class="progress-section">Loading data....</div>
+            <div class="loader"></div>
+        </div>
+    {/if}
     <!-- Waveform container -->
     <div id="waveform-container"></div>
     <!-- Overview container -->
@@ -82,5 +94,29 @@
     #overview-container {
         width: 100%;
         height: 50px;
+    }
+
+    .loader-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>
