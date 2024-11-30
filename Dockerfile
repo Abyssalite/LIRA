@@ -1,27 +1,6 @@
 # Schritt 1: Build stage
 FROM node:20.14.0-buster AS builder
 
-# System-Updates und notwendige Pakete installieren  (Das ist für audiowaveform notwendig)
-RUN apt-get update && apt-get install -y \
-    curl \
-    wget \
-    build-essential \
-    cmake \
-    git \
-    libmad0-dev \
-    libid3tag0-dev \
-    libsndfile1-dev \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-# Audiowaveform aus dem Sourcecode kompilieren  (Das ist für audiowaveform notwendig)
-RUN git clone https://github.com/bbc/audiowaveform.git /audiowaveform && \
-    cd /audiowaveform && \
-    mkdir build && cd build && \
-    cmake .. && \
-    make && \
-    make install
-
 # Arbeitsverzeichnis setzen
 WORKDIR /app
 
@@ -39,17 +18,9 @@ RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local
 FROM node:20.14.0-buster
 
 # System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
-RUN apt-get update && apt-get install -y \
-    curl \
-    wget \
-    libmad0 \
-    libid3tag0 \
-    libsndfile1 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-# Kopieren der Audiowaveform-Binärdatei aus der Build-Stage  (Das ist für audiowaveform notwendig)
-COPY --from=builder /usr/local/bin/audiowaveform /usr/local/bin/audiowaveform
+RUN sudo add-apt-repository ppa:chris-needham/ppa
+RUN sudo apt-get update
+RUN sudo apt-get install audiowaveform
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
