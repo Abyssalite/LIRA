@@ -4,7 +4,6 @@
     import { WEBSOCKET_URL } from "$lib/environment";
     import type {
         PeaksInitCallback,
-        PeaksInstance,
         PeaksOptions,
         JsonWaveformData
     } from "peaks.js";
