@@ -1,6 +1,9 @@
 # Schritt 1: Build stage
 FROM ubuntu:20.04 AS builder
 
+# Verhindern von interaktiven Eingabeaufforderungen (Zeitzonenabfrage)
+ENV DEBIAN_FRONTEND=noninteractive
+
 # System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
 RUN apt-get update && apt-get install -y \
     git \
@@ -28,8 +31,10 @@ RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local
 # Schritt 2: Production stage
 FROM ubuntu:20.04
 
+# Verhindern von interaktiven Eingabeaufforderungen (Zeitzonenabfrage)
+ENV DEBIAN_FRONTEND=noninteractive
+
 # System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
-# System-Updates und notwendige Tools installieren
 RUN apt-get update && apt-get install -y \
     git \
     software-properties-common \
