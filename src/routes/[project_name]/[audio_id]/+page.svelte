@@ -5,8 +5,8 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover, isDelete } from "$lib/errorHoverStore";
-    import { loadWordData, filteredWords, type WordData } from "$lib/dataStore";
+    import { isHover } from "$lib/errorHoverStore";
+    import { isReady } from "$lib/dataStore";
 
     import Heatmap from "$lib/components/Heatmap.svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
@@ -16,6 +16,7 @@
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
     let filePath: string;
+    let file: string;
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
 
@@ -23,25 +24,18 @@
         conversion: 0,
         transcription: 0
     };
-    let words: WordData[] = [];
-    $: if ($isDelete) {
-        void fetchWordData();
-    }
-
     let viewButton = false;
-
     let fetchingProgressFinished = false;
 
     async function fetchProgress(): Promise<void> {
         let files: Record<string, string> = await fm.listFiles(projectName);
-        let file: string;
 
         if (files[sessionName] === undefined) {
             console.error("Session nicht gefunden");
             return;
         } else {
             file = files[sessionName];
-            filePath = `${projectName}/${sessionName}/${file}`;
+            filePath = `${projectName}/${sessionName}/`;
         }
 
         try {
@@ -90,22 +84,6 @@
     function handleClick() {
         if ($isHover) {
             isHover.set(false); // Close the dropdown if the click is outside
-        }
-    }
-
-    /**
-     * Fetch word data when transcript is done
-     */
-    async function fetchWordData(): Promise<boolean> {
-        // Loads the data when the fetch finished and stores it in words
-        try {
-            words = await loadWordData(projectName, sessionName);
-            filteredWords.set(words); // Saves data in store
-            console.log("Wörter erfolgreich geladen:", words);
-            return true;
-        } catch (error) {
-            const errorString = error as string;
-            throw new Error(`Error editing JSON data: ` + errorString);
         }
     }
 </script>
@@ -193,27 +171,14 @@
             </div>
         {:else}
             <!-- Waiting all data to load before show page -->
-            {#await fetchWordData()}
-                <div class="loader-container">
-                    <div class="progress-section">Loading data....</div>
-                    <div class="loader"></div>
-                </div>
-            {:then result}
-                {#if result || viewButton}
-                    <AudioVisualizer {filePath} />
-                    <Heatmap />
-                    <TextView />
-                {:else}
-                    <div class="loader-container">
-                        <div class="progress-section">Loading failed!</div>
-                    </div>
-                {/if}
-            {/await}
+            <AudioVisualizer {filePath} {file} />
+            {#if $isReady || viewButton}
+                <Heatmap />
+                <TextView />
+                <ErrorDetailModal {projectName} {sessionName} />
+            {/if}
         {/if}
     </div>
-    {#if progress.transcription == 100 && progress.conversion == 100}
-        <ErrorDetailModal {projectName} {sessionName} />
-    {/if}
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
