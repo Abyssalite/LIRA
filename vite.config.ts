@@ -27,6 +27,6 @@ export default defineConfig({
         }
     },
     ssr: {
-        external: ["child_process"] // Node-spezifische Module explizit ausschließen
+        external: ["child_process", "fs", "path"] // Node-spezifische Module explizit ausschließen
     }
 });
