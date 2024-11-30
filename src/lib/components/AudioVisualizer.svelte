@@ -1,17 +1,17 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import Peaks from 'peaks.js';
+    import Peaks from "peaks.js";
     import { io, Socket } from "socket.io-client";
     import { WEBSOCKET_URL } from "$lib/environment";
 
-    export let filePath: string
+    export let filePath: string;
     let peaksInstance;
     let audioElement = new Audio();
     audioElement.controls = true;
     document.body.appendChild(audioElement);
 
     // Set up WebSocket to receive audio data
-     function setupSocket() {
+    function setupSocket() {
         let audioBufferList: ArrayBuffer[] = [];
 
         const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
@@ -23,69 +23,64 @@
         socket.on("audio-chunk", (chunk) => {
             audioBufferList.push(chunk);
             const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
-            audioElement.src = URL.createObjectURL(audioBlob)
+            audioElement.src = URL.createObjectURL(audioBlob);
         });
     }
 
     onMount(() => {
-      initPeaks();
-      setupSocket();
-      
+        initPeaks();
+        setupSocket();
     });
 
-    
     // Initialize Peaks.js
     function initPeaks() {
         const options = {
             zoomview: {
-              container: document.getElementById('waveform-container')
+                container: document.getElementById("waveform-container")
             },
             overview: {
-              container: document.getElementById('overview-container')
+                container: document.getElementById("overview-container")
             },
             mediaElement: audioElement,
 
             webAudio: {
                 audioContext: new AudioContext(),
                 multiChannel: false
-
             },
             height: 200,
             zoomLevels: [256, 512, 1024, 2048],
             logger: console.warn
         };
 
-      Peaks.init(options, function(err, peaks) {
+        Peaks.init(options, function (err, peaks) {
             if (err) {
-                console.error('Failed to initialize Peaks instance: ' + err.message);
+                console.error("Failed to initialize Peaks instance: " + err.message);
                 return;
             }
             // Do something when the waveform is displayed and ready
             peaks?.on("peaks.ready", () => {
-              console.log("Peaks.js initialized successfully!");
-              peaksInstance = peaks;
-          });
+                console.log("Peaks.js initialized successfully!");
+                peaksInstance = peaks;
+            });
         });
-        
-    };
+    }
+</script>
 
-  </script>
-  
-  <style>
-    #waveform-container {
-      width: 100%;
-      height: 200px;
-    }
-  
-    #overview-container {
-      width: 100%;
-      height: 50px;
-    }
-  </style>
-  
-  <div>
+<div>
     <!-- Waveform container -->
     <div id="waveform-container"></div>
     <!-- Overview container -->
     <div id="overview-container"></div>
-  </div>
+</div>
+
+<style>
+    #waveform-container {
+        width: 100%;
+        height: 200px;
+    }
+
+    #overview-container {
+        width: 100%;
+        height: 50px;
+    }
+</style>
