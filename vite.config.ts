@@ -9,6 +9,14 @@ export default defineConfig({
     test: {
         include: ["tests/**/*.{test,spec}.{js,ts}"]
     },
+    build: {
+        rollupOptions: {
+            external: ["fs", "child_process"]
+        }
+    },
+    optimizeDeps: {
+        exclude: ["fs", "child_process"]
+    },
     server: {
         proxy: {
             "/socket.io": {
