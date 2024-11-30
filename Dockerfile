@@ -1,24 +1,6 @@
 # Schritt 1: Build stage
 FROM node:20.14.0-buster AS builder
 
-# Installiere Abhängigkeiten für Audiowaveform und andere erforderliche Bibliotheken
-RUN apt-get update && apt-get install -y \
-    libmad0 \
-    libid3tag0 \
-    libgd-dev \
-    cmake \
-    git \
-    build-essential \
-    && apt-get clean
-
-# Audiowaveform aus dem Git-Repository klonen und bauen
-RUN git clone https://github.com/bbc/audiowaveform.git /audiowaveform && \
-    cd /audiowaveform && \
-    mkdir build && cd build && \
-    cmake .. && \
-    make && \
-    make install
-
 # Arbeitsverzeichnis setzen
 WORKDIR /app
 
@@ -35,18 +17,26 @@ RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local
 # Schritt 2: Production stage
 FROM node:20.14.0-buster
 
-# Installiere Abhängigkeiten für Audiowaveform und andere erforderliche Bibliotheken
-RUN apt-get update && apt-get install -y \
-    libmad0 \
-    libid3tag0 \
-    libgd-dev \
-    cmake \
-    git \
-    build-essential \
-    && apt-get clean
+# Setze den non-interaktiven Modus, um Fehler bei der Installation zu vermeiden
+ARG DEBIAN_FRONTEND=noninteractive
 
-# Kopieren der Audiowaveform-Binärdatei aus der Build-Stage
-COPY --from=builder /usr/local/bin/audiowaveform /usr/local/bin/audiowaveform
+# Update der Paketquellen und Installation der Abhängigkeiten
+RUN apt-get update && apt-get install -y \
+    software-properties-common \
+    curl \
+    gnupg2 \
+    lsb-release \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Füge das Ubuntu-Repository für audiowaveform hinzu
+RUN add-apt-repository ppa:chris-needham/ppa
+
+# Update der Paketquellen nach dem Hinzufügen des Repositories
+RUN apt-get update
+
+# Installiere audiowaveform
+RUN apt-get install -y audiowaveform
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
