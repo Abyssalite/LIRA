@@ -1,5 +1,8 @@
 # Schritt 1: Build stage
-FROM node:20.14.0-buster AS builder
+FROM ubuntu:20.04 AS builder
+
+# Node.js installieren
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
@@ -15,7 +18,7 @@ RUN echo "The value of BUILD_COMMAND is ${BUILD_COMMAND}"
 RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local-production; else npm run build; fi
 
 # Schritt 2: Production stage
-FROM node:20.14.0-buster
+FROM ubuntu:20.04
 
 # System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
 RUN apt-get update && \
@@ -24,6 +27,9 @@ RUN apt-get update && \
 RUN add-apt-repository ppa:chris-needham/ppa
 RUN apt-get update
 RUN apt-get install audiowaveform
+
+# Node.js installieren
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
