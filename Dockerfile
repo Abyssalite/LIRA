@@ -1,19 +1,26 @@
 # Schritt 1: Build stage
-FROM ubuntu:20.04 AS builder
+FROM node:20.14.0-buster AS builder
 
-# Verhindern von interaktiven Eingabeaufforderungen (Zeitzonenabfrage)
-ENV DEBIAN_FRONTEND=noninteractive
-
-# System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
+# System-Updates und notwendige Pakete installieren
 RUN apt-get update && apt-get install -y \
-    git \
-    software-properties-common \
     curl \
-    ca-certificates \
-    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs \
+    wget \
+    build-essential \
+    cmake \
+    git \
+    libmad0-dev \
+    libid3tag0-dev \
+    libsndfile1-dev \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+# Audiowaveform aus dem Sourcecode kompilieren
+RUN git clone https://github.com/bbc/audiowaveform.git /audiowaveform && \
+    cd /audiowaveform && \
+    mkdir build && cd build && \
+    cmake .. && \
+    make && \
+    make install
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
@@ -29,24 +36,18 @@ RUN echo "The value of BUILD_COMMAND is ${BUILD_COMMAND}"
 RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local-production; else npm run build; fi
 
 # Schritt 2: Production stage
-FROM ubuntu:20.04
+FROM node:20.14.0-buster
 
-# Verhindern von interaktiven Eingabeaufforderungen (Zeitzonenabfrage)
-ENV DEBIAN_FRONTEND=noninteractive
-
-# System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
+# System-Updates und notwendige Pakete installieren
 RUN apt-get update && apt-get install -y \
-    git \
-    software-properties-common \
-    curl \
-    ca-certificates \
-    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
-    && apt-get install -y nodejs \
+    libmad0 \
+    libid3tag0 \
+    libsndfile1 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
-RUN add-apt-repository ppa:chris-needham/ppa
-RUN apt-get update
-RUN apt-get install -y audiowaveform
+
+# Kopieren der Audiowaveform-Binärdatei aus der Build-Stage
+COPY --from=builder /usr/local/bin/audiowaveform /usr/local/bin/audiowaveform
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
