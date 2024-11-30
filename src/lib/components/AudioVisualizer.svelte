@@ -3,11 +3,12 @@
     import { io, Socket } from "socket.io-client";
     import { WEBSOCKET_URL } from "$lib/environment";
     import type { PeaksInitCallback, PeaksInstance, PeaksOptions } from "peaks.js";
+    import { isReady, loadWordData } from "$lib/dataStore";
 
+    export let file: string;
     export let filePath: string;
-    let isReady = false;
     let Peaks: {
-        init: (options: PeaksOptions, callback?: PeaksInitCallback | undefined) => void;
+        init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
     };
     let peaksInstance: PeaksInstance;
 
@@ -19,7 +20,7 @@
     function setupSocket() {
         let audioBufferList: ArrayBuffer[] = [];
 
-        const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
+        const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath + "/" + file);
 
         socket.on("connect", () => {
             console.log("Socket connected");
@@ -37,6 +38,7 @@
         Peaks = module.default;
 
         initPeaks();
+        void loadWordData(filePath);
         setupSocket();
     });
 
@@ -62,14 +64,14 @@
 
         Peaks.init(options, function (error, peaks) {
             if (error) {
-                console.error("Failed to initialize Peaks instance: " + error);
+                console.error("Failed to initialize Peaks instance: " + error.message);
                 return;
             }
             // Do something when the waveform is displayed and ready
             peaks?.on("peaks.ready", () => {
                 console.log("Peaks.js initialized successfully!");
                 peaksInstance = peaks;
-                isReady = true;
+                isReady.set(true);
             });
         });
     }
@@ -82,7 +84,7 @@
 
         peaksInstance.setSource(options, function (error) {
             if (error) {
-                console.error("setSource error", error);
+                console.error("setSource error", error.message);
                 return;
             }
         });
@@ -92,6 +94,12 @@
 <div>
     <!-- Waveform container -->
     <div id="waveform-container"></div>
+    {#if !$isReady}
+        <div class="loader-container">
+            <div class="progress-section">Loading data....</div>
+            <div class="loader"></div>
+        </div>
+    {/if}
     <!-- Overview container -->
     <div id="overview-container"></div>
 </div>
@@ -112,6 +120,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
+        transform: translateY(-5em);
     }
     .loader {
         border: 4px solid #f3f3f3;
@@ -121,6 +130,10 @@
         height: 30px;
         animation: spin 1s linear infinite;
         display: inline-block;
+    }
+    .progress-section {
+        text-align: center;
+        font-size: 1.5rem;
     }
     @keyframes spin {
         0% {
