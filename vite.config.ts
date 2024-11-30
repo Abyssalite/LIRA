@@ -25,8 +25,5 @@ export default defineConfig({
                 "C:/Users/Home/Desktop/Gitt/buchfunk/uploads" // Absoluter Pfad zum Ordner `uploads`
             ]
         }
-    },
-    ssr: {
-        external: ["child_process", "fs", "path"] // Node-spezifische Module explizit ausschließen
     }
 });
