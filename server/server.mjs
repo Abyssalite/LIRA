@@ -56,12 +56,14 @@ app.post("/fetch-json", express.json(), (req, res) => {
     });
 });
 
-const CHUNK_SIZE = 1024 * 1024; // 512 KB
+const CHUNK_SIZE = 2048 * 1024; // 2MB
 
 io.on("connection", (socket) => {
     console.log("New client connected");
     const _filePath = "../uploads/" + socket.handshake.query.filePath + ".mp3";
     console.log(_filePath);
+    const fileSize = fs.statSync(_filePath).size;
+    const numberOfChunks = Math.ceil(fileSize / CHUNK_SIZE);
 
     const streamAudioFile = (filePath) => {
         if (!filePath) {
@@ -90,6 +92,7 @@ io.on("connection", (socket) => {
     };
 
     socket.on("request-audio", () => {
+        socket.emit("num-data", numberOfChunks);
         streamAudioFile(_filePath);
     });
 
