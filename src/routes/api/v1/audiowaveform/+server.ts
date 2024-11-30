@@ -19,6 +19,30 @@ export const POST: RequestHandler = async ({ request }) => {
     return new Response("ok");
 };
 
+export const GET: RequestHandler = ({ url }) => {
+    const file = url.searchParams.get("file");
+
+    if (!file) {
+        return new Response("No file given", {
+            status: 400
+        });
+    }
+
+    if (!file.endsWith(".mp3")) {
+        return new Response("File must be an mp3", {
+            status: 400
+        });
+    }
+
+    if (!fs.existsSync("uploads/" + file)) {
+        return new Response("File not found", {
+            status: 400
+        });
+    }
+
+    return new Response(fs.readFileSync("uploads/" + file.replace(".mp3", "_audiowaveform.json")));
+};
+
 // Funktion zum Ausführen eines Befehls
 function runCommand(command: string): Promise<string> {
     return new Promise((resolve, reject) => {
@@ -37,7 +61,7 @@ function runCommand(command: string): Promise<string> {
 
 // Audioverarbeitung mit audiowaveform
 async function processAudio(inputFile: any, outputFile: any) {
-    const command = `audiowaveform -i ${inputFile} -o ${outputFile} --pixels-per-second 20 --bits 8`;
+    const command = `audiowaveform -i "${inputFile}" -o "${outputFile}" --pixels-per-second 20 --bits 8`;
     console.log(`Führe aus: ${command}`);
     await runCommand(command);
     console.log(`JSON wurde erzeugt: ${outputFile}`);
