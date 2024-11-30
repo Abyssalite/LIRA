@@ -18,6 +18,9 @@ RUN if [ "$BUILD_COMMAND" = "build-local-production" ]; then npm run build-local
 FROM node:20.14.0-buster
 
 # System-Updates und notwendige Pakete installieren (Das ist für audiowaveform notwendig)
+RUN apt-get update && \
+    apt-get install -y software-properties-common && \
+    rm -rf /var/lib/apt/lists/*
 RUN add-apt-repository ppa:chris-needham/ppa
 RUN apt-get update
 RUN apt-get install audiowaveform
