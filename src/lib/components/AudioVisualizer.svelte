@@ -10,7 +10,6 @@
         init: (options: PeaksOptions, callback?: PeaksInitCallback | undefined) => void;
     };
     let peaksInstance: PeaksInstance;
-    
 
     let audioElement = new Audio();
     audioElement.controls = true;
@@ -31,7 +30,6 @@
             const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
             audioElement.src = URL.createObjectURL(audioBlob);
         });
-
     }
 
     onMount(async () => {
@@ -70,31 +68,28 @@
             // Do something when the waveform is displayed and ready
             peaks?.on("peaks.ready", () => {
                 console.log("Peaks.js initialized successfully!");
-                peaksInstance=peaks;
+                peaksInstance = peaks;
                 isReady = true;
             });
         });
     }
 
-    function setData () {
-      const options = {
+    function setData() {
+        const options = {
             mediaElement: audioElement,
-            webAudio: {
-            },
-
+            webAudio: {}
         };
 
-       peaksInstance.setSource(options, function(error) {
-          if (error) {
-                console.error('setSource error', error);
+        peaksInstance.setSource(options, function (error) {
+            if (error) {
+                console.error("setSource error", error);
                 return;
-          }
+            }
         });
     }
 </script>
 
 <div>
-
     <!-- Waveform container -->
     <div id="waveform-container"></div>
     <!-- Overview container -->
