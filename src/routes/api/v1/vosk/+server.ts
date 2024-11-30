@@ -62,7 +62,7 @@ export const GET: RequestHandler = ({ url }) => {
  * @param {Request} request the request sent to the server
  * @returns {Response} the response code including message from the server
  */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, fetch }) => {
     const body = await request.json();
 
     if (!body.file) {
@@ -85,6 +85,18 @@ export const POST: RequestHandler = async ({ request }) => {
     if (!fs.existsSync(compressedFilePath)) {
         await convertAudio(filePath, compressedFilePath);
         await convertAudio(filePath, filePath.replace(".wav", ".mp3"));
+
+        // Send request to audiowaveform endpoint
+        fetch(SVELTE_URL + "/api/v1/audiowaveform", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                inputFile: filePath.replace(".wav", ".mp3"),
+                outputFile: filePath.replace(".wav", "_audiowaveform.json")
+            })
+        });
     }
 
     const audioLength = await getAudioDuration(filePath);
