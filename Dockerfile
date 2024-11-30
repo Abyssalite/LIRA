@@ -39,7 +39,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 RUN add-apt-repository ppa:chris-needham/ppa
 RUN apt-get update
-RUN apt-get install audiowaveform
+RUN apt-get install -y audiowaveform
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
