@@ -19,7 +19,7 @@
         type WordData
     } from "$lib/dataStore";
     import { currentTime, duration } from "$lib/audioStore";
-    import { showSuccessToast } from "$lib/toasts";
+    import { removeToast, setProgressToast, showProgressToast } from "$lib/toasts";
     import { isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
     import type { position } from "./HoverErrorMarkers/types";
 
@@ -30,12 +30,15 @@
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
     };
 
-    //let peaksInstance: PeaksInstance;
+    let peaksInstance: PeaksInstance;
     let audioContainer: HTMLElement | null;
     let responseData: JsonWaveformData;
-    let wave: HTMLDivElement;
+    let zoomviewContainer: HTMLDivElement;
+    let overviewContainer: HTMLDivElement;
     let audioElement: HTMLAudioElement | null = new Audio();
     let mouseLocation: position = { x: 0, y: 0 };
+    let toadID: number;
+    let canOpen = false;
 
     async function fetchJson() {
         try {
@@ -63,6 +66,9 @@
             WEBSOCKET_URL + "?filePath=" + filePath + "/" + file.split(".")[0]
         );
         socket.on("connect", () => {
+            audioBufferList = [];
+            removeToast(toadID);
+            toadID = showProgressToast("audio data");
             console.log("Socket connected");
             socket.emit("request-audio");
         });
@@ -73,13 +79,13 @@
             audioBufferList.push(chunk);
             const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
             console.log(audioBufferList.length);
-            if (numberOfChunks === audioBufferList.length)
-                audioElement!.src = URL.createObjectURL(audioBlob);
+            setProgressToast(toadID, audioBufferList.length / numberOfChunks);
+            if (numberOfChunks === audioBufferList.length && audioElement)
+                audioElement.src = URL.createObjectURL(audioBlob);
         });
     }
 
     onMount(async () => {
-        audioContainer = document.getElementById("audio-container");
         setupSocket();
         const module = await import("peaks.js");
         Peaks = module.default;
@@ -97,12 +103,17 @@
                 duration.set(audioElement!.duration);
             }
         };
-        wave.addEventListener("mousemove", setLocation, false);
+        zoomviewContainer.addEventListener("mousemove", setLocation);
+        zoomviewContainer.addEventListener("mouseleave", () => {
+            canOpen = false;
+        });
+        window.addEventListener("resize", handleResize);
     });
 
     onDestroy(() => {
         audioContainer!.removeChild(audioElement!);
         audioElement = null;
+        isHover.set(false);
         isReady.set(false);
     });
 
@@ -114,29 +125,43 @@
                 startTime: word.start ?? 0,
                 endTime: word.end ?? 0,
                 editable: false,
-                color: getColor(word.status, "wave")
+                color: getColor(word.status, "wave"),
+                borderColor: "#00000000"
             });
         });
         peaks.segments.add(segments);
     }
 
     // Initialize Peaks.js
+    // Require bbc/audiowaveform to process the Waveform
     function initPeaks() {
         const options = {
             zoomview: {
-                container: document.getElementById("waveform-container")
+                container: zoomviewContainer
             },
-            mediaElement: audioElement!,
-
             overview: {
-                container: document.getElementById("overview-container")
+                container: overviewContainer,
+                highlightOpacity: 0.5
             },
+            height: 200,
+            waveformColor: "rgba(227, 125, 0,1)",
+            playheadColor: "rgba(169,166,166, 1)",
+            wheelMode: "scroll",
+
+            mediaElement: audioElement!,
             waveformData: {
                 json: responseData
             },
-            emitCueEvents: true,
-            height: 200,
             zoomLevels: [256, 512, 1024, 2048],
+            segmentOptions: {
+                overlay: true,
+                overlayOpacity: 1,
+                overlayLabelPadding: 3
+            },
+            axisLabelColor: "#000000dd",
+            emitCueEvents: true,
+            keyboard: true,
+            nudgeIncrement: 1,
             logger: console.warn
         };
 
@@ -147,9 +172,8 @@
             }
             // Do something when the waveform is displayed and ready
             peaks?.on("peaks.ready", () => {
-                //peaksInstance = peaks;
+                peaksInstance = peaks;
                 drawRegion(peaks);
-                showSuccessToast("Peaks.js initialized successfully!");
             });
             peaks?.on("segments.enter", function (event) {
                 currentWord.set(event.segment.id ?? "");
@@ -163,7 +187,21 @@
         });
     }
 
+    function handleResize() {
+        setTimeout(() => {
+            if (peaksInstance) {
+                const zoomview = peaksInstance.views.getView("zoomview");
+                const overview = peaksInstance.views.getView("overview");
+                if (zoomview && overview) {
+                    zoomview.fitToContainer();
+                    overview.fitToContainer();
+                }
+            }
+        }, 200);
+    }
+
     function setLocation(event: { pageX: number; pageY: number }) {
+        canOpen = true;
         mouseLocation = { x: event.pageX, y: event.pageY };
     }
 
@@ -171,7 +209,7 @@
         const word: WordData | undefined = $filteredWords.find(
             (obj: { ID: string }) => obj.ID === id
         );
-        if (word) {
+        if (word && word.status !== "ok" && canOpen) {
             isHover.set(true);
             modalPosition.set(mouseLocation);
             wordObj.set(word);
@@ -181,16 +219,16 @@
 
 <div>
     <!-- Waveform container -->
-    <div id="waveform-container" bind:this={wave}></div>
+    <div id="waveform-container" bind:this={zoomviewContainer}></div>
     <!-- Overview container -->
-    <div id="overview-container"></div>
+    <div id="overview-container" bind:this={overviewContainer}></div>
     {#if !$isReady}
         <div class="loader-container">
             <div class="progress-section">Loading data....</div>
             <div class="loader"></div>
         </div>
     {/if}
-    <div id="audio-container"></div>
+    <div id="audio-container" bind:this={audioContainer}></div>
 </div>
 
 <style>
@@ -201,7 +239,7 @@
 
     #overview-container {
         width: 100%;
-        height: 50px;
+        height: 100px;
     }
     #audio-container {
         width: 100%;

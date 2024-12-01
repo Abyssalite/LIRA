@@ -37,7 +37,7 @@ app.post("/fetch-json", express.json(), (req, res) => {
         return res.status(400).json({ error: "No JSON path provided" });
     }
 
-    const resolvedPath = path.resolve("../uploads/", jsonPath + "_decode.json");
+    const resolvedPath = path.resolve("../uploads/", jsonPath + "_waveform.json");
     console.log(resolvedPath);
 
     fs.readFile(resolvedPath, "utf8", (err, data) => {
