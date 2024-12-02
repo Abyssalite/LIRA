@@ -19,9 +19,15 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
 
         if (name) {
             settingsPfad = path.join(basisPfad, name, "settings.json");
+             //Debug
+             console.log('Current working directory:', process.cwd());
+             console.log('Resolved settings path:', settingsPfad);
         } else if (id) {
             const projectName = getProjectName(id);
             settingsPfad = path.join(basisPfad, projectName, "settings.json");
+             //Debug
+             console.log('Current working directory:', process.cwd());
+             console.log('Resolved settings path:', settingsPfad);
         } else {
             return new Response(JSON.stringify({ error: "id oder name ist erforderlich" }), {
                 status: 400,
