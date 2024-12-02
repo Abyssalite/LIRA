@@ -50,7 +50,6 @@
             const myHeaders = new Headers();
             myHeaders.append("Content-Type", "application/json");
 
-
             //await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
             //    console.error("Error in fetch:", error);
             //});
