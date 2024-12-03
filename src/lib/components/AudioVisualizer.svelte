@@ -72,7 +72,7 @@
             plugins: [RegionsPlugin.create()]
         });
 
-        fetch(`${SVELTE_URL}/api/v1/audiowaveform?file=${filePath}.mp3`, {
+        fetch(`${SVELTE_URL}/api/v1/audiowaveform?file=${filePath.replace(".wav", ".mp3")}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -85,7 +85,7 @@
             .then((peaks) => {
                 console.log("Geladene Peaks:", peaks);
                 wavesurfer.load(
-                    `/uploads/${filePath}.mp3`, // Audio-URL dynamisch generieren
+                    `/uploads/${filePath.replace(".wav", ".mp3")}`, // Audio-URL dynamisch generieren
                     peaks.data
                 );
             })
