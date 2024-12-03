@@ -10,12 +10,16 @@ import { beforeEach } from "node:test";
 const uploadsDirPath = path.join(__dirname, "..", "uploads");
 
 function cleanUp() {
-    fs.rmSync(path.join(uploadsDirPath, "projects.json"), { force: true });
-    fs.rmSync(path.join(uploadsDirPath, "log.txt"), { force: true });
-    fs.rmSync(path.join(uploadsDirPath, "testProject"), { recursive: true, force: true });
-    fs.rmSync(uploadsDirPath, { recursive: true, force: true });
+    try {
+        fs.rmSync(path.join(uploadsDirPath, "projects.json"), { force: true });
+        fs.rmSync(path.join(uploadsDirPath, "log.txt"), { force: true });
+        fs.rmSync(path.join(uploadsDirPath, "testProject"), { recursive: true, force: true });
+        fs.rmSync(path.join(uploadsDirPath, "testProject1"), { recursive: true, force: true });
+        fs.rmSync(uploadsDirPath, { recursive: true, force: true });
+    } catch (error) {
+        console.log("Error while cleaning up: " + error);
+    }
 }
-
 afterEach(() => {
     cleanUp();
 });
@@ -45,7 +49,8 @@ test("projectHandling", async () => {
 
 test("file-addition-test", async () => {
     await fm.createProject("testProject");
-    await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
+    const mockfile = new File(["test"], "test.wav");
+    await fm.addFile("testProject", "testSession", mockfile);
     const projectFolder = path.join(uploadsDirPath, "testProject", "testSession");
     expect(fs.existsSync(projectFolder)).toBe(true);
 });
