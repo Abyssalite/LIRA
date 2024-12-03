@@ -85,7 +85,7 @@
             .then((peaks) => {
                 console.log("Geladene Peaks:", peaks);
                 wavesurfer.load(
-                    `/uploads/${filePath.replace(".wav", ".mp3")}`, // Audio-URL dynamisch generieren
+                    `${SVELTE_URL}/api/v1/audiowaveform?file=${filePath.replace(".wav", ".mp3")}&audio`, // Audio-URL dynamisch generieren
                     peaks.data
                 );
             })
