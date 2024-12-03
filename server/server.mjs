@@ -8,7 +8,6 @@ import { fileURLToPath } from "url";
 import cors from "cors";
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 const app = express();
 const server = http.createServer(app);
 
