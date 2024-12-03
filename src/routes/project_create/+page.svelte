@@ -2,7 +2,7 @@
     import Upload from "$lib/components/uploadPdf.svelte";
     import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
-    import { Label, RadioGroup } from "bits-ui";
+    //import { Label, RadioGroup } from "bits-ui";
 
     let projectName = "";
     let speaker = "";
@@ -18,6 +18,10 @@
      */
     function triggerUpdate(): void {
         isProjectUploadComplete.set(true);
+    }
+
+    function methodHandleButton(methode: string) {
+        return True;
     }
 
     // Function to check if the input length is 100 or more
@@ -70,18 +74,10 @@
 
         <!-- Input fields for Method -->
         <div class="input-group">
-            <button
-                class="btn-method"
-                on:click={() => (window.location.href = `/${projectName}`)}
-                disabled={$isProjectUploadComplete === false}
-            >
+            <button class="btn-method" id="btn-leipzig" on:click={methodHandleButton("leipzig")}>
                 Leipziger Methode {projectName}
             </button>
-            <button
-                class="btn-method"
-                on:click={() => (window.location.href = `/${projectName}`)}
-                disabled={$isProjectUploadComplete === false}
-            >
+            <button class="btn-method" id="btn-berlin" on:click={methodHandleButton("berlin")}>
                 Berliner Methode {projectName}
             </button>
         </div>
