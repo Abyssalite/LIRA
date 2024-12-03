@@ -22,7 +22,7 @@
     // API-Call oder Generierung von AAF-Daten
     async function fetchAAFData(): Promise<Blob> {
         try {
-            const response = await fetch(`${SVELTE_URL}/api/v1/generateAAF`, {
+            const response = await fetch(`${SVELTE_URL}/api/v1/generateAAFasCFB`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -36,8 +36,20 @@
                 throw new Error(`API returned status ${response.status}: ${response.statusText}`);
             }
 
-            // AAF-Daten als Blob zurückgeben
-            return await response.blob();
+            // Debugging: Überprüfen, ob die Daten korrekt zurückkommen
+            const blob = await response.blob();
+            console.log("AAF-Daten (Blob):", blob);
+
+            // Optional: Umwandlung in ArrayBuffer oder Text für weitere Analysen
+            const buffer = await blob.arrayBuffer();
+            console.log("AAF-Daten (ArrayBuffer):", new Uint8Array(buffer));
+
+            // Buffer als Text dekodieren
+            const decoder = new TextDecoder("utf-8");
+            const textContent = decoder.decode(buffer);
+            console.log("AAF-Inhalt (Text):", textContent);
+
+            return blob;
         } catch (error) {
             console.error("Error fetching AAF data:", error);
             throw error;
@@ -73,6 +85,14 @@
     }
         */
     async function saveFile(aafBlob: Blob) {
+        console.log("Speichere AAF-Datei mit Größe:", aafBlob.size);
+
+        if (aafBlob.size === 0) {
+            console.error("Die AAF-Datei ist leer. Abbruch.");
+            showErrorToast("Die Datei ist leer und konnte nicht gespeichert werden.");
+            return;
+        }
+
         if (window.showSaveFilePicker) {
             try {
                 const fileHandle = await window.showSaveFilePicker({
