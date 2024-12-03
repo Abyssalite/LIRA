@@ -33,6 +33,14 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
     }
     return mergedItem;
 }
+/**
+ *
+ * @param jsonPath Path to the Comparator.json file
+ * @param timeTolerance maximum time distance between two items to be merged
+ *
+ * This function merges items in a json file that have the same status
+ *  and are close to each other in time. The merged items are saved in a new file.
+ */
 export function mistakeMerge(jsonPath: string, timeTolerance: number): void {
     const data: DataItem[] = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as DataItem[];
     for (let i = 0; i < data.length - 1; i++) {
