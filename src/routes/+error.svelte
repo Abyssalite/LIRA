@@ -3,12 +3,6 @@
     import { page } from "$app/stores";
 </script>
 
-<!-- <div class="error-container">
-     <h1>Fehler</h1>
-     <p>Du bist auf keinem Projekt und in keiner Session.</p>
-     <a href="/" class="btn-back">Zurück zur Startseite</a>
- </div> -->
-
 {#if $page.status === 404}
     <h1>Fehler</h1>
     <p>Du befindest dich in keinem Projekt und keiner Sitzung.</p>
