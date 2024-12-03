@@ -65,7 +65,7 @@ export async function insertanalyzeSilence(
         while (
             silenceIndex < silencePeriods.length &&
             silencePeriods[silenceIndex].end < entry.start
-         ) {
+        ) {
             const silence = silencePeriods[silenceIndex];
 
             // Prüfe auf Überschneidungen
@@ -95,9 +95,9 @@ export async function insertanalyzeSilence(
         const silence = silencePeriods[silenceIndex];
 
         //letzte Konfliktprüfung
-        if (!comperatorData.some((entry) =>
-            silence.start < entry.end && silence.end > entry.start
-        )) {
+        if (
+            !comperatorData.some((entry) => silence.start < entry.end && silence.end > entry.start)
+        ) {
             mergedData.push(silence);
         }
         silenceIndex++;
