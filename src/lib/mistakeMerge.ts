@@ -37,11 +37,14 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
  *
  * @param jsonPath Path to the Comparator.json file
  * @param timeTolerance maximum time distance between two items to be merged
+ * @param inPlace if true, the merged items will be saved in the same file, 
+ *                otherwise a new file will be created
  *
  * This function merges items in a json file that have the same status
- *  and are close to each other in time. The merged items are saved in a new file.
+ *  and are close to each other in time. The new file can be saved either in place or in a new file.
+ * THe time treshold is given by the timeTolerance parameter.
  */
-export function mistakeMerge(jsonPath: string, timeTolerance: number): void {
+export function mistakeMerge(jsonPath: string, timeTolerance: number, inPlace = false): void {
     const data: DataItem[] = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as DataItem[];
     for (let i = 0; i < data.length - 1; i++) {
         if (compStatus(data[i], data[i + 1]) && compStart(data[i], data[i + 1], timeTolerance)) {
@@ -50,6 +53,10 @@ export function mistakeMerge(jsonPath: string, timeTolerance: number): void {
             i = i - 1;
         }
     }
-    const mergedPath = path.join(path.dirname(jsonPath), "merged_" + path.basename(jsonPath));
-    fs.writeFileSync(mergedPath, JSON.stringify(data));
+    if (!inPlace) {
+        const mergedPath = path.join(path.dirname(jsonPath), "merged_" + path.basename(jsonPath));
+        fs.writeFileSync(mergedPath, JSON.stringify(data));
+    } else {
+        fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
+    }
 }
