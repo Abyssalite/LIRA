@@ -19,7 +19,7 @@ export const POST: RequestHandler = async ({ request }) => {
     return new Response("ok");
 };
 
-export const GET: RequestHandler = ({ url }) => {
+export const GET: RequestHandler = async ({ url }) => {
     const file = url.searchParams.get("file");
 
     if (!file) {
@@ -37,6 +37,17 @@ export const GET: RequestHandler = ({ url }) => {
     if (!fs.existsSync("uploads/" + file)) {
         return new Response("File not found", {
             status: 400
+        });
+    }
+
+    if (url.searchParams.has("audio")) {
+        const fileBuffer = fs.readFileSync("uploads/" + file);
+
+        return new Response(fileBuffer, {
+            headers: {
+                "Content-Type": "audio/mpeg",
+                "Content-Disposition": `inline; filename="${file}"`
+            }
         });
     }
 
