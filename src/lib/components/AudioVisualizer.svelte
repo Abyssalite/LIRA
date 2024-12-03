@@ -3,6 +3,7 @@
     import { onDestroy } from "svelte";
     import { io, Socket } from "socket.io-client";
     import { WEBSOCKET_URL } from "$lib/environment";
+    import _ from "lodash";
     import type {
         PeaksInitCallback,
         PeaksOptions,
@@ -18,7 +19,7 @@
         loadWordData,
         type WordData
     } from "$lib/dataStore";
-    import { currentTime, duration } from "$lib/audioStore";
+    import { duration } from "$lib/audioStore";
     import { removeToast, setProgressToast, showProgressToast } from "$lib/toasts";
     import { isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
     import type { position } from "./HoverErrorMarkers/types";
@@ -30,13 +31,16 @@
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
     };
 
+    let responseData: JsonWaveformData;
     let peaksInstance: PeaksInstance;
     let audioContainer: HTMLElement | null;
-    let responseData: JsonWaveformData;
     let zoomviewContainer: HTMLDivElement;
     let overviewContainer: HTMLDivElement;
     let audioElement: HTMLAudioElement | null = new Audio();
     let mouseLocation: position = { x: 0, y: 0 };
+    let zoomValues = [10, 60, 120, 180, 300]; // in second
+    let currentZoom = 1;
+    let autoScroll = true;
     let toadID: number;
     let canOpen = false;
 
@@ -83,31 +87,43 @@
             if (numberOfChunks === audioBufferList.length && audioElement)
                 audioElement.src = URL.createObjectURL(audioBlob);
         });
+        socket.on("disconnect", () => {
+            audioBufferList = [];
+            console.log("Client disconnected");
+        });
     }
 
     onMount(async () => {
+        audioContainer!.style.display = "none";
         setupSocket();
         const module = await import("peaks.js");
         Peaks = module.default;
+
         await loadWordData(filePath).catch((error) => {
             console.error("Problem with fetching word " + error);
         });
         await fetchJson().finally(() => {
-            isReady.set(true);
+            currentWord.set($filteredWords.keys().next().value ?? "");
             audioContainer!.appendChild(audioElement!);
             audioElement!.controls = true;
+
             initPeaks();
+            audioContainer!.style.display = "flex";
+            isReady.set(true);
         });
         audioElement!.oncanplaythrough = function () {
             if (!isNaN(audioElement!.duration)) {
                 duration.set(audioElement!.duration);
             }
         };
+
+        resizeObserver.observe(zoomviewContainer);
         zoomviewContainer.addEventListener("mousemove", setLocation);
         zoomviewContainer.addEventListener("mouseleave", () => {
-            canOpen = false;
+            setTimeout(() => {
+                canOpen = false;
+            }, 65);
         });
-        window.addEventListener("resize", handleResize);
     });
 
     onDestroy(() => {
@@ -117,19 +133,73 @@
         isReady.set(false);
     });
 
+    const setLocation = _.debounce((event: { pageX: number; pageY: number }) => {
+        canOpen = true;
+        mouseLocation = { x: event.pageX, y: event.pageY };
+    }, 60);
+
+    const regionHover = _.debounce((word: WordData | undefined) => {
+        if (word && word.status !== "ok") {
+            isHover.set(true);
+            modalPosition.set(mouseLocation);
+            wordObj.set(word);
+        }
+    }, 240);
+
+    const resizeObserver = new ResizeObserver(() => {
+        if (peaksInstance) {
+            const zoomview = peaksInstance.views.getView("zoomview");
+            const overview = peaksInstance.views.getView("overview");
+            if (zoomview && overview) {
+                zoomview.fitToContainer();
+                overview.fitToContainer();
+            }
+        }
+    });
+
     function drawRegion(peaks: PeaksInstance) {
         let segments: SegmentOptions[] = [];
         $filteredWords.forEach((word) => {
-            segments.push({
-                id: word.ID,
-                startTime: word.start ?? 0,
-                endTime: word.end ?? 0,
-                editable: false,
-                color: getColor(word.status, "wave"),
-                borderColor: "#00000000"
-            });
+            if (word.status === "ok") {
+                segments.push({
+                    id: word.ID,
+                    startTime: word.start ?? 0,
+                    endTime: word.start ?? 0,
+                    editable: false,
+                    color: getColor(word.status, "wave"),
+                    borderColor: "#00000000"
+                });
+            } else {
+                segments.push({
+                    id: word.ID,
+                    startTime: word.start ?? 0,
+                    endTime: word.end ?? 0,
+                    editable: false,
+                    color: getColor(word.status, "wave"),
+                    borderColor: "#00000000"
+                });
+            }
         });
         peaks.segments.add(segments);
+    }
+
+    // Update zoom level based on slider input
+    function updateZoom() {
+        if (peaksInstance) {
+            const view = peaksInstance.views.getView("zoomview");
+            if (view) {
+                view.setZoom({ seconds: zoomValues[currentZoom] });
+            }
+        }
+    }
+
+    function autoCenter() {
+        if (peaksInstance) {
+            const view = peaksInstance.views.getView("zoomview");
+            if (view) {
+                view.enableAutoScroll(autoScroll);
+            }
+        }
     }
 
     // Initialize Peaks.js
@@ -141,24 +211,24 @@
             },
             overview: {
                 container: overviewContainer,
-                highlightOpacity: 0.5
+                highlightOpacity: 0.3
             },
-            height: 200,
             waveformColor: "rgba(227, 125, 0,1)",
             playheadColor: "rgba(169,166,166, 1)",
-            wheelMode: "scroll",
 
             mediaElement: audioElement!,
             waveformData: {
                 json: responseData
             },
-            zoomLevels: [256, 512, 1024, 2048],
             segmentOptions: {
                 overlay: true,
                 overlayOpacity: 1,
-                overlayLabelPadding: 3
+                overlayLabelPadding: 2,
+                editable: false
             },
-            axisLabelColor: "#000000dd",
+            axisLabelColor: "#000000cc",
+
+            enablePoints: false,
             emitCueEvents: true,
             keyboard: true,
             nudgeIncrement: 1,
@@ -170,50 +240,35 @@
                 console.error("Failed to initialize Peaks instance: " + error.message);
                 return;
             }
-            // Do something when the waveform is displayed and ready
-            peaks?.on("peaks.ready", () => {
-                peaksInstance = peaks;
-                drawRegion(peaks);
-            });
-            peaks?.on("segments.enter", function (event) {
-                currentWord.set(event.segment.id ?? "");
-            });
-            peaks?.on("segments.mouseenter", function (event) {
-                regionIn(event.segment.id);
-            });
-            peaks?.on("player.playing", function (time) {
-                currentTime.set(time);
-            });
-        });
-    }
+            if (peaks) {
+                // Do something when the waveform is displayed and ready
 
-    function handleResize() {
-        setTimeout(() => {
-            if (peaksInstance) {
-                const zoomview = peaksInstance.views.getView("zoomview");
-                const overview = peaksInstance.views.getView("overview");
-                if (zoomview && overview) {
-                    zoomview.fitToContainer();
-                    overview.fitToContainer();
-                }
+                peaks.on("peaks.ready", () => {
+                    peaksInstance = peaks;
+                    drawRegion(peaks);
+                });
+                peaks.on("overview.contextmenu", function (event) {
+                    event.evt.preventDefault();
+                });
+                peaks.on("zoomview.contextmenu", function (event) {
+                    event.evt.preventDefault();
+                });
+                peaks.on("segments.mouseleave", function (event) {
+                    event.evt.preventDefault();
+                });
+
+                peaks.on("segments.mouseenter", function (event) {
+                    if (canOpen) {
+                        event.evt.preventDefault();
+                        regionHover($filteredWords.get(event.segment.id ?? ""));
+                    }
+                });
+
+                peaks.on("segments.enter", function (event) {
+                    currentWord.set(event.segment.id ?? "");
+                });
             }
-        }, 200);
-    }
-
-    function setLocation(event: { pageX: number; pageY: number }) {
-        canOpen = true;
-        mouseLocation = { x: event.pageX, y: event.pageY };
-    }
-
-    function regionIn(id: string | undefined) {
-        const word: WordData | undefined = $filteredWords.find(
-            (obj: { ID: string }) => obj.ID === id
-        );
-        if (word && word.status !== "ok" && canOpen) {
-            isHover.set(true);
-            modalPosition.set(mouseLocation);
-            wordObj.set(word);
-        }
+        });
     }
 </script>
 
@@ -222,19 +277,41 @@
     <div id="waveform-container" bind:this={zoomviewContainer}></div>
     <!-- Overview container -->
     <div id="overview-container" bind:this={overviewContainer}></div>
+
+    <div id="audio-container" bind:this={audioContainer}>
+        <div>
+            Zoom:<input
+                type="range"
+                min="0"
+                max="4"
+                bind:value={currentZoom}
+                on:input={updateZoom}
+                step="1"
+                style="margin-left: 5px;"
+            />
+        </div>
+        <div>
+            <input
+                type="checkbox"
+                bind:checked={autoScroll}
+                on:change={autoCenter}
+                style="margin-right: 5px;"
+            />Zentrieren
+        </div>
+    </div>
+
     {#if !$isReady}
         <div class="loader-container">
             <div class="progress-section">Loading data....</div>
             <div class="loader"></div>
         </div>
     {/if}
-    <div id="audio-container" bind:this={audioContainer}></div>
 </div>
 
 <style>
     #waveform-container {
         width: 100%;
-        height: 200px;
+        height: 300px;
     }
 
     #overview-container {
@@ -243,7 +320,10 @@
     }
     #audio-container {
         width: 100%;
-        height: auto;
+        height: 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
 
     .loader-container {
@@ -251,7 +331,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transform: translateY(-10em);
+        transform: translateY(-14em);
     }
 
     .loader {
@@ -264,6 +344,7 @@
         display: inline-block;
     }
     .progress-section {
+        font-weight: bold;
         text-align: center;
         font-size: 1.5rem;
     }

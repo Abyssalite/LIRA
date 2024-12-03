@@ -173,12 +173,12 @@
             <!-- Waiting all data to load before show page -->
             <AudioVisualizer {filePath} {file} />
             {#if $isReady || viewButton}
-                <Heatmap />
+                <!-- <Heatmap /> -->
                 <TextView />
-                <ErrorDetailModal {projectName} {sessionName} />
             {/if}
         {/if}
     </div>
+    <ErrorDetailModal {projectName} {sessionName} />
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
