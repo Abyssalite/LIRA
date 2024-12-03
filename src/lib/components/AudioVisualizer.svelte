@@ -1,8 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { onDestroy } from "svelte";
-    import { io, Socket } from "socket.io-client";
-    import { WEBSOCKET_URL } from "$lib/environment";
+    import { setProgressToast, showProgressToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
         PeaksInitCallback,
@@ -20,28 +19,33 @@
         type WordData
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
-    import { removeToast, setProgressToast, showProgressToast } from "$lib/toasts";
     import { isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
-    import type { position } from "./HoverErrorMarkers/types";
+    import type { MousePosition } from "./HoverErrorMarkers/types";
+    import { scaleLinear, select } from "d3";
 
     export let file: string;
     export let filePath: string;
 
+    $: if (($filteredWords && $isReady) || ($duration && $isReady)) {
+        console.log($filteredWords, $isReady, $duration);
+        drawHeatmap(Array.from($filteredWords.values()));
+    }
     let Peaks: {
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
     };
 
+    let worker: Worker;
     let responseData: JsonWaveformData;
     let peaksInstance: PeaksInstance;
     let audioContainer: HTMLElement | null;
     let zoomviewContainer: HTMLDivElement;
     let overviewContainer: HTMLDivElement;
+    let svgElement: SVGSVGElement;
+
     let audioElement: HTMLAudioElement | null = new Audio();
-    let mouseLocation: position = { x: 0, y: 0 };
     let zoomValues = [10, 60, 120, 180, 300]; // in second
     let currentZoom = 1;
     let autoScroll = true;
-    let toadID: number;
     let canOpen = false;
 
     async function fetchJson() {
@@ -62,55 +66,46 @@
         }
     }
 
-    // Set up WebSocket to receive audio data
-    function setupSocket() {
-        let audioBufferList: ArrayBuffer[] = [];
-        let numberOfChunks: number;
-        const socket: Socket = io(
-            WEBSOCKET_URL + "?filePath=" + filePath + "/" + file.split(".")[0]
-        );
-        socket.on("connect", () => {
-            audioBufferList = [];
-            removeToast(toadID);
-            toadID = showProgressToast("audio data");
-            console.log("Socket connected");
-            socket.emit("request-audio");
-        });
-        socket.on("num-data", (num) => {
-            numberOfChunks = num;
-        });
-        socket.on("audio-chunk", (chunk) => {
-            audioBufferList.push(chunk);
-            const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
-            console.log(audioBufferList.length);
-            setProgressToast(toadID, audioBufferList.length / numberOfChunks);
-            if (numberOfChunks === audioBufferList.length && audioElement)
-                audioElement.src = URL.createObjectURL(audioBlob);
-        });
-        socket.on("disconnect", () => {
-            audioBufferList = [];
-            console.log("Client disconnected");
-        });
-    }
-
     onMount(async () => {
+        worker = new Worker(new URL("$lib/waveformWorker.ts", import.meta.url), { type: "module" });
+        worker.postMessage({
+            action: "loadAudio",
+            data: { filePath: filePath + "/" + file.split(".")[0] }
+        });
+
         audioContainer!.style.display = "none";
-        setupSocket();
         const module = await import("peaks.js");
         Peaks = module.default;
 
-        await loadWordData(filePath).catch((error) => {
-            console.error("Problem with fetching word " + error);
-        });
-        await fetchJson().finally(() => {
-            currentWord.set($filteredWords.keys().next().value ?? "");
-            audioContainer!.appendChild(audioElement!);
-            audioElement!.controls = true;
+        loadWordData(filePath)
+            .catch((error) => {
+                console.error("Problem with fetching word " + error);
+            })
+            .finally(() => {
+                currentWord.set($filteredWords.keys().next().value ?? "");
+            });
 
-            initPeaks();
+        fetchJson().finally(() => {
+            worker.postMessage({ action: "prepareSegments", data: { wordDatas: $filteredWords } });
             audioContainer!.style.display = "flex";
             isReady.set(true);
+            audioContainer!.appendChild(audioElement!);
         });
+
+        const toastID = showProgressToast("audio data");
+        worker.onmessage = (event) => {
+            const { action, data } = event.data;
+            if (action === "segmentsPrepared" && isReady) {
+                initPeaks(data);
+            }
+            if (action === "audioPrepared" && isReady) {
+                audioElement!.src = data;
+                audioElement!.controls = true;
+            }
+            if (action === "updateToast") {
+                setProgressToast(toastID, data);
+            }
+        };
         audioElement!.oncanplaythrough = function () {
             if (!isNaN(audioElement!.duration)) {
                 duration.set(audioElement!.duration);
@@ -118,12 +113,6 @@
         };
 
         resizeObserver.observe(zoomviewContainer);
-        zoomviewContainer.addEventListener("mousemove", setLocation);
-        zoomviewContainer.addEventListener("mouseleave", () => {
-            setTimeout(() => {
-                canOpen = false;
-            }, 65);
-        });
     });
 
     onDestroy(() => {
@@ -133,55 +122,26 @@
         isReady.set(false);
     });
 
-    const setLocation = _.debounce((event: { pageX: number; pageY: number }) => {
-        canOpen = true;
-        mouseLocation = { x: event.pageX, y: event.pageY };
-    }, 60);
-
-    const regionHover = _.debounce((word: WordData | undefined) => {
+    const regionHover = _.debounce((word: WordData | undefined, mousePosition: MousePosition) => {
         if (word && word.status !== "ok") {
             isHover.set(true);
-            modalPosition.set(mouseLocation);
+            modalPosition.set(mousePosition);
             wordObj.set(word);
         }
-    }, 240);
+    }, 200);
 
     const resizeObserver = new ResizeObserver(() => {
         if (peaksInstance) {
             const zoomview = peaksInstance.views.getView("zoomview");
             const overview = peaksInstance.views.getView("overview");
+
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
+                drawHeatmap(Array.from($filteredWords.values()));
             }
         }
     });
-
-    function drawRegion(peaks: PeaksInstance) {
-        let segments: SegmentOptions[] = [];
-        $filteredWords.forEach((word) => {
-            if (word.status === "ok") {
-                segments.push({
-                    id: word.ID,
-                    startTime: word.start ?? 0,
-                    endTime: word.start ?? 0,
-                    editable: false,
-                    color: getColor(word.status, "wave"),
-                    borderColor: "#00000000"
-                });
-            } else {
-                segments.push({
-                    id: word.ID,
-                    startTime: word.start ?? 0,
-                    endTime: word.end ?? 0,
-                    editable: false,
-                    color: getColor(word.status, "wave"),
-                    borderColor: "#00000000"
-                });
-            }
-        });
-        peaks.segments.add(segments);
-    }
 
     // Update zoom level based on slider input
     function updateZoom() {
@@ -204,14 +164,14 @@
 
     // Initialize Peaks.js
     // Require bbc/audiowaveform to process the Waveform
-    function initPeaks() {
+    function initPeaks(data: SegmentOptions[]) {
         const options = {
             zoomview: {
                 container: zoomviewContainer
             },
             overview: {
                 container: overviewContainer,
-                highlightOpacity: 0.3
+                enableSegments: false
             },
             waveformColor: "rgba(227, 125, 0,1)",
             playheadColor: "rgba(169,166,166, 1)",
@@ -222,12 +182,13 @@
             },
             segmentOptions: {
                 overlay: true,
+                editable: false,
                 overlayOpacity: 1,
                 overlayLabelPadding: 2,
-                editable: false
+                overlayCornerRadius: 6
             },
-            axisLabelColor: "#000000cc",
 
+            axisLabelColor: "#000000cc",
             enablePoints: false,
             emitCueEvents: true,
             keyboard: true,
@@ -245,7 +206,7 @@
 
                 peaks.on("peaks.ready", () => {
                     peaksInstance = peaks;
-                    drawRegion(peaks);
+                    peaks.segments.add(data);
                 });
                 peaks.on("overview.contextmenu", function (event) {
                     event.evt.preventDefault();
@@ -253,14 +214,11 @@
                 peaks.on("zoomview.contextmenu", function (event) {
                     event.evt.preventDefault();
                 });
-                peaks.on("segments.mouseleave", function (event) {
-                    event.evt.preventDefault();
-                });
 
                 peaks.on("segments.mouseenter", function (event) {
                     if (canOpen) {
-                        event.evt.preventDefault();
-                        regionHover($filteredWords.get(event.segment.id ?? ""));
+                        const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
+                        regionHover($filteredWords.get(event.segment.id ?? ""), mousePosition);
                     }
                 });
 
@@ -270,13 +228,40 @@
             }
         });
     }
+
+    //New home for heatmap
+    function drawHeatmap(data: WordData[]) {
+        const containerWidth = overviewContainer.clientWidth;
+        const height = 45;
+        const barHeight = 45;
+        const xScale = scaleLinear().domain([0, $duration]).range([0, containerWidth]);
+
+        const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
+        svg.selectAll("*").remove();
+
+        // Draw rectangles representing word data
+        svg.selectAll("rect")
+            .data(data)
+            .enter()
+            .append("rect")
+            .attr("x", (d: WordData) => xScale(d.start ?? 0))
+            .attr("y", 30)
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
+            .attr("height", barHeight - 30)
+            .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
+    }
 </script>
 
 <div>
     <!-- Waveform container -->
-    <div id="waveform-container" bind:this={zoomviewContainer}></div>
-    <!-- Overview container -->
-    <div id="overview-container" bind:this={overviewContainer}></div>
+    <div
+        id="waveform-container"
+        role="presentation"
+        bind:this={zoomviewContainer}
+        on:mouseenter={() => {
+            canOpen = true;
+        }}
+    ></div>
 
     <div id="audio-container" bind:this={audioContainer}>
         <div>
@@ -299,6 +284,18 @@
             />Zentrieren
         </div>
     </div>
+
+    <!-- Overview container -->
+    <svg bind:this={svgElement}></svg>
+    <div
+        id="overview-container"
+        role="presentation"
+        bind:this={overviewContainer}
+        on:mouseenter={() => {
+            canOpen = false;
+            isHover.set(false);
+        }}
+    ></div>
 
     {#if !$isReady}
         <div class="loader-container">
@@ -331,7 +328,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transform: translateY(-14em);
+        transform: translateY(-18em);
     }
 
     .loader {
