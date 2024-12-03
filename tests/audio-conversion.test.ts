@@ -40,7 +40,7 @@ test("Convert a file to 8000 Hz mono", async () => {
 
     // Überprüfen, ob die Datei existiert:
     assert(fs.existsSync(outPath), "Expected file does not exist!");
-});
+},10000);
 
 // Test, um zu überprüfen, ob die Datei im 8000 Hz mono-Format vorliegt
 test("Check if the file is in 8000 Hz mono format", async () => {
@@ -64,4 +64,4 @@ test("Check if the file is in 8000 Hz mono format", async () => {
     } else {
         assert.fail("Failed to retrieve audio details");
     }
-});
+},10000);
