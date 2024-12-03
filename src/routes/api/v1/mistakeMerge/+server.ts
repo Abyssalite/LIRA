@@ -10,11 +10,11 @@ export const GET: RequestHandler = () => {
     });
 };
 /**
- * 
+ *
  * @param Request, should contain the following fields:
  * - timeTolerance: number
  * - jsonPath: string to json file location
- * - inPlace: boolean, if true, the file will be saved in place, 
+ * - inPlace: boolean, if true, the file will be saved in place,
  *            otherwise a new file will be created
  * POST request for mistakeMerge.ts
  */
