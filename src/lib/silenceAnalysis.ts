@@ -3,13 +3,6 @@ import path from "path";
 import pkg from "wavefile";
 const { WaveFile } = pkg;
 
-const waveFile = (await import("wavefile")).WaveFile;
-interface SilencePeriod {
-    start: number;
-    end: number;
-    status: string;
-}
-
 interface SilencePeriod {
     start: number;
     end: number;
@@ -23,8 +16,9 @@ interface WordPeriod {
     status: string;
 }
 /**
- * the function analyze and integrates periods of silence from a given mono .wav audio file into an given
- * comparator.json file that describes word or sound periods.
+ * the function analyze and integrates periods of silence from a given mono
+ * .wav audio file into an given comparator.json file that describes word
+ * or sound periods.
  *
  * @param filePath the path to the MONO(!!!) .wav file, to be analyzed.
  * @param silenceThreshold the threshold below which a sample is considered silent. Default is 1000.
