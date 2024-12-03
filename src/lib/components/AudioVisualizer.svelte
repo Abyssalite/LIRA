@@ -18,7 +18,7 @@
     import Pause from "lucide-svelte/icons/pause";
     import FastForward from "lucide-svelte/icons/fast-forward";
     import { Rewind, Volume2 } from "lucide-svelte";
-    import { WEBSOCKET_URL } from "$lib/environment";
+    import { WEBSOCKET_URL, SVELTE_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
     export let filePath;
 
@@ -72,7 +72,12 @@
             plugins: [RegionsPlugin.create()]
         });
 
-        fetch(`http://localhost:5173/api/getJSON?file=${filePath}.json`)
+        fetch(`${SVELTE_URL}/api/v1/audiowaveform?file=${filePath}.mp3`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        })
             .then((response) => {
                 if (!response.ok) throw new Error("HTTP error " + response.status);
                 return response.json();
