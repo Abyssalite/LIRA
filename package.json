@@ -16,6 +16,7 @@
         "test:integration": "playwright test",
         "test:unit": "vitest",
         "test:hurl": "hurl --test --glob tests/**/*.hurl",
+        "test:playwright": "playwright test",
         "prepare": "husky",
         "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css",
         "build-docs": "mkdir -p docs; node genDocs/genDocs.js > docs/index.html",
