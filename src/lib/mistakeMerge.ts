@@ -20,7 +20,7 @@ function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boo
     return Math.abs(item1.end - item2.start) <= timeTolerance;
 }
 /**
- * internal function for merging 2 items, 
+ * internal function for merging 2 items,
  * merges the word, status, start and end time by creating a new item
  * if both items have a similarity, the new item will have the average of the two
  * the comparedTo field will be the concatenation of the two comparedTo fields
