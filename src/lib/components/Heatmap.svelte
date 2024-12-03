@@ -17,12 +17,12 @@
      */
     onMount(() => {
         // Load word data and initialize heatmap visualization
-        drawHeatmap($filteredWords);
+        redraw();
 
         // Subscribe to currentTime changes to update marker position
         currentTime.subscribe((time) => {
             const xScale = scaleLinear()
-                .domain([0, Math.max(...$filteredWords.map((d) => d.end ?? 0))])
+                .domain([0, $duration])
                 .range([2, heatmapContainer.clientWidth - 8]);
             currentMarkerX.set(xScale(time));
         });

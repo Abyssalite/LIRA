@@ -38,17 +38,18 @@
      * Load word data and filter for manuscript-specific words
      */
     function mapWord() {
-        manuscriptWords = $filteredWords
-            .map((item) => {
-                if (item.status === "ok" || item.status === "wrong in audio") {
-                    return { ...item, word: item.comparedTo ?? item.word };
-                } else if (item.status === "missing in audio") {
-                    return { ...item };
-                } else {
-                    return { word: "", status: "", similarity: 0, ID: "" };
-                }
-            })
-            .filter((word) => word.word !== "");
+        $filteredWords.forEach((item) => {
+            if (item.status === "ok" || item.status === "wrong in audio") {
+                manuscriptWords.push({ ...item, word: item.comparedTo ?? item.word });
+            } else if (item.status === "missing in audio") {
+                manuscriptWords.push({ ...item });
+            } else {
+                manuscriptWords.push({ word: "", status: "", similarity: 0, ID: "" });
+            }
+        });
+
+        // Filter out words with an empty "word" field
+        manuscriptWords = manuscriptWords.filter((word) => word.word !== "");
     }
 
     /**
@@ -104,7 +105,7 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each $filteredWords as word}
+            {#each Array.from($filteredWords.values()) as word}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-transcript-" + word.ID}

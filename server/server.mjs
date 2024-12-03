@@ -83,21 +83,19 @@ io.on("connection", (socket) => {
         readStream.on("end", () => {
             socket.emit("audio-end");
             console.log("Audio streaming ended");
+            socket.disconnect();
         });
 
         readStream.on("error", (err) => {
             console.error("Error reading audio file", err);
             socket.emit("audio-error", "Error reading audio file");
+            socket.disconnect();
         });
     };
 
     socket.on("request-audio", () => {
         socket.emit("num-data", numberOfChunks);
         streamAudioFile(_filePath);
-    });
-
-    socket.on("disconnect", () => {
-        console.log("Client disconnected");
     });
 });
 

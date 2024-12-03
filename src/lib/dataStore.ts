@@ -14,7 +14,7 @@ export interface WordData {
 }
 
 // Shared store for filtered words
-export const filteredWords = writable<WordData[]>([]);
+export const filteredWords = writable<Map<string, WordData>>(new Map());
 export const currentWord = writable<string>("");
 export const isReady = writable(false);
 
@@ -102,7 +102,7 @@ export async function loadWordData(projectPath: string): Promise<void> {
                 item.status === "wrong in audio" ||
                 item.status === "missing in audio"
         );
-        filteredWords.set(filtered); // Saves data in store
+        filteredWords.set(new Map(filtered.map((obj) => [obj.ID, obj])));
     } catch (error) {
         if (error instanceof Error) {
             throw new Error(`Error loading JSON data: ${error.message}`);
