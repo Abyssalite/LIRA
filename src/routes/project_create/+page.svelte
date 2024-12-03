@@ -1,12 +1,14 @@
-n<script lang="ts">
+<script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
     import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
+    import { Label, RadioGroup } from "bits-ui";
 
     let projectName = "";
     let speaker = "";
     let publisher = "";
-    let methode = "";
+    let method = "";
+    let methodB = "";
 
     // Store if the project is uploaded and complete
     let isProjectUploadComplete = writable(false);
@@ -66,17 +68,23 @@ n<script lang="ts">
             />
         </div>
 
-        <!-- Input fields for Methode -->
-         <div class="input-group">
-            <label for="methode">Methode:</label>
-            <input
-                type="text"
-                id="methode"
-                bind:value={methode}
-                placeholder="(methode)"
-                maxlength="100"
-            />
-         </div>
+        <!-- Input fields for Method -->
+        <div class="input-group">
+            <button
+                class="btn-method"
+                on:click={() => (window.location.href = `/${projectName}`)}
+                disabled={$isProjectUploadComplete === false}
+            >
+                Leipziger Methode {projectName}
+            </button>
+            <button
+                class="btn-method"
+                on:click={() => (window.location.href = `/${projectName}`)}
+                disabled={$isProjectUploadComplete === false}
+            >
+                Berliner Methode {projectName}
+            </button>
+        </div>
     </div>
 
     <div class="section">
@@ -166,5 +174,19 @@ n<script lang="ts">
 
     .btn-project:hover:enabled {
         background-color: #c2410c;
+    }
+
+    .btn-method {
+        background-color: #c7c6c6;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        margin: 1rem 0;
+        border-radius: 4px;
+        border-color: #f97316;
+        width: 49.5%;
+    }
+    .btn-method:hover {
+        background-color: #f97316;
     }
 </style>
