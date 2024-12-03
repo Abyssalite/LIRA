@@ -28,11 +28,11 @@ test_hurl:
     stage: test
     before_script:
         - npm i
-        #  npm run dev
-    script:
-        # Dev server must run in background
-        - npm run dev &
+        - npm run dev
+        # wait for dev server to start
         - sleep 10
+    script:
+        - Dev server must run in background
         - npm run test:hurl
 
 build:
