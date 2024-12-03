@@ -62,30 +62,45 @@ export async function insertanalyzeSilence(
     let silenceIndex = 0;
 
     comperatorData.forEach((entry) => {
-        //Insert all silence periods that come before this entry
         while (
             silenceIndex < silencePeriods.length &&
-            silencePeriods[silenceIndex].end <= entry.start
-        ) {
-            mergedData.push(silencePeriods[silenceIndex]);
+            silencePeriods[silenceIndex].end < entry.start
+         ) {
+            const silence = silencePeriods[silenceIndex];
+
+            // Prüfe auf Überschneidungen
+            if (silence.end > entry.start && silence.start < entry.end) {
+                //stille überlapt teilweise mit wort
+                if (silence.start < entry.start) {
+                    silence.end = entry.start;
+                } else if (silence.end > entry.end) {
+                    silence.start = entry.end;
+                } else {
+                    // stille liegt vollständig in wortbereich
+                    silenceIndex++;
+                    continue;
+                }
+            }
+
+            if (silence.end > silence.start) {
+                mergedData.push(silence);
+            }
             silenceIndex++;
         }
-        // add current entry
         mergedData.push(entry);
     });
 
-    //Insert remaining periods of silence
+    // verbleibende Stilleperioden hinzufügen
     while (silenceIndex < silencePeriods.length) {
-        mergedData.push(silencePeriods[silenceIndex]);
-        silenceIndex++;
-    }
+        const silence = silencePeriods[silenceIndex];
 
-    //Write current list in comparator.json
-    try {
-        writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
-        console.log("Stilleperioden erfolgreich hinzugefügt");
-    } catch (error) {
-        console.error("Fehler beim Schreiben der JSON-Datei", error);
+        //letzte Konfliktprüfung
+        if (!comperatorData.some((entry) =>
+            silence.start < entry.end && silence.end > entry.start
+        )) {
+            mergedData.push(silence);
+        }
+        silenceIndex++;
     }
 }
 
