@@ -100,7 +100,7 @@ export const POST: RequestHandler = async ({ request }) => {
         const pingInterval = setInterval(function () {
             console.log("Sending ping to server...");
             connection.send(JSON.stringify({ type: "ping" }));
-        }, 2000); // Sende alle 2 Sekunden einen Ping
+        }, 5000); // Sende alle 5 Sekunden einen Ping
 
         const readStream = fs.createReadStream(compressedFilePath);
         readStream.on("data", function (chunk) {
