@@ -1,11 +1,11 @@
 import { afterAll, beforeAll, test } from "vitest";
 import { Queue } from "$lib/cutQueue";
 import type { QueueAction } from "$lib/cutQueue";
-import { deleteFileFromProject, init, createNewProject } from "$lib/fileManager";
+import { deleteFileFromProject, init } from "$lib/fileManager";
 
 afterAll(() => {
     //remove queue.json from uploads/queueTest/queueSession if it exists
-    deleteFileFromProject("queueTest", "queue.json", "queueSession");
+    // deleteFileFromProject("queueTest", "queue.json", "queueSession");
 });
 
 beforeAll(() => {
@@ -22,7 +22,6 @@ test("writeQueueToFile", async () => {
     };
 
     await queue.addAction(newAction);
-
 });
 
 test("getQueue", async () => {
