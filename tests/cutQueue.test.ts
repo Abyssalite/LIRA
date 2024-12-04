@@ -5,7 +5,7 @@ import { deleteFileFromProject, init } from "$lib/fileManager";
 
 afterAll(() => {
     //remove queue.json from uploads/queueTest/queueSession if it exists
-    // deleteFileFromProject("queueTest", "queue.json", "queueSession");
+    deleteFileFromProject("queueTest", "queue.json", "queueSession");
 });
 
 beforeAll(() => {
