@@ -50,15 +50,15 @@
             const myHeaders = new Headers();
             myHeaders.append("Content-Type", "application/json");
 
-            const raw = JSON.stringify({
-                file: `${projectName}/${sessionName}/${file}`
-            });
-
-            const requestOptions: RequestInit = {
-                method: "POST",
-                headers: myHeaders,
-                body: raw
-            };
+            //const raw = JSON.stringify({
+            //    file: `${projectName}/${sessionName}/${file}`
+            //});
+//
+            //const requestOptions: RequestInit = {
+            //    method: "POST",
+            //    headers: myHeaders,
+            //    body: raw
+            //};
 
             //await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
             //    console.error("Error in fetch:", error);
