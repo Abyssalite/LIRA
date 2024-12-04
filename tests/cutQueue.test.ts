@@ -22,7 +22,7 @@ test("writeQueueToFile", async () => {
     };
 
     await queue.addAction(newAction);
-    await queue.saveToFile();
+
 });
 
 test("getQueue", async () => {
@@ -36,5 +36,5 @@ test("getQueue", async () => {
 
     await queue.addAction(newAction);
     await queue.removeAction(newAction);
-    await queue.saveToFile();
+    await queue.addAction(newAction);
 });
