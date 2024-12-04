@@ -9,11 +9,19 @@ export const GET: RequestHandler = () => {
         }
     });
 };
-
+/**
+ *
+ * @param Request, should contain the following fields:
+ * - timeTolerance: number
+ * - jsonPath: string to json file location
+ * - inPlace: boolean, if true, the file will be saved in place,
+ *            otherwise a new file will be created
+ * POST request for mistakeMerge.ts
+ */
 export const POST: RequestHandler = async ({ request }) => {
     try {
-        const { timeTolerance, jsonPath } = await request.json();
-        mistakeMerge(jsonPath, timeTolerance);
+        const { timeTolerance, jsonPath, inPlace = false } = await request.json();
+        mistakeMerge(jsonPath, timeTolerance, inPlace);
         return new Response(jsonPath, {
             status: 200,
             headers: {
