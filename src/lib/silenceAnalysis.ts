@@ -57,8 +57,7 @@ export async function insertanalyzeSilence(
 
     comperatorData.forEach((entry) => {
         while (
-            silenceIndex < silencePeriods.length &&
-            silencePeriods[silenceIndex].end < entry.start
+            silenceIndex <= silencePeriods.length
         ) {
             const silence = silencePeriods[silenceIndex];
 
