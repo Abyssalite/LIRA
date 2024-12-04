@@ -43,7 +43,7 @@ export class Queue {
 
     public static getQueue(project: string, session: string): Queue {
         try {
-            const responseBuffer = getProjectFile(project, session, "queue.json")
+            const responseBuffer = getProjectFile(project, session, "queue.json");
             const queueJson = JSON.parse(responseBuffer.toString());
             return new Queue(project, session, queueJson.queue);
         } catch (error) {
