@@ -68,7 +68,9 @@ io.on("connection", (socket) => {
     const isDev = process.env.NODE_ENV === "development";
 
     const _filePath =
-        (isDev ? "../uploads/" : "uploads/") + socket.handshake.query.filePath + ".mp3";
+        (isDev ? "../uploads/" : "uploads/") +
+        socket.handshake.query.filePath.split(".wav")[0] +
+        ".mp3";
     console.log(_filePath);
     const fileSize = fs.statSync(_filePath).size;
     const numberOfChunks = Math.ceil(fileSize / CHUNK_SIZE);
