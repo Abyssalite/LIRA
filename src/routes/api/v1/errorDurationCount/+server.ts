@@ -46,7 +46,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
                     )
                 ) {
-                    console.warn(`Invalid data format in session ${session}`);
+                    //console.warn(`Invalid data format in session ${session}`);
                     continue; // Skip if the data format is invalid
                 }
 
@@ -66,8 +66,8 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
-            } catch {
-                console.warn(`Could not read or process file for session ${session}:`);
+            } catch (error) {
+                //console.warn(`Could not read or process file for session ${session}:`, error);
                 continue; // Skip if the file can't be read or processed
             }
         }
@@ -81,8 +81,8 @@ export const POST: RequestHandler = async ({ request }) => {
             totalRecordingLength,
             type: session ? "single-session" : "multi-session"
         });
-    } catch {
-        console.error("Failed to process project data:");
+    } catch (error) {
+        //console.error("Failed to process project data:", error);
         return json({ error: "Failed to process project data" }, { status: 500 });
     }
 };
