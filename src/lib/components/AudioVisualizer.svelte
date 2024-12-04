@@ -44,7 +44,7 @@
     let svgElement: SVGSVGElement;
 
     let audioElement: HTMLAudioElement | null = new Audio();
-    let zoomValues = [10, 60, 120, 180, 300]; // in second
+    let zoomValues = [2205, 60, 120, 180, 300]; // in second
     let currentZoom = 1;
     let autoScroll = true;
     let canOpen = false;
@@ -170,6 +170,10 @@
             zoomview: {
                 container: zoomviewContainer
             },
+            waveformBuilderOptions: {
+                scale: 2205
+            },
+            zoomLevels: [2205, 2256, 2512, 3024, 4048],
             overview: {
                 container: overviewContainer,
                 enableSegments: false
@@ -188,7 +192,6 @@
                 overlayLabelPadding: 2,
                 overlayCornerRadius: 6
             },
-
             axisLabelColor: "#000000cc",
             enablePoints: false,
             emitCueEvents: true,
