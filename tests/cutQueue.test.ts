@@ -14,7 +14,7 @@ beforeAll(() => {
 });
 
 test("writeQueueToFile", async () => {
-    const queue = new Queue("queueTest", "queueSession");
+    const queue = new Queue("queueTest", "queueSession", "test.wav");
     const newAction: QueueAction = {
         action: "cut",
         startTime: 1,
