@@ -66,7 +66,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
-            } catch (error) {
+            } catch {
                 //console.warn(`Could not read or process file for session ${session}:`, error);
                 continue; // Skip if the file can't be read or processed
             }
@@ -81,7 +81,7 @@ export const POST: RequestHandler = async ({ request }) => {
             totalRecordingLength,
             type: session ? "single-session" : "multi-session"
         });
-    } catch (error) {
+    } catch {
         //console.error("Failed to process project data:", error);
         return json({ error: "Failed to process project data" }, { status: 500 });
     }
