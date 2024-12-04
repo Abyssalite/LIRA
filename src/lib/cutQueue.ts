@@ -24,3 +24,14 @@ export async function addActionToQueue(queue: Queue, action: QueueAction) {
     queue.queue.push(action);
     await writeQueueToFile(queue);
 }
+
+export async function clearQueue(queue: Queue) {
+    queue.queue = [];
+    await writeQueueToFile(queue);
+}
+
+export async function removeActionFromQueue(queue: Queue, action: QueueAction) {
+    const index = queue.queue.findIndex((queueAction) => queueAction === action);
+    queue.queue.splice(index, 1);
+    await writeQueueToFile(queue);
+}
