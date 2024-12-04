@@ -82,21 +82,21 @@
     });
 </script>
 
-<BaseCard {link} rootClass="w-[330px] h-[420px]">
-    <div slot="header">
-        <Card.Title>{title}</Card.Title>
+<BaseCard {link} rootClass="w-[330px] min-h-[420px] flex flex-col justify-between">
+    <div slot="header" class="flex flex-col space-y-1.5 truncate">
+        <Card.Title class="hover:whitespace-normal">{title}</Card.Title>
     </div>
 
     <div slot="content">
         <form>
             <div class="grid w-full items-center gap-4">
-                <div class="flex flex-col space-y-1.5">
+                <div class="flex flex-col space-y-1.5 truncate">
                     <Label>Verlag</Label>
-                    <Card.Description>{publisher}</Card.Description>
+                    <Card.Description class="hover:whitespace-normal">{publisher}</Card.Description>
                 </div>
-                <div class="flex flex-col space-y-1.5">
+                <div class="flex flex-col space-y-1.5 truncate">
                     <Label>Sprecher</Label>
-                    <Card.Description>{speaker}</Card.Description>
+                    <Card.Description class="hover:whitespace-normal">{speaker}</Card.Description>
                 </div>
                 <div class="flex flex-col space-y-1.5">
                     <Label>Fehler</Label>
