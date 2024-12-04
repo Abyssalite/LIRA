@@ -1,6 +1,5 @@
 import { readFileSync, writeFileSync } from "fs";
 import path from "path";
-import { start } from "repl";
 import pkg from "wavefile";
 const { WaveFile } = pkg;
 
