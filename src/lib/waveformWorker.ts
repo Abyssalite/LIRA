@@ -6,12 +6,12 @@ import { getColor, type WordData } from "./dataStore";
 self.onmessage = function (event) {
     const { action, data } = event.data;
     if (action === "loadAudio") loadAudio(data.filePath);
-
     if (action === "prepareSegments") drawRegion(data.wordDatas);
+    if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
 };
 
 function drawRegion(wordDatas: WordData[]) {
-    let segments: SegmentOptions[] = [];
+    const segments: SegmentOptions[] = [];
     wordDatas.forEach((word) => {
         if (word.status === "ok") {
             segments.push({
@@ -28,8 +28,7 @@ function drawRegion(wordDatas: WordData[]) {
                 startTime: word.start ?? 0,
                 endTime: word.end ?? 0,
                 editable: false,
-                color: getColor(word.status, "wave"),
-                borderColor: "#00000000"
+                color: getColor(word.status, "wave")
             });
         }
     });
@@ -64,4 +63,18 @@ function loadAudio(filePath: string) {
         audioBufferList = [];
         console.log("Client disconnected");
     });
+}
+
+function findMistake(wordDatas: string[], currentWord: string, forward: boolean) {
+    const currentPart = currentWord.split("_");
+    const findWord = wordDatas.find((word) => {
+        const findPart = word.split("_");
+        if (forward) return Number(findPart[0]) > Number(currentPart[0]) && findPart[1] !== "ok";
+        else return Number(findPart[0]) < Number(currentPart[0]) && findPart[1] !== "ok";
+    });
+    if (findWord) {
+        self.postMessage({ action: "foundMistake", data: findWord });
+    } else {
+        self.postMessage({ action: "noMistake", data: "" });
+    }
 }
