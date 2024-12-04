@@ -1,5 +1,6 @@
 import { addFileToProject, getProjectFile } from "$lib/fileManager";
 
+
 export interface QueueAction {
     action: string;
     startTime: number;
@@ -7,11 +8,13 @@ export interface QueueAction {
 }
 
 export class Queue {
+    wavPath: string;
     project: string;
     session: string;
     queue: QueueAction[];
 
-    constructor(project: string, session: string, queue: QueueAction[] = []) {
+    constructor(project: string, session: string, wavPath: string, queue: QueueAction[] = []) {
+        this.wavPath = wavPath;
         this.project = project;
         this.session = session;
         this.queue = queue;
@@ -30,7 +33,6 @@ export class Queue {
 
     public async addAction(action: QueueAction) {
         this.queue.push(action);
-        console.log("queue", this.queue);
         await this.saveToFile();
     }
 
@@ -51,10 +53,10 @@ export class Queue {
         try {
             const responseBuffer = getProjectFile(project, session, "queue.json");
             const queueJson = JSON.parse(responseBuffer.toString());
-            return new Queue(project, session, queueJson.queue);
+            return new Queue(project, session, queueJson.queue, queueJson.wavPath);
         } catch (error) {
             console.error("Error reading queue file:", error);
-            return new Queue(project, session);
+            return new Queue(project, session, "");
         }
     }
 }
