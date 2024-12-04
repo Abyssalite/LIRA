@@ -12,13 +12,12 @@ export function cutAudio(queue: Queue) {
     const queueActions = queue.queue;
     const projectFile = queue.wavPath;
     let counter = 0;
-         
-    // create duplicate of file 
-    
+
+    // create duplicate of file
+
     for (const queueAction of queueActions) {
         // cut from start-counter to end-counter
         // counter += end-start (lännge des cuts wird auf counter addierd)
-
     }
 
     // save the cut audio file in the project
