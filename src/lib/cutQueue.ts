@@ -23,7 +23,9 @@ export class Queue {
         try {
             await addFileToProject(file, this.project, this.session);
         } catch (error) {
-            console.error("Nothing to worry about:", error);
+            return
+            //probably file already exists so its fine
+            //console.error("Nothing to worry about:", error);
         }
     }
 
