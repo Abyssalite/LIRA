@@ -4,6 +4,7 @@ import { SVELTE_URL } from "$lib/environment";
 
 // Define the WordData interface centrally
 export interface WordData {
+    ID: string;
     word: string;
     status: string;
     similarity?: number;
@@ -14,7 +15,7 @@ export interface WordData {
 
 // Shared store for filtered words
 export const filteredWords = writable<WordData[]>([]);
-export const wordDataStore = writable<WordData[]>([]);
+export const currentWord = writable<string>("");
 
 // Color variables of mistakes
 export const audioWrong = writable("#CB0700");
@@ -73,6 +74,8 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
                 return get(audioMissing) + (context == "heatmap" ? "" : "88");
             case "silence":
                 return "rgba(86, 56, 93, 0.5)";
+            case "ok":
+                return "rgba(0, 0, 0, 0)";
             default:
                 return "#f9fafb";
         }
@@ -98,8 +101,6 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
                 item.status === "wrong in audio" ||
                 item.status === "missing in audio"
         );
-
-        filteredWords.set(filtered);
         return filtered;
     } catch (error) {
         if (error instanceof Error) {
