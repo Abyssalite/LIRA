@@ -1,31 +1,23 @@
 <script lang="ts">
     import { onMount } from "svelte";
     import { scaleLinear, axisBottom, select } from "d3";
-    import { currentTime, writeBack } from "$lib/audioStore";
+    import { currentTime, writeBack, duration } from "$lib/audioStore";
     import { writable } from "svelte/store";
-    import { getColor, loadWordData, filteredWords } from "$lib/dataStore";
-    import type { WordData } from "$lib/dataStore";
-    import { audioWrong, audioExtra, audioMissing } from "$lib/dataStore";
-
-    export let projectName: string;
-    export let sessionName: string;
-
+    import { getColor, filteredWords, type WordData } from "$lib/dataStore";
     const currentMarkerX = writable(0); // Store to hold the current marker position
 
     let heatmapContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
 
+    $: if ($duration || $filteredWords) {
+        redraw();
+    }
+
     /**
      * Initializes the heatmap component and handles subscriptions.
      */
-    onMount(async () => {
-        // Load colors
-        audioWrong.set(localStorage.getItem("audioWrong") ?? "#CB0700");
-        audioExtra.set(localStorage.getItem("audioExtra") ?? "#0094c6");
-        audioMissing.set(localStorage.getItem("audioMissing") ?? "#E312AB");
-
+    onMount(() => {
         // Load word data and initialize heatmap visualization
-        await loadWordData(projectName, sessionName);
         drawHeatmap($filteredWords);
 
         // Subscribe to currentTime changes to update marker position
@@ -36,7 +28,6 @@
             currentMarkerX.set(xScale(time));
         });
 
-        // Update heatmap on resize
         window.addEventListener("resize", redraw);
     });
 
@@ -48,9 +39,8 @@
         const containerWidth = heatmapContainer.clientWidth;
         const height = 95;
         const barHeight = 70;
-        const maxTime = Math.max(...data.map((d) => d.end ?? 0));
         const xScale = scaleLinear()
-            .domain([0, maxTime])
+            .domain([0, $duration])
             .range([2, containerWidth - 8]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
@@ -58,7 +48,7 @@
 
         const xAxis = axisBottom(xScale)
             // Set tick values every 10 seconds
-            .tickValues(Array.from({ length: Math.ceil(maxTime / 10) + 1 }, (_, i) => i * 10))
+            .tickValues(Array.from({ length: Math.ceil($duration / 10) + 1 }, (_, i) => i * 10))
             .tickFormat((d) => {
                 const tickValue = d as number;
                 const minutes = Math.floor(tickValue / 60);
@@ -78,8 +68,8 @@
 
         // Mark the end of timeline
         svg.append("line")
-            .attr("x1", xScale(maxTime))
-            .attr("x2", xScale(maxTime))
+            .attr("x1", xScale($duration + 0.2))
+            .attr("x2", xScale($duration + 0.2))
             .attr("y1", 30)
             .attr("y2", 40)
             .attr("stroke", "black")
@@ -97,7 +87,7 @@
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
         // Generate 1-second click area
-        const intervalData = Array.from({ length: maxTime }, (_, i) => i);
+        const intervalData = Array.from({ length: $duration }, (_, i) => i);
         // Transparent click area
         svg.selectAll("rect.transparent")
             .data(intervalData)
