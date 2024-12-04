@@ -50,9 +50,9 @@
             const myHeaders = new Headers();
             myHeaders.append("Content-Type", "application/json");
 
-            //const raw = JSON.stringify({
-            //    file: `${projectName}/${sessionName}/${file}`
-            //});
+            const raw = JSON.stringify({
+                file: `${projectName}/${sessionName}/${file}`
+            });
 
             const requestOptions: RequestInit = {
                 method: "POST",
