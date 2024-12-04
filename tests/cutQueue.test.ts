@@ -11,7 +11,6 @@ afterAll(() => {
 beforeAll(() => {
     init();
     // createNewProject("queueTest");
-
 });
 
 test("writeQueueToFile", async () => {
