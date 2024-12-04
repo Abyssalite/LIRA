@@ -17,7 +17,7 @@ export class Queue {
         this.queue = queue;
     }
 
-    public async saveToFile() {
+    private async saveToFile() {
         const queueJson = JSON.stringify(this);
         const file = new File([queueJson], "queue.json", { type: "application/json" });
         try {
