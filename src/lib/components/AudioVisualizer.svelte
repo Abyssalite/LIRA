@@ -22,6 +22,7 @@
     import { isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
     import type { MousePosition } from "./HoverErrorMarkers/types";
     import { scaleLinear, select } from "d3";
+    import { WEBSOCKET_URL } from "$lib/environment";
 
     export let file: string;
     export let filePath: string;
@@ -50,7 +51,7 @@
 
     async function fetchJson() {
         try {
-            const response = await fetch("http://localhost:3000/fetch-json", {
+            const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ jsonPath: filePath + "/" + file.split(".")[0] })
