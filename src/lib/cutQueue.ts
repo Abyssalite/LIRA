@@ -1,6 +1,5 @@
 import { addFileToProject, getProjectFile } from "$lib/fileManager";
 
-
 export interface QueueAction {
     action: string;
     startTime: number;
