@@ -1,4 +1,4 @@
-import { addFileToProject, getProjectFile } from "$lib/fileManager";
+import { addFileToProject, getProjectFileFromSession } from "$lib/fileManager";
 
 export interface QueueAction {
     action: string;
@@ -23,7 +23,7 @@ export class Queue {
         const queueJson = JSON.stringify(this);
         const file = new File([queueJson], "queue.json", { type: "application/json" });
         try {
-            await addFileToProject(file, this.project, this.session);
+            await addFileToProject(file, this.project, this.session, true);
         } catch {
             return;
             //probably file already exists so its fine
@@ -50,9 +50,14 @@ export class Queue {
 
     public static get(project: string, session: string): Queue {
         try {
-            const responseBuffer = getProjectFile(project, session, "queue.json");
-            const queueJson = JSON.parse(responseBuffer.toString());
-            return new Queue(project, session, queueJson.queue, queueJson.wavPath);
+            const responseBuffer = getProjectFileFromSession(project, session, "queue.json");
+            const queueJson = JSON.parse(responseBuffer.toString()) as Queue;
+            return new Queue(
+                queueJson.project,
+                queueJson.session,
+                queueJson.wavPath,
+                queueJson.queue
+            );
         } catch (error) {
             console.error("Error reading queue file:", error);
             return new Queue(project, session, "");
