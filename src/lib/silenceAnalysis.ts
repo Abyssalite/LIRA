@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "fs";
 import path from "path";
+import { start } from "repl";
 import pkg from "wavefile";
 const { WaveFile } = pkg;
 
@@ -56,44 +57,34 @@ export async function insertanalyzeSilence(
     let silenceIndex = 0;
 
     comperatorData.forEach((entry) => {
-        while (
-            silenceIndex <= silencePeriods.length
-        ) {
+        while (silenceIndex < silencePeriods.length) {
             const silence = silencePeriods[silenceIndex];
 
-            // Prüfe auf Überschneidungen
-            if (silence.end > entry.start && silence.start < entry.end) {
-                //stille überlapt teilweise mit wort
-                if (silence.start < entry.start) {
-                    silence.end = entry.start;
-                } else if (silence.end > entry.end) {
-                    silence.start = entry.end;
-                } else {
-                    // stille liegt vollständig in wortbereich
-                    silenceIndex++;
-                    continue;
-                }
-            }
-
-            if (silence.end > silence.start) {
+            if (silence.end <= entry.start) {
                 mergedData.push(silence);
+                silenceIndex++;
+            } else if (silence.start >= entry.end) {
+                break;
+            } else {
+                const adjustedSilences = adjustSilence(silence, entry, silenceLengthThreshold);
+                mergedData.push(...adjustedSilences);
+                silenceIndex++;
             }
-            silenceIndex++;
         }
         mergedData.push(entry);
     });
 
     // verbleibende Stilleperioden hinzufügen
     while (silenceIndex < silencePeriods.length) {
-        const silence = silencePeriods[silenceIndex];
+        mergedData.push(silencePeriods[silenceIndex++]);
+    }
 
-        //letzte Konfliktprüfung
-        if (
-            !comperatorData.some((entry) => silence.start < entry.end && silence.end > entry.start)
-        ) {
-            mergedData.push(silence);
-        }
-        silenceIndex++;
+    //write merged data back to JSON file
+    try {
+        writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
+        console.log("Merged data successfully written to the JSON file. ");
+    } catch (error) {
+        console.error("Error writing to the JSON file: ", error);
     }
 }
 
@@ -162,4 +153,48 @@ function analyzeSilenceBuffers(
     }
 
     return Promise.resolve(silencePeriods);
+}
+
+export function adjustSilence(
+    silence: WordPeriod,
+    entry: WordPeriod,
+    silenceLengthThreshold: number
+): WordPeriod[] {
+    const adjusted: WordPeriod[] = [];
+
+    // Fall 1: Stille endet in Wort
+    if (silence.start < entry.start && silence.end > entry.start && silence.end <= entry.end) {
+        const beforeWord = { start: silence.start, end: entry.start, status: "silence" };
+        if (beforeWord.end - beforeWord.start >= silenceLengthThreshold) {
+            adjusted.push(beforeWord);
+        }
+        return adjusted;
+    }
+
+    // Fall 2: Stille beginnt in einem Wort
+    if (silence.start >= entry.start && silence.start < entry.end && silence.end > entry.end) {
+        const afterWord = { start: entry.end, end: silence.end, status: "silence" };
+        if (afterWord.end - afterWord.start >= silenceLengthThreshold) {
+            adjusted.push(afterWord);
+        }
+        return adjusted;
+    }
+
+    // Fall 3: Stille überlappt vollständig mit Wort
+    if (silence.start >= entry.start && silence.end <= entry.end) {
+        return [];
+    }
+
+    // Fall 4: Wort in Stilleperiode (wird in 2 Teile aufgeteilt)
+    const beforeWord = { start: silence.start, end: entry.start, status: "silence" };
+    const afterWord = { start: entry.end, end: silence.end, status: "silence" };
+
+    if (beforeWord.end - beforeWord.start >= silenceLengthThreshold) {
+        adjusted.push(beforeWord);
+    }
+    if (afterWord.end - afterWord.start >= silenceLengthThreshold) {
+        adjusted.push(afterWord);
+    }
+
+    return adjusted;
 }
