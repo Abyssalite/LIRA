@@ -2,13 +2,15 @@
     import Upload from "$lib/components/uploadPdf.svelte";
     import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
-    //import { Label, RadioGroup } from "bits-ui";
 
     let projectName = "";
     let speaker = "";
     let publisher = "";
-    let method = "";
-    let methodB = "";
+    let selectedMethod: string = "leipzig";
+
+    function methodHandleButton(method: string) {
+        selectedMethod = method;
+    }
 
     // Store if the project is uploaded and complete
     let isProjectUploadComplete = writable(false);
@@ -20,14 +22,12 @@
         isProjectUploadComplete.set(true);
     }
 
-    function methodHandleButton(methode: string) {
-        return True;
-    }
-
     // Function to check if the input length is 100 or more
     $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
         showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
     }
+
+    $: console.log(selectedMethod);
 </script>
 
 <div class="container">
@@ -72,12 +72,20 @@
             />
         </div>
 
-        <!-- Input fields for Method -->
+        <!-- Select Method -->
         <div class="input-group">
-            <button class="btn-method" id="btn-leipzig" on:click={methodHandleButton("leipzig")}>
+            <button
+                class="btn-method {selectedMethod === 'leipzig' ? 'selected' : ''}"
+                id="btn-leipzig"
+                on:click={() => methodHandleButton("leipzig")}
+            >
                 Leipziger Methode {projectName}
             </button>
-            <button class="btn-method" id="btn-berlin" on:click={methodHandleButton("berlin")}>
+            <button
+                class="btn-method {selectedMethod === 'berlin' ? 'selected' : ''}"
+                id="btn-berlin"
+                on:click={() => methodHandleButton("berlin")}
+            >
                 Berliner Methode {projectName}
             </button>
         </div>
@@ -182,7 +190,10 @@
         border-color: #f97316;
         width: 49.5%;
     }
+    .btn-method.selected {
+        background-color: #f97316; /* Orange */
+    }
     .btn-method:hover {
-        background-color: #f97316;
+        border: solid 1px #f97316;
     }
 </style>
