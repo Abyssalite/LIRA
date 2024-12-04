@@ -10,15 +10,10 @@ import { beforeEach } from "node:test";
 const uploadsDirPath = path.join(__dirname, "..", "uploads");
 
 function cleanUp() {
-    try {
         fs.rmSync(path.join(uploadsDirPath, "projects.json"), { force: true });
         fs.rmSync(path.join(uploadsDirPath, "log.txt"), { force: true });
         fs.rmSync(path.join(uploadsDirPath, "testProject"), { recursive: true, force: true });
-        fs.rmSync(path.join(uploadsDirPath, "testProject1"), { recursive: true, force: true });
         fs.rmSync(uploadsDirPath, { recursive: true, force: true });
-    } catch (error) {
-        console.log("Error while cleaning up: " + error);
-    }
 }
 afterEach(() => {
     cleanUp();
