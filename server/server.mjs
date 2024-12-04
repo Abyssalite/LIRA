@@ -8,6 +8,7 @@ import cors from "cors";
 
 const app = express();
 const server = http.createServer(app);
+const isDev = true;
 
 let currentPath = "";
 
@@ -37,8 +38,6 @@ app.post("/fetch-json", express.json(), (req, res) => {
         return res.status(400).json({ error: "No JSON path provided" });
     }
 
-    const isDev = process.env.NODE_ENV === "development";
-
     const resolvedPath = path.resolve(
         isDev ? "../uploads/" : "uploads/",
         jsonPath + "_waveform.json"
@@ -65,7 +64,6 @@ const CHUNK_SIZE = 2048 * 1024; // 2MB
 
 io.on("connection", (socket) => {
     console.log("New client connected");
-    const isDev = process.env.NODE_ENV === "development";
 
     const _filePath =
         (isDev ? "../uploads/" : "uploads/") +
