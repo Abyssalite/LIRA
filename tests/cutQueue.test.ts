@@ -1,12 +1,17 @@
-import { beforeEach, test } from "vitest";
-import { Queue} from "$lib/cutQueue";
-import type {  QueueAction } from "$lib/cutQueue";
-import fs from "fs";
+import { afterAll, beforeAll, test } from "vitest";
+import { Queue } from "$lib/cutQueue";
+import type { QueueAction } from "$lib/cutQueue";
+import { deleteFileFromProject, init, createNewProject } from "$lib/fileManager";
 
-beforeEach(() => {
+afterAll(() => {
     //remove queue.json from uploads/queueTest/queueSession if it exists
-    const queueJsonPath = "uploads/queueTest/queueSession/queue.json";
-    fs.rmSync(queueJsonPath, { force: true });
+    deleteFileFromProject("queueTest", "queue.json", "queueSession");
+});
+
+beforeAll(() => {
+    init();
+    // createNewProject("queueTest");
+
 });
 
 test("writeQueueToFile", async () => {
@@ -16,12 +21,13 @@ test("writeQueueToFile", async () => {
         startTime: 1,
         endTime: 2
     };
+
     await queue.addAction(newAction);
     await queue.saveToFile();
 });
 
 test("getQueue", async () => {
-    const queue = Queue.get("queueTest", "queueTest");
+    const queue = Queue.get("queueTest", "queueSession");
 
     const newAction: QueueAction = {
         action: "cut",
@@ -32,5 +38,4 @@ test("getQueue", async () => {
     await queue.addAction(newAction);
     await queue.removeAction(newAction);
     await queue.saveToFile();
-    
 });
