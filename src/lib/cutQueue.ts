@@ -22,15 +22,15 @@ export class Queue {
         const file = new File([queueJson], "queue.json", { type: "application/json" });
         try {
             await addFileToProject(file, this.project, this.session);
-        } catch (error) {
+        } catch {
             return;
             //probably file already exists so its fine
-            //console.error("Nothing to worry about:", error);
         }
     }
 
     public async addAction(action: QueueAction) {
         this.queue.push(action);
+        console.log("queue", this.queue);
         await this.saveToFile();
     }
 
