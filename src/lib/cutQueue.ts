@@ -17,31 +17,35 @@ export class Queue {
         this.queue = queue;
     }
 
-    private async writeQueueToFile() {
+    public async saveToFile() {
         const queueJson = JSON.stringify(this);
         const file = new File([queueJson], "queue.json", { type: "application/json" });
-        await addFileToProject(file, this.project, this.session);
-    }
-
-    public async addActionToQueue(action: QueueAction) {
-        this.queue.push(action);
-        await this.writeQueueToFile();
-    }
-
-    public async clearQueue() {
-        this.queue = [];
-        await this.writeQueueToFile();
-    }
-
-    public async removeActionFromQueue(action: QueueAction) {
-        const index = this.queue.findIndex((queueAction) => queueAction === action);
-        if (index !== -1) {
-            this.queue.splice(index, 1);
-            await this.writeQueueToFile();
+        try {
+            await addFileToProject(file, this.project, this.session);
+        } catch (error) {
+            console.error("Nothing to worry about:", error);
         }
     }
 
-    public static getQueue(project: string, session: string): Queue {
+    public async addAction(action: QueueAction) {
+        this.queue.push(action);
+        await this.saveToFile();
+    }
+
+    public async clear() {
+        this.queue = [];
+        await this.saveToFile();
+    }
+
+    public async removeAction(action: QueueAction) {
+        const index = this.queue.findIndex((queueAction) => queueAction === action);
+        if (index !== -1) {
+            this.queue.splice(index, 1);
+            await this.saveToFile();
+        }
+    }
+
+    public static get(project: string, session: string): Queue {
         try {
             const responseBuffer = getProjectFile(project, session, "queue.json");
             const queueJson = JSON.parse(responseBuffer.toString());
