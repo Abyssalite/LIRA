@@ -19,7 +19,7 @@
         type WordData
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
-    import { isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
+    import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
     import type { MousePosition } from "./HoverErrorMarkers/types";
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
@@ -29,9 +29,6 @@
     export let file: string;
     export let filePath: string;
 
-    $: if (($filteredWords && $isReady) || ($duration && $isReady)) {
-        drawHeatmap(Array.from($filteredWords.values()));
-    }
     let Peaks: {
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
     };
@@ -53,6 +50,12 @@
     let currentTime = 0;
     let volume = 1.0;
     let isPlaying = false;
+
+    $: if ($filteredWords || $duration || $isDelete) {
+        if (($filteredWords && $isReady) || ($duration && $isReady))
+            drawHeatmap(Array.from($filteredWords.values()));
+        if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
+    }
 
     async function fetchJson() {
         try {
@@ -248,6 +251,16 @@
                 isPlaying = false;
             }
         }
+    }
+
+    function removeRegion(ID: string) {
+        filteredWords.update((map) => {
+            const updatedMap = new Map(map);
+            updatedMap.delete(ID);
+            return updatedMap;
+        });
+        peaksInstance.segments.removeById(ID);
+        isDelete.set(false);
     }
 
     // Initialize Peaks.js

@@ -45,7 +45,7 @@ function loadAudio(filePath: string) {
     const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
     socket.on("connect", () => {
         audioBufferList = [];
-        self.postMessage({ action: "updateToast", data: 0 });
+        self.postMessage({ action: "updateToast", data: 0.1 });
         console.log("Socket connected");
         socket.emit("request-audio");
     });

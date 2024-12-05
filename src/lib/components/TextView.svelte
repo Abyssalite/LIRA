@@ -3,18 +3,15 @@
     import { getColor, filteredWords, currentWord } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
+    let worker: Worker;
     let manuscriptWords: WordData[] = []; // Separate manuscript words
     let previous = "";
-
-    $: if ($filteredWords) {
-        mapWord();
-    }
 
     /**
      * Lifecycle method that runs when the component is mounted.
      */
     onMount(() => {
-        mapWord();
+        worker = new Worker(new URL("$lib/textWiewWorker.ts", import.meta.url), { type: "module" });
 
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
@@ -32,25 +29,21 @@
             }
             previous = word;
         });
-    });
 
-    /**
-     * Load word data and filter for manuscript-specific words
-     */
-    function mapWord() {
-        $filteredWords.forEach((item) => {
-            if (item.status === "ok" || item.status === "wrong in audio") {
-                manuscriptWords.push({ ...item, word: item.comparedTo ?? item.word });
-            } else if (item.status === "missing in audio") {
-                manuscriptWords.push({ ...item });
-            } else {
-                manuscriptWords.push({ word: "", status: "", similarity: 0, ID: "" });
-            }
+        filteredWords.subscribe((wordDatas: Map<string, WordData>) => {
+            worker.postMessage({
+                action: "mapWord",
+                data: { wordDatas: wordDatas }
+            });
         });
 
-        // Filter out words with an empty "word" field
-        manuscriptWords = manuscriptWords.filter((word) => word.word !== "");
-    }
+        worker.onmessage = (event) => {
+            const { action, data } = event.data;
+            if (action === "wordMapped") {
+                manuscriptWords = data;
+            }
+        };
+    });
 
     /**
      * Highlights the current word and scrolls to it.
