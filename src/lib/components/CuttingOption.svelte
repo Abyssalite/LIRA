@@ -32,7 +32,7 @@
                     Hier oder irgendwo anders Fehlerübersicht
                 </Dialog.Title>
                 <Separator.Root class="-mx-5 mb-6 mt-5 block h-px bg-muted" />
-                
+
                 <Dialog.Footer>
                     <Button type="submit">Speichern</Button>
                 </Dialog.Footer>
