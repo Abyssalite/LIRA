@@ -8,7 +8,7 @@ import cors from "cors";
 
 const app = express();
 const server = http.createServer(app);
-const isDev = false;
+const isDev = true;
 
 let currentPath = "";
 
