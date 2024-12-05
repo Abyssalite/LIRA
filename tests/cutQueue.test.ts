@@ -1,9 +1,7 @@
-import {  beforeAll, test, assert } from "vitest";
+import { beforeAll, test, assert } from "vitest";
 import { Queue } from "$lib/cutQueue";
 import type { QueueAction } from "$lib/cutQueue";
 import { deleteFileFromProject, init } from "$lib/fileManager";
-
-
 
 beforeAll(() => {
     deleteFileFromProject("queueTest", "queue.json", "queueSession");
