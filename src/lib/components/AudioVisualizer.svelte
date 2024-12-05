@@ -39,7 +39,6 @@
     let worker: Worker;
     let responseData: JsonWaveformData;
     let peaksInstance: PeaksInstance;
-    let controlContainer: HTMLElement;
     let zoomviewContainer: HTMLDivElement;
     let overviewContainer: HTMLDivElement;
     let svgElement: SVGSVGElement;
@@ -80,7 +79,6 @@
             data: { filePath: filePath + "/" + file.split(".")[0] }
         });
 
-        //controlContainer.style.display = "none";
         const module = await import("peaks.js");
         Peaks = module.default;
 
@@ -108,7 +106,6 @@
             const { action, data } = event.data;
             if (action === "segmentsPrepared" && isReady) {
                 initPeaks(data);
-                controlContainer.style.display = "flex";
                 isReady.set(true);
             }
             if (action === "audioPrepared" && isReady && audioElement) {
@@ -118,7 +115,8 @@
                 setProgressToast(toastID, data);
             }
             if (action === "foundMistake" && audioElement) {
-                audioElement.currentTime = $filteredWords.get(data)?.start ?? 0;
+                currentWord.set(data.ID);
+                audioElement.currentTime = data.start;
             }
             if (action === "noMistake") {
                 showInfoToast("Can't find mistake");
@@ -137,7 +135,11 @@
     });
 
     onDestroy(() => {
+        worker.terminate();
+        peaksInstance.destroy();
+        audioElement!.src = "";
         audioElement = null;
+        duration.set(0);
         isHover.set(false);
         isReady.set(false);
     });
@@ -164,21 +166,21 @@
     });
 
     const findMistake = (forward: boolean) => {
-        if (forward)
+        if (forward && audioElement)
             worker.postMessage({
                 action: "findMistake",
                 data: {
-                    wordDatas: Array.from($filteredWords.keys()),
-                    currentWord: $currentWord,
+                    wordDatas: Array.from($filteredWords.values()),
+                    currentWord: audioElement.currentTime,
                     forward: forward
                 }
             });
-        else
+        else if (audioElement)
             worker.postMessage({
                 action: "findMistake",
                 data: {
-                    wordDatas: Array.from($filteredWords.keys()).reverse(),
-                    currentWord: $currentWord,
+                    wordDatas: Array.from($filteredWords.values()).reverse(),
+                    currentWord: audioElement.currentTime,
                     forward: forward
                 }
             });
@@ -348,123 +350,123 @@
     <!-- Waveform container -->
     <div id="waveform-container" role="presentation" bind:this={zoomviewContainer}></div>
 
-    <div bind:this={controlContainer} class="control">
-        <div class="wave-control">
-            <div class="flex items-center">
-                Zoom:<input
-                    class="mx-2"
-                    type="range"
-                    min="0"
-                    max="5"
-                    bind:value={currentZoom}
-                    on:input={updateZoom}
-                    step="1"
-                />
-            </div>
-            <div class="flex items-center">
-                <input
-                    class="mx-2"
-                    type="checkbox"
-                    bind:checked={autoScroll}
-                    on:change={autoCenter}
-                />Zentrieren
-            </div>
-
-            <div class="flex justify-between items-center">
-                <button on:click={() => skipTime(-5)} class="rounded-full mx-1"
-                    ><Rewind color="#fdfdfd" /></button
-                >
-                <button id="play" on:click={togglePlay} class="rounded-full mx-1">
-                    {#if isPlaying}
-                        <Pause color="#fdfdfd" />
-                    {:else}
-                        <Play color="#fdfdfd" />
-                    {/if}
-                </button>
-                <button id="forward" on:click={() => skipTime(5)} class="rounded-full mx-1"
-                    ><FastForward color="#fdfdfd" /></button
-                >
-            </div>
-            <div class="flex justify-between items-center">
-                <button
-                    on:click={() => {
-                        findMistake(false);
-                    }}
-                    class="rounded-full text-white mx-2"
-                >
-                    Vorheriger Fehler</button
-                >
-                <button
-                    on:click={() => {
-                        findMistake(true);
-                    }}
-                    class="rounded-full text-white mx-2"
-                >
-                    Nächster Fehler</button
-                >
-            </div>
-            <ColorPicker></ColorPicker>
-        </div>
-        <div class="audio-control">
-            <span class=" flex items-center mx-2"
-                >{formatTime(currentTime)}/{formatTime($duration)}</span
-            >
-            <div class="flex items-center">
-                <Volume2 color="#a9a6a6" class="mx-1" />
-                <input
-                    class="mx-1"
-                    type="range"
-                    min="0.0"
-                    max="1.0"
-                    step="0.01"
-                    bind:value={volume}
-                    on:input={setVolume}
-                />
-            </div>
-
-            <div class="flex items-center">
-                <input
-                    type="number"
-                    bind:value={inputHours}
-                    min="0"
-                    placeholder="hr"
-                    class="w-10 mx-1"
-                />
-                <span>:</span>
-                <input
-                    type="number"
-                    bind:value={inputMinutes}
-                    min="0"
-                    placeholder="min"
-                    class="w-10 mx-1"
-                />
-                <span>:</span>
-                <input
-                    type="number"
-                    bind:value={inputSeconds}
-                    min="0"
-                    placeholder="sec"
-                    class="w-10 mx-1"
-                />
-                <button
-                    class="rounded-full text-white mx-2"
-                    on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                    >Play from Timestamp</button
-                >
-            </div>
-        </div>
-    </div>
-
-    <!-- Overview container -->
-    <svg bind:this={svgElement}></svg>
-    <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
-
     {#if !$isReady}
         <div class="loader-container">
             <div class="progress-section">Loading data....</div>
             <div class="loader"></div>
         </div>
+    {:else}
+        <div class="control">
+            <div class="wave-control">
+                <div class="flex items-center">
+                    Zoom:<input
+                        class="mx-2"
+                        type="range"
+                        min="0"
+                        max="5"
+                        bind:value={currentZoom}
+                        on:input={updateZoom}
+                        step="1"
+                    />
+                </div>
+                <div class="flex items-center">
+                    <input
+                        class="mx-2"
+                        type="checkbox"
+                        bind:checked={autoScroll}
+                        on:change={autoCenter}
+                    />Zentrieren
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <button on:click={() => skipTime(-5)} class="rounded-full mx-1"
+                        ><Rewind color="#fdfdfd" /></button
+                    >
+                    <button id="play" on:click={togglePlay} class="rounded-full mx-1">
+                        {#if isPlaying}
+                            <Pause color="#fdfdfd" />
+                        {:else}
+                            <Play color="#fdfdfd" />
+                        {/if}
+                    </button>
+                    <button id="forward" on:click={() => skipTime(5)} class="rounded-full mx-1"
+                        ><FastForward color="#fdfdfd" /></button
+                    >
+                </div>
+                <div class="flex justify-between items-center">
+                    <button
+                        on:click={() => {
+                            findMistake(false);
+                        }}
+                        class="rounded-full text-white mx-2"
+                    >
+                        Vorheriger Fehler</button
+                    >
+                    <button
+                        on:click={() => {
+                            findMistake(true);
+                        }}
+                        class="rounded-full text-white mx-2"
+                    >
+                        Nächster Fehler</button
+                    >
+                </div>
+                <ColorPicker></ColorPicker>
+            </div>
+            <div class="audio-control">
+                <span class=" flex items-center mx-2"
+                    >{formatTime(currentTime)}/{formatTime($duration)}</span
+                >
+                <div class="flex items-center">
+                    <Volume2 color="#a9a6a6" class="mx-1" />
+                    <input
+                        class="mx-1"
+                        type="range"
+                        min="0.0"
+                        max="1.0"
+                        step="0.01"
+                        bind:value={volume}
+                        on:input={setVolume}
+                    />
+                </div>
+
+                <div class="flex items-center">
+                    <input
+                        type="number"
+                        bind:value={inputHours}
+                        min="0"
+                        placeholder="hr"
+                        class="w-10 mx-1"
+                    />
+                    <span>:</span>
+                    <input
+                        type="number"
+                        bind:value={inputMinutes}
+                        min="0"
+                        placeholder="min"
+                        class="w-10 mx-1"
+                    />
+                    <span>:</span>
+                    <input
+                        type="number"
+                        bind:value={inputSeconds}
+                        min="0"
+                        placeholder="sec"
+                        class="w-10 mx-1"
+                    />
+                    <button
+                        class="rounded-full text-white mx-2"
+                        on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
+                        >Play from Timestamp</button
+                    >
+                </div>
+            </div>
+        </div>
     {/if}
+
+    <!-- Overview container -->
+    <svg bind:this={svgElement}></svg>
+    <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
 </div>
 
 <style>
@@ -507,7 +509,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transform: translateY(-18em);
+        transform: translateY(-8em);
     }
     .loader {
         border: 4px solid #f3f3f3;
