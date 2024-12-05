@@ -56,28 +56,63 @@ export async function insertanalyzeSilence(
     const mergedData: WordPeriod[] = [];
     let silenceIndex = 0;
 
-    comperatorData.forEach((entry) => {
+    for (let i = 0; i < comperatorData.length; i++) {
+        const entry = comperatorData[i];
+        console.log(`Processing word entry:`, entry);
+    
         while (silenceIndex < silencePeriods.length) {
             const silence = silencePeriods[silenceIndex];
-
+            console.log(`Current silence:`, silence);
+    
             if (silence.end <= entry.start) {
+                // Stille endet vor dem Wort
                 mergedData.push(silence);
                 silenceIndex++;
+            } else if (silence.start === entry.end) {
+                // Stille beginnt exakt, wo das Wort endet
+                mergedData.push(entry);
+                mergedData.push(silence);
+                silenceIndex++;
+                break;
             } else if (silence.start >= entry.end) {
+                // Stille beginnt nach dem Wort, zum nächsten Wort wechseln
                 break;
             } else {
+                // Überlappende Silences anpassen
                 const adjustedSilences = adjustSilence(silence, entry, silenceLengthThreshold);
-                insertSorted(mergedData, adjustedSilences);
-                silenceIndex++;
+                console.log(`Adjusted silences:`, adjustedSilences);
+    
+                mergedData.push(...adjustedSilences);
+    
+                // Überprüfen, ob die aktuelle Silence verarbeitet wurde
+                if (silence.end <= entry.end) {
+                    silenceIndex++;
+                } else {
+                    // Schutz gegen Endlosschleifen
+                    console.warn(
+                        "Silence overlaps multiple words or is not properly handled. Advancing silenceIndex to avoid infinite loop."
+                    );
+                    silenceIndex++;
+                }
             }
         }
         mergedData.push(entry);
-    });
+    }
+    
 
-    // verbleibende Stilleperioden hinzufügen
+    // Verbleibende Stilleperioden hinzufügen
     while (silenceIndex < silencePeriods.length) {
         mergedData.push(silencePeriods[silenceIndex++]);
     }
+
+    // Abschließende Sortierung
+    mergedData.sort((a, b) => {
+        if (a.start !== b.start) {
+            return a.start - b.start;
+        }
+        return a.end - b.end;
+    });
+
 
     //write merged data back to JSON file
     try {
@@ -160,6 +195,7 @@ export function adjustSilence(
     entry: WordPeriod,
     silenceLengthThreshold: number
 ): WordPeriod[] {
+    console.log(`Adjusting silence:`, silence, `for entry:`, entry);
     const adjusted: WordPeriod[] = [];
 
     // Fall 1: Stille endet in Wort
@@ -180,12 +216,19 @@ export function adjustSilence(
         return adjusted;
     }
 
-    // Fall 3: Stille überlappt vollständig mit Wort
+    // Fall 3: Stille beginnt in einem Wort und endet in einem anderen
+    if (silence.start >= entry.start && silence.start < entry.end) {
+        const partAfterCurrentWord = { start: entry.end, end: silence.end, status: "silence" };
+        adjusted.push(partAfterCurrentWord);
+        return adjusted;
+    }
+
+    // Fall 4: Stille überlappt vollständig mit Wort
     if (silence.start >= entry.start && silence.end <= entry.end) {
         return [];
     }
 
-    // Fall 4: Wort in Stilleperiode (wird in 2 Teile aufgeteilt)
+    // Fall 5: Wort in Stilleperiode (wird in 2 Teile aufgeteilt)
     const beforeWord = { start: silence.start, end: entry.start, status: "silence" };
     const afterWord = { start: entry.end, end: silence.end, status: "silence" };
 
@@ -196,12 +239,16 @@ export function adjustSilence(
         adjusted.push(afterWord);
     }
 
+    console.log(`Adjusted silences result:`, adjusted);
     return adjusted;
 }
 
+
 export function insertSorted(mergedData: WordPeriod[], adjustedSilences: WordPeriod[]) {
     adjustedSilences.forEach((silence) => {
-        const insertIndex = mergedData.findIndex((entry) => entry.start > silence.start);
+        const insertIndex = mergedData.findIndex(
+            (entry) => entry.start > silence.start || (entry.start === silence.start && entry.end > silence.end)
+        );
         if (insertIndex === -1) {
             mergedData.push(silence);
         } else {
