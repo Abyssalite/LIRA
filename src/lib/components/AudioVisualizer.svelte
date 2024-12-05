@@ -24,7 +24,7 @@
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
-    import { WEBSOCKET_URL } from "$lib/environment";
+    import { SVELTE_URL, WEBSOCKET_URL } from "$lib/environment";
 
     export let file: string;
     export let filePath: string;
@@ -55,84 +55,99 @@
     let isPlaying = false;
 
     async function fetchJson() {
-        try {
-            const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ jsonPath: filePath + "/" + file.split(".")[0] })
-            });
+    try {
+        // Bereinige den Pfad und baue die URL mit SVELTE_URL
+        const cleanPath = `${filePath}/${file.split(".")[0]}`.replace(/\/{2,}/g, "/");
+        const url = `${SVELTE_URL}/api/v1/audiowaveform`;
 
-            if (!response.ok) {
-                throw new Error(`Server Error: ${response.statusText}`);
-            }
+        console.log("Fetching JSON from:", url);
+        console.log("Mit Daten:", { file: cleanPath });
 
-            responseData = await response.json();
-        } catch (err) {
-            console.error("Error fetching JSON file:", err);
-        }
-    }
-
-    onMount(async () => {
-        worker = new Worker(new URL("$lib/waveformWorker.ts", import.meta.url), { type: "module" });
-        worker.postMessage({
-            action: "loadAudio",
-            data: { filePath: filePath + "/" + file.split(".")[0] }
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ file: cleanPath })
         });
 
-        const module = await import("peaks.js");
-        Peaks = module.default;
-
-        await loadWordData(filePath)
-            .then(() => {
-                currentWord.set($filteredWords.keys().next().value ?? "");
-            })
-            .catch((error) => {
-                console.error("Problem with fetching word " + error);
-            });
-
-        await fetchJson()
-            .then(() => {
-                worker.postMessage({
-                    action: "prepareSegments",
-                    data: { wordDatas: $filteredWords }
-                });
-            })
-            .catch((error) => {
-                console.error("Problem with fetching json " + error);
-            });
-
-        const toastID = showProgressToast("audio data");
-        worker.onmessage = (event) => {
-            const { action, data } = event.data;
-            if (action === "segmentsPrepared" && isReady) {
-                initPeaks(data);
-                isReady.set(true);
-            }
-            if (action === "audioPrepared" && isReady && audioElement) {
-                audioElement.src = data;
-            }
-            if (action === "updateToast") {
-                setProgressToast(toastID, data);
-            }
-            if (action === "foundMistake" && audioElement) {
-                currentWord.set(data.ID);
-                audioElement.currentTime = data.start;
-            }
-            if (action === "noMistake") {
-                showInfoToast("Can't find mistake");
-            }
-        };
-
-        if (audioElement) {
-            audioElement.oncanplaythrough = function () {
-                duration.set(audioElement?.duration ?? 0);
-            };
-            resizeObserver.observe(zoomviewContainer);
-            audioElement.addEventListener("timeupdate", () => {
-                currentTime = audioElement?.currentTime ?? 0;
-            });
+        if (!response.ok) {
+            throw new Error(`Server Error: ${response.statusText} (${response.status})`);
         }
+
+        responseData = await response.json();
+        console.log("Empfangene JSON-Daten:", responseData);
+
+        if (!responseData || !responseData.data) {
+            throw new Error("Unerwartetes JSON-Format: Fehlende Daten");
+        }
+    } catch (err) {
+        console.error("Fehler beim Abrufen der JSON-Datei:", err);
+    }
+}
+
+
+onMount(async () => {
+    worker = new Worker(new URL("$lib/waveformWorker.ts", import.meta.url), { type: "module" });
+    worker.postMessage({
+        action: "loadAudio",
+        data: { filePath: filePath + "/" + file.split(".")[0] }
     });
+
+    const module = await import("peaks.js");
+    Peaks = module.default;
+
+    // Lade Wortdaten
+    await loadWordData(filePath)
+        .then(() => {
+            currentWord.set($filteredWords.keys().next().value ?? "");
+        })
+        .catch((error) => {
+            console.error("Problem mit dem Laden der Wortdaten:", error);
+        });
+
+    // Führe fetchJson aus, um die JSON-Daten zu laden
+    await fetchJson()
+        .then(() => {
+            worker.postMessage({
+                action: "prepareSegments",
+                data: { wordDatas: $filteredWords }
+            });
+        })
+        .catch((error) => {
+            console.error("Problem mit dem Laden der JSON-Daten:", error);
+        });
+
+    const toastID = showProgressToast("audio data");
+    worker.onmessage = (event) => {
+        const { action, data } = event.data;
+        if (action === "segmentsPrepared" && isReady) {
+            initPeaks(data);
+            isReady.set(true);
+        }
+        if (action === "audioPrepared" && isReady && audioElement) {
+            audioElement.src = data;
+        }
+        if (action === "updateToast") {
+            setProgressToast(toastID, data);
+        }
+        if (action === "foundMistake" && audioElement) {
+            currentWord.set(data.ID);
+            audioElement.currentTime = data.start;
+        }
+        if (action === "noMistake") {
+            showInfoToast("Can't find mistake");
+        }
+    };
+
+    if (audioElement) {
+        audioElement.oncanplaythrough = function () {
+            duration.set(audioElement?.duration ?? 0);
+        };
+        resizeObserver.observe(zoomviewContainer);
+        audioElement.addEventListener("timeupdate", () => {
+            currentTime = audioElement?.currentTime ?? 0;
+        });
+    }
+});
 
     onDestroy(() => {
         worker.terminate();

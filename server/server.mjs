@@ -15,7 +15,7 @@ let currentPath = "";
 // Set up CORS middleware for Express
 app.use(
     cors({
-        origin: "*",
+        origin: "http://localhost:5173",
         methods: ["GET", "POST"],
         allowedHeaders: ["Content-Type", "lira-audio-stream"],
         credentials: true
