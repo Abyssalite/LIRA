@@ -6,6 +6,7 @@
 
 import { Queue } from "$lib/cutQueue";
 import type { QueueAction } from "$lib/cutQueue";
+import ffmpeg from "fluent-ffmpeg";
 
 export function cutAudio(queue: Queue) {
     const project = queue.project;
@@ -16,11 +17,19 @@ export function cutAudio(queue: Queue) {
     counter += 1;
 
     // create duplicate of file
+  
 
     for (const queueAction of queueActions) {
-        // cut from start-counter to end-counter
-        // counter += end-start (lännge des cuts wird auf counter addierd)
+        ffmpeg(projectFile)
+            .setStartTime(queueAction.startTime)
+            .setDuration(queueAction.endTime - queueAction.startTime)
+            .output("copy_" + projectFile)
+            .on('end', () => {
+                console.log(`Finished processing ${"copy_" + projectFile}`);
+            })
+            .on('error', (err) => {
+                console.error(`Error processing ${"copy" + projectFile}: ${err.message}`);
+            })
+            .run();
     }
-
-    // save the cut audio file in the project
 }
