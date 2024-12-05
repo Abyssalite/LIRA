@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "fs";
 import path from "path";
 import pkg from "wavefile";
+import { Item } from "./components/ui/radio-group";
 const { WaveFile } = pkg;
 
 interface SilencePeriod {
@@ -66,7 +67,7 @@ export async function insertanalyzeSilence(
                 break;
             } else {
                 const adjustedSilences = adjustSilence(silence, entry, silenceLengthThreshold);
-                mergedData.push(...adjustedSilences);
+                insertSorted(mergedData, adjustedSilences);
                 silenceIndex++;
             }
         }
@@ -196,4 +197,18 @@ export function adjustSilence(
     }
 
     return adjusted;
+}
+
+export function insertSorted (
+    mergedData: WordPeriod[],
+    adjustedSilences: WordPeriod[]
+) {
+    adjustedSilences.forEach((silence) => {
+        const insertIndex = mergedData.findIndex((entry) => entry.start > silence.start);
+        if (insertIndex === -1) {
+            mergedData.push(silence);
+        } else {
+            mergedData.splice(insertIndex, 0, silence)
+        }
+    })
 }
