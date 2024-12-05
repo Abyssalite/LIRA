@@ -495,7 +495,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        max-width: 700px;
+        max-width: 800px;
     }
     .control {
         margin: 0 1em 0 1em;
