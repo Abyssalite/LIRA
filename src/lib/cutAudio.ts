@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 //pulls wav datei out of the project that is mentioned in Queue
 //pulls the queue actions out of the queue
 //iterates over the queue actions
@@ -12,6 +13,7 @@ export function cutAudio(queue: Queue) {
     const queueActions = queue.queue;
     const projectFile = queue.wavPath;
     let counter = 0;
+    counter += 1;
 
     // create duplicate of file
 
