@@ -1,18 +1,18 @@
 <!-- Color Picker for errors-->
 
 <script lang="ts">
-    import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { Separator } from "bits-ui";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
     import Button from "./ui/button/button.svelte";
+    import { Scissors } from "lucide-svelte";
 </script>
 
 <!-- Dialog -->
 <div class="flex items-center">
     <Dialog.Root>
-        <Dialog.Trigger><Palette /></Dialog.Trigger>
+        <Dialog.Trigger><Scissors /></Dialog.Trigger>
         <Dialog.Overlay
             transition={fade}
             transitionConfig={{ duration: 150 }}
