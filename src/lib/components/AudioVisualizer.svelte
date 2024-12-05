@@ -59,7 +59,7 @@
             const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ jsonPath: filePath + "/" + file.split(".")[0] })
+                body: JSON.stringify({ jsonPath: filePath + file.split(".")[0] })
             });
 
             if (!response.ok) {
@@ -76,7 +76,7 @@
         worker = new Worker(new URL("$lib/waveformWorker.ts", import.meta.url), { type: "module" });
         worker.postMessage({
             action: "loadAudio",
-            data: { filePath: filePath + "/" + file.split(".")[0] }
+            data: { filePath: filePath + file.split(".")[0] }
         });
 
         const module = await import("peaks.js");
