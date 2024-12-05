@@ -65,16 +65,14 @@ function loadAudio(filePath: string) {
     });
 }
 
-function findMistake(wordDatas: string[], currentWord: string, forward: boolean) {
-    const currentPart = currentWord.split("_");
+function findMistake(wordDatas: WordData[], currentWord: number, forward: boolean) {
     const findWord = wordDatas.find((word) => {
-        const findPart = word.split("_");
-        if (forward) return Number(findPart[0]) > Number(currentPart[0]) && findPart[1] !== "ok";
-        else return Number(findPart[0]) < Number(currentPart[0]) && findPart[1] !== "ok";
+        if (forward) return word.start && word.start > currentWord && word.status !== "ok";
+        else return word.start && word.start < currentWord && word.status !== "ok";
     });
     if (findWord) {
         self.postMessage({ action: "foundMistake", data: findWord });
     } else {
-        self.postMessage({ action: "noMistake", data: "" });
+        self.postMessage({ action: "noMistake" });
     }
 }
