@@ -2,6 +2,7 @@ import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
 import { getColor, type WordData } from "./dataStore";
+//import { duration } from "./audioStore";
 
 self.onmessage = function (event) {
     const { action, data } = event.data;
@@ -10,25 +11,26 @@ self.onmessage = function (event) {
     if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
 };
 
-function drawRegion(wordDatas: WordData[]) {
+function drawRegion(wordDatas: Map<string, WordData>) {
     const segments: SegmentOptions[] = [];
-    wordDatas.forEach((word) => {
-        if (word.status === "ok") {
+    wordDatas.forEach((values) => {
+        if (values.status === "ok") {
             segments.push({
-                id: word.ID,
-                startTime: word.start ?? 0,
-                endTime: word.start ?? 0,
+                id: values.ID,
+                startTime: values.start ?? 0,
+                endTime: values.start ?? 0,
                 editable: false,
-                color: getColor(word.status, "wave"),
-                borderColor: "#00000000"
+                color: getColor(values.status, "wave"),
+                borderColor: "#0000"
             });
         } else {
             segments.push({
-                id: word.ID,
-                startTime: word.start ?? 0,
-                endTime: word.end ?? 0,
+                id: values.ID,
+                startTime: values.start ?? 0,
+                endTime: values.end ?? 0,
                 editable: false,
-                color: getColor(word.status, "wave")
+                color: getColor(values.status, "wave"),
+                borderColor: "#aaaa"
             });
         }
     });
@@ -65,14 +67,14 @@ function loadAudio(filePath: string) {
     });
 }
 
-function findMistake(wordDatas: WordData[], currentWord: number, forward: boolean) {
-    const findWord = wordDatas.find((word) => {
+function findMistake(wordDatas: Map<string, WordData>, currentWord: number, forward: boolean) {
+    const wordArr = forward
+        ? Array.from(wordDatas.values())
+        : Array.from(wordDatas.values()).reverse();
+    const findWord = wordArr.find((word) => {
         if (forward) return word.start && word.start > currentWord && word.status !== "ok";
         else return word.start && word.start < currentWord && word.status !== "ok";
     });
-    if (findWord) {
-        self.postMessage({ action: "foundMistake", data: findWord });
-    } else {
-        self.postMessage({ action: "noMistake" });
-    }
+    if (findWord) self.postMessage({ action: "foundMistake", data: findWord });
+    else self.postMessage({ action: "noMistake" });
 }
