@@ -17,17 +17,16 @@ export function cutAudio(queue: Queue) {
     counter += 1;
 
     // create duplicate of file
-  
 
     for (const queueAction of queueActions) {
         ffmpeg(projectFile)
             .setStartTime(queueAction.startTime)
             .setDuration(queueAction.endTime - queueAction.startTime)
             .output("copy_" + projectFile)
-            .on('end', () => {
+            .on("end", () => {
                 console.log(`Finished processing ${"copy_" + projectFile}`);
             })
-            .on('error', (err) => {
+            .on("error", (err) => {
                 console.error(`Error processing ${"copy" + projectFile}: ${err.message}`);
             })
             .run();
