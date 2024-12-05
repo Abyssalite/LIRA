@@ -234,7 +234,7 @@
             <Label class="text-right">Download WAV</Label>
             <button><Download></Download></button>
         </div>
-    </div>    
+    </div>
 
     <div slot="deleteQuestion">
         Wollen Sie den Aufnahmetag {sessionName} wirklich löschen?
