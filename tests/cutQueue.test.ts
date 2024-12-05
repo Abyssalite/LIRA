@@ -1,14 +1,12 @@
-import { afterAll, beforeAll, test } from "vitest";
+import {  beforeAll, test, assert } from "vitest";
 import { Queue } from "$lib/cutQueue";
 import type { QueueAction } from "$lib/cutQueue";
 import { deleteFileFromProject, init } from "$lib/fileManager";
 
-afterAll(() => {
-    //remove queue.json from uploads/queueTest/queueSession if it exists
-    deleteFileFromProject("queueTest", "queue.json", "queueSession");
-});
+
 
 beforeAll(() => {
+    deleteFileFromProject("queueTest", "queue.json", "queueSession");
     init();
     // createNewProject("queueTest");
 });
@@ -26,7 +24,6 @@ test("writeQueueToFile", async () => {
 
 test("getQueue", async () => {
     const queue = Queue.get("queueTest", "queueSession");
-
     const newAction: QueueAction = {
         action: "cut",
         startTime: 3,
@@ -36,4 +33,5 @@ test("getQueue", async () => {
     await queue.addAction(newAction);
     await queue.removeAction(newAction);
     await queue.addAction(newAction);
+    assert(queue.queue.length === 2);
 });
