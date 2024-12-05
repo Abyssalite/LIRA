@@ -12,6 +12,7 @@
     import { Rewind, Volume2, Play, Pause } from "lucide-svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import ColorPicker from "./colorPicker.svelte";
+    import CuttingOption from "./CuttingOption.svelte";
     export let filePath;
 
     let wavesurfer: WaveSurfer;
@@ -440,6 +441,7 @@ to a specific position. The user can also use the keyboard to seek to the center
         </div>
 
         <ColorPicker></ColorPicker>
+        <CuttingOption></CuttingOption>
     </div>
 </div>
 
