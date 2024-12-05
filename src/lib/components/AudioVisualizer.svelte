@@ -170,7 +170,7 @@
             worker.postMessage({
                 action: "findMistake",
                 data: {
-                    wordDatas: Array.from($filteredWords.values()),
+                    wordDatas: $filteredWords,
                     currentWord: audioElement.currentTime,
                     forward: forward
                 }
@@ -179,7 +179,7 @@
             worker.postMessage({
                 action: "findMistake",
                 data: {
-                    wordDatas: Array.from($filteredWords.values()).reverse(),
+                    wordDatas: $filteredWords,
                     currentWord: audioElement.currentTime,
                     forward: forward
                 }
@@ -273,7 +273,6 @@
                 overlay: true,
                 editable: false,
                 overlayOpacity: 1,
-                overlayBorderColor: "#aaaa",
                 overlayBorderWidth: 1,
                 overlayCornerRadius: 5
             },
