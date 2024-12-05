@@ -59,11 +59,11 @@ export async function insertanalyzeSilence(
     for (let i = 0; i < comperatorData.length; i++) {
         const entry = comperatorData[i];
         console.log(`Processing word entry:`, entry);
-    
+
         while (silenceIndex < silencePeriods.length) {
             const silence = silencePeriods[silenceIndex];
             console.log(`Current silence:`, silence);
-    
+
             if (silence.end <= entry.start) {
                 // Stille endet vor dem Wort
                 mergedData.push(silence);
@@ -81,9 +81,9 @@ export async function insertanalyzeSilence(
                 // Überlappende Silences anpassen
                 const adjustedSilences = adjustSilence(silence, entry, silenceLengthThreshold);
                 console.log(`Adjusted silences:`, adjustedSilences);
-    
+
                 mergedData.push(...adjustedSilences);
-    
+
                 // Überprüfen, ob die aktuelle Silence verarbeitet wurde
                 if (silence.end <= entry.end) {
                     silenceIndex++;
@@ -98,7 +98,6 @@ export async function insertanalyzeSilence(
         }
         mergedData.push(entry);
     }
-    
 
     // Verbleibende Stilleperioden hinzufügen
     while (silenceIndex < silencePeriods.length) {
@@ -112,7 +111,6 @@ export async function insertanalyzeSilence(
         }
         return a.end - b.end;
     });
-
 
     //write merged data back to JSON file
     try {
@@ -243,11 +241,12 @@ export function adjustSilence(
     return adjusted;
 }
 
-
 export function insertSorted(mergedData: WordPeriod[], adjustedSilences: WordPeriod[]) {
     adjustedSilences.forEach((silence) => {
         const insertIndex = mergedData.findIndex(
-            (entry) => entry.start > silence.start || (entry.start === silence.start && entry.end > silence.end)
+            (entry) =>
+                entry.start > silence.start ||
+                (entry.start === silence.start && entry.end > silence.end)
         );
         if (insertIndex === -1) {
             mergedData.push(silence);
