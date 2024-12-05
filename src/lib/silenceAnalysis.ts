@@ -199,16 +199,13 @@ export function adjustSilence(
     return adjusted;
 }
 
-export function insertSorted (
-    mergedData: WordPeriod[],
-    adjustedSilences: WordPeriod[]
-) {
+export function insertSorted(mergedData: WordPeriod[], adjustedSilences: WordPeriod[]) {
     adjustedSilences.forEach((silence) => {
         const insertIndex = mergedData.findIndex((entry) => entry.start > silence.start);
         if (insertIndex === -1) {
             mergedData.push(silence);
         } else {
-            mergedData.splice(insertIndex, 0, silence)
+            mergedData.splice(insertIndex, 0, silence);
         }
-    })
+    });
 }
