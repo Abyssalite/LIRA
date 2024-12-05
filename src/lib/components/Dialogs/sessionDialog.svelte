@@ -6,6 +6,7 @@
     import { Label } from "$lib/components/ui/shadcn-plugin/label/index.js";
     import { onMount } from "svelte";
     import { SVELTE_URL } from "$lib/environment";
+    import { Download } from "lucide-svelte";
 
     // Session properties
     export let sessionName: string;
@@ -226,6 +227,14 @@
             </div>
         </div>
     </div>
+
+    <!-- processed WAV download for berliner projects-->
+    <div slot="wavDownload" class="grid gap-4 py-4">
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Download WAV</Label>
+            <button><Download></Download></button>
+        </div>
+    </div>    
 
     <div slot="deleteQuestion">
         Wollen Sie den Aufnahmetag {sessionName} wirklich löschen?
