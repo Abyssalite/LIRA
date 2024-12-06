@@ -214,7 +214,14 @@ export async function getProject(projectName: string) {
 
         try {
             const json = JSON.parse(text);
+
+            // Validate JSON structure 
+            if (!json.name || !json.files || !json.metadata) {
+                throw new Error("Invalid project structure in the JSON response.");
+            }
+
             return Object.assign(json, { exists: true });
+            
         } catch (jsonError) {
             if (jsonError instanceof Error) {
                 throw new Error("Invalid JSON response: " + jsonError.message);
