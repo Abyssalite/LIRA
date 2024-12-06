@@ -7,6 +7,7 @@
     import { onMount } from "svelte";
     import { SVELTE_URL } from "$lib/environment";
     import { Download } from "lucide-svelte";
+    import WavFile from 'uploads/test.wav';
 
     // Session properties
     export let sessionName: string;
@@ -232,7 +233,9 @@
     <div slot="wavDownload" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Download WAV</Label>
-            <button><Download></Download></button>
+            <a download="my-file.pdf" target="_blank" href={WavFile}>
+                <Download></Download>
+            </a>
         </div>
     </div>
 
