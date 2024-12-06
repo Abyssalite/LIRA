@@ -8,7 +8,6 @@
     import { isHover } from "$lib/errorHoverStore";
     import { isReady } from "$lib/dataStore";
 
-    //import Heatmap from "$lib/components/Heatmap.svelte";
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
@@ -173,7 +172,6 @@
             <!-- Waiting all data to load before show page -->
             <AudioVisualizer {filePath} {file} />
             {#if $isReady || viewButton}
-                <!-- <Heatmap /> -->
                 <TextView />
             {/if}
         {/if}
