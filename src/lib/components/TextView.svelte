@@ -11,7 +11,9 @@
      * Lifecycle method that runs when the component is mounted.
      */
     onMount(() => {
-        worker = new Worker(new URL("$lib/textWiewWorker.ts", import.meta.url), { type: "module" });
+        worker = new Worker(new URL("$lib/worker/textWiewWorker.ts", import.meta.url), {
+            type: "module"
+        });
 
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
@@ -42,6 +44,10 @@
             if (action === "wordMapped") {
                 manuscriptWords = data;
             }
+        };
+
+        return () => {
+            worker.terminate();
         };
     });
 
