@@ -20,8 +20,9 @@
      */
     async function fetchComment(id: string): Promise<void> {
         try {
-            text = (await em.getCommentByID(projectName, sessionName, id)).comment;
-            isCommented = (await em.getCommentByID(projectName, sessionName, id)).isCommented;
+            const comment = await em.getCommentByID(projectName, sessionName, id);
+            text = comment.comment;
+            isCommented = comment.isCommented;
             message = $wordObj?.word;
         } catch (error) {
             console.error(error);
