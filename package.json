@@ -102,7 +102,6 @@
         "uuid": "^11.0.3",
         "wavefile": "^11.0.0",
         "waveform-data": "^4.5.0",
-        "wavesurfer.js": "^7.8.8",
         "websocket": "^1.0.35",
         "ws": "^8.18.0"
     }
