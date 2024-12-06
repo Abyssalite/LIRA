@@ -234,7 +234,7 @@
             <Label class="text-right">Download WAV</Label>
             <a download="test.wav" target="_blank" href="/api/download">
                 <Download />
-            </a>            
+            </a>
         </div>
     </div>
 

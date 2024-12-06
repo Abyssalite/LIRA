@@ -1,5 +1,5 @@
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 
 /**
  * Handles file download requests by serving a .wav file
@@ -7,17 +7,17 @@ import path from 'path';
  * @returns {Response} The response containing the .wav file or an error message
  */
 export const GET = async ({ url }) => {
-    const filePath = path.resolve('uploads/test.wav'); // Adjust path as needed
+    const filePath = path.resolve("uploads/test.wav"); // Adjust path as needed
 
     try {
         const file = fs.readFileSync(filePath);
         return new Response(file, {
             headers: {
-                'Content-Type': 'audio/wav',
-                'Content-Disposition': 'attachment; filename="test.wav"',
-            },
+                "Content-Type": "audio/wav",
+                "Content-Disposition": 'attachment; filename="test.wav"'
+            }
         });
     } catch (err) {
-        return new Response('File not found', { status: 404 });
+        return new Response("File not found", { status: 404 });
     }
 };
