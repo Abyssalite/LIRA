@@ -50,6 +50,7 @@
     let currentTime = 0;
     let volume = 1.0;
     let isPlaying = false;
+    let regionsDrawn = false;
 
     $: if ($filteredWords || $duration || $isDelete) {
         if (($filteredWords && $isReady) || ($duration && $isReady))
@@ -358,6 +359,29 @@
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
     }
+
+    /**
+     * Keyboard shortcuts for specific functions.s
+     */
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight") {
+            forward5s();
+        }
+        if (event.key === "ArrowLeft") {
+            backward5s();
+        }
+        if (event.key === "n") {
+            nextMistake();
+        }
+        if (event.key === "v") {
+            lastMistake();
+        }
+        if (event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            togglePlay();
+        }
+    });
 </script>
 
 <div>
