@@ -76,7 +76,9 @@
     }
 
     onMount(async () => {
-        worker = new Worker(new URL("$lib/waveformWorker.ts", import.meta.url), { type: "module" });
+        worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
+            type: "module"
+        });
         worker.postMessage({
             action: "loadAudio",
             data: { filePath: filePath + file.split(".")[0] }
@@ -294,7 +296,7 @@
             enablePoints: false,
             emitCueEvents: true,
             keyboard: true,
-            nudgeIncrement: 1,
+            nudgeIncrement: 1, //seek with keyboard 1sec
             logger: console.warn
         };
 
