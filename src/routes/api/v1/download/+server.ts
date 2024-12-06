@@ -7,7 +7,7 @@ import path from "path";
  * @returns {Response} The response containing the .wav file or an error message
  */
 export const GET = async ({ url }) => {
-    const filePath = path.resolve("uploads/test.wav"); 
+    const filePath = path.resolve("uploads/test.wav");
 
     try {
         const file = fs.readFileSync(filePath);

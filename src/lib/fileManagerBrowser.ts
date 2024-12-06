@@ -221,7 +221,6 @@ export async function getProject(projectName: string) {
             }
             throw new Error("Invalid JSON response: Unknown error occurred during JSON parsing.");
         }
-
     } catch (error) {
         if (error instanceof Error) {
             console.error("An error occurred while getting the project:", error);
