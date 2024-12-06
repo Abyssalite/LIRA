@@ -50,7 +50,6 @@
     let currentTime = 0;
     let volume = 1.0;
     let isPlaying = false;
-    let regionsDrawn = false;
 
     $: if ($filteredWords || $duration || $isDelete) {
         if (($filteredWords && $isReady) || ($duration && $isReady))
@@ -263,6 +262,7 @@
             return updatedMap;
         });
         peaksInstance.segments.removeById(ID);
+        select(`#rect-${ID}`).remove();
         isDelete.set(false);
     }
 
@@ -297,7 +297,7 @@
             enablePoints: false,
             emitCueEvents: true,
             keyboard: true,
-            nudgeIncrement: 1, //seek with keyboard 1sec
+            nudgeIncrement: 5, //seek with keyboard 5sec
             logger: console.warn
         };
 
@@ -353,6 +353,7 @@
             .data(data)
             .enter()
             .append("rect")
+            .attr("id", (d: WordData) => `rect-${d.ID}`)
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 30)
             .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
@@ -364,17 +365,11 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if (event.key === "ArrowRight") {
-            forward5s();
-        }
-        if (event.key === "ArrowLeft") {
-            backward5s();
-        }
         if (event.key === "n") {
-            nextMistake();
+            findMistake(true);
         }
         if (event.key === "v") {
-            lastMistake();
+            findMistake(false);
         }
         if (event.key === " ") {
             event.preventDefault();
