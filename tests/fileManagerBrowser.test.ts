@@ -118,3 +118,15 @@ test("name-so-nice-they-did-it-twice", async () => {
     expect(fs.existsSync(path.join(uploadsDirPath, "testProject (4)"))).toBe(true);
     expect(fs.existsSync(path.join(uploadsDirPath, "testProject (5)"))).toBe(true);
 });
+
+test("renameSession", async () => {
+    await fm.createProject("testProject");
+    await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
+    await fm.renameSession("testProject", "testSession", "newTestSession");
+
+    const sessionPath = path.join(uploadsDirPath, "testProject", "newTestSession");
+    expect(fs.existsSync(sessionPath)).toBe(true);
+
+    const oldSessionPath = path.join(uploadsDirPath, "testProject", "testSession");
+    expect(fs.existsSync(oldSessionPath)).toBe(false);
+});
