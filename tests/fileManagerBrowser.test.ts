@@ -130,3 +130,17 @@ test("renameSession", async () => {
     const oldSessionPath = path.join(uploadsDirPath, "testProject", "testSession");
     expect(fs.existsSync(oldSessionPath)).toBe(false);
 });
+
+test("deleteSession", async () => {
+    await fm.createProject("testProject");
+    await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
+    await fm.deleteSession("testProject", "testSession");
+
+    const sessionPath = path.join(uploadsDirPath, "testProject", "testSession");
+    expect(fs.existsSync(sessionPath)).toBe(false);
+});
+
+test("deleteNonexistentProject", async () => {
+    const result = await fm.deleteProject("nonexistentProject");
+    expect(result).toBe(false);
+});
