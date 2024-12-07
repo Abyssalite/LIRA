@@ -15,116 +15,6 @@ interface WordPeriod {
     end: number;
     status: string;
 }
-/**
- * the function analyze and integrates periods of silence from a given mono
- * .wav audio file into an given comparator.json file that describes word
- * or sound periods.
- *
- * @param filePath the path to the MONO(!!!) .wav file, to be analyzed.
- * @param silenceThreshold the threshold below which a sample is considered silent. Default is 1000.
- * @param silenceLengthThreshold the minimum length of a silence period in seconds. Default is 3.
- * @param jsonPath the path to the comparator.json of the given .wav file.
- */
-export async function insertanalyzeSilence(
-    filePath: string,
-    silenceThreshold: number,
-    silenceLengthThreshold: number,
-    jsonPath: string
-): Promise<void> {
-    const absoluteFilePath = path.resolve(process.cwd(), filePath);
-    const absoluteJsonPath = path.resolve(process.cwd(), jsonPath);
-
-    // analyze silent periods in the audio file
-    const fileBuffer: Buffer = readFileSync(absoluteFilePath);
-    const silencePeriods = await analyzeSilenceBuffers(
-        fileBuffer,
-        silenceThreshold,
-        silenceLengthThreshold
-    );
-
-    // read existing json file
-    let comperatorData: WordPeriod[] = [];
-    try {
-        const jsonData = readFileSync(absoluteJsonPath, "utf-8");
-        comperatorData = JSON.parse(jsonData) as WordPeriod[];
-    } catch (error) {
-        console.error("Error reading the JSON file: ", error);
-        return;
-    }
-
-    /*
-    // merge silence periods into the comparator data
-    const mergedData= mergeSilenceWithWords(comperatorData, silencePeriods, silenceLengthThreshold);
-    */
-
-    //Insert silent periods in the correct place in the array
-    const mergedData: WordPeriod[] = [];
-    let silenceIndex = 0;
-
-    for (let i = 0; i < comperatorData.length; i++) {
-        const entry = comperatorData[i];
-        console.log(`Processing word entry:`, entry);
-
-        while (silenceIndex < silencePeriods.length) {
-            const silence = silencePeriods[silenceIndex];
-            console.log(`Current silence:`, silence);
-
-            if (silence.end <= entry.start) {
-                // Stille endet vor dem Wort
-                mergedData.push(silence);
-                silenceIndex++;
-            } else if (silence.start === entry.end) {
-                // Stille beginnt exakt, wo das Wort endet
-                mergedData.push(entry);
-                mergedData.push(silence);
-                silenceIndex++;
-                break;
-            } else if (silence.start >= entry.end) {
-                // Stille beginnt nach dem Wort, zum nächsten Wort wechseln
-                break;
-            } else {
-                // Überlappende Silences anpassen
-                const adjustedSilences = adjustSilence(silence, entry, silenceLengthThreshold);
-                console.log(`Adjusted silences:`, adjustedSilences);
-
-                mergedData.push(...adjustedSilences);
-
-                // Überprüfen, ob die aktuelle Silence verarbeitet wurde
-                if (silence.end <= entry.end) {
-                    silenceIndex++;
-                } else {
-                    // Schutz gegen Endlosschleifen
-                    console.warn(
-                        "Silence overlaps multiple words or is not properly handled. Advancing silenceIndex to avoid infinite loop."
-                    );
-                    silenceIndex++;
-                }
-            }
-        }
-        mergedData.push(entry);
-    }
-
-    // Verbleibende Stilleperioden hinzufügen
-    while (silenceIndex < silencePeriods.length) {
-        mergedData.push(silencePeriods[silenceIndex++]);
-    }
-
-    // Abschließende Sortierung
-    mergedData.sort((a, b) => {
-        if (a.start !== b.start) {
-            return a.start - b.start;
-        }
-        return a.end - b.end;
-    });
-
-    //write merged data back to JSON file
-    try {
-        writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
-        console.log("Merged data successfully written to the JSON file. ");
-    } catch (error) {
-        console.error("Error writing to the JSON file: ", error);
-    }
-}
 
 /**
  * Analyzes a .wav file and returns an array of silence periods.
@@ -193,121 +83,121 @@ function analyzeSilenceBuffers(
     return Promise.resolve(silencePeriods);
 }
 
-function adjustSilence(
-    silence: WordPeriod,
-    entry: WordPeriod,
-    silenceLengthThreshold: number
-): WordPeriod[] {
-    console.log(`Adjusting silence:`, silence, `for entry:`, entry);
-    const adjusted: WordPeriod[] = [];
+/**
+ * the function analyze and integrates periods of silence from a given mono
+ * .wav audio file into an given comparator.json file that describes word
+ * or sound periods.
+ *
+ * @param filePath the path to the MONO(!!!) .wav file, to be analyzed.
+ * @param silenceThreshold the threshold below which a sample is considered silent. Default is 1000.
+ * @param silenceLengthThreshold the minimum length of a silence period in seconds. Default is 3.
+ * @param jsonPath the path to the comparator.json of the given .wav file.
+ */
+export async function insertanalyzeSilence(
+    filePath: string,
+    silenceThreshold: number,
+    silenceLengthThreshold: number,
+    jsonPath: string
+): Promise<void> {
+    const absoluteFilePath = path.resolve(process.cwd(), filePath);
+    const absoluteJsonPath = path.resolve(process.cwd(), jsonPath);
 
-    // Fall 1: Stille beginnt in einem Wort und endet in einem anderen
-    if (silence.start >= entry.start && silence.start < entry.end) {
-        const partAfterCurrentWord = { start: entry.end, end: silence.end, status: "silence" };
-        adjusted.push(partAfterCurrentWord);
-        return adjusted;
+    // analyze silent periods in the audio file
+    const fileBuffer: Buffer = readFileSync(absoluteFilePath);
+    const silencePeriods = await analyzeSilenceBuffers(
+        fileBuffer,
+        silenceThreshold,
+        silenceLengthThreshold
+    );
+
+    // show data in terminal
+    console.log("silence periods:", silencePeriods);
+
+
+    // read existing json file
+    let comparatorData: WordPeriod[] = [];
+    try {
+        const jsonData = readFileSync(absoluteJsonPath, "utf-8");
+        comparatorData = JSON.parse(jsonData) as WordPeriod[];
+    } catch (error) {
+        console.error("Error reading the JSON file: ", error);
+        return;
     }
 
-    // Fall 2: Stille endet in Wort
-    if (silence.start < entry.start && silence.end > entry.start && silence.end <= entry.end) {
-        const beforeWord = { start: silence.start, end: entry.start, status: "silence" };
-        if (beforeWord.end - beforeWord.start >= silenceLengthThreshold) {
-            adjusted.push(beforeWord);
-        }
-        return adjusted;
-    }
+    // adjust silence periods
+    const adjustedSilencePeriods = adjustSilencePeriods(
+        silencePeriods,
+        comparatorData,
+        silenceLengthThreshold
+    );
 
-    // Fall 3: Stille beginnt in einem Wort
-    if (silence.start >= entry.start && silence.start < entry.end && silence.end > entry.end) {
-        const afterWord = { start: entry.end, end: silence.end, status: "silence" };
-        if (afterWord.end - afterWord.start >= silenceLengthThreshold) {
-            adjusted.push(afterWord);
-        }
-        return adjusted;
-    }
+    // show data in terminal
+    console.log("adjustedSilencePeriods periods:", adjustedSilencePeriods);
 
-    // Fall 4: Stille überlappt vollständig mit Wort
-    if (silence.start >= entry.start && silence.end <= entry.end) {
-        return [];
-    }
+    // merge adjusted silence periods into comparator data
+    const mergedData = [
+        ...adjustedSilencePeriods,
+        ...comparatorData
+    ]
+    .filter(item => item.start !== null)
+    .sort((a,b) => a.start - b.start);
 
-    // Fall 5: Wort in Stilleperiode (wird in 2 Teile aufgeteilt)
-    const beforeWord = { start: silence.start, end: entry.start, status: "silence" };
-    const afterWord = { start: entry.end, end: silence.end, status: "silence" };
-
-    if (beforeWord.end - beforeWord.start >= silenceLengthThreshold) {
-        adjusted.push(beforeWord);
+    //write merged data back to JSON file
+    try {
+        writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
+        console.log("Merged data successfully written to the JSON file. ");
+    } catch (error) {
+        console.error("Error writing to the JSON file: ", error);
     }
-    if (afterWord.end - afterWord.start >= silenceLengthThreshold) {
-        adjusted.push(afterWord);
-    }
-
-    console.log(`Adjusted silences result:`, adjusted);
-    return adjusted;
 }
 
-function insertSorted(mergedData: WordPeriod[], adjustedSilences: WordPeriod[]) {
-    adjustedSilences.forEach((silence) => {
-        const insertIndex = mergedData.findIndex(
-            (entry) =>
-                entry.start > silence.start ||
-                (entry.start === silence.start && entry.end > silence.end)
-        );
-        if (insertIndex === -1) {
-            mergedData.push(silence);
-        } else {
-            mergedData.splice(insertIndex, 0, silence);
-        }
-    });
-}
-/*
-function mergeSilenceWithWords(
-    words:WordPeriod[],
-    silences: WordPeriod[],
+function adjustSilencePeriods(
+    silencePeriods: SilencePeriod[],
+    comperatorData: WordPeriod[],
     silenceLengthThreshold: number
-): WordPeriod[] {
-    const mergedData: WordPeriod[] = [];
-    let silenceIndex = 0;
+): SilencePeriod[] {
+    return silencePeriods.map((silence) => {
+        for (const word of comperatorData) {
+            //Check for overlap
+            if (word.start < silence.end && word.end > silence.start) {
+                //adjust silence periods
+                if (word.start <= silence.start && word.end >= silence.end) {
+                    //word covers silent completely
+                    return null;
+                } else if (word.start > silence.start && word.end < silence.end) {
+                    // word splitts silent
+                    const firstPart = {
+                        start: silence.start,
+                        end: word.start,
+                        status: "silence"
+                    };
+                    const secondPart = {
+                        start: word.end,
+                        end: silence.end,
+                        status: "silent"
+                    };
 
-    for (const word of words) {
-        //add all silences that end before the current word
-        while (silenceIndex < silences.length && silences[silenceIndex].end <= word.start) {
-            mergedData.push(silences[silenceIndex]);
-            silenceIndex++;
-        }
-
-        // check if silence starts where word ends
-        if (silenceIndex < silences.length && silences[silenceIndex].start < word.end) {
-            mergedData.push(word);
-            mergedData.push(silences[silenceIndex]);
-            silenceIndex++;
-            continue;
-        }
-
-        // overlapping silences
-        while (silenceIndex < silences.length && silences[silenceIndex].start < word.end) {
-            const silence = silences[silenceIndex];
-            const adjustedSilences = adjustSilence(silence, word, silenceLengthThreshold);
-
-            mergedData.push(...adjustedSilences);
-
-            if (silence.end <= word.end) {
-                silenceIndex++;
-            } else {
-                break;
+                    //only keep parts fitting in silenceLenghtThreshold
+                    return [
+                        ...(word.start - silence.start >= silenceLengthThreshold
+                            ? [firstPart] : []
+                        ),
+                        ...(silence.end - word.end >= silenceLengthThreshold
+                            ? [secondPart] : []
+                        )
+                    ];
+                } else if (word.start > silence.start) {
+                    // word truncates the end of the silence
+                    silence.end = word.start;
+                } else if (word.end < silence.end) {
+                    // word truncates the start of the silence
+                    silence.start = word.end;
+                }
             }
         }
-
-        // add current word
-        mergedData.push(word);
-    }
-
-    // add remaining silences
-    while (silenceIndex < silences.length) {
-        mergedData.push(silences[silenceIndex++]);
-    }
-
-    // ensure merged data is sorted
-    return mergedData.sort((a,b) => a.start - b.start || a.end - b.end);
+        //check if the remaining silence is long enough
+        return silence.end -silence.start >= silenceLengthThreshold ? silence : null;
+    })
+    .flat()
+    .filter((item): item is SilencePeriod => item !== null);
 }
-*/
