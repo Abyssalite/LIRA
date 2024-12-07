@@ -113,7 +113,6 @@ export async function insertanalyzeSilence(
     // show data in terminal
     console.log("silence periods:", silencePeriods);
 
-
     // read existing json file
     let comparatorData: WordPeriod[] = [];
     try {
@@ -135,12 +134,9 @@ export async function insertanalyzeSilence(
     console.log("adjustedSilencePeriods periods:", adjustedSilencePeriods);
 
     // merge adjusted silence periods into comparator data
-    const mergedData = [
-        ...adjustedSilencePeriods,
-        ...comparatorData
-    ]
-    .filter(item => item.start !== null)
-    .sort((a,b) => a.start - b.start);
+    const mergedData = [...adjustedSilencePeriods, ...comparatorData]
+        .filter((item) => item.start !== null)
+        .sort((a, b) => a.start - b.start);
 
     //write merged data back to JSON file
     try {
@@ -156,48 +152,49 @@ function adjustSilencePeriods(
     comperatorData: WordPeriod[],
     silenceLengthThreshold: number
 ): SilencePeriod[] {
-    return silencePeriods.map((silence) => {
-        for (const word of comperatorData) {
-            //Check for overlap
-            if (word.start < silence.end && word.end > silence.start) {
-                //adjust silence periods
-                if (word.start <= silence.start && word.end >= silence.end) {
-                    //word covers silent completely
-                    return null;
-                } else if (word.start > silence.start && word.end < silence.end) {
-                    // word splitts silent
-                    const firstPart = {
-                        start: silence.start,
-                        end: word.start,
-                        status: "silence"
-                    };
-                    const secondPart = {
-                        start: word.end,
-                        end: silence.end,
-                        status: "silent"
-                    };
+    return silencePeriods
+        .map((silence) => {
+            for (const word of comperatorData) {
+                //Check for overlap
+                if (word.start < silence.end && word.end > silence.start) {
+                    //adjust silence periods
+                    if (word.start <= silence.start && word.end >= silence.end) {
+                        //word covers silent completely
+                        return null;
+                    } else if (word.start > silence.start && word.end < silence.end) {
+                        // word splitts silent
+                        const firstPart = {
+                            start: silence.start,
+                            end: word.start,
+                            status: "silence"
+                        };
+                        const secondPart = {
+                            start: word.end,
+                            end: silence.end,
+                            status: "silent"
+                        };
 
-                    //only keep parts fitting in silenceLenghtThreshold
-                    return [
-                        ...(word.start - silence.start >= silenceLengthThreshold
-                            ? [firstPart] : []
-                        ),
-                        ...(silence.end - word.end >= silenceLengthThreshold
-                            ? [secondPart] : []
-                        )
-                    ];
-                } else if (word.start > silence.start) {
-                    // word truncates the end of the silence
-                    silence.end = word.start;
-                } else if (word.end < silence.end) {
-                    // word truncates the start of the silence
-                    silence.start = word.end;
+                        //only keep parts fitting in silenceLenghtThreshold
+                        return [
+                            ...(word.start - silence.start >= silenceLengthThreshold
+                                ? [firstPart]
+                                : []),
+                            ...(silence.end - word.end >= silenceLengthThreshold
+                                ? [secondPart]
+                                : [])
+                        ];
+                    } else if (word.start > silence.start) {
+                        // word truncates the end of the silence
+                        silence.end = word.start;
+                    } else if (word.end < silence.end) {
+                        // word truncates the start of the silence
+                        silence.start = word.end;
+                    }
                 }
             }
-        }
-        //check if the remaining silence is long enough
-        return silence.end -silence.start >= silenceLengthThreshold ? silence : null;
-    })
-    .flat()
-    .filter((item): item is SilencePeriod => item !== null);
+            //check if the remaining silence is long enough
+            return silence.end - silence.start >= silenceLengthThreshold ? silence : null;
+        })
+        .flat()
+        .filter((item): item is SilencePeriod => item !== null);
 }
