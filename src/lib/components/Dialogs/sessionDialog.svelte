@@ -27,6 +27,10 @@
     let newSimilarityThreshold = "";
     //let showSettings = false;
 
+    // Construct the dynamic URL for audio download
+    let projectPath = `${projectName}/${sessionName}`;
+    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/audio.wav`;
+
     //Similarity Threshold
     onMount(async () => {
         try {
@@ -232,8 +236,13 @@
     <div slot="wavDownload" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Download WAV</Label>
-            <a download="test.wav" target="_blank" href="/api/download">
-                <Download />
+            <a 
+            download="audio.wav" 
+            target="_blank" 
+            href="{audioUrl}" 
+            aria-label="Download WAV file"
+            >
+                <Download /> 
             </a>
         </div>
     </div>
