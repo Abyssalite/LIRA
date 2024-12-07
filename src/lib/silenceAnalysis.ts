@@ -56,7 +56,7 @@ export async function insertanalyzeSilence(
     // merge silence periods into the comparator data
     const mergedData= mergeSilenceWithWords(comperatorData, silencePeriods, silenceLengthThreshold);
     */
-    
+
     //Insert silent periods in the correct place in the array
     const mergedData: WordPeriod[] = [];
     let silenceIndex = 0;
@@ -116,7 +116,6 @@ export async function insertanalyzeSilence(
         }
         return a.end - b.end;
     });
-    
 
     //write merged data back to JSON file
     try {
