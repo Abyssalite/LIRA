@@ -1,23 +1,6 @@
 import { parse } from "comment-parser";
 import fs from "fs";
 
-function printTag(tag) {
-    switch (tag.tag) {
-        case "returns":
-            console.log(`Returns: ${tag.name} ${tag.description}`);
-            break;
-        case "throws":
-            console.log(`Throws: ${tag.name} ${tag.description}`);
-            break;
-        case "param":
-            console.log(`Param: ${tag.name} ${tag.description}`);
-            break;
-        default:
-            console.log(`${tag.tag}: ${tag.name} ${tag.description}`);
-            break;
-    }
-}
-
 function extractTagInfo(tag) {
     let tagInfo = {
         type: "",
