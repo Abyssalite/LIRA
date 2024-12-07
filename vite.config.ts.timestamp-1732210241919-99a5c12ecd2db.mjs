@@ -18,8 +18,8 @@ var vite_config_default = defineConfig({
         },
         fs: {
             allow: [
-                './', // Allow the root project directory
-                'uploads' // Add the uploads directory to the allow list
+                "./", // Allow the root project directory
+                "uploads" // Add the uploads directory to the allow list
             ]
         },
         port: 5173
