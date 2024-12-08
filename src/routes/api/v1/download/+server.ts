@@ -21,3 +21,18 @@ export const GET = async ({ url }) => {
         return new Response("File not found", { status: 404 });
     }
 };
+
+export async function get(req, res) {
+    const projectPath = path.join(__dirname, "uploads", req.params.project, req.params.session);
+    try {
+        const files = fs.readdirSync(projectPath);
+        const audioFile = files.find(file => file.endsWith(".wav")); 
+        if (audioFile) {
+            res.json({ audioFile });
+        } else {
+            res.status(404).json({ error: "No audio file found." });
+        }
+    } catch (error) {
+        res.status(500).json({ error: "Failed to read directory." });
+    }
+}

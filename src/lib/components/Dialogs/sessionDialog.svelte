@@ -29,7 +29,7 @@
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/audio.wav`;
+    let audioUrl = "";
 
     //Similarity Threshold
     onMount(async () => {
@@ -47,6 +47,19 @@
         } catch (err) {
             console.log(err);
             //    error = "Failed to fetch the project data.";
+        }
+
+        try {
+            const response = await fetch(`${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`);
+            const data = await response.json();
+            if (response.ok && data.audioFile) {
+                audioFileName = data.audioFile;
+                audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
+            } else {
+                console.error("Failed to fetch audio file name:", data.error || "Unknown error");
+            }
+        } catch (error) {
+            console.error("Error fetching audio file:", error);
         }
     });
 
@@ -236,10 +249,9 @@
     <div slot="wavDownload" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Download WAV</Label>
-            {#if audioUrl}
+            {#if audioFileName}
                 <a
-                    download
-                    target="_blank"
+                    download={audioFileName}
                     href={audioUrl}
                     class="flex items-center gap-2"
                     aria-label="Download WAV file"
