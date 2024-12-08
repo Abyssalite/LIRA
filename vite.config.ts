@@ -17,6 +17,10 @@ export default defineConfig({
                 changeOrigin: true
             }
         },
+        fs: {
+            // Allow serving files from the `uploads` folder
+            allow: ['C:/Users/Anwender/Buchfunk/buchfunk/uploads']
+        },
         port: 5173
     },
     worker: {
