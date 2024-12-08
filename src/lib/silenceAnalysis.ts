@@ -110,8 +110,10 @@ export async function insertanalyzeSilence(
         silenceLengthThreshold
     );
 
+    /*
     // show data in terminal
     console.log("silence periods:", silencePeriods);
+    */
 
     // read existing json file
     let comparatorData: WordPeriod[] = [];
@@ -130,14 +132,15 @@ export async function insertanalyzeSilence(
         silenceLengthThreshold
     );
 
+    /*
     // show data in terminal
     console.log("adjustedSilencePeriods periods:", adjustedSilencePeriods);
+    */
 
     // merge adjusted silence periods into comparator data
-    const mergedData = [...adjustedSilencePeriods, ...comparatorData]
-        .filter((item) => item.start !== null)
-        .sort((a, b) => a.start - b.start);
+    const mergedData = mergeSilenceWithComparator(comparatorData, adjustedSilencePeriods);
 
+    
     //write merged data back to JSON file
     try {
         writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
@@ -145,6 +148,7 @@ export async function insertanalyzeSilence(
     } catch (error) {
         console.error("Error writing to the JSON file: ", error);
     }
+    
 }
 
 function adjustSilencePeriods(
@@ -197,4 +201,32 @@ function adjustSilencePeriods(
         })
         .flat()
         .filter((item): item is SilencePeriod => item !== null);
+}
+
+function mergeSilenceWithComparator (
+    comparatorData: WordPeriod[],
+    silencePeriods: SilencePeriod[]
+): WordPeriod[] {
+    const mergedData: WordPeriod[] = [...comparatorData];
+    
+    silencePeriods.forEach((silence) => {
+        let inserted= false;
+        for (let i= 0; i < mergedData.length; i++) {
+            const entry = mergedData[i];
+
+            if(entry.status === "missing in audio") continue;
+
+            if(silence.end <= entry.start) {
+                mergedData.splice(i, 0, silence);
+                inserted= true;
+                break;
+            }
+        }
+
+        if (!inserted) {
+            mergedData.push(silence);
+        }
+    });
+
+    return mergedData;
 }
