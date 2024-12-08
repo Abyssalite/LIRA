@@ -29,7 +29,7 @@
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = "";
+    let audioUrl = `${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`;
 
     //Similarity Threshold
     onMount(async () => {
@@ -50,7 +50,9 @@
         }
 
         try {
-            const response = await fetch(`${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`);
+            const response = await fetch(
+                `${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`
+            );
             const data = await response.json();
             if (response.ok && data.audioFile) {
                 audioFileName = data.audioFile;

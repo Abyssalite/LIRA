@@ -1,5 +1,6 @@
 import { sveltekit } from "@sveltejs/kit/vite";
 import { defineConfig } from "vitest/config";
+import path from "path";
 
 const isDev = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "local-production";
 const proxyTarget = isDev ? "http://localhost:3000" : "http://188.40.118.243:3000";
@@ -18,8 +19,7 @@ export default defineConfig({
             }
         },
         fs: {
-            // Allow serving files from the `uploads` folder
-            allow: ["uploadsDir"]
+            allow: [path.resolve(__dirname, "uploads")]
         },
         port: 5173
     },
