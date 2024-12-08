@@ -140,7 +140,6 @@ export async function insertanalyzeSilence(
     // merge adjusted silence periods into comparator data
     const mergedData = mergeSilenceWithComparator(comparatorData, adjustedSilencePeriods);
 
-    
     //write merged data back to JSON file
     try {
         writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
@@ -148,7 +147,6 @@ export async function insertanalyzeSilence(
     } catch (error) {
         console.error("Error writing to the JSON file: ", error);
     }
-    
 }
 
 function adjustSilencePeriods(
@@ -203,22 +201,22 @@ function adjustSilencePeriods(
         .filter((item): item is SilencePeriod => item !== null);
 }
 
-function mergeSilenceWithComparator (
+function mergeSilenceWithComparator(
     comparatorData: WordPeriod[],
     silencePeriods: SilencePeriod[]
 ): WordPeriod[] {
     const mergedData: WordPeriod[] = [...comparatorData];
-    
+
     silencePeriods.forEach((silence) => {
-        let inserted= false;
-        for (let i= 0; i < mergedData.length; i++) {
+        let inserted = false;
+        for (let i = 0; i < mergedData.length; i++) {
             const entry = mergedData[i];
 
-            if(entry.status === "missing in audio") continue;
+            if (entry.status === "missing in audio") continue;
 
-            if(silence.end <= entry.start) {
+            if (silence.end <= entry.start) {
                 mergedData.splice(i, 0, silence);
-                inserted= true;
+                inserted = true;
                 break;
             }
         }
