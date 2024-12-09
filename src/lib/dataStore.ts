@@ -164,8 +164,9 @@ export async function loadWordData(projectPath: string): Promise<void> {
  * @param filePath - The path to the audio file.
  * @returns A promise resolving to the audio error data.
  */
-export async function loadAudioErrors(filePath: string): 
-Promise<{ startTime: number; endTime: number; value: number }[]> {
+export async function loadAudioErrors(
+    filePath: string
+): Promise<{ startTime: number; endTime: number; value: number }[]> {
     try {
         // Überprüfen, ob der Dateipfad korrekt ist
         console.log("Received filePath:", filePath);
