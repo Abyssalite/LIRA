@@ -87,7 +87,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
         await convertAudio(filePath, filePath.replace(".wav", ".mp3"));
 
         // Send request to audio-errors endpoint
-        fetch(SVELTE_URL + "/api/v1/audio-errors", {
+        await fetch(SVELTE_URL + "/api/v1/audio-errors", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
