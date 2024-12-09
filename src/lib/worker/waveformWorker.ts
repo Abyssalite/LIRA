@@ -65,7 +65,6 @@ function drawRegion(
     self.postMessage({ action: "segmentsPrepared", data: segments });
 }
 
-
 // Hole die richtige Farbe basierend auf dem Status
 function getColorFromStatus(status: string): string {
     switch (status) {
