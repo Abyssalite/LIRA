@@ -221,8 +221,8 @@ function adjustSilencePeriods(
  *
  * @param comparatorData an array of WordPeriod objects representing the comparator data
  * @param silencePeriods an array of SilencePeriod objects representing the comparator data
- * @returns an array of WordPeriod objects that includes the comparator data and the silence periods,
- *          merged in correct order.
+ * @returns an array of WordPeriod objects that includes the comparator data
+ *          and the silence periods, merged in correct order.
  */
 function mergeSilenceWithComparator(
     comparatorData: WordPeriod[],
