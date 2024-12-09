@@ -2,20 +2,20 @@
 <script lang="ts">
     export let data;
     import { onMount } from "svelte";
-    import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
-    import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
-    import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover, isDelete } from "$lib/errorHoverStore";
-    import type { WordData } from "$lib/dataStore";
-    import { loadWordData, filteredWords } from "$lib/dataStore";
+    import { isHover } from "$lib/errorHoverStore";
+    import { isReady } from "$lib/dataStore";
+
+    import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
+    import TextView from "$lib/components/TextView.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
     let filePath: string;
+    let file: string;
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
 
@@ -23,25 +23,18 @@
         conversion: 0,
         transcription: 0
     };
-    let words: WordData[] = [];
-    $: if ($isDelete) {
-        void fetchWordData();
-    }
-
     let viewButton = false;
-
     let fetchingProgressFinished = false;
 
     async function fetchProgress(): Promise<void> {
         let files: Record<string, string> = await fm.listFiles(projectName);
-        let file: string;
 
         if (files[sessionName] === undefined) {
             console.error("Session nicht gefunden");
             return;
         } else {
-            file = files[sessionName];
-            filePath = `${projectName}/${sessionName}/${file}`;
+            file = files[sessionName] + "";
+            filePath = `${projectName}/${sessionName}/`;
         }
 
         try {
@@ -64,7 +57,7 @@
                     console.error("Error fetching progress:", error);
                 }
             })();
-        }, 3000);
+        }, 2000);
     }
 
     onMount(async () => {
@@ -78,22 +71,6 @@
             }
         }
     });
-
-    /**
-     * Fetch word data when transcript is done
-     */
-    async function fetchWordData(): Promise<boolean> {
-        // Loads the data when the fetch finished and stores it in words
-        try {
-            words = await loadWordData(projectName, sessionName);
-            filteredWords.set(words); // Saves data in store
-            console.log("Wörter erfolgreich geladen:", words);
-            return true;
-        } catch (error) {
-            console.error("Fehler beim Laden der Wörter:", error);
-            return false;
-        }
-    }
 
     /**
      * Sets the viewButton to true.
@@ -193,27 +170,13 @@
             </div>
         {:else}
             <!-- Waiting all data to load before show page -->
-            {#await fetchWordData()}
-                <div class="loader-container" on:load={fetchWordData}>
-                    <div class="progress-section">Loading data....</div>
-                    <div class="loader"></div>
-                </div>
-            {:then result}
-                {#if result || viewButton}
-                    <AudioVisualizer {filePath} />
-                    <Heatmap />
-                    <TextView />
-                {:else}
-                    <div class="loader-container">
-                        <div class="progress-section">Loading failed!</div>
-                    </div>
-                {/if}
-            {/await}
+            <AudioVisualizer {filePath} {file} />
+            {#if $isReady || viewButton}
+                <TextView />
+            {/if}
         {/if}
     </div>
-    {#if progress.transcription == 100 && progress.conversion == 100}
-        <ErrorDetailModal {projectName} {sessionName} />
-    {/if}
+    <ErrorDetailModal {projectName} {sessionName} />
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
