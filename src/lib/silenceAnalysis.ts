@@ -152,7 +152,7 @@ export async function insertanalyzeSilence(
 /**
  * Adjusts the silence periods based on word/audio periods from the comparator JSON.
  * Trims, removes, or splits silence periods that overlap with word /audio periods.
- * 
+ *
  * @param silencePeriods an array of silence periods, where each silence
  *                       period is an object with a start and stop time
  * @param comparatorData an array of wordPeriods from the comparator.json
@@ -212,14 +212,13 @@ function adjustSilencePeriods(
         .filter((item): item is SilencePeriod => item !== null);
 }
 
-
 /**
  * merges an array of silence periods into an array of comparator data,
  * maintaining the correct order.
- * 
+ *
  * each silence period is inserted into the comparator data only if it does not conflict
  * with a WordPeriod object marked as "missing in audio".
- * 
+ *
  * @param comparatorData an array of WordPeriod objects representing the comparator data
  * @param silencePeriods an array of SilencePeriod objects representing the comparator data
  * @returns an array of WordPeriod objects that includes the comparator data and the silence periods,
