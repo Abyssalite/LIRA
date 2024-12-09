@@ -22,7 +22,10 @@
         audioExtra,
         audioMissing,
         audioSilence,
-        audioErrors
+        audioErrors,
+
+        loadAudioErrors
+
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
@@ -118,12 +121,22 @@
                 console.error("Problem with fetching word: " + error);
             });
 
+            // Lade Audio-Fehlerdaten
+    let audioErrorsData: { startTime: number; endTime: number; value: number; }[] = [];
+    try {
+        audioErrorsData = await loadAudioErrors(filePath); // Diese Funktion muss existieren
+    } catch (error) {
+        console.error("Problem loading audio errors:", error);
+    }
+
         // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
         await fetchJson()
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $filteredWords }
+                    data: { wordDatas: $filteredWords,
+                        audioErrorsData: audioErrorsData
+                     }
                 });
             })
             .catch((error) => {

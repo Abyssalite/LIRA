@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import type { RequestHandler } from "@sveltejs/kit";
 import fs from "fs";
 import Ffmpeg, { type FfprobeData } from "fluent-ffmpeg";
