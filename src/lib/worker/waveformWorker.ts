@@ -36,6 +36,7 @@ function drawRegion(
 
     // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
+        if (values.status === "ok") return; // Überspringe Wörter mit Status "ok"
         const color = getColorFromStatus(values.status); // Verwende gespeicherte Farben
         segments.push({
             id: values.ID,
@@ -64,6 +65,7 @@ function drawRegion(
     self.postMessage({ action: "segmentsPrepared", data: segments });
 }
 
+
 // Hole die richtige Farbe basierend auf dem Status
 function getColorFromStatus(status: string): string {
     switch (status) {
@@ -78,7 +80,7 @@ function getColorFromStatus(status: string): string {
         case "audioErrors":
             return colors.audioErrors ?? "#CB070088";
         default:
-            return "#f9fafb"; // Standardfarbe
+            return "transparent"; // Standardfarbe
     }
 }
 
