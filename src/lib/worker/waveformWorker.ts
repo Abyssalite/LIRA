@@ -1,3 +1,7 @@
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
@@ -11,7 +15,9 @@ self.onmessage = function (event) {
         initializeColors(data); // Farben initialisieren
     }
     if (action === "loadAudio") loadAudio(data.filePath);
-    if (action === "prepareSegments") drawRegion(data.wordDatas);
+    if (action === "prepareSegments") {
+        drawRegion(data.wordDatas, data.audioErrorsData || []);
+    }
     if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
 };
 
@@ -22,8 +28,11 @@ function initializeColors(newColors: Record<string, string>) {
 }
 
 // Segment-Zeichnung mit den aktuellen Farben
-function drawRegion(wordDatas: Map<string, WordData>) {
+function drawRegion(wordDatas: Map<string, WordData>, 
+    audioErrorsData: { startTime: number; endTime: number; value: number }[]) {
     const segments: SegmentOptions[] = [];
+
+    // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
         const color = getColorFromStatus(values.status); // Verwende gespeicherte Farben
         segments.push({
@@ -35,6 +44,21 @@ function drawRegion(wordDatas: Map<string, WordData>) {
             borderColor: "#aaaa"
         });
     });
+
+    // Regionen basierend auf audioErrorsData hinzufügen
+    audioErrorsData.forEach((error, index) => {
+        const color = getColorFromStatus("audioErrors"); // Farbe für Audio-Fehler holen
+        segments.push({
+            id: `audioError-${index}`, // Eindeutige ID für jeden Fehler
+            startTime: error.startTime,
+            endTime: error.endTime,
+            editable: false,
+            color: color,
+            borderColor: "#aaaa"
+        });
+    });
+
+    // Segmente an die Hauptlogik übergeben
     self.postMessage({ action: "segmentsPrepared", data: segments });
 }
 
