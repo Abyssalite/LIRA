@@ -58,26 +58,25 @@
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
-async function fetchJson() {
-    try {
-        const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ jsonPath: filePath + file.split(".")[0] })
-        });
+    async function fetchJson() {
+        try {
+            const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jsonPath: filePath + file.split(".")[0] })
+            });
 
-        if (!response.ok) {
-            throw new Error(`Server Error: ${response.statusText}`);
+            if (!response.ok) {
+                throw new Error(`Server Error: ${response.statusText}`);
+            }
+
+            const jsonData = await response.json();
+            responseData = jsonData.wordData; // Prüfen, ob diese Zuweisung korrekt ist
+            audioErrors = jsonData.audioErrors ?? []; // Initialisiere `audioErrors` als leeres Array, falls undefiniert
+        } catch (err) {
+            console.error("Error fetching JSON file:", err);
         }
-
-        const jsonData = await response.json();
-        responseData = jsonData.wordData; // Prüfen, ob diese Zuweisung korrekt ist
-        audioErrors = jsonData.audioErrors ?? []; // Initialisiere `audioErrors` als leeres Array, falls undefiniert
-    } catch (err) {
-        console.error("Error fetching JSON file:", err);
     }
-}
-
 
     onMount(async () => {
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
