@@ -184,11 +184,11 @@
                 const targetError = sortedErrors
                     .slice()
                     .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
-                    .find((error) => currentTime > (error.end ?? 0)); // Nur Fehler mit Endzeit vor currentTime
+                    .find((error) => currentTime > (error.end ?? 0));
 
                 if (targetError) {
                     currentWord.set(targetError.ID);
-                    audioElement.currentTime = targetError.start ?? 0; // Zum Start des Fehlers springen
+                    audioElement.currentTime = targetError.start ?? 0;
                 } else {
                     showInfoToast("Kein vorheriger Fehler gefunden.");
                 }

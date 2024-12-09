@@ -76,7 +76,8 @@
 
             // Audiomistakes laden und speichern
             const mistakesResponse = await fetch(
-                `${SVELTE_URL}/api/v1/audio-errors?file=${encodeURIComponent(`${projectName}/${sessionName}/${file}`)}`
+                `${SVELTE_URL}/api/v1/audio-errors?file=
+                ${encodeURIComponent(`${projectName}/${sessionName}/${file}`)}`
             );
 
             if (!mistakesResponse.ok) {
