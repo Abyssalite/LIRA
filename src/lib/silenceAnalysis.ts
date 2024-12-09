@@ -95,8 +95,8 @@ function analyzeSilenceBuffers(
  */
 export async function insertanalyzeSilence(
     filePath: string,
-    silenceThreshold: number = 1000,
-    silenceLengthThreshold: number = 3,
+    silenceThreshold: number,
+    silenceLengthThreshold: number,
     jsonPath: string
 ): Promise<void> {
     const absoluteFilePath = path.resolve(process.cwd(), filePath);
