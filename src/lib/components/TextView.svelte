@@ -1,58 +1,55 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { duration } from "$lib/audioStore";
-    import { get } from "svelte/store";
     import { getColor, filteredWords, currentWord } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
+    let worker: Worker;
     let manuscriptWords: WordData[] = []; // Separate manuscript words
     let previous = "";
-
-    $: if ($filteredWords) {
-        mapWord();
-    }
 
     /**
      * Lifecycle method that runs when the component is mounted.
      */
     onMount(() => {
-        mapWord();
+        worker = new Worker(new URL("$lib/worker/textWiewWorker.ts", import.meta.url), {
+            type: "module"
+        });
 
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
-            const durationValue = get(duration);
             const transcriptElement = document.getElementById("transcript");
             const manuscriptElement = document.getElementById("manuscript");
 
             // Scroll transcript based on current time
-            if (transcriptElement && durationValue > 0) {
+            if (transcriptElement) {
                 highlightWord(transcriptElement, word, "transcript");
             }
 
             // Scroll manuscript based on current time
-            if (manuscriptElement && durationValue > 0) {
+            if (manuscriptElement) {
                 highlightWord(manuscriptElement, word, "manuscript");
             }
             previous = word;
         });
-    });
 
-    /**
-     * Load word data and filter for manuscript-specific words
-     */
-    function mapWord() {
-        manuscriptWords = $filteredWords
-            .map((item) => {
-                if (item.status === "ok" || item.status === "wrong in audio") {
-                    return { ...item, word: item.comparedTo ?? item.word };
-                } else if (item.status === "missing in audio") {
-                    return { ...item };
-                } else {
-                    return { word: "", status: "", similarity: 0, ID: "" };
-                }
-            })
-            .filter((word) => word.word !== "");
-    }
+        filteredWords.subscribe((wordDatas: Map<string, WordData>) => {
+            worker.postMessage({
+                action: "mapWord",
+                data: { wordDatas: wordDatas }
+            });
+        });
+
+        worker.onmessage = (event) => {
+            const { action, data } = event.data;
+            if (action === "wordMapped") {
+                manuscriptWords = data;
+            }
+        };
+
+        return () => {
+            worker.terminate();
+        };
+    });
 
     /**
      * Highlights the current word and scrolls to it.
@@ -107,7 +104,7 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each $filteredWords as word}
+            {#each Array.from($filteredWords.values()) as word}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-transcript-" + word.ID}
