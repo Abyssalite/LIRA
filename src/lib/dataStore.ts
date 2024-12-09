@@ -170,45 +170,45 @@ export async function loadAudioErrors(
     try {
         console.log("Lade Fehlerdaten für Datei:", filePath);
         const fileParts = filePath.split("/");
-console.log("Dateipfad-Teile:", fileParts);
+        console.log("Dateipfad-Teile:", fileParts);
 
-if (fileParts.length < 3 || !fileParts[fileParts.length - 1]) {
-    console.error("Fehler: Dateipfad ist nicht korrekt");
-    return [];
-}
+        if (fileParts.length < 3 || !fileParts[fileParts.length - 1]) {
+            console.error("Fehler: Dateipfad ist nicht korrekt");
+            return [];
+        }
 
-const fileDir = fileParts.slice(0, -1).join("/");
-const file = fileParts[fileParts.length - 1];
-console.log("Verzeichnis:", fileDir);
-console.log("Datei:", file);
+        const fileDir = fileParts.slice(0, -1).join("/");
+        const file = fileParts[fileParts.length - 1];
+        console.log("Verzeichnis:", fileDir);
+        console.log("Datei:", file);
 
-const response = await fetch(
-    `${SVELTE_URL}/api/audio-errors?file=${encodeURIComponent(fileDir + "/" + file)}`
-);
-console.log("Antwort von API:", response);
+        const response = await fetch(
+            `${SVELTE_URL}/api/audio-errors?file=${encodeURIComponent(fileDir + "/" + file)}`
+        );
+        console.log("Antwort von API:", response);
 
-if (!response.ok) {
-    console.error("Fehler bei der Anfrage:", response.status, response.statusText);
-    throw new Error(
-        `Error loading audio error data: ${response.status} ${response.statusText}`
-    );
-}
+        if (!response.ok) {
+            console.error("Fehler bei der Anfrage:", response.status, response.statusText);
+            throw new Error(
+                `Error loading audio error data: ${response.status} ${response.statusText}`
+            );
+        }
 
-const contentType = response.headers.get("content-type");
-if (!contentType || !contentType.includes("application/json")) {
-    console.error("Fehler: Unerwartetes Antwortformat", contentType);
-    return [];
-}
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+            console.error("Fehler: Unerwartetes Antwortformat", contentType);
+            return [];
+        }
 
-const data = await response.json();
-console.log("Antwort-Text:", data);
+        const data = await response.json();
+        console.log("Antwort-Text:", data);
 
-if (typeof data === 'string' && data.startsWith("<!doctype")) {
-    console.log("Antwort ist ein HTML-Dokument, leere Liste zurückgeben");
-    return [];
-}
+        if (typeof data === "string" && data.startsWith("<!doctype")) {
+            console.log("Antwort ist ein HTML-Dokument, leere Liste zurückgeben");
+            return [];
+        }
 
-return data;
+        return data;
 
         if (data.startsWith("<!doctype")) {
             console.log("Antwort ist ein HTML-Dokument, leere Liste zurückgeben");
