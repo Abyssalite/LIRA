@@ -14,8 +14,10 @@ self.onmessage = function (event) {
     }
 };
 
-function drawRegion(wordDatas: Map<string, WordData>, 
-    audioErrors: { startTime: number, endTime: number }[]) {
+function drawRegion(
+    wordDatas: Map<string, WordData>,
+    audioErrors: { startTime: number; endTime: number }[]
+) {
     const segments: SegmentOptions[] = [];
 
     // Iteriere durch die wordDatas und füge Segmente hinzu
@@ -46,7 +48,6 @@ function drawRegion(wordDatas: Map<string, WordData>,
     // Sende die vorbereiteten Segmente zurück
     self.postMessage({ action: "segmentsPrepared", data: segments });
 }
-
 
 function loadAudio(filePath: string) {
     // Set up WebSocket to receive audio data
