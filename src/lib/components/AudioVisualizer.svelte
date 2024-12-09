@@ -123,7 +123,7 @@
         let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
         try {
             // Hier den filePath direkt an die loadAudioErrors-Funktion übergeben
-            audioErrorsData = await loadAudioErrors(filePath); 
+            audioErrorsData = await loadAudioErrors(filePath);
         } catch (error) {
             console.error("Problem loading audio errors:", error);
         }
@@ -433,7 +433,6 @@
         }
     });
 </script>
-
 
 <div>
     <!-- Waveform container -->
