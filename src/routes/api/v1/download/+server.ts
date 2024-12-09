@@ -1,3 +1,4 @@
+import type { RequestHandler } from './$types';
 import fs from "fs";
 
 /**
@@ -5,7 +6,7 @@ import fs from "fs";
  * @param {Request} request - The request sent to the server
  * @returns {Response} The response containing the .wav file or an error message
  */
-export const GET = async ({ url }) => {
+export const GET: RequestHandler = ({ url }) => {
     const filePath = url;
 
     try {
