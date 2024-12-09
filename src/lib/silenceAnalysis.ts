@@ -121,7 +121,9 @@ export async function insertanalyzeSilence(
         const jsonData = readFileSync(absoluteJsonPath, "utf-8");
         comparatorData = JSON.parse(jsonData) as WordPeriod[];
     } catch (error) {
-        console.error("Error reading the JSON file: ", error);
+        //console.error("Error reading the JSON file: ", error);
+        const errorString = error as string;
+        throw new Error("Error reading the JSON file: " + errorString);
         return;
     }
 
@@ -143,9 +145,11 @@ export async function insertanalyzeSilence(
     //write merged data back to JSON file
     try {
         writeFileSync(absoluteJsonPath, JSON.stringify(mergedData, null, 2), "utf-8");
-        console.log("Merged data successfully written to the JSON file. ");
+        //console.log("Merged data successfully written to the JSON file. ");
     } catch (error) {
-        console.error("Error writing to the JSON file: ", error);
+        //console.error("Error writing to the JSON file: ", error);
+        const errorString = error as string;
+        throw new Error("Error writing to the JSON file" + errorString);
     }
 }
 
