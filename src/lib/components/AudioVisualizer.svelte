@@ -404,7 +404,7 @@
         svg.selectAll("*").remove();
 
         // Filter out words with status "ok"
-        const filteredData = data.filter(d => d.status !== "ok");
+        const filteredData = data.filter((d) => d.status !== "ok");
 
         // Draw rectangles representing word data
         svg.selectAll("rect")
