@@ -195,7 +195,7 @@ export async function loadAudioErrors(
         }
 
         const contentType = response.headers.get("content-type");
-        if (!contentType || !contentType.includes("application/json")) {
+        if (!contentType?.includes("application/json")) {
             console.error("Fehler: Unerwartetes Antwortformat", contentType);
             return [];
         }
