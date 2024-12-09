@@ -50,7 +50,6 @@
     let currentTime = 0;
     let volume = 1.0;
     let isPlaying = false;
-    let audioErrors: { startTime: number; endTime: number; value: number }[] = [];
 
     $: if ($filteredWords || $duration || $isDelete) {
         if (($filteredWords && $isReady) || ($duration && $isReady))
@@ -70,9 +69,7 @@
                 throw new Error(`Server Error: ${response.statusText}`);
             }
 
-            const jsonData = await response.json();
-            responseData = jsonData.wordData; // Prüfen, ob diese Zuweisung korrekt ist
-            audioErrors = jsonData.audioErrors ?? []; // Initialisiere `audioErrors` als leeres Array, falls undefiniert
+            responseData = await response.json();
         } catch (err) {
             console.error("Error fetching JSON file:", err);
         }
@@ -102,7 +99,7 @@
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $filteredWords, audioErrors }
+                    data: { wordDatas: $filteredWords }
                 });
             })
             .catch((error) => {
