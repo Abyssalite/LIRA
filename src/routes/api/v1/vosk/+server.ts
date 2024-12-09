@@ -62,7 +62,7 @@ export const GET: RequestHandler = ({ url }) => {
  * @param {Request} request the request sent to the server
  * @returns {Response} the response code including message from the server
  */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, fetch }) => {
     const body = await request.json();
 
     if (!body.file) {
