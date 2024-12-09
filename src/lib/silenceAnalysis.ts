@@ -95,8 +95,8 @@ function analyzeSilenceBuffers(
  */
 export async function insertanalyzeSilence(
     filePath: string,
-    silenceThreshold: number,
-    silenceLengthThreshold: number,
+    silenceThreshold: number = 1000,
+    silenceLengthThreshold: number = 3,
     jsonPath: string
 ): Promise<void> {
     const absoluteFilePath = path.resolve(process.cwd(), filePath);
@@ -149,14 +149,25 @@ export async function insertanalyzeSilence(
     }
 }
 
+/**
+ * Adjusts the silence periods based on word/audio periods from the comparator JSON.
+ * Trims, removes, or splits silence periods that overlap with word /audio periods.
+ * 
+ * @param silencePeriods an array of silence periods, where each silence
+ *                       period is an object with a start and stop time
+ * @param comparatorData an array of wordPeriods from the comparator.json
+ * @param silenceLengthThreshold the minimum length of a silence period in seconds. Default is 3.
+ * @returns SilencePeriod[] an array of the adjusted silence periods that do not overlap with
+ *          word periods and meet the minimum length threshold
+ */
 function adjustSilencePeriods(
     silencePeriods: SilencePeriod[],
-    comperatorData: WordPeriod[],
+    comparatorData: WordPeriod[],
     silenceLengthThreshold: number
 ): SilencePeriod[] {
     return silencePeriods
         .map((silence) => {
-            for (const word of comperatorData) {
+            for (const word of comparatorData) {
                 //Check for overlap
                 if (word.start < silence.end && word.end > silence.start) {
                     //adjust silence periods
@@ -201,6 +212,19 @@ function adjustSilencePeriods(
         .filter((item): item is SilencePeriod => item !== null);
 }
 
+
+/**
+ * merges an array of silence periods into an array of comparator data,
+ * maintaining the correct order.
+ * 
+ * each silence period is inserted into the comparator data only if it does not conflict
+ * with a WordPeriod object marked as "missing in audio".
+ * 
+ * @param comparatorData an array of WordPeriod objects representing the comparator data
+ * @param silencePeriods an array of SilencePeriod objects representing the comparator data
+ * @returns an array of WordPeriod objects that includes the comparator data and the silence periods,
+ *          merged in correct order.
+ */
 function mergeSilenceWithComparator(
     comparatorData: WordPeriod[],
     silencePeriods: SilencePeriod[]
