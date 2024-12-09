@@ -6,36 +6,47 @@ import { getColor, type WordData } from "../dataStore";
 
 self.onmessage = function (event) {
     const { action, data } = event.data;
-    if (action === "loadAudio") loadAudio(data.filePath);
-    if (action === "prepareSegments") drawRegion(data.wordDatas);
-    if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
+
+    if (action === "prepareSegments") {
+        const wordDatas = data.wordDatas;
+        const audioErrors = data.audioErrors ?? []; // Fallback zu leerem Array
+        drawRegion(wordDatas, audioErrors);
+    }
 };
 
-function drawRegion(wordDatas: Map<string, WordData>) {
+function drawRegion(wordDatas: Map<string, WordData>, 
+    audioErrors: { startTime: number, endTime: number }[]) {
     const segments: SegmentOptions[] = [];
+
+    // Iteriere durch die wordDatas und füge Segmente hinzu
     wordDatas.forEach((values) => {
-        if (values.status === "ok") {
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.start ?? 0,
-                editable: false,
-                color: getColor(values.status, "wave"),
-                borderColor: "#0000"
-            });
-        } else {
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.end ?? 0,
-                editable: false,
-                color: getColor(values.status, "wave"),
-                borderColor: "#aaaa"
-            });
-        }
+        const isOk = values.status === "ok";
+        segments.push({
+            id: values.ID,
+            startTime: values.start ?? 0,
+            endTime: isOk ? (values.start ?? 0) : (values.end ?? 0),
+            editable: false,
+            color: getColor(values.status, "wave"),
+            borderColor: isOk ? "#0000" : "#aaaa"
+        });
     });
+
+    // Füge die Audiofehler hinzu
+    audioErrors.forEach((error, index) => {
+        segments.push({
+            id: `error-${index}`,
+            startTime: error.startTime / 1000, // Fehlerzeiten in Sekunden konvertieren
+            endTime: error.endTime / 1000,
+            editable: false,
+            color: getColor("audioErrors", "wave"),
+            borderColor: "#ff0000"
+        });
+    });
+
+    // Sende die vorbereiteten Segmente zurück
     self.postMessage({ action: "segmentsPrepared", data: segments });
 }
+
 
 function loadAudio(filePath: string) {
     // Set up WebSocket to receive audio data
