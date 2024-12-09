@@ -171,40 +171,40 @@
     });
 
     const findMistake = (forward: boolean) => {
-    if (audioElement) {
-        const currentTime = audioElement.currentTime;
+        if (audioElement) {
+            const currentTime = audioElement.currentTime;
 
-        // Fehlerliste sortieren
-        const sortedErrors = Array.from($filteredWords.values()).sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
+            // Fehlerliste sortieren
+            const sortedErrors = Array.from($filteredWords.values()).sort(
+                (a, b) => (a.start ?? 0) - (b.start ?? 0)
+            );
 
-        if (!forward) {
-            // Finde den letzten Fehler, dessen Ende vor der aktuellen Zeit liegt
-            const targetError = sortedErrors
-                .slice()
-                .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
-                .find((error) => currentTime > (error.end ?? 0)); // Nur Fehler mit Endzeit vor currentTime
+            if (!forward) {
+                // Finde den letzten Fehler, dessen Ende vor der aktuellen Zeit liegt
+                const targetError = sortedErrors
+                    .slice()
+                    .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
+                    .find((error) => currentTime > (error.end ?? 0)); // Nur Fehler mit Endzeit vor currentTime
 
-            if (targetError) {
-                currentWord.set(targetError.ID);
-                audioElement.currentTime = targetError.start ?? 0; // Zum Start des Fehlers springen
+                if (targetError) {
+                    currentWord.set(targetError.ID);
+                    audioElement.currentTime = targetError.start ?? 0; // Zum Start des Fehlers springen
+                } else {
+                    showInfoToast("Kein vorheriger Fehler gefunden.");
+                }
             } else {
-                showInfoToast("Kein vorheriger Fehler gefunden.");
+                // Standard-Logik für "Nächster Fehler"
+                worker.postMessage({
+                    action: "findMistake",
+                    data: {
+                        wordDatas: $filteredWords,
+                        currentWord: audioElement.currentTime,
+                        forward: forward
+                    }
+                });
             }
-        } else {
-            // Standard-Logik für "Nächster Fehler"
-            worker.postMessage({
-                action: "findMistake",
-                data: {
-                    wordDatas: $filteredWords,
-                    currentWord: audioElement.currentTime,
-                    forward: forward,
-                },
-            });
         }
-    }
-};
-
-
+    };
 
     // Update zoom level based on slider input
     function updateZoom() {
