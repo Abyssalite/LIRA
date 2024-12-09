@@ -403,9 +403,12 @@
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
 
+        // Filter out words with status "ok"
+        const filteredData = data.filter(d => d.status !== "ok");
+
         // Draw rectangles representing word data
         svg.selectAll("rect")
-            .data(data)
+            .data(filteredData)
             .enter()
             .append("rect")
             .attr("id", (d: WordData) => `rect-${d.ID}`)
