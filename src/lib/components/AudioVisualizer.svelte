@@ -210,45 +210,44 @@
     });
 
     const findMistake = (forward: boolean) => {
-    if (audioElement) {
-        const currentTime = audioElement.currentTime;
+        if (audioElement) {
+            const currentTime = audioElement.currentTime;
 
-        // Fehlerliste sortieren und nur Wörter mit Status ungleich "ok" berücksichtigen
-        const filteredErrors = Array.from($filteredWords.values())
-            .filter((word) => word.status !== "ok") // Nur Wörter mit Fehlerstatus
-            .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
+            // Fehlerliste sortieren und nur Wörter mit Status ungleich "ok" berücksichtigen
+            const filteredErrors = Array.from($filteredWords.values())
+                .filter((word) => word.status !== "ok") // Nur Wörter mit Fehlerstatus
+                .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
 
-        if (!forward) {
-            // Rückwärtssuche: Finde den letzten Fehler vor der aktuellen Zeit
-            const targetError = filteredErrors
-                .slice()
-                .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
-                .find((error) => currentTime > ((error.end ?? 0))+0.5); // Überspringe aktuelle Fehler
+            if (!forward) {
+                // Rückwärtssuche: Finde den letzten Fehler vor der aktuellen Zeit
+                const targetError = filteredErrors
+                    .slice()
+                    .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
+                    .find((error) => currentTime > (error.end ?? 0) + 0.5);
+                // Überspringe aktuelle Fehler
 
-            if (targetError) {
-                currentWord.set(targetError.ID);
-                audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
+                if (targetError) {
+                    currentWord.set(targetError.ID);
+                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
+                } else {
+                    showInfoToast("Kein vorheriger Fehler gefunden.");
+                }
             } else {
-                showInfoToast("Kein vorheriger Fehler gefunden.");
-            }
-        } else {
-            // Vorwärtssuche: Finde den nächsten Fehler nach der aktuellen Zeit
-            const targetError = filteredErrors.find(
-                (error) => currentTime < (error.start ?? 0) // Nächster Fehler beginnt nach aktueller Zeit
-            );
+                // Vorwärtssuche: Finde den nächsten Fehler nach der aktuellen Zeit
+                const targetError = filteredErrors.find(
+                    (error) => currentTime < (error.start ?? 0)
+                    // Nächster Fehler beginnt nach aktueller Zeit
+                );
 
-            if (targetError) {
-                currentWord.set(targetError.ID);
-                audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
-            } else {
-                showInfoToast("Kein nächster Fehler gefunden.");
+                if (targetError) {
+                    currentWord.set(targetError.ID);
+                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
+                } else {
+                    showInfoToast("Kein nächster Fehler gefunden.");
+                }
             }
         }
-    }
-};
-
-
-
+    };
 
     // Update zoom level based on slider input
     function updateZoom() {
