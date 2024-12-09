@@ -164,38 +164,49 @@ export async function loadWordData(projectPath: string): Promise<void> {
  * @param filePath - The path to the audio file.
  * @returns A promise resolving to the audio error data.
  */
-export async function loadAudioErrors(
-    filePath: string
-): Promise<{ startTime: number; endTime: number; value: number }[]> {
+export async function loadAudioErrors(filePath: string): 
+Promise<{ startTime: number; endTime: number; value: number }[]> {
     try {
-        // Überprüfen, ob der Dateipfad korrekt ist
-        console.log("Received filePath:", filePath);
+        console.log("Lade Fehlerdaten für Datei:", filePath);
+        const fileParts = filePath.split("/");
+        console.log("Dateipfad-Teile:", fileParts);
 
-        // Stellen Sie sicher, dass die Datei eine .mp3-Datei ist
-        if (!filePath.endsWith(".mp3")) {
-            throw new Error("The file path must point to an .mp3 file.");
-        }
-
-        // URL für die API-Abfrage
-        const url = `/api/load-audio-errors?file=${encodeURIComponent(filePath)}`;
-        console.log("Fetching audio errors from URL:", url);
-
-        // Senden der Anfrage an den Server
-        const response = await fetch(url);
-
-        // Überprüfen, ob die Antwort erfolgreich war
-        if (!response.ok) {
-            console.error("Error fetching audio errors:", response.status, response.statusText);
+        if (fileParts.length < 3) {
+            console.error("Fehler: Dateipfad ist nicht korrekt");
             return [];
         }
 
-        // Die Fehlerdaten aus der Antwort extrahieren
-        const data = await response.json();
-        console.log("Loaded audio error data:", data);
+        const fileDir = fileParts.slice(0, -1).join("/");
+        const file = fileParts[fileParts.length - 1];
+        console.log("Verzeichnis:", fileDir);
+        console.log("Datei:", file);
 
-        return data as { startTime: number; endTime: number; value: number }[];
+        // eslint-disable-next-line @stylistic/max-len
+        const response = await fetch(`/api/audio-errors?file=${encodeURIComponent(fileDir + "/" + file)}`);
+        console.log("Antwort von API:", response);
+
+        if (!response.ok) {
+            console.error("Fehler bei der Anfrage:", response.status, response.statusText);
+            // eslint-disable-next-line @stylistic/max-len
+            throw new Error(`Error loading audio error data: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.text();
+        console.log("Antwort-Text:", data);
+
+        if (data.startsWith("<!doctype")) {
+            console.log("Antwort ist ein HTML-Dokument, leere Liste zurückgeben");
+            return [];
+        }
+
+        console.log("Parsen Antwort als JSON...");
+        const errorsData = JSON.parse(data);
+        console.log("Geparsete Fehlerdaten:", errorsData);
+
+        return errorsData as { startTime: number; endTime: number; value: number }[];
+
     } catch (error) {
-        console.error("Error loading audio error data:", error);
-        return [];
+        console.error("Fehler beim Laden der Fehlerdaten:", error);
+        return []; // Leere Liste zurückgeben, wenn ein Fehler auftritt
     }
 }
