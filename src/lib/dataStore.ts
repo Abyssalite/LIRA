@@ -164,8 +164,9 @@ export async function loadWordData(projectPath: string): Promise<void> {
  * @param filePath - The path to the audio file.
  * @returns A promise resolving to the audio error data.
  */
-export async function loadAudioErrors(filePath: string): 
-Promise<{ startTime: number; endTime: number; value: number }[]> {
+export async function loadAudioErrors(
+    filePath: string
+): Promise<{ startTime: number; endTime: number; value: number }[]> {
     try {
         console.log("Lade Fehlerdaten für Datei:", filePath);
         const fileParts = filePath.split("/");
@@ -182,13 +183,17 @@ Promise<{ startTime: number; endTime: number; value: number }[]> {
         console.log("Datei:", file);
 
         // eslint-disable-next-line @stylistic/max-len
-        const response = await fetch(`/api/audio-errors?file=${encodeURIComponent(fileDir + "/" + file)}`);
+        const response = await fetch(
+            `/api/audio-errors?file=${encodeURIComponent(fileDir + "/" + file)}`
+        );
         console.log("Antwort von API:", response);
 
         if (!response.ok) {
             console.error("Fehler bei der Anfrage:", response.status, response.statusText);
             // eslint-disable-next-line @stylistic/max-len
-            throw new Error(`Error loading audio error data: ${response.status} ${response.statusText}`);
+            throw new Error(
+                `Error loading audio error data: ${response.status} ${response.statusText}`
+            );
         }
 
         const data = await response.text();
@@ -204,7 +209,6 @@ Promise<{ startTime: number; endTime: number; value: number }[]> {
         console.log("Geparsete Fehlerdaten:", errorsData);
 
         return errorsData as { startTime: number; endTime: number; value: number }[];
-
     } catch (error) {
         console.error("Fehler beim Laden der Fehlerdaten:", error);
         return []; // Leere Liste zurückgeben, wenn ein Fehler auftritt
