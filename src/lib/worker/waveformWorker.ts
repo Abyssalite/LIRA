@@ -28,8 +28,10 @@ function initializeColors(newColors: Record<string, string>) {
 }
 
 // Segment-Zeichnung mit den aktuellen Farben
-function drawRegion(wordDatas: Map<string, WordData>, 
-    audioErrorsData: { startTime: number; endTime: number; value: number }[]) {
+function drawRegion(
+    wordDatas: Map<string, WordData>,
+    audioErrorsData: { startTime: number; endTime: number; value: number }[]
+) {
     const segments: SegmentOptions[] = [];
 
     // Regionen basierend auf wordDatas hinzufügen
