@@ -1,6 +1,5 @@
 // This tool is a work in progress and not integrated yet.
 
-import fs from "fs";
 import * as template from "./templates.js";
 import { parseComments, parseComponentComment } from "./parse.js";
 import { glob } from "glob";

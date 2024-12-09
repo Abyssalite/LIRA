@@ -1,19 +1,9 @@
-export interface position {
+export interface MousePosition {
     x: number;
     y: number;
 }
 
-export interface WordData {
-    ID: string;
-    word: string;
-    status: string;
-    similarity?: number;
-    comparedTo?: string;
-    start?: number;
-    end?: number;
-}
-
-export interface comments {
+export interface Comments {
     ID: number;
     Comment: string;
 }
