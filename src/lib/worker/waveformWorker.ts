@@ -1,40 +1,59 @@
 import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
-import { getColor, type WordData } from "../dataStore";
-//import { duration } from "./audioStore";
+import type { WordData } from "../dataStore";
+
+let colors: Record<string, string> = {}; // Speicher für Farben
 
 self.onmessage = function (event) {
     const { action, data } = event.data;
+    if (action === "initializeColors") {
+        initializeColors(data); // Farben initialisieren
+    }
     if (action === "loadAudio") loadAudio(data.filePath);
     if (action === "prepareSegments") drawRegion(data.wordDatas);
     if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
 };
 
+// Initialisiere Farben im Worker
+function initializeColors(newColors: Record<string, string>) {
+    colors = newColors; // Speichere Farben
+    console.log("Farben initialisiert:", colors);
+}
+
+// Segment-Zeichnung mit den aktuellen Farben
 function drawRegion(wordDatas: Map<string, WordData>) {
     const segments: SegmentOptions[] = [];
     wordDatas.forEach((values) => {
-        if (values.status === "ok") {
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.start ?? 0,
-                editable: false,
-                color: getColor(values.status, "wave"),
-                borderColor: "#0000"
-            });
-        } else {
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.end ?? 0,
-                editable: false,
-                color: getColor(values.status, "wave"),
-                borderColor: "#aaaa"
-            });
-        }
+        const color = getColorFromStatus(values.status); // Verwende gespeicherte Farben
+        segments.push({
+            id: values.ID,
+            startTime: values.start ?? 0,
+            endTime: values.end ?? 0,
+            editable: false,
+            color: color,
+            borderColor: "#aaaa"
+        });
     });
     self.postMessage({ action: "segmentsPrepared", data: segments });
+}
+
+// Hole die richtige Farbe basierend auf dem Status
+function getColorFromStatus(status: string): string {
+    switch (status) {
+        case "wrong in audio":
+            return colors.audioWrong ?? "#CB0700"; // Fallback zu default
+        case "extra in audio":
+            return colors.audioExtra ?? "#0094c6";
+        case "missing in audio":
+            return colors.audioMissing ?? "#E312AB";
+        case "silence":
+            return colors.audioSilence ?? "#56385D";
+        case "audioErrors":
+            return colors.audioErrors ?? "#CB070088";
+        default:
+            return "#f9fafb"; // Standardfarbe
+    }
 }
 
 function loadAudio(filePath: string) {

@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { onMount } from "svelte";
-    import { onDestroy } from "svelte";
+    import { onMount, onDestroy } from "svelte";
+    import { get } from "svelte/store";
     import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
@@ -16,7 +16,13 @@
         getColor,
         isReady,
         loadWordData,
-        type WordData
+        loadSavedColors,
+        type WordData,
+        audioWrong,
+        audioExtra,
+        audioMissing,
+        audioSilence,
+        audioErrors
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
@@ -76,9 +82,25 @@
     }
 
     onMount(async () => {
+        // Lade gespeicherte Farben
+        loadSavedColors();
+
+        // Farben aus den Stores holen und an den Worker senden
+        const colors = {
+            audioWrong: get(audioWrong),
+            audioExtra: get(audioExtra),
+            audioMissing: get(audioMissing),
+            audioSilence: get(audioSilence),
+            audioErrors: get(audioErrors)
+        };
+
+        // Initialisiere den Worker und sende Farben
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
+        worker.postMessage({ action: "initializeColors", data: colors });
+
+        // Lade Audio-Daten im Worker
         worker.postMessage({
             action: "loadAudio",
             data: { filePath: filePath + file.split(".")[0] }
@@ -87,14 +109,16 @@
         const module = await import("peaks.js");
         Peaks = module.default;
 
+        // Lade Wörterdaten
         await loadWordData(filePath)
             .then(() => {
                 currentWord.set($filteredWords.keys().next().value ?? "");
             })
             .catch((error) => {
-                console.error("Problem with fetching word " + error);
+                console.error("Problem with fetching word: " + error);
             });
 
+        // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
         await fetchJson()
             .then(() => {
                 worker.postMessage({
@@ -103,10 +127,12 @@
                 });
             })
             .catch((error) => {
-                console.error("Problem with fetching json " + error);
+                console.error("Problem with fetching JSON: " + error);
             });
 
         const toastID = showProgressToast("audio data");
+
+        // Worker-Nachrichten behandeln
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "segmentsPrepared" && isReady) {
@@ -128,8 +154,9 @@
             }
         };
 
+        // Audio-Element initialisieren
         if (audioElement) {
-            audioElement.oncanplaythrough = function () {
+            audioElement.oncanplaythrough = () => {
                 duration.set(audioElement?.duration ?? 0);
             };
             resizeObserver.observe(zoomviewContainer);
@@ -141,9 +168,11 @@
 
     onDestroy(() => {
         worker.terminate();
-        peaksInstance.destroy();
-        audioElement!.src = "";
-        audioElement = null;
+        peaksInstance?.destroy();
+        if (audioElement) {
+            audioElement.src = "";
+            audioElement = null;
+        }
         duration.set(0);
         isHover.set(false);
         isReady.set(false);
