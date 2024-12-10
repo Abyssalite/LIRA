@@ -30,12 +30,10 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
         }
 
         const newSettings = await request.json();
-        let currentSettings = {};
-        try {
-            await fs.access(settingsPfad);
-            const settingsContent = await fs.readFile(settingsPfad, "utf8");
-            if (settingsContent) currentSettings = JSON.parse(settingsContent);
-        } catch (e) {}
+        await fs.mkdir(path.dirname(settingsPfad), { recursive: true });
+
+        let currentSettings = getCurrentSettings(settingsPfad);
+
         const updatedSettings = Object.assign(currentSettings, newSettings);
 
         await fs.writeFile(settingsPfad, JSON.stringify(updatedSettings, null, 2));
@@ -50,6 +48,17 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
             status: 500,
             headers: { "Content-Type": "application/json" }
         });
+    }
+}
+
+async function getCurrentSettings(settingsPfad: string) {
+    try {
+        await fs.access(settingsPfad);
+        const settingsContent = await fs.readFile(settingsPfad, "utf8");
+        if (settingsContent) return JSON.parse(settingsContent);
+        else return {};
+    } catch (e) {
+        return {};
     }
 }
 
