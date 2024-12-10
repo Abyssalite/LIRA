@@ -120,7 +120,8 @@
             });
 
         // Lade Audio-Fehlerdaten
-        const fileName = file.split(".")[0] + "_audio-errors.json"; // Erzeuge den JSON-Dateinamen aus der MP3-Datei
+        const fileName = file.split(".")[0] + "_audio-errors.json"; 
+        // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
         let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
         try {
