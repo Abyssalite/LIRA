@@ -5,9 +5,10 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { writable } from "svelte/store";
     import { SVELTE_URL } from "$lib/environment";
-    import { showWarningToast } from "$lib/toasts";
-    import { Label } from "$lib/components/ui/shadcn-plugin/label";
-    import * as RadioGroup from "$lib/components/ui/radio-group";
+    import { showErrorToast, showWarningToast } from "$lib/toasts";
+    import { onMount } from "svelte";
+    //import { Label } from "$lib/components/ui/shadcn-plugin/label";
+    //import * as RadioGroup from "$lib/components/ui/radio-group";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -16,7 +17,7 @@
     let sessionName = "";
 
     // State for method selection
-    let selectedMethod: string | undefined = undefined;
+    let selectedMethod = writable<string | null>(null);
 
     // Flag to trigger file list update
     let update = false;
@@ -25,6 +26,29 @@
     let uploadProgress = writable(0);
 
     let isUploadComplete = writable(false);
+
+    /**
+     * Fetch method data on component mount.
+     */
+    onMount(async () => {
+        const projectNameFromUrl = $page.params.project_name;
+        projectName = projectNameFromUrl;
+
+        if (projectName) {
+            try {
+                const response = await fetch(`/api/v1/fileManager/getProjectSettings?name=${projectName}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    selectedMethod.set(data.selectedMethod);
+                } else {
+                    console.error("Error fetching method data:", response.statusText);
+                }
+            } catch (error) {
+                console.error("Error fetching method data:", error);
+                showErrorToast("Failed to fetch method type.");
+            }
+        }
+    });
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
@@ -115,27 +139,24 @@
                         <Label for="leipzig">Leipziger Methode</Label>
                     </div>
                 </RadioGroup.Root> -->
+                {selectedMethod}
             </div>
 
-            {#if selectedMethod}
-                <!-- UploadWav Komponente -->
-                <UploadWav
-                    {projectName}
-                    {sessionName}
-                    on:progress={(e) => uploadProgress.set(e.detail.progress)}
-                    on:uploadComplete={triggerUpdate}
-                    method={selectedMethod}
-                />
-                {#if $uploadProgress > 0}
-                    <div class="progress-section">
-                        <div class="progress-bar">
-                            <div class="bar" style="width: {$uploadProgress}%"></div>
-                        </div>
-                        <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
+            <!-- UploadWav Komponente -->
+            <UploadWav
+                {projectName}
+                {sessionName}
+                on:progress={(e) => uploadProgress.set(e.detail.progress)}
+                on:uploadComplete={triggerUpdate}
+                method={$selectedMethod ?? 'leipzig'} 
+            />
+            {#if $uploadProgress > 0}
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="bar" style="width: {$uploadProgress}%"></div>
                     </div>
-                {/if}
-            {:else}
-                <p>Bitte wählen Sie eine Methode aus</p>
+                    <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
+                </div>
             {/if}
         </div>
     {:else}
