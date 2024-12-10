@@ -13,8 +13,8 @@ lint: # need to move to pre_commit hook
     stage: lint
     before_script:
         - npm i
-    script:
         - npm run format
+    script:
         - npm run lint:fix
 
 test_lint:
@@ -28,6 +28,8 @@ test_hurl:
     stage: test
     needs:
         - ["start_server"]
+    before_script:
+        - npm i
     script:
         - npm run test:hurl
 
@@ -37,13 +39,14 @@ start_server:
         - npm i
     script:
         - npm run build
-        - npm run preview &
-        - sleep 45 # wait 45 sec because the gitlab on the dit server sometimes is very slow!
+        - npm run preview & # wait 45 sec because the gitlab on the dit server sometimes is very slow!
 
 test_playwright:
     stage: test
     needs:
         - ["start_server"]
+    before_script:
+        - npm i
     script:
         - npm run test:playwright
 
