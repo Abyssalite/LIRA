@@ -48,6 +48,7 @@ test_playwright:
     before_script:
         - npm i
     script:
+        - ls -R tests
         - npm run test:playwright
 
 build:
