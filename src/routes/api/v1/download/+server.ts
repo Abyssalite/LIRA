@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { error } from "@sveltejs/kit";
 
-export async function GET({ url }: { url: URL }): Promise<Response> {
+export function GET({ url }: { url: URL }): Response {
     const project = url.searchParams.get("project");
     const session = url.searchParams.get("session");
 
