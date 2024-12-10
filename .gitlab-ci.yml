@@ -66,10 +66,11 @@ test_unit:
 test_coverage:
     stage: coverage
     needs:
-      - ["start_server"]
+        - ["start_server"]
     before_script:
         - npm i
     script:
+        - npx nyc --reporter cobertura
         - npm run test:unit
         - npm run test:playwright
         - npm run test:hurl
