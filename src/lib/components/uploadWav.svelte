@@ -57,7 +57,7 @@
             }
         }
     });
-    
+
     /**
      * Handles file drop into the drop area.
      * @param event - The drop event.
