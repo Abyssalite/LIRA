@@ -63,23 +63,6 @@ test_unit:
         - npm run test:unit
     allow_failure: true
 
-test_coverage:
-    stage: coverage
-    needs:
-        - ["start_server"]
-    before_script:
-        - npm i
-    script:
-        - npx nyc --reporter cobertura
-        - npm run test:unit
-        - npm run test:playwright
-        - npm run test:hurl
-    artifacts:
-        reports:
-            coverage_report:
-                coverage_format: cobertura
-                path: coverage/cobertura-coverage.xml
-
 build:
     stage: build
     before_script:
