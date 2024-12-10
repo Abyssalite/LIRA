@@ -122,7 +122,8 @@
             });
 
         // Lade Audio-Fehlerdaten
-        const fileName = file.split(".")[0] + "_audio-errors.json"; // Erzeuge den JSON-Dateinamen aus der MP3-Datei
+        const fileName = file.split(".")[0] + "_audio-errors.json"; 
+        // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
         try {
             audioErrorsData = await loadAudioErrors(filePath, fileName);
@@ -191,16 +192,19 @@
         isReady.set(false);
     });
 
-    const regionHover = _.debounce((segmentId: string | undefined, mousePosition: MousePosition) => {
-        if (segmentId) {
-            const word = $filteredWords.get(segmentId);
-            if (word && word.status !== "ok") {
-                isHover.set(true);
-                modalPosition.set(mousePosition);
-                wordObj.set(word);
+    const regionHover = _.debounce(
+        (segmentId: string | undefined, mousePosition: MousePosition) => {
+            if (segmentId) {
+                const word = $filteredWords.get(segmentId);
+                if (word && word.status !== "ok") {
+                    isHover.set(true);
+                    modalPosition.set(mousePosition);
+                    wordObj.set(word);
+                }
             }
-        }
-    }, 200);
+        },
+        200
+    );
 
     const resizeObserver = new ResizeObserver(() => {
         if (peaksInstance) {
@@ -403,7 +407,10 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(wordData: WordData[], audioErrors: { startTime: number; endTime: number; value: number }[]) {
+    function drawHeatmap(
+        wordData: WordData[],
+        audioErrors: { startTime: number; endTime: number; value: number }[]
+    ) {
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
