@@ -1,4 +1,4 @@
-image: node:20.14.0-buster
+image: node:20.18
 
 stages:
     - checkout
@@ -21,6 +21,8 @@ lint: # need to move to pre_commit hook
 start_server:
     stage: test
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
         - npm run build
@@ -68,6 +70,11 @@ test_unit:
 build:
     stage: build
     before_script:
+        # - add-apt-repository ppa:liboss4-salsa-asound2
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
+        # - apt get install libc6
+        # - apt-get update && apt-get upgrade -y
         - npm i
     script:
         - npm run build
