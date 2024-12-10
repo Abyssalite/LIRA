@@ -58,9 +58,11 @@
     let volume = 1.0;
     let isPlaying = false;
 
+    let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
+
     $: if ($filteredWords || $duration || $isDelete) {
         if (($filteredWords && $isReady) || ($duration && $isReady))
-            drawHeatmap(Array.from($filteredWords.values()));
+            drawHeatmap(Array.from($filteredWords.values()), audioErrorsData);
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -207,7 +209,7 @@
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
-                drawHeatmap(Array.from($filteredWords.values()));
+                drawHeatmap(Array.from($filteredWords.values()), audioErrorsData);
             }
         }
     });
@@ -400,7 +402,7 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(data: WordData[]) {
+    function drawHeatmap(wordData: WordData[], audioErrors: { startTime: number; endTime: number; value: number }[]) {
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
@@ -410,19 +412,32 @@
         svg.selectAll("*").remove();
 
         // Filter out words with status "ok"
-        const filteredData = data.filter((d) => d.status !== "ok");
+        const filteredData = wordData.filter((d) => d.status !== "ok");
 
         // Draw rectangles representing word data
-        svg.selectAll("rect")
+        svg.selectAll("rect.word")
             .data(filteredData)
             .enter()
             .append("rect")
+            .attr("class", "word")
             .attr("id", (d: WordData) => `rect-${d.ID}`)
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 30)
             .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
+
+        // Draw rectangles representing audio error data
+        svg.selectAll("rect.error")
+            .data(audioErrors)
+            .enter()
+            .append("rect")
+            .attr("class", "error")
+            .attr("x", (d) => xScale(d.startTime / 1000))
+            .attr("y", 10)
+            .attr("width", (d) => xScale((d.endTime - d.startTime) / 1000))
+            .attr("height", barHeight - 30)
+            .attr("fill", getColor("audioErrors", "heatmap"));
     }
 
     /**
