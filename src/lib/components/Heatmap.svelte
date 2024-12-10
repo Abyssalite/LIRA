@@ -1,4 +1,4 @@
-<script lang="ts">
+<!-- <script lang="ts">
     import { onMount } from "svelte";
     import { scaleLinear, axisBottom, select } from "d3";
     import { currentTime, writeBack, duration } from "$lib/audioStore";
@@ -139,4 +139,4 @@
     .heatmap {
         overflow-x: visible;
     }
-</style>
+</style> -->
