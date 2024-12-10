@@ -1,12 +1,12 @@
-image: node:20.14.0-buster
+image: node:20-alpine
 
 stages:
+    - build #TODO set back down after tests
     - checkout
     - lint
     - test
     - sonarcube-check
     - sonarqube-vulnerability-report
-    - build
     - deploy
 
 lint: # need to move to pre_commit hook
