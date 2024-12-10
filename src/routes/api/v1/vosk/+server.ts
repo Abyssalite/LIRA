@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import type { RequestHandler } from "@sveltejs/kit";
 import fs from "fs";
 import Ffmpeg, { type FfprobeData } from "fluent-ffmpeg";
@@ -62,7 +65,7 @@ export const GET: RequestHandler = ({ url }) => {
  * @param {Request} request the request sent to the server
  * @returns {Response} the response code including message from the server
  */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ request, fetch }) => {
     const body = await request.json();
 
     if (!body.file) {
@@ -85,6 +88,15 @@ export const POST: RequestHandler = async ({ request }) => {
     if (!fs.existsSync(compressedFilePath)) {
         await convertAudio(filePath, compressedFilePath);
         await convertAudio(filePath, filePath.replace(".wav", ".mp3"));
+
+        // Send request to audio-errors endpoint
+        await fetch(SVELTE_URL + "/api/v1/audio-errors", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ file: filePath.replace(".wav", ".mp3") })
+        });
     }
 
     const audioLength = await getAudioDuration(filePath);
