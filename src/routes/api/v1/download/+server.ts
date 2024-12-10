@@ -1,3 +1,4 @@
+import type { RequestHandler } from "./$types";
 import fs from "fs";
 import path from "path";
 import { json, error } from '@sveltejs/kit';
