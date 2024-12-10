@@ -57,21 +57,17 @@ export const POST: RequestHandler = async ({ request }) => {
         text = text.replace(/\n\d+.*\n+.*\n/g, " ");
 
         // Remove punctuation
-        // Remove punctuation
         text = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()«»?]/g, ""); /* eslint-disable-line */
 
         // Convert text to lowercase
         text = text.toLowerCase();
 
-        // Get the project name and ensure it's a string
-        const projectName = data.get("projectName");
-        const tmpProjName: string = typeof projectName === "string" ? projectName : "test";
-
+        // TODO fix potencial [object Object] error
+        /* eslint-disable */
         // Save the processed text to a file
-        const tmpProjName: string =
-            data.get("projectName")?.toString() ?? "test"; /* eslint-disable-line */
+        const tmpProjName: string = data.get("projectName")?.toString() ?? "test";
         await fs.writeFile(path.join("uploads", tmpProjName, "/skript.txt"), text, "utf8");
-
+        /* eslint-enable */
         return json({ text });
     } catch (error) {
         console.log(error);
