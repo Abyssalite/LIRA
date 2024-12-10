@@ -22,8 +22,8 @@ export async function GET({ url }: { url: URL }): Promise<Response> {
             return new Response(fs.readFileSync(filePath), {
                 headers: {
                     "content-type": "audio/wav",
-                    "content-disposition": `attachment; filename="${audioFile}"`,
-                },
+                    "content-disposition": `attachment; filename="${audioFile}"`
+                }
             });
         } else {
             throw error(404, "No audio file found.");
