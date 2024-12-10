@@ -30,7 +30,7 @@
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
     let audioUrl = `${SVELTE_URL}/api/v1/download?project=${projectName}&session=${sessionName}`;
-    console.log("Audio URL:", audioUrl);
+    //console.log("Audio URL:", audioUrl);
 
     fetch(audioUrl)
         .then((response) => {
