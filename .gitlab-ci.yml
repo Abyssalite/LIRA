@@ -17,6 +17,14 @@ lint: # need to move to pre_commit hook
     script:
         - npm run lint:fix
 
+start_server:
+    stage: test
+    before_script:
+        - npm i
+    script:
+        - npm run build
+        - npm run preview &
+
 test_lint:
     stage: test
     before_script:
@@ -33,14 +41,6 @@ test_hurl:
     script:
         - npm run test:hurl
 
-start_server:
-    stage: test
-    before_script:
-        - npm i
-    script:
-        - npm run build
-        - npm run preview &
-
 test_playwright:
     stage: test
     needs:
@@ -50,6 +50,15 @@ test_playwright:
     script:
         - ls -R tests
         - npm run test:playwright
+
+test_unit:
+    stage: test
+    needs: 
+        - ["start_server"]
+    before_script:
+        - npm i
+    script:
+        - npm run test:unit
 
 build:
     stage: build
