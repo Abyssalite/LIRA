@@ -392,7 +392,7 @@
 
     {#if !$isReady}
         <div class="loader-container">
-            <div class="progress-section">Loading data....</div>
+            <div class="progress-section">Daten laden....</div>
             <div class="loader"></div>
         </div>
     {:else}
@@ -497,7 +497,7 @@
                     <button
                         class="rounded-full text-white mx-2"
                         on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                        >Play from Timestamp</button
+                        >Von Zeitpunkt abspielen</button
                     >
                 </div>
             </div>
