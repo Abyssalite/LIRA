@@ -1,6 +1,17 @@
 import * as CFB from "cfb";
 import type { RequestHandler } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
+import fs from "fs/promises";
+import path from "path";
+import { v4 as uuidv4 } from "uuid";
+
+interface MarkerData {
+    start?: number;
+    end?: number;
+    word?: string;
+    status: string;
+}
+
 
 export const POST: RequestHandler = async ({ request }) => {
     try {
@@ -10,72 +21,116 @@ export const POST: RequestHandler = async ({ request }) => {
             return json({ error: "Invalid input" }, { status: 400 });
         }
 
-        const xmlContent = generateAAFContent();
-        console.log("XML-Inhalt:");
-        console.log(xmlContent);
-        const cfbBuffer = generateAAFAsCFB(projectName, sessionName, xmlContent);
+        const filePath = path.join("uploads", projectName, sessionName, "comparator.json");
 
-        return new Response(cfbBuffer, {
-            headers: {
-                "Content-Type": "application/octet-stream",
-                "Content-Disposition": `attachment; filename="${projectName}_${sessionName}.aaf"`
+        try {
+            // Check if the JSON file exists
+            await fs.access(filePath);
+
+            // Read and parse the JSON file content
+            const fileContent = await fs.readFile(filePath, "utf8");
+            const data = JSON.parse(fileContent);
+
+            // Validate data format
+            if (
+                !Array.isArray(data) ||
+                data.some((item) => typeof item.end !== "number" || typeof item.status !== "string")
+            ) {
+                console.warn(`Invalid data format in session ${sessionName}`);
+                return json({ error: "Invalid data format" }, { status: 400 });
             }
-        });
+
+
+            const xmlContent = generateXMLContent(projectName, sessionName, data);
+
+            console.log("XML-Inhalt:");
+            console.log(xmlContent);
+
+            const cfbBuffer = generateCFBContent(projectName, sessionName, xmlContent);
+
+            return new Response(cfbBuffer, {
+                headers: {
+                    "Content-Type": "application/octet-stream",
+                    "Content-Disposition": `attachment; filename="${projectName}_${sessionName}.AAF"`
+                }
+            });
+        } catch (error) {
+            console.error("Error in generateAAFasCFB:", error);
+            return json({ error: "Internal Server Error" }, { status: 500 });
+        }
     } catch (error) {
         console.error("Error in generateAAFasCFB:", error);
-        return json({ error: "Internal Server Error" }, { status: 500 });
+        return json({ error: "Invalid input" }, { status: 400 });
     }
 };
 
-// Funktion zum Generieren des XML-Inhalts
-function generateAAFContent(): string {
+function generateXMLContent(projectName: string, sessionName: string, data: MarkerData[]): string {
+    const markers = data.map((item) => {
+        const eventPosition = calculateEventPosition(item.start ?? 0);
+
+        return `
+            <CommentMarker>
+                <EventComment>${item.status}: ${item.word ?? "Unknown Word"}</EventComment>
+                <EventPosition>${eventPosition}</EventPosition>
+                <ComponentDataDefinition>DataDef_DescriptiveMetadata</ComponentDataDefinition>
+            </CommentMarker>
+        `;
+    }).join("\n");
+
     return `
-    <aaf:Composition 
-    xmlns="http://www.aafassociation.org/aafx/v1.1/20090617"
-    xmlns:aaf="http://www.aafassociation.org/aafx/v1.1/20090617"
-    xmlns:this="urn:uuid:8b6886f6-c6ac-4a5a-8158-309a238c1a08"
-    version="1.1">
-    <Extensions>
-        <Extension>
-            <Identification>urn:uuid:8b6886f6-c6ac-4a5a-8158-309a238c1a08</Identification>
-            <Symbolspace>urn:uuid:8b6886f6-c6ac-4a5a-8158-309a238c1a08</Symbolspace>
-            <Definitions>
-                <PropertyDefinition>
-                    <Identification>urn:uuid:00000000-0000-0000-8000-000000000000</Identification>
-                    <Symbol>Baseline</Symbol>
-                    <Name>Baseline</Name>
-                    <LocalIdentification>60000</LocalIdentification>
-                    <Type>ProductVersionType</Type>
-                    <IsOptional>true</IsOptional>
-                    <MemberOf>Package</MemberOf>
-                </PropertyDefinition>
-            </Definitions>
-        </Extension>
-    </Extensions>
-    <aaf:Header>
-        <aaf:Project>
-            <aaf:Name>24324534</aaf:Name>
-            <aaf:Description>8888</aaf:Description>
-        </aaf:Project>
-    </aaf:Header>
-    <aaf:Timeline>
-        <aaf:Tracks>
-            <aaf:Track>
-                <aaf:Markers>
-                    <aaf:Marker>
-                        <aaf:Word>Example</aaf:Word>
-                        <aaf:Time>00:01:00:00</aaf:Time>
-                        <aaf:Duration>00:00:10:00</aaf:Duration>
-                        <aaf:Type>missing in audio</aaf:Type>
-                    </aaf:Marker>
-                </aaf:Markers>
-            </aaf:Track>
-        </aaf:Tracks>
-    </aaf:Timeline>
-</aaf:Composition>`;
+    <AAF xmlns="http://www.amwa.tv/aafx/v2.0/20200101" xmlns:aaf="http://www.amwa.tv/aafx/v2.0/20200101" version="2.0">
+        <Preface>
+            <Dictionaries>
+                <Dictionary>
+                    <DataDefinitions>
+                        <DataDefinition aaf:uid="DataDef_DescriptiveMetadata">
+                            <DefinitionObjectName>Descriptive Metadata</DefinitionObjectName>
+                            <DefinitionObjectDescription>Metadata used for comments</DefinitionObjectDescription>
+                        </DataDefinition>
+                    </DataDefinitions>
+                </Dictionary>
+            </Dictionaries>
+            <ContentStorageObject>
+                <ContentStorage>
+                    <Packages>
+                        <CompositionPackage>
+                            <PackageTracks>
+                                <EventTrack>
+                                    <EventTrackEditRate>44100/1</EventTrackEditRate>
+                                    <TrackSegment>
+                                        <Sequence>
+                                            <ComponentObjects>
+                                                ${markers}
+                                            </ComponentObjects>
+                                            <ComponentDataDefinition>DataDef_DescriptiveMetadata</ComponentDataDefinition>
+                                        </Sequence>
+                                    </TrackSegment>
+                                    <TrackID>1001</TrackID>
+                                </EventTrack>
+                            </PackageTracks>
+                            <PackageLastModified>${new Date().toISOString()}</PackageLastModified>
+                            <CreationTime>${new Date().toISOString()}</CreationTime>
+                            <PackageName>${projectName} - ${sessionName}</PackageName>
+                        </CompositionPackage>
+                    </Packages>
+                </ContentStorage>
+            </ContentStorageObject>
+            <IdentificationList>
+                <Identification>
+                    <ApplicationName>Custom AAF Generator</ApplicationName>
+                    <ApplicationVersionString>1.0</ApplicationVersionString>
+                    <ApplicationSupplierName>Your Company</ApplicationSupplierName>
+                    <FileModificationDate>${new Date().toISOString()}</FileModificationDate>
+                </Identification>
+            </IdentificationList>
+            <FileLastModified>${new Date().toISOString()}</FileLastModified>
+            <ByteOrder>LittleEndian</ByteOrder>
+        </Preface>
+    </AAF>`;
 }
 
-function generateAAFAsCFB(projectName: string, sessionName: string, xmlContent: string): Buffer {
+
+function generateCFBContent(projectName: string, sessionName: string, xmlContent: string): Buffer {
     // Erstelle ein neues CFB-Container-Objekt
     const cfb = CFB.utils.cfb_new();
 
@@ -85,7 +140,27 @@ function generateAAFAsCFB(projectName: string, sessionName: string, xmlContent: 
     // Exportiere die CFB-Daten als Buffer
     const cfbBuffer = CFB.write(cfb, { type: "buffer" });
 
-    console.log("CFB-Buffer (Hex):", cfbBuffer.toString("hex"));
+    //console.log("CFB-Buffer (Hex):", cfbBuffer.toString("hex"));
+
+    // Überprüfen Sie, ob der Buffer gültig ist
+    if (!cfbBuffer || cfbBuffer.length === 0) {
+        throw new Error("CFB-Buffer ist leer oder ungültig.");
+    }
+
+    debugCFBContent(cfbBuffer);
 
     return cfbBuffer;
+}
+
+function debugCFBContent(cfbBuffer: Buffer): void {
+    const cfb = CFB.read(cfbBuffer, { type: "buffer" });
+    console.log("CFB-Inhalt:");
+    cfb.FileIndex.forEach((entry) => {
+        console.log(`- Name: ${entry.name}, Typ: ${entry.type}`);
+    });
+}
+
+function calculateEventPosition(startTimeInSeconds: number): number {
+    const editRate = 44100; // Samples pro Sekunde
+    return Math.round(startTimeInSeconds * editRate);
 }

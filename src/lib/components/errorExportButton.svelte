@@ -16,6 +16,7 @@
             await saveFile(aafBlob);
         } catch (error) {
             console.error("Export fehlgeschlagen:", error);
+            showErrorToast("Export fehlgeschlagen. Bitte versuchen Sie es erneut.");
         }
     }
 
@@ -38,17 +39,14 @@
 
             // Debugging: Überprüfen, ob die Daten korrekt zurückkommen
             const blob = await response.blob();
-            console.log("AAF-Daten (Blob):", blob);
+            //console.log("AAF-Daten (Blob):", blob);
 
-            // Optional: Umwandlung in ArrayBuffer oder Text für weitere Analysen
-            const buffer = await blob.arrayBuffer();
-            console.log("AAF-Daten (ArrayBuffer):", new Uint8Array(buffer));
-
-            // Buffer als Text dekodieren
-            const decoder = new TextDecoder("utf-8");
-            const textContent = decoder.decode(buffer);
-            console.log("AAF-Inhalt (Text):", textContent);
-
+            if (blob.size === 0) {
+                console.error("Die AAF-Datei ist leer. Abbruch.");
+                showErrorToast("Die Datei ist leer und konnte nicht gespeichert werden.");
+                return blob;
+            }
+            console.log("AAF-Daten erfolgreich abgerufen:", blob.size, "Bytes");
             return blob;
         } catch (error) {
             console.error("Error fetching AAF data:", error);
@@ -85,7 +83,7 @@
     }
         */
     async function saveFile(aafBlob: Blob) {
-        console.log("Speichere AAF-Datei mit Größe:", aafBlob.size);
+        //console.log("Speichere AAF-Datei mit Größe:", aafBlob.size);
 
         if (aafBlob.size === 0) {
             console.error("Die AAF-Datei ist leer. Abbruch.");
@@ -96,11 +94,11 @@
         if (window.showSaveFilePicker) {
             try {
                 const fileHandle = await window.showSaveFilePicker({
-                    suggestedName: `${projectName}_${sessionName}.aaf`,
+                    suggestedName: `${projectName}_${sessionName}.AAF`,
                     types: [
                         {
                             description: "Advanced Authoring Format (AAF)",
-                            accept: { "application/octet-stream": [".aaf"] }
+                            accept: { "application/octet-stream": [".AAF"] }
                         }
                     ]
                 });
@@ -115,7 +113,7 @@
             }
         } else {
             // Fallback: Datei als Download bereitstellen
-            downloadFallback(aafBlob, `${projectName}_${sessionName}.aaf`);
+            downloadFallback(aafBlob, `${projectName}_${sessionName}.AAF`);
         }
     }
 
