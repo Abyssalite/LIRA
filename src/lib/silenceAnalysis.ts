@@ -137,8 +137,7 @@ export async function insertanalyzeSilence(
 
     //add silence id
     let id = 1;
-    for (let i = 0; i < adjustedSilencePeriods.length; i++) {
-        const silence = adjustedSilencePeriods[i];
+    for (const silence of adjustedSilencePeriods) {
         silence.ID = id + "_silence";
         id++;
     }
