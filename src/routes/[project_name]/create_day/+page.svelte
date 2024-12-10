@@ -36,7 +36,9 @@
 
         if (projectName) {
             try {
-                const response = await fetch(`/api/v1/fileManager/getProjectSettings?name=${projectName}`);
+                const response = await fetch(
+                    `/api/v1/fileManager/getProjectSettings?name=${projectName}`
+                );
                 if (response.ok) {
                     const data = await response.json();
                     selectedMethod.set(data.selectedMethod);
@@ -148,7 +150,7 @@
                 {sessionName}
                 on:progress={(e) => uploadProgress.set(e.detail.progress)}
                 on:uploadComplete={triggerUpdate}
-                method={$selectedMethod ?? 'leipzig'} 
+                method={$selectedMethod ?? "leipzig"}
             />
             {#if $uploadProgress > 0}
                 <div class="progress-section">
