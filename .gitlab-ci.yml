@@ -29,7 +29,6 @@ test_hurl:
     needs:
         - ["start_server"]
     script:
-        - Dev server must run in background
         - npm run test:hurl
 
 start_server:
@@ -46,7 +45,6 @@ test_playwright:
     needs:
         - ["start_server"]
     script:
-        - Dev server must run in background
         - npm run test:playwright
 
 build:
