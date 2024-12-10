@@ -22,19 +22,19 @@ export const GET: RequestHandler = async ({ url }) => {
         const audioFile = files.find((file) => file.endsWith(".wav"));
 
         if (!audioFile) {
-            throw error(404, "No audio file found."); 
+            throw error(404, "No audio file found.");
         }
 
         const filePath = path.join(projectPath, audioFile);
 
         return new Response(fs.readFileSync(filePath), {
             headers: {
-                "content-type": "audio/wav", 
-                "content-disposition": `attachment; filename="${audioFile}"` 
+                "content-type": "audio/wav",
+                "content-disposition": `attachment; filename="${audioFile}"`
             }
         });
     } catch (err) {
-        console.error("Error reading directory:", err instanceof Error ? err.message : String(err)); 
-        throw error(500, "Failed to read directory."); 
+        console.error("Error reading directory:", err instanceof Error ? err.message : String(err));
+        throw error(500, "Failed to read directory.");
     }
 };
