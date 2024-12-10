@@ -5,12 +5,11 @@
     import { createEventDispatcher } from "svelte";
     import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
     import { page } from "$app/stores";
+    import { SVELTE_URL } from "$lib/environment";
 
     // Exported properties
     export let projectName: string;
     export let sessionName: string;
-    export let method: string; // Selected method ("leipzig" or "berlin")
-    console.log("Method passed to UploadWav:", method);
 
     // File to be uploaded
     let file: File | null = null;
@@ -19,6 +18,7 @@
     let isLoading = writable(false); // Loading state for file upload
     let progress = writable(0); // Progress percentage for file upload
     let selectedFileName = writable<string | null>(null); // Store for selected file name
+    let method: string = ""; // Selected method for the project
 
     // Event dispatcher
     const dispatch = createEventDispatcher();
@@ -43,7 +43,7 @@
         if (projectName) {
             try {
                 const response = await fetch(
-                    `/api/v1/fileManager/getProjectSettings?name=${projectName}`
+                    `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=${projectName}`
                 );
                 if (response.ok) {
                     const data = await response.json();
@@ -202,7 +202,7 @@
     </div>
 
     <!-- File Input -->
-    <input type="file" accept=".mp3,.wav" on:change={handleFileChange} />
+    <input type="file" accept={"." + allowedFileTypes.join(",.")} on:change={handleFileChange} />
 
     <!-- Progress Bar -->
     {#if $isLoading}

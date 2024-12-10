@@ -17,9 +17,6 @@
     // Session name for the recording day
     let sessionName = "";
 
-    // State for method selection
-    let selectedMethod = writable<string | null>(null);
-
     // Flag to trigger file list update
     let update = false;
 
@@ -145,7 +142,6 @@
                         <Label for="leipzig">Leipziger Methode</Label>
                     </div>
                 </RadioGroup.Root> -->
-                {selectedMethod}
             </div>
 
             <!-- UploadWav Komponente -->
@@ -154,7 +150,6 @@
                 {sessionName}
                 on:progress={(e) => uploadProgress.set(e.detail.progress)}
                 on:uploadComplete={triggerUpdate}
-                method={$selectedMethod as string}
             />
             {#if $uploadProgress > 0}
                 <div class="progress-section">
