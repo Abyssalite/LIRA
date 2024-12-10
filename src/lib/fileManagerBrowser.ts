@@ -205,7 +205,7 @@ export async function getProject(projectName: string) {
         console.log("Response status:", response.status);
 
         const text = await response.text();
-        console.log("Response body:", text);
+        //console.log("Response body:", text);
 
         // Check if the response body is empty or not JSON
         if (!text) {
