@@ -13,6 +13,16 @@
      */
     function methodHandleButton(method: string) {
         selectedMethod = method;
+
+        fetch(`/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                selectedMethod
+            })
+        });
     }
 
     // Store if the project is uploaded and complete
@@ -80,14 +90,14 @@
                 id="btn-leipzig"
                 on:click={() => methodHandleButton("leipzig")}
             >
-                Leipziger Methode {projectName}
+                Leipziger Methode
             </button>
             <button
                 class="btn-method {selectedMethod === 'berlin' ? 'selected' : ''}"
                 id="btn-berlin"
                 on:click={() => methodHandleButton("berlin")}
             >
-                Berliner Methode {projectName}
+                Berliner Methode
             </button>
         </div>
     </div>
