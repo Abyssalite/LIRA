@@ -50,19 +50,19 @@
             const myHeaders = new Headers();
             myHeaders.append("Content-Type", "application/json");
 
-            //const raw = JSON.stringify({
-            //    file: `${projectName}/${sessionName}/${file}`
-            //});
-            //
-            //const requestOptions: RequestInit = {
-            //    method: "POST",
-            //    headers: myHeaders,
-            //    body: raw
-            //};
+            const raw = JSON.stringify({
+                file: `${projectName}/${sessionName}/${file}`
+            });
 
-            //await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
-            //    console.error("Error in fetch:", error);
-            //});
+            const requestOptions: RequestInit = {
+                method: "POST",
+                headers: myHeaders,
+                body: raw
+            };
+
+            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
+                console.error("Error in fetch:", error);
+            });
         } catch (error) {
             console.error("Error starting transcription:", error);
         }
@@ -70,7 +70,7 @@
 
     // Function to check if the input length is 100 or more
     $: if (sessionName.length >= 100) {
-        showWarningToast("You have reached a limit of 100");
+        showWarningToast("You have reached a limit of 100.");
     }
 </script>
 
@@ -131,7 +131,7 @@
                         <div class="progress-bar">
                             <div class="bar" style="width: {$uploadProgress}%"></div>
                         </div>
-                        <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
+                        <p>Hochladen: {$uploadProgress.toFixed(0)}%</p>
                     </div>
                 {/if}
             {:else}
