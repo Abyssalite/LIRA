@@ -63,7 +63,7 @@ export const POST: RequestHandler = async ({ request }) => {
         text = text.toLowerCase();
 
         // Save the processed text to a file
-        const tmpProjName: string = data.get("projectName")?.toString() ?? "test";
+        const tmpProjName: string = JSON.stringify( data.get("projectName")) ?? "test";
         await fs.writeFile(path.join("uploads", tmpProjName, "/skript.txt"), text, "utf8");
 
         return json({ text });
