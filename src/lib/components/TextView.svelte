@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { getColor, filteredWords, currentWord } from "$lib/dataStore";
+    import { getColor, fWord, currentWord } from "$lib/dataStore";
     import type { WordData } from "$lib/dataStore";
 
     let worker: Worker;
@@ -32,7 +32,7 @@
             previous = word;
         });
 
-        filteredWords.subscribe((wordDatas: Map<string, WordData>) => {
+        fWord.subscribe((wordDatas: Map<string, WordData>) => {
             worker.postMessage({
                 action: "mapWord",
                 data: { wordDatas: wordDatas }
@@ -104,8 +104,7 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each Array.from($filteredWords.values()).filter((word) => 
-            word.status !== "silence") as word}
+            {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-transcript-" + word.ID}
