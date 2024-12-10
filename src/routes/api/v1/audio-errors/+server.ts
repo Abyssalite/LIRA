@@ -1,6 +1,7 @@
 import type { RequestHandler } from "@sveltejs/kit";
 import { detectArtifacts, processFile } from "./helpers";
 import fs from "fs";
+import path from "path";
 
 export const POST: RequestHandler = async ({ request }) => {
     const body = await request.json();
@@ -25,7 +26,11 @@ export const POST: RequestHandler = async ({ request }) => {
 
     const filePath = body.file;
 
-    const audioBuffer = await processFile(fs.readFileSync(filePath).buffer);
+    // Convert ArrayBufferLike to ArrayBuffer
+    const arrayBuffer = fs.readFileSync(filePath).buffer;
+    // eslint-disable-next-line @stylistic/max-len
+    const audioBuffer = arrayBuffer instanceof ArrayBuffer ? arrayBuffer : new Uint8Array(arrayBuffer).buffer;
+
     const artifactRanges = detectArtifacts(audioBuffer);
 
     console.log("Artifacts detected in these ranges:");
@@ -52,17 +57,17 @@ export const GET: RequestHandler = ({ url }) => {
         });
     }
 
-    if (!file.endsWith(".mp3")) {
-        return new Response("File must be an mp3", {
-            status: 400
-        });
-    }
+    const filePath = path.join("uploads", file);
 
-    if (!fs.existsSync("uploads/" + file)) {
+    if (!fs.existsSync(filePath)) {
         return new Response("File not found", {
-            status: 400
+            status: 404
         });
     }
 
-    return new Response(fs.readFileSync("uploads/" + file.replace(".mp3", "_audio-errors.json")));
+    return new Response(fs.readFileSync(filePath), {
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
 };
