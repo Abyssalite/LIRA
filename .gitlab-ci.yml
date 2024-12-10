@@ -21,6 +21,8 @@ lint: # need to move to pre_commit hook
 start_server:
     stage: test
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
         - npm run build
