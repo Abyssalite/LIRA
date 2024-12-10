@@ -1,5 +1,6 @@
 <script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
+    import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
 
@@ -14,7 +15,7 @@
     function methodHandleButton(method: string) {
         selectedMethod = method;
 
-        fetch(`/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
+        fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -33,6 +34,16 @@
      */
     function triggerUpdate(): void {
         isProjectUploadComplete.set(true);
+
+        fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                selectedMethod
+            })
+        });
     }
 
     // Function to check if the input length is 100 or more
