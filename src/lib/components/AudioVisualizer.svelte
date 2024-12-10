@@ -60,9 +60,9 @@
 
     let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
 
-    $: if ($filteredWords || $duration || $isDelete) {
-        if (($filteredWords && $isReady) || ($duration && $isReady))
-            drawHeatmap(Array.from($filteredWords.values()), audioErrorsData);
+    $: if ($fWord || $duration || $isDelete) {
+        if (($fWord && $isReady) || ($duration && $isReady))
+            drawHeatmap(Array.from($fWord.values()), audioErrorsData);
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -137,7 +137,7 @@
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $filteredWords, audioErrorsData }
+                    data: { wordDatas: $fWord, audioErrorsData }
                 });
             })
             .catch((error) => {
@@ -195,7 +195,7 @@
     const regionHover = _.debounce(
         (segmentId: string | undefined, mousePosition: MousePosition) => {
             if (segmentId) {
-                const word = $filteredWords.get(segmentId);
+                const word = $fWord.get(segmentId);
                 if (word && word.status !== "ok") {
                     isHover.set(true);
                     modalPosition.set(mousePosition);
@@ -214,7 +214,7 @@
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
-                drawHeatmap(Array.from($filteredWords.values()), audioErrorsData);
+                drawHeatmap(Array.from($fWord.values()), audioErrorsData);
             }
         }
     });
@@ -224,7 +224,7 @@
             const currentTime = audioElement.currentTime;
 
             // Fehlerliste sortieren und nur Wörter mit Status ungleich "ok" berücksichtigen
-            const filteredErrors = Array.from($filteredWords.values())
+            const filteredErrors = Array.from($fWord.values())
                 .filter((word) => word.status !== "ok") // Nur Wörter mit Fehlerstatus
                 .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
 
@@ -396,7 +396,7 @@
 
                 peaks.on("segments.mouseenter", function (event) {
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
-                    regionHover($fWord.get(event.segment.id ?? ""), mousePosition);
+                    regionHover(event.segment.id, mousePosition);
                 });
 
                 peaks.on("segments.enter", function (event) {
