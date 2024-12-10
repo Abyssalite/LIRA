@@ -4,6 +4,8 @@ FROM node:20.14.0-buster AS builder
 # Arbeitsverzeichnis setzen
 WORKDIR /app
 
+# RUN apt-get update && apt-get install -y libasound2
+
 # package.json und package-lock.json kopieren und Abhängigkeiten installieren
 COPY package*.json ./
 RUN npm install --legacy-peer-deps
