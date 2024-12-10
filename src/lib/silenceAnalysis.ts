@@ -4,6 +4,7 @@ import pkg from "wavefile";
 const { WaveFile } = pkg;
 
 interface SilencePeriod {
+    ID? : string;
     start: number;
     end: number;
     status: string;
@@ -133,6 +134,14 @@ export async function insertanalyzeSilence(
         comparatorData,
         silenceLengthThreshold
     );
+
+    //add silence id
+    let id= 1;
+    for (let i = 0; i<adjustedSilencePeriods.length; i++) {
+        const silence = adjustedSilencePeriods[i];
+        silence.ID = id +"_silence";
+        id++;
+    }
 
     /*
     // show data in terminal
