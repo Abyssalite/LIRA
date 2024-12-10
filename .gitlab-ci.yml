@@ -38,10 +38,9 @@ test_hurl:
 build:
     stage: build
     before_script:
+        - apt-get update && apt-get install -y software-properties-common gnupg && apt-get upgrade -y
         - add-apt-repository ppa:liboss4-salsa-asound2
-        - apt-get update && apt-get upgrade -y
         - apt-get install -y libasound2
-        - apt-get update && apt-get upgrade -y
         - npm i
     script:
         - npm run build
