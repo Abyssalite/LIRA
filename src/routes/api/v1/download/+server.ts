@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { error, type RequestHandler } from "@sveltejs/kit";
+import { type RequestHandler } from "@sveltejs/kit";
 
 /**
  * Handles GET requests to retrieve an audio file from the server.
@@ -33,7 +33,7 @@ export const GET: RequestHandler = ({ url }) => {
                 "content-disposition": `attachment; filename="${audioFile}"`
             }
         });
-    } catch (err) {
+    } catch {
         throw new Error("Failed to read directory.");
     }
 };
