@@ -29,8 +29,22 @@
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = `${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`;
+    let audioUrl = `${SVELTE_URL}/api/v1/download?project=${projectName}&session=${sessionName}`;
+    console.log("Audio URL:", audioUrl);
 
+    fetch(audioUrl)
+    .then((response) => {
+        if (!response.ok) {
+            throw new Error("Failed to fetch audio file.");
+        }
+        return response.json();
+    })
+    .then((data) => {
+        console.log("Audio file data:", data);
+    })
+    .catch((err) => console.error("Error fetching audio file:", err));
+
+    
     //Similarity Threshold
     onMount(async () => {
         try {
