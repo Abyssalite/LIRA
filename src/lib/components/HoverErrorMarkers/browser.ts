@@ -1,5 +1,5 @@
 import { SVELTE_URL } from "$lib/environment";
-import type { Comments } from "$lib/components/HoverErrorMarkers/types";
+import type { comments } from "$lib/components/HoverErrorMarkers/types";
 
 /**
  * Get all comments .
@@ -12,7 +12,7 @@ import type { Comments } from "$lib/components/HoverErrorMarkers/types";
 export async function getComments(
     project: string,
     session: string
-): Promise<{ Comments: Comments[] }> {
+): Promise<{ Comments: comments[] }> {
     try {
         const response = await fetch(
             `/api/v1/errorManager/getComments?path=${project + "/" + session}`,

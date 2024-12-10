@@ -4,8 +4,6 @@
     import * as fmb from "$lib/fileManagerBrowser";
     import { Input } from "$lib/components/ui/shadcn-plugin/input/index.js";
     import { Label } from "$lib/components/ui/shadcn-plugin/label/index.js";
-    import { onMount } from "svelte";
-    import { SVELTE_URL } from "$lib/environment";
 
     // Session properties
     export let sessionName: string;
@@ -16,34 +14,6 @@
     // Local states for dialog fields
     let title: string = sessionName;
     let newName: string = sessionName;
-
-    //Similarity Threshold
-    let url = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=$
-        {projectName + "/" + sessionName}`;
-    //let projectData: number | null = null;
-    let similarityThreshold: number | null = null;
-    //let error: string | null = null;
-    let newSimilarityThreshold = "";
-    //let showSettings = false;
-
-    //Similarity Threshold
-    onMount(async () => {
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-
-            if (response.ok) {
-                //projectData = data;
-                similarityThreshold = (data.similarityThreshold ?? 0) as number;
-                newSimilarityThreshold = similarityThreshold.toString();
-                //} else {
-                //    error = data.error || "An error occurred while fetching the data.";
-            }
-        } catch (err) {
-            console.log(err);
-            //    error = "Failed to fetch the project data.";
-        }
-    });
 
     /**
      * Reactive statement: Observes `dialogOpen` to reset
@@ -77,153 +47,24 @@
      * @returns {Promise<void>}
      */
     async function saveChanges(): Promise<void> {
-        await saveThreshold();
-        //SimilarityThreshold
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-
-            if (response.ok) {
-                //projectData = data;
-                similarityThreshold = (data.similarityThreshold ?? 0) as number;
-                newSimilarityThreshold = similarityThreshold.toString();
-                //} else {
-                //   error = data.error || "An error occurred while fetching the data.";
-            }
-        } catch (err) {
-            console.log(err);
-            //error = "Failed to fetch the project data.";
-        }
-
-        //Name
         try {
             if (newName !== sessionName) {
                 console.log("Renaming session:", projectName, sessionName, newName);
                 await fmb.renameSession(projectName, sessionName, newName);
             }
             dialogOpen = false;
-            //location.reload();
+            location.reload();
         } catch (error) {
             console.error("Error saving changes:", error);
-        }
-    }
-
-    async function saveThreshold() {
-        if (newSimilarityThreshold === "" || isNaN(parseFloat(newSimilarityThreshold))) {
-            //error = "Please enter a valid number between 0 and 1.";
-            return;
-        }
-
-        const thresholdValue = parseFloat(newSimilarityThreshold);
-        if (thresholdValue < 0 || thresholdValue > 1) {
-            //error = "The similarityThreshold must be a value between 0 and 1.";
-            return;
-        }
-
-        const postUrl =
-            `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=` +
-            `${projectName + "/" + sessionName}`;
-        try {
-            const response = await fetch(postUrl, {
-                method: "POST",
-                body: JSON.stringify({ similarityThreshold: thresholdValue })
-            });
-
-            //const result = await response.json();
-            if (response.ok) {
-                similarityThreshold = thresholdValue;
-                //error = null;
-            } //else {
-            //error = result.error || "Failed to update similarityThreshold.";
-            //}
-        } catch (err) {
-            console.log(err);
-            //error = "Failed to update similarityThreshold.";
         }
     }
 </script>
 
 <BaseDialog {title} bind:dialogOpen on:save={saveChanges} on:delete={deleteSession}>
-    <!-- Name Input Section -->
     <div slot="content" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
             <Label class="text-right">Name</Label>
-            <Input
-                bind:value={newName}
-                class="col-span-3 w-full p-2 bg-transparent border border-gray-300 
-                rounded-md text-gray-800 focus:ring-0"
-            />
-        </div>
-    </div>
-
-    <!-- Similarity Threshold Input Section -->
-    <div slot="similarityThreshold" class="grid gap-4 py-4">
-        <div class="grid grid-cols-4 items-center gap-4">
-            <Label class="text-right">Similarity Threshold</Label>
-            <div class="col-span-3 flex items-center space-x-2">
-                <input
-                    class="st-input w-full p-2 bg-transparent border border-gray-300
-                    rounded-md text-gray-800 focus:ring-0"
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    max="1"
-                    bind:value={newSimilarityThreshold}
-                />
-
-                <!-- Decrease Button -->
-                <button
-                    type="button"
-                    class="p-1 rounded-full border border-gray-300 text-gray-600
-                     hover:bg-gray-100 focus:outline-none"
-                    aria-label="Decrease"
-                    on:click={() => {
-                        // Decrease the threshold, ensuring it doesn't go below the minimum (0)
-                        let newValue = parseFloat(newSimilarityThreshold) - 0.1;
-                        if (newValue >= 0) newSimilarityThreshold = newValue.toFixed(2);
-                    }}
-                >
-                    <svg
-                        class="w-4 h-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <path d="M5 12h14"></path>
-                    </svg>
-                </button>
-
-                <!-- Increase Button -->
-                <button
-                    type="button"
-                    class="p-1 rounded-full border border-gray-300 text-gray-600
-                    hover:bg-gray-100 focus:outline-none"
-                    aria-label="Increase"
-                    on:click={() => {
-                        // Increase the threshold, ensuring it doesn't exceed the maximum (1)
-                        let newValue = parseFloat(newSimilarityThreshold) + 0.1;
-                        if (newValue <= 1) newSimilarityThreshold = newValue.toFixed(2);
-                    }}
-                >
-                    <svg
-                        class="w-4 h-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <path d="M5 12h14"></path>
-                        <path d="M12 5v14"></path>
-                    </svg>
-                </button>
-            </div>
+            <Input bind:value={newName} class="col-span-3" />
         </div>
     </div>
 
