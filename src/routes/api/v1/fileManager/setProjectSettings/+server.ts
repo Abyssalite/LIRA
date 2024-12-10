@@ -30,13 +30,7 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
         }
 
         const newSettings = await request.json();
-        let currentSettings = {};
-        try {
-            await fs.access(settingsPfad);
-            currentSettings = JSON.parse(await fs.readFile(settingsPfad, "utf8"));
-        } catch {
-            console.log("settings does not exist or no access");
-        }
+        const currentSettings = JSON.parse(await fs.readFile(settingsPfad, "utf8"));
         const updatedSettings = Object.assign(currentSettings, newSettings);
 
         await fs.writeFile(settingsPfad, JSON.stringify(updatedSettings, null, 2));
