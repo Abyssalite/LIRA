@@ -1,23 +1,19 @@
-# Verwende ein Node.js-Image als Basis
 FROM node:20.14.0-buster 
 
-# Installiere Systemabhängigkeiten
-RUN apt-get update && apt-get install -y \
-    libasound2 \
-    && rm -rf /var/lib/apt/lists/*
-
-# Erstelle und wechsle in das Arbeitsverzeichnis
+# Create and change to the app directory
 WORKDIR /app
 
-# Kopiere package.json und package-lock.json und installiere die Abhängigkeiten
+# package.json und package-lock.json kopieren und Abhängigkeiten installieren
 COPY package*.json ./
 RUN npm install --legacy-peer-deps
 
-# Kopiere den Rest des Anwendungscodes
 COPY . .
 
-# Exponiere den Port, auf dem die App läuft
+# Copy the rest of the application code
+COPY ./server/server.mjs ./
+
+# Expose the port the app runs on
 EXPOSE 3000
 
-# Definiere den Startbefehl
+# Define the command to run app
 CMD ["node", "server.mjs"]
