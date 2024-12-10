@@ -297,8 +297,7 @@
             axisLabelColor: "#000c",
             enablePoints: false,
             emitCueEvents: true,
-            keyboard: true,
-            nudgeIncrement: 5, //seek with keyboard 5sec
+            keyboard: false,
             logger: console.warn
         };
 
@@ -366,6 +365,14 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            skipTime(5);
+        }
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            skipTime(-5);
+        }
         if (event.key === "n") {
             findMistake(true);
         }
