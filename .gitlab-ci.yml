@@ -39,7 +39,7 @@ start_server:
         - npm i
     script:
         - npm run build
-        - npm run preview & # wait 45 sec because the gitlab on the dit server sometimes is very slow!
+        - npm run preview &
 
 test_playwright:
     stage: test
