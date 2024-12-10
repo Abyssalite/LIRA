@@ -48,12 +48,11 @@ test_playwright:
     before_script:
         - npm i
     script:
-        - ls -R tests
         - npm run test:playwright
 
 test_unit:
     stage: test
-    needs: 
+    needs:
         - ["start_server"]
     before_script:
         - npm i
