@@ -402,7 +402,10 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(wordData: WordData[], audioErrors: { startTime: number; endTime: number; value: number }[]) {
+    function drawHeatmap(
+        wordData: WordData[],
+        audioErrors: { startTime: number; endTime: number; value: number }[]
+    ) {
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
