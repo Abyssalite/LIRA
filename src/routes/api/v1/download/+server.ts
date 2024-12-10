@@ -12,7 +12,7 @@ export const GET: RequestHandler = ({ url }) => {
     const session = url.searchParams.get("session");
 
     if (!project || !session) {
-        throw new Error("Project or session is missing.");;
+        throw new Error("Project or session is missing.");
     }
 
     const projectPath = path.join("uploads", project, session);
@@ -22,7 +22,7 @@ export const GET: RequestHandler = ({ url }) => {
         const audioFile = files.find((file) => file.endsWith(".wav"));
 
         if (!audioFile) {
-            throw new Error("No audio file found.");;
+            throw new Error("No audio file found.");
         }
 
         const filePath = path.join(projectPath, audioFile);
