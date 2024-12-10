@@ -27,30 +27,6 @@
 
     let isUploadComplete = writable(false);
 
-    /**
-     * Fetch method data on component mount.
-     */
-    onMount(async () => {
-        const projectNameFromUrl = $page.params.project_name;
-        projectName = projectNameFromUrl;
-
-        if (projectName) {
-            try {
-                const response = await fetch(
-                    `/api/v1/fileManager/getProjectSettings?name=${projectName}`
-                );
-                if (response.ok) {
-                    const data = await response.json();
-                    selectedMethod.set(data.selectedMethod);
-                } else {
-                    console.error("Error fetching method data:", response.statusText);
-                }
-            } catch (error) {
-                console.error("Error fetching method data:", error);
-                showErrorToast("Failed to fetch method type.");
-            }
-        }
-    });
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
@@ -150,7 +126,7 @@
                 {sessionName}
                 on:progress={(e) => uploadProgress.set(e.detail.progress)}
                 on:uploadComplete={triggerUpdate}
-                method={$selectedMethod ?? "leipzig"}
+                method={$selectedMethod as string}
             />
             {#if $uploadProgress > 0}
                 <div class="progress-section">
