@@ -8,6 +8,9 @@
     let publisher = "";
     let selectedMethod: string = "leipzig";
 
+    /**
+     * Handles the button click for the method selection
+     */
     function methodHandleButton(method: string) {
         selectedMethod = method;
     }
@@ -26,8 +29,6 @@
     $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
         showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
     }
-
-    $: console.log(selectedMethod);
 </script>
 
 <div class="container">
@@ -72,7 +73,7 @@
             />
         </div>
 
-        <!-- Select Method -->
+        <!-- Select method (Berlin or Leipzig) -->
         <div class="input-group">
             <button
                 class="btn-method {selectedMethod === 'leipzig' ? 'selected' : ''}"
@@ -191,7 +192,7 @@
         width: 49.5%;
     }
     .btn-method.selected {
-        background-color: #f97316; /* Orange */
+        background-color: #f97316;
     }
     .btn-method:hover {
         border: solid 1px #f97316;
