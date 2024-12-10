@@ -120,7 +120,9 @@ export function createNewProject(projectName: string): boolean {
 
         // Set the standard Settings for the project
         const settingsJsonContent = {
-            similarityThreshold: 0.6
+            similarityThreshold: 0.6,
+            silenceThreshold: 1000,
+            silenceLengthThreshold: 3
         };
 
         // Creats a settings.json in the Project Folder
