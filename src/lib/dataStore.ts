@@ -5,7 +5,7 @@ import { SVELTE_URL } from "$lib/environment";
 // Define the WordData interface centrally
 export interface WordData {
     ID: string;
-    word: string;
+    word?: string;
     status: string;
     similarity?: number;
     comparedTo?: string;
@@ -22,6 +22,7 @@ export const isReady = writable(false);
 export const audioWrong = writable("#CB0700");
 export const audioExtra = writable("#0094c6");
 export const audioMissing = writable("#E312AB");
+export const silence = writable("#a06cd5");
 
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
@@ -40,6 +41,11 @@ export function updateColor(status: string, color: string) {
             audioMissing.set(color);
             saveColor("audioMissing", color);
             console.log("Set audioMissing color:", color); // Debug log
+            break;
+        case "silence":
+            silence.set(color);
+            saveColor("silence", color);
+            console.log("Set silence color:", color); // Debug log
             break;
     }
 }
@@ -60,7 +66,7 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
             case "missing in audio":
                 return get(audioMissing);
             case "silence":
-                return "rgba(86, 56, 93, 0.5)";
+                return get(silence);
             default:
                 return "#black";
         }
@@ -74,7 +80,7 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
             case "missing in audio":
                 return get(audioMissing) + (context == "heatmap" ? "" : "88");
             case "silence":
-                return "rgba(86, 56, 93, 0.5)";
+                return get(silence) + (context == "heatmap" ? "" : "88");
             case "ok":
                 return "rgba(0, 0, 0, 0)";
             default:
@@ -100,7 +106,8 @@ export async function loadWordData(projectPath: string): Promise<void> {
                 item.status === "ok" ||
                 item.status === "extra in audio" ||
                 item.status === "wrong in audio" ||
-                item.status === "missing in audio"
+                item.status === "missing in audio" ||
+                item.status === "silence"
         );
         filteredWords.set(new Map(filtered.map((obj) => [obj.ID, obj])));
     } catch (error) {
