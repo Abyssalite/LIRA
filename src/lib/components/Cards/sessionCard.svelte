@@ -5,6 +5,7 @@
     import { Label } from "$lib/components/ui/shadcn-plugin/label/index.js";
     import Settings from "lucide-svelte/icons/settings";
     import * as Card from "$lib/components/ui/shadcn-plugin/card/index.js";
+    import { SVELTE_URL } from "$lib/environment";
 
     import BaseCard from "$lib/components/Cards/BaseCard.svelte";
     import SessionDialog from "$lib/components/Dialogs/sessionDialog.svelte";
@@ -13,6 +14,10 @@
     export let sessionName: string;
     export let projectName: string;
     export let link: string;
+
+    // Counting fields
+    let sessionErrors = 0;
+    let recordingLength = 0;
 
     // State for dialog visibility
     let dialogOpen = false;
@@ -29,15 +34,39 @@
         } catch (error) {
             console.error("Error fetching audioFileName:", error);
         }
+
+        // API call to count errors and calculate recording length for the session
+        try {
+            const response = await fetch(`${SVELTE_URL}/api/v1/errorDurationCount`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    project: projectName,
+                    session: sessionName
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                sessionErrors = data.totalErrorCount;
+                recordingLength = data.totalRecordingLength;
+            } else {
+                console.error("Error fetching session data:", response.statusText);
+            }
+        } catch (error) {
+            console.error("Error fetching session data:", error);
+        }
     });
 </script>
 
-<BaseCard {link} rootClass="w-[330px] h-[220px]">
-    <div slot="header" style="max-height: 3.1em; overflow: auto;">
-        <Card.Title class="text-xl">{sessionName}</Card.Title>
+<BaseCard {link} rootClass="w-[330px] min-h-[330px] flex flex-col justify-between">
+    <div slot="header" class="flex flex-col space-y-1.5 truncate">
+        <Card.Title class="text-xl hover:whitespace-normal">{sessionName}</Card.Title>
     </div>
 
-    <div slot="content" style="max-height: 3.4em; overflow:auto;">
+    <div slot="content">
         <form>
             <div class="grid w-full items-center gap-4">
                 <div class="flex flex-col space-y-1.5 truncate">
@@ -45,6 +74,14 @@
                     <Card.Description class="hover:whitespace-normal" title={audioFileName}
                         >{audioFileName}</Card.Description
                     >
+                </div>
+                <div class="flex flex-col space-y-1.5">
+                    <Label>Fehler</Label>
+                    <Card.Description>{sessionErrors}</Card.Description>
+                </div>
+                <div class="flex flex-col space-y-1.5">
+                    <Label>Aufnahmedauer</Label>
+                    <Card.Description>{recordingLength} min</Card.Description>
                 </div>
             </div>
         </form>

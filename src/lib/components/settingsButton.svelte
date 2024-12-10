@@ -21,23 +21,23 @@
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
             } else {
-                error = data.error || "An error occurred while fetching the data.";
+                error = data.error || "Fehler beim Laden der Projektdaten.";
             }
         } catch (err) {
             console.log(err);
-            error = "Failed to fetch the project data.";
+            error = "Fehler beim Laden der Projektdaten.";
         }
     });
 
     async function saveThreshold() {
         if (newSimilarityThreshold === "" || isNaN(parseFloat(newSimilarityThreshold))) {
-            error = "Please enter a valid number between 0 and 1.";
+            error = "Bitte eine gültige Zahl zwischen 0 und 1 eingeben.";
             return;
         }
 
         const thresholdValue = parseFloat(newSimilarityThreshold);
         if (thresholdValue < 0 || thresholdValue > 1) {
-            error = "The similarityThreshold must be a value between 0 and 1.";
+            error = "Der Ähnlichkeitsschwellwert muss ein Wert zwischen 0 und 1 sein.";
             return;
         }
 
@@ -52,11 +52,11 @@
                 similarityThreshold = thresholdValue;
                 error = null;
             } else {
-                error = result.error || "Failed to update similarityThreshold.";
+                error = result.error || "Fehler beim Aktualisieren des Ähnlichkeitsschwellwerts.";
             }
         } catch (err) {
             console.log(err);
-            error = "Failed to update similarityThreshold.";
+            error = "Fehler beim Aktualisieren des Ähnlichkeitsschwellwerts.";
         }
     }
 </script>
@@ -76,10 +76,10 @@
                 </div>
             {:else if projectData}
                 <div>
-                    <p>Aktueller similarityThreshold: {similarityThreshold}</p>
+                    <p>Aktueller Ähnlichkeitsschwellwert: {similarityThreshold}</p>
                     <label>
                         <hr class="separator" />
-                        <b>similarityThreshold:</b>
+                        <b>Ähnlichkeitsschwellwert:</b>
                         <input
                             class="st-input"
                             type="number"
@@ -89,11 +89,11 @@
                             bind:value={newSimilarityThreshold}
                         />
                     </label>
-                    <button class="save-button" on:click={saveThreshold}><b>Save</b></button>
+                    <button class="save-button" on:click={saveThreshold}><b>Speichern</b></button>
                 </div>
             {:else}
                 <div>
-                    <p>Loading...</p>
+                    <p>Lädt...</p>
                 </div>
             {/if}
         </div>
@@ -149,6 +149,6 @@
         border: 1px solid #f97316;
         border-radius: 8px;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        z-index: 1000;
+        z-index: 999;
     }
 </style>

@@ -89,18 +89,28 @@ export async function listProjects() {
  * @param projectName - The name of the project to delete.
  * @returns boolean to indicate if the project was deleted successfully.
  */
-export async function deleteProject(projectName: string) {
+
+export async function deleteProject(projectName: string): Promise<boolean> {
     try {
-        await fetch(SVELTE_URL + "/api/v1/fileManager/deleteProject", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/deleteProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({ projectName })
         });
+
+        if (!response.ok) {
+            return false;
+        }
+        const responseData = await response.json();
+        if (responseData.success === false || responseData.deleted === false) {
+            return false;
+        }
+        return true;
     } catch (error) {
-        const errorString = error as string;
-        throw new Error("An error occurred while deleting the project." + errorString);
+        console.error("An error occurred while deleting the project:", error);
+        throw new Error("An error occurred while deleting the project.");
     }
 }
 
@@ -191,7 +201,7 @@ export async function getProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
 
-        return response.json();
+        return Object.assign(await response.json(), { exists: true });
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while getting the project." + errorString);

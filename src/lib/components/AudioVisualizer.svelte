@@ -1,262 +1,220 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import WaveSurfer from "wavesurfer.js";
-    import RegionsPlugin from "wavesurfer.js/dist/plugins/regions.esm.js";
-    import { io, Socket } from "socket.io-client";
-    import { currentTime, duration, writeBack } from "$lib/audioStore";
-    import debounce from "lodash/debounce";
-    import { getColor, loadWordData, wordDataStore } from "$lib/dataStore";
-    import type { WordData } from "$lib/dataStore";
-
-    import Play from "lucide-svelte/icons/play";
-    import Pause from "lucide-svelte/icons/pause";
-    import FastForward from "lucide-svelte/icons/fast-forward";
-    import { Rewind, Volume2 } from "lucide-svelte";
-    import { WEBSOCKET_URL } from "$lib/environment";
+    import { onDestroy } from "svelte";
+    import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
+    import _ from "lodash";
+    import type {
+        PeaksInitCallback,
+        PeaksOptions,
+        JsonWaveformData,
+        PeaksInstance,
+        SegmentOptions
+    } from "peaks.js";
+    import {
+        currentWord,
+        fWord,
+        getColor,
+        isReady,
+        loadWordData,
+        type WordData
+    } from "$lib/dataStore";
+    import { duration } from "$lib/audioStore";
+    import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
+    import type { MousePosition } from "./HoverErrorMarkers/types";
+    import { scaleLinear, select } from "d3";
+    import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
+    import { WEBSOCKET_URL } from "$lib/environment";
 
-    export let projectName;
-    export let sessionName;
-    export let filePath;
+    export let file: string;
+    export let filePath: string;
 
-    let wavesurfer: WaveSurfer;
-    const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
+    let Peaks: {
+        init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
+    };
 
-    let audioBufferList: ArrayBuffer[] = [];
-    let formattedCurrentTime = "00:00:00";
-    let formattedDuration = "00:00:00";
+    let worker: Worker;
+    let responseData: JsonWaveformData;
+    let peaksInstance: PeaksInstance;
+    let zoomviewContainer: HTMLDivElement;
+    let overviewContainer: HTMLDivElement;
+    let svgElement: SVGSVGElement;
+    let audioElement: HTMLAudioElement | null = new Audio();
+
+    let inputHours = 0,
+        inputMinutes = 0,
+        inputSeconds = 0;
+    let zoomValues = [300, 240, 180, 120, 60, 10]; // in second
+    let currentZoom = 2;
+    let autoScroll = true;
+    let currentTime = 0;
+    let volume = 1.0;
     let isPlaying = false;
 
-    let inputHours = 0;
-    let inputMinutes = 0;
-    let inputSeconds = 0;
-    let scroll = true;
-    let minZoom = window.innerWidth / 330;
-    let maxZoom = window.innerWidth / 11;
-    let zoomValue = minZoom;
-    let volumeValue = 1;
-    let zoomFactor = 1;
-
-    let words: WordData[] = [];
-    onMount(async () => {
-        wavesurfer = WaveSurfer.create({
-            container: "#waveform",
-            waveColor: "rgb(227, 125, 0)",
-            progressColor: "rgb(186, 102, 0)",
-            cursorColor: "rgb(169,166,166)",
-            cursorWidth: 2,
-            barWidth: 2,
-            barGap: 1,
-            barRadius: 2,
-            minPxPerSec: minZoom,
-            dragToSeek: true,
-            height: 200,
-            autoScroll: true,
-            autoCenter: true
-        });
-
-        const wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
-        let regionsDrawn = false;
-
-        // Load word data and add regions based on status
-        const wordData = await loadWordData(projectName, sessionName);
-
-        wavesurfer.on("play", () => {
-            if (!regionsDrawn) {
-                wordData
-                    .filter((word) =>
-                        ["wrong in audio", "extra in audio", "missing in audio"].includes(
-                            word.status
-                        )
-                    )
-                    .forEach((word) => {
-                        wsRegions.addRegion({
-                            start: word.start ?? 0,
-                            end: word.end,
-                            drag: false,
-                            resize: false,
-                            color: getColor(word.status)
-                        });
-                    });
-                regionsDrawn = true;
-            }
-        });
-        // Subscribe to writeBack to check if heatmap is seeking.
-        writeBack.subscribe(
-            debounce((write: boolean) => {
-                if (write) {
-                    wavesurfer.seekTo($currentTime / wavesurfer.getDuration());
-                    updateCurrentTime();
-                    writeBack.set(false);
-                }
-            }, 1)
-        );
-
-        // Audio process events
-        wavesurfer.on("audioprocess", () => {
-            if (!$writeBack) updateCurrentTime();
-        });
-        wavesurfer.on("seeking", updateCurrentTime);
-        wavesurfer.on("ready", () => {
-            const waveduration = wavesurfer.getDuration();
-            duration.set(waveduration);
-            formattedDuration = formatTime(waveduration);
-        });
-        wavesurfer.on("play", () => (isPlaying = true));
-        wavesurfer.on("pause", () => (isPlaying = false));
-
-        // Socket connection and audio chunk handling
-        socket.on("connect", () => socket.emit("request-audio"));
-        socket.on("audio-chunk", (chunk: ArrayBuffer) => {
-            audioBufferList.push(chunk);
-            const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
-            wavesurfer.empty();
-            void wavesurfer.loadBlob(audioBlob);
-        });
-        window.addEventListener("resize", limitLength);
-    });
-
-    /**
-     * Limit the length of WaveSurfer max "5" minutes and min "10 seconds".
-     */
-    function limitLength() {
-        if (wavesurfer.getDuration()) {
-            zoomFactor = zoomValue / minZoom;
-            minZoom = window.innerWidth / 330;
-            maxZoom = window.innerWidth / 11;
-            zoomValue = minZoom * zoomFactor;
-
-            //Make sure the zoom stay within limits
-            zoomValue = Math.max(minZoom, Math.min(zoomValue, maxZoom));
-            wavesurfer.setOptions({ minPxPerSec: zoomValue });
-        }
+    $: if ($fWord || $duration || $isDelete) {
+        if (($fWord && $isReady) || ($duration && $isReady))
+            drawHeatmap(Array.from($fWord.values()));
+        if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
-    /**
-     * Toggles autocenter and autoscroll of WaveSurfer.
-     */
-    function toggleCenter() {
-        wavesurfer.setOptions({ autoCenter: scroll, autoScroll: scroll });
-    }
-
-    /**
-     * Toggles play and pause state of WaveSurfer.
-     */
-    function togglePlay() {
-        void wavesurfer.playPause();
-    }
-    /**
-     * Zooms the waveform based on the input range value.
-     */
-    function zoom() {
-        wavesurfer.zoom(zoomValue);
-    }
-
-    /**
-     * Change the waveform's volume based on the input range value.
-     */
-    function volume() {
-        wavesurfer.setVolume(volumeValue);
-    }
-
-    /**
-     * Handles keyboard events for seeking.
-     * @param event - The keyboard event.
-     */
-    function handleKey(event: KeyboardEvent) {
-        if (event.key === "Enter" || event.key === " ") {
-            const target = event.target as HTMLElement;
-            if (target) {
-                const progress = target.clientWidth / 2;
-                wavesurfer.seekTo(progress);
-                updateCurrentTime();
-            }
-        }
-    }
-    /**
-     * Seeks backward 5 seconds.
-     */
-    function backward5s() {
-        const current = wavesurfer.getCurrentTime();
-        const waveduration = wavesurfer.getDuration();
-        wavesurfer.seekTo(Math.max(0, current - 5) / waveduration);
-        updateCurrentTime();
-    }
-
-    /**
-     * Seeks forward 5 seconds.
-     */
-    function forward5s() {
-        const current = wavesurfer.getCurrentTime();
-        const waveduration = wavesurfer.getDuration();
-        wavesurfer.seekTo(Math.min(waveduration, current + 5) / waveduration);
-        updateCurrentTime();
-    }
-
-    /**
-     * Variable mistakeStatuses contains the possible mistake statuses.
-     * Makes it easy to change via settings
-     *
-     */
-    const mistakeStatuses = ["wrong in audio", "extra in audio", "missing in audio"];
-
-    // Loads the data when the component mounts and stores it in words
-    onMount(async () => {
+    async function fetchJson() {
         try {
-            words = await loadWordData(projectName, sessionName);
-            wordDataStore.set(words); // Saves data in store
-            console.log("Wörter erfolgreich geladen:", words);
-        } catch (error) {
-            console.error("Fehler beim Laden der Wörter:", error);
+            const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jsonPath: filePath + file.split(".")[0] })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server Error: ${response.statusText}`);
+            }
+
+            responseData = await response.json();
+        } catch (err) {
+            console.error("Error fetching JSON file:", err);
+        }
+    }
+
+    onMount(async () => {
+        worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
+            type: "module"
+        });
+        worker.postMessage({
+            action: "loadAudio",
+            data: { filePath: filePath + file.split(".")[0] }
+        });
+
+        const module = await import("peaks.js");
+        Peaks = module.default;
+
+        await loadWordData(filePath)
+            .then(() => {
+                currentWord.set($fWord.keys().next().value ?? "");
+            })
+            .catch((error) => {
+                console.error("Problem with fetching word " + error);
+            });
+
+        await fetchJson()
+            .then(() => {
+                worker.postMessage({
+                    action: "prepareSegments",
+                    data: { wordDatas: $fWord }
+                });
+            })
+            .catch((error) => {
+                console.error("Problem with fetching json " + error);
+            });
+
+        const toastID = showProgressToast("audio data");
+        worker.onmessage = (event) => {
+            const { action, data } = event.data;
+            if (action === "segmentsPrepared" && isReady) {
+                initPeaks(data);
+                isReady.set(true);
+            }
+            if (action === "audioPrepared" && isReady && audioElement) {
+                audioElement.src = data;
+            }
+            if (action === "updateToast") {
+                setProgressToast(toastID, data);
+            }
+            if (action === "foundMistake" && audioElement) {
+                currentWord.set(data.ID);
+                audioElement.currentTime = data.start;
+            }
+            if (action === "noMistake") {
+                showInfoToast("Can't find mistake");
+            }
+        };
+
+        if (audioElement) {
+            audioElement.oncanplaythrough = function () {
+                duration.set(audioElement?.duration ?? 0);
+            };
+            resizeObserver.observe(zoomviewContainer);
+            audioElement.addEventListener("timeupdate", () => {
+                currentTime = audioElement?.currentTime ?? 0;
+            });
         }
     });
 
-    /**
-     * Jumps to the next mistake word in the audio and updates the text view.
-     */
-    function nextMistake() {
-        // Check if words are loaded
-        if (words.length === 0) {
-            console.warn("Keine Wörter verfügbar. Laden die Daten noch?");
-            return;
+    onDestroy(() => {
+        worker.terminate();
+        peaksInstance.destroy();
+        audioElement!.src = "";
+        audioElement = null;
+        duration.set(0);
+        isHover.set(false);
+        isReady.set(false);
+    });
+
+    const regionHover = _.debounce((word: WordData | undefined, mousePosition: MousePosition) => {
+        if (word && word.status !== "ok") {
+            isHover.set(true);
+            modalPosition.set(mousePosition);
+            wordObj.set(word);
         }
+    }, 200);
 
-        const current = wavesurfer.getCurrentTime();
+    const resizeObserver = new ResizeObserver(() => {
+        if (peaksInstance) {
+            const zoomview = peaksInstance.views.getView("zoomview");
+            const overview = peaksInstance.views.getView("overview");
 
-        // Finds the next mistake
-        const nextWord = words.find(
-            (word) => mistakeStatuses.includes(word.status) && (word.start ?? 0) > current
-        );
+            if (zoomview && overview) {
+                zoomview.fitToContainer();
+                overview.fitToContainer();
+                drawHeatmap(Array.from($fWord.values()));
+            }
+        }
+    });
 
-        if (nextWord) {
-            const startRatio = (nextWord.start ?? 0) / wavesurfer.getDuration();
-
-            // Jumps to next mistake
-            wavesurfer.seekTo(startRatio);
-
-            // Set current time
-            currentTime.set(nextWord.start ?? 0);
-            updateCurrentTime();
-        } else {
-            console.log("Kein weiteres Fehlerwort gefunden nach der aktuellen Zeit.");
-            // Change to alert later
+    const findMistake = (forward: boolean) => {
+        if (forward && audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
+                }
+            });
+        else if (audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
+                }
+            });
+    };
+    // Update zoom level based on slider input
+    function updateZoom() {
+        if (peaksInstance) {
+            const view = peaksInstance.views.getView("zoomview");
+            if (view) {
+                view.setZoom({ seconds: zoomValues[currentZoom] });
+            }
         }
     }
 
-    /**
-     * Updates the current time and formatted current time.
-     */
-    function updateCurrentTime() {
-        const waveduration = wavesurfer.getCurrentTime();
-        currentTime.set(waveduration);
-        formattedCurrentTime = formatTime(waveduration);
+    function setVolume() {
+        if (audioElement) {
+            audioElement.volume = volume;
+        }
     }
 
-    /**
-     * Formats time in seconds to HH:MM:SS format.
-     * @param time - Time in seconds.
-     * @returns Formatted time string.
-     */
+    function autoCenter() {
+        if (peaksInstance) {
+            const view = peaksInstance.views.getView("zoomview");
+            if (view) {
+                view.enableAutoScroll(autoScroll);
+            }
+        }
+    }
+
     function formatTime(time: number): string {
         const hours = Math.floor(time / 3600)
             .toString()
@@ -270,124 +228,356 @@
         return `${hours}:${minutes}:${seconds}`;
     }
 
-    function playFromTimestamp(inputHours: number, inputMinutes: number, inputSeconds: number) {
-        const totalSeconds = inputHours * 3600 + inputMinutes * 60 + inputSeconds;
-        const waveduration = wavesurfer.getDuration();
-        currentTime.set(totalSeconds);
-        wavesurfer.seekTo(totalSeconds / waveduration);
-        updateCurrentTime();
+    function playFromTimestamp(hours: number, minutes: number, seconds: number) {
+        const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+        if (audioElement && totalSeconds <= $duration) {
+            audioElement.currentTime = totalSeconds;
+            void audioElement.play();
+        }
     }
+
+    function skipTime(offset: number) {
+        if (audioElement) {
+            const setTime = _.clamp(0, audioElement.currentTime + offset, $duration);
+            audioElement.currentTime = setTime;
+        }
+    }
+
+    function togglePlay() {
+        if (audioElement) {
+            if (audioElement.paused) {
+                void audioElement.play();
+                isPlaying = true;
+            } else {
+                audioElement.pause();
+                isPlaying = false;
+            }
+        }
+    }
+
+    function removeRegion(ID: string) {
+        fWord.update((map) => {
+            const updatedMap = new Map(map);
+            updatedMap.delete(ID);
+            return updatedMap;
+        });
+        peaksInstance.segments.removeById(ID);
+        select(`#rect-${ID}`).remove();
+        isDelete.set(false);
+    }
+
+    // Initialize Peaks.js
+    // Require bbc/audiowaveform to process the Waveform
+    function initPeaks(data: SegmentOptions[]) {
+        const options = {
+            zoomview: {
+                container: zoomviewContainer
+            },
+            overview: {
+                container: overviewContainer,
+                enableSegments: false
+            },
+            waveformColor: "rgba(227, 125, 0,1)",
+            playheadColor: "rgba(169,166,166, 1)",
+
+            mediaElement: audioElement!,
+            waveformData: {
+                json: responseData
+            },
+            segmentOptions: {
+                markers: false,
+                overlay: true,
+                editable: false,
+                overlayOpacity: 1,
+                overlayBorderWidth: 1,
+                overlayCornerRadius: 5
+            },
+
+            axisLabelColor: "#000c",
+            enablePoints: false,
+            emitCueEvents: true,
+            keyboard: false,
+            logger: console.warn
+        };
+
+        Peaks.init(options, function (error, peaks) {
+            if (error) {
+                console.error("Failed to initialize Peaks instance: " + error.message);
+                return;
+            }
+            if (peaks) {
+                // Do something when the waveform is displayed and ready
+
+                peaks.on("peaks.ready", () => {
+                    peaks.views
+                        .getView("zoomview")
+                        ?.setWheelMode("scroll", { captureVerticalScroll: true });
+                    //increase the Amplitude of the wave by 50%
+                    peaks.views.getView("zoomview")?.setAmplitudeScale(1.5);
+
+                    peaksInstance = peaks;
+                    peaks.segments.add(data);
+                });
+                peaks.on("overview.contextmenu", function (event) {
+                    event.evt.preventDefault();
+                });
+                peaks.on("zoomview.contextmenu", function (event) {
+                    event.evt.preventDefault();
+                });
+
+                peaks.on("segments.mouseenter", function (event) {
+                    const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
+                    regionHover($fWord.get(event.segment.id ?? ""), mousePosition);
+                });
+
+                peaks.on("segments.enter", function (event) {
+                    currentWord.set(event.segment.id ?? "");
+                });
+            }
+        });
+    }
+
+    //New home for heatmap
+    function drawHeatmap(data: WordData[]) {
+        const containerWidth = overviewContainer.clientWidth;
+        const height = 45;
+        const barHeight = 45;
+        const xScale = scaleLinear().domain([0, $duration]).range([0, containerWidth]);
+
+        const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
+        svg.selectAll("*").remove();
+
+        // Draw rectangles representing word data
+        svg.selectAll("rect")
+            .data(data)
+            .enter()
+            .append("rect")
+            .attr("id", (d: WordData) => `rect-${d.ID}`)
+            .attr("x", (d: WordData) => xScale(d.start ?? 0))
+            .attr("y", 30)
+            .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
+            .attr("height", barHeight - 30)
+            .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
+    }
+
+    /**
+     * Keyboard shortcuts for specific functions.s
+     */
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            skipTime(5);
+        }
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            skipTime(-5);
+        }
+        if (event.key === "n") {
+            findMistake(true);
+        }
+        if (event.key === "v") {
+            findMistake(false);
+        }
+        if (event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            togglePlay();
+        }
+    });
 </script>
 
-<!--
-@component
-WaveSurfer Component
-This component initializes WaveSurfer and manages audio streaming via socket.io.
-Provides controls for playing, pausing, seeking, and zooming the audio waveform.
-Streamed audio chunks are coming from server.js via socket.io. The waveform is 
-displayed using the WaveSurfer library. The audio is streamed in chunks and 
-played back in real-time. The user can play, pause, seek, and zoom the waveform. 
-The current time and duration are displayed in HH:MM:SS format. 
-The waveform is displayed in a canvas element. The user can click on the waveform to seek
-to a specific position. The user can also use the keyboard to seek to the center of the waveform.
--->
+<div>
+    <!-- Waveform container -->
+    <div id="waveform-container" role="presentation" bind:this={zoomviewContainer}></div>
 
-<div id="waveform" role="button" tabindex="0" on:keydown={handleKey}></div>
-
-<div class="controls">
-    <div class="flex items-center space-x-4 mt-4 w-full">
-        <label>
-            Zoom: <input
-                type="range"
-                min={minZoom}
-                max={maxZoom}
-                bind:value={zoomValue}
-                on:input={zoom}
-                step="0.5"
-            />
-        </label>
-
-        <label>
-            <input type="checkbox" bind:checked={scroll} on:change={toggleCenter} /> Auto center
-        </label>
-
-        <div class="flex justify-between">
-            <button id="backward" on:click={backward5s} class="rounded-full"
-                ><Rewind color="#fdfdfd" /></button
-            >
-            <button id="play" on:click={togglePlay} class="rounded-full">
-                {#if isPlaying}
-                    <Pause color="#fdfdfd" />
-                {:else}
-                    <Play color="#fdfdfd" />
-                {/if}
-            </button>
-            <button id="forward" on:click={forward5s} class="rounded-full"
-                ><FastForward color="#fdfdfd" /></button
-            >
-            <button on:click={nextMistake} class="rounded-full text-white"> Next Mistake</button>
+    {#if !$isReady}
+        <div class="loader-container">
+            <div class="progress-section">Daten laden....</div>
+            <div class="loader"></div>
         </div>
+    {:else}
+        <div class="control">
+            <div class="wave-control">
+                <div class="flex items-center">
+                    Zoom:<input
+                        class="mx-2"
+                        type="range"
+                        min="0"
+                        max="5"
+                        bind:value={currentZoom}
+                        on:input={updateZoom}
+                        step="1"
+                    />
+                </div>
+                <div class="flex items-center">
+                    <input
+                        class="mx-2"
+                        type="checkbox"
+                        bind:checked={autoScroll}
+                        on:change={autoCenter}
+                    />Zentrieren
+                </div>
 
-        <div class="flex items-center">
-            <Volume2 color="#a9a6a6" style="margin-left: 10px;" />
-            <input
-                id="volume"
-                type="range"
-                min="0"
-                max="1"
-                bind:value={volumeValue}
-                on:input={volume}
-                step="0.05"
-                style="margin-left: 5px;"
-            />
+                <div class="flex justify-between items-center">
+                    <button on:click={() => skipTime(-5)} class="rounded-full mx-1"
+                        ><Rewind color="#fdfdfd" /></button
+                    >
+                    <button id="play" on:click={togglePlay} class="rounded-full mx-1">
+                        {#if isPlaying}
+                            <Pause color="#fdfdfd" />
+                        {:else}
+                            <Play color="#fdfdfd" />
+                        {/if}
+                    </button>
+                    <button id="forward" on:click={() => skipTime(5)} class="rounded-full mx-1"
+                        ><FastForward color="#fdfdfd" /></button
+                    >
+                </div>
+                <div class="flex justify-between items-center">
+                    <button
+                        on:click={() => {
+                            findMistake(false);
+                        }}
+                        class="rounded-full text-white mx-2"
+                    >
+                        Vorheriger Fehler</button
+                    >
+                    <button
+                        on:click={() => {
+                            findMistake(true);
+                        }}
+                        class="rounded-full text-white mx-2"
+                    >
+                        Nächster Fehler</button
+                    >
+                </div>
+                <ColorPicker></ColorPicker>
+            </div>
+            <div class="audio-control">
+                <span class=" flex items-center mx-2"
+                    >{formatTime(currentTime)}/{formatTime($duration)}</span
+                >
+                <div class="flex items-center">
+                    <Volume2 color="#a9a6a6" class="mx-1" />
+                    <input
+                        class="mx-1"
+                        type="range"
+                        min="0.0"
+                        max="1.0"
+                        step="0.01"
+                        bind:value={volume}
+                        on:input={setVolume}
+                    />
+                </div>
+
+                <div class="flex items-center">
+                    <input
+                        type="number"
+                        bind:value={inputHours}
+                        min="0"
+                        placeholder="hr"
+                        class="w-10 mx-1"
+                    />
+                    <span>:</span>
+                    <input
+                        type="number"
+                        bind:value={inputMinutes}
+                        min="0"
+                        placeholder="min"
+                        class="w-10 mx-1"
+                    />
+                    <span>:</span>
+                    <input
+                        type="number"
+                        bind:value={inputSeconds}
+                        min="0"
+                        placeholder="sec"
+                        class="w-10 mx-1"
+                    />
+                    <button
+                        class="rounded-full text-white mx-2"
+                        on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
+                        >Von Zeitpunkt abspielen</button
+                    >
+                </div>
+            </div>
         </div>
+    {/if}
 
-        <div class="flex items-center">
-            <input type="number" bind:value={inputHours} min="0" placeholder="h" class="w-10" />
-            <span>:</span>
-            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" class="w-10" />
-            <span>:</span>
-            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10" />
-            <button
-                on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                class="rounded-full text-white">Play from Timestamp</button
-            >
-        </div>
-
-        <ColorPicker></ColorPicker>
-    </div>
-</div>
-
-<div class="timestamp">
-    <span>{formattedCurrentTime} / {formattedDuration}</span>
+    <!-- Overview container -->
+    <svg bind:this={svgElement}></svg>
+    <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
 </div>
 
 <style>
-    #waveform {
+    #waveform-container {
         width: 100%;
-        height: 180px;
-        cursor: pointer;
+        height: 300px;
     }
 
-    .controls {
-        margin-top: 40px;
+    #overview-container {
+        width: 100%;
+        height: 100px;
     }
 
-    .timestamp {
-        font-size: 14px;
-        color: #333;
+    .wave-control {
+        margin: 0.5em;
+        width: 100%;
+        height: 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1000px;
+    }
+    .audio-control {
+        margin: 0.5em;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 800px;
+    }
+    .control {
+        margin: 0 1em 0 1em;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .loader-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transform: translateY(-8em);
+    }
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+    .progress-section {
+        font-weight: bold;
+        text-align: center;
+        font-size: 1.5rem;
     }
 
     button {
         padding: 0.5em 1em;
-        margin-left: 1em;
         font-size: 16px;
         background-color: rgb(169, 166, 166);
     }
 
-    span {
-        display: inline-block;
-        white-space: nowrap;
-        padding: 0.2rem;
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>
