@@ -1,7 +1,4 @@
-image: node:20-alpine
-
-before_script:
-    - apk add --no-cache git
+image: node:20.18
 
 stages:
     - build
