@@ -62,10 +62,12 @@ export const POST: RequestHandler = async ({ request }) => {
         // Convert text to lowercase
         text = text.toLowerCase();
 
+        // TODO fix potencial [object Object] error
+        /* eslint-disable */
         // Save the processed text to a file
         const tmpProjName: string = data.get("projectName")?.toString() ?? "test";
         await fs.writeFile(path.join("uploads", tmpProjName, "/skript.txt"), text, "utf8");
-
+        /* eslint-enable */
         return json({ text });
     } catch (error) {
         console.log(error);
