@@ -64,9 +64,7 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
             case "extra in audio":
                 return get(audioExtra);
             case "missing in audio":
-                return get(audioMissing);
-            case "silence":
-                return get(silence);
+                return get(audioMissing); 
             default:
                 return "#black";
         }

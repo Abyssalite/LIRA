@@ -60,7 +60,7 @@
      */
     function highlightWord(element: HTMLElement, index: string, view: string) {
         const words = index.split("_");
-        if (view === "manuscript" && words[1] === "extra-in-audio") {
+        if (view === "manuscript" && words[1] === "extra-in-audio" || words[1]  === "silence") {
             console.log("Not in manuscript");
         } else {
             const wordElement = document.getElementById(`word-${element.id}-${index}`);
