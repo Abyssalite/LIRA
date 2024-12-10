@@ -4,11 +4,13 @@
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
     import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
+    import { page } from "$app/stores";
 
     // Exported properties
     export let projectName: string;
     export let sessionName: string;
     export let method: string; // Selected method ("leipzig" or "berlin")
+    console.log("Method passed to UploadWav:", method);
 
     // File to be uploaded
     let file: File | null = null;
@@ -26,16 +28,36 @@
         method === "leipzig" ? ["mp3", "wav"] : method === "berlin" ? ["wav"] : [];
 
     /**
-     * Initializes the file manager on component mount.
+     * Fetch method data on component mount.
      */
     onMount(async () => {
+        const projectNameFromUrl = $page.params.project_name;
+        projectName = projectNameFromUrl;
+
         try {
             await fm.init();
         } catch (error) {
             console.error("Error initializing file manager:", error);
         }
-    });
 
+        if (projectName) {
+            try {
+                const response = await fetch(
+                    `/api/v1/fileManager/getProjectSettings?name=${projectName}`
+                );
+                if (response.ok) {
+                    const data = await response.json();
+                    method = data.selectedMethod;
+                } else {
+                    console.error("Error fetching method data:", response.statusText);
+                }
+            } catch (error) {
+                console.error("Error fetching method data:", error);
+                showErrorToast("Failed to fetch method type.");
+            }
+        }
+    });
+    
     /**
      * Handles file drop into the drop area.
      * @param event - The drop event.
