@@ -27,7 +27,7 @@ test_lint:
 test_hurl:
     stage: test
     needs:
-      - ["start_server"]
+        - ["start_server"]
     script:
         - Dev server must run in background
         - npm run test:hurl
@@ -43,7 +43,7 @@ start_server:
 test_playwright:
     stage: test
     needs:
-      - ["start_server"]
+        - ["start_server"]
     script:
         - Dev server must run in background
         - npm run test:playwright
