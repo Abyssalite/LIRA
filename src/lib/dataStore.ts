@@ -4,7 +4,7 @@ import { SVELTE_URL } from "$lib/environment";
 // Define the WordData interface centrally
 export interface WordData {
     ID: string;
-    word: string;
+    word?: string;
     status: string;
     similarity?: number;
     comparedTo?: string;
@@ -13,7 +13,7 @@ export interface WordData {
 }
 
 // Shared store for filtered words
-export const filteredWords = writable<Map<string, WordData>>(new Map());
+export const fWord = writable<Map<string, WordData>>(new Map());
 export const currentWord = writable<string>("");
 export const isReady = writable(false);
 
@@ -151,9 +151,10 @@ export async function loadWordData(projectPath: string): Promise<void> {
                 item.status === "ok" ||
                 item.status === "extra in audio" ||
                 item.status === "wrong in audio" ||
-                item.status === "missing in audio"
+                item.status === "missing in audio" ||
+                item.status === "silence"
         );
-        filteredWords.set(new Map(filtered.map((obj) => [obj.ID, obj])));
+        fWord.set(new Map(filtered.map((obj) => [obj.ID, obj])));
     } catch (error) {
         if (error instanceof Error) {
             throw new Error(`Error loading JSON data: ${error.message}`);

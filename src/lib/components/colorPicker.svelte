@@ -119,6 +119,17 @@
                             on:change={(e) => handleColorChange(e, "audioSilence")}
                         />
                     </div>
+
+                    <div class="relative w-full">
+                        <Label.Root for="missing" class="text-sm font-medium">Stille</Label.Root>
+                        <input
+                            type="color"
+                            class="inline-flex h-input w-full items-center rounded-card-sm"
+                            id="missing"
+                            bind:value={$silence}
+                            on:change={(e) => handleColorChange(e, "silence")}
+                        />
+                    </div>
                 </div>
                 <Dialog.Footer>
                     <Button type="submit" on:click={reloadPage}>Speichern</Button>

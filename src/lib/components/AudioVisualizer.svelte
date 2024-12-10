@@ -12,7 +12,7 @@
     } from "peaks.js";
     import {
         currentWord,
-        filteredWords,
+        fWord,
         getColor,
         isReady,
         loadWordData,
@@ -115,7 +115,7 @@
         // Lade Wörterdaten
         await loadWordData(filePath)
             .then(() => {
-                currentWord.set($filteredWords.keys().next().value ?? "");
+                currentWord.set($fWord.keys().next().value ?? "");
             })
             .catch((error) => {
                 console.error("Problem with fetching word: " + error);
@@ -325,7 +325,7 @@
     }
 
     function removeRegion(ID: string) {
-        filteredWords.update((map) => {
+        fWord.update((map) => {
             const updatedMap = new Map(map);
             updatedMap.delete(ID);
             return updatedMap;
@@ -396,7 +396,7 @@
 
                 peaks.on("segments.mouseenter", function (event) {
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
-                    regionHover(event.segment.id, mousePosition);
+                    regionHover($fWord.get(event.segment.id ?? ""), mousePosition);
                 });
 
                 peaks.on("segments.enter", function (event) {
@@ -480,7 +480,7 @@
 
     {#if !$isReady}
         <div class="loader-container">
-            <div class="progress-section">Loading data....</div>
+            <div class="progress-section">Daten laden....</div>
             <div class="loader"></div>
         </div>
     {:else}
@@ -585,7 +585,7 @@
                     <button
                         class="rounded-full text-white mx-2"
                         on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                        >Play from Timestamp</button
+                        >Von Zeitpunkt abspielen</button
                     >
                 </div>
             </div>
