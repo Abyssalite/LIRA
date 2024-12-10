@@ -1,9 +1,9 @@
-export interface position {
+export interface MousePosition {
     x: number;
     y: number;
 }
 
-export interface comments {
+export interface Comments {
     ID: number;
     Comment: string;
 }
