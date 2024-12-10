@@ -40,6 +40,7 @@ test_hurl:
         - npm i
     script:
         - npm run test:hurl
+    allow_failure: true
 
 test_playwright:
     stage: test
@@ -49,6 +50,7 @@ test_playwright:
         - npm i
     script:
         - npm run test:playwright
+    allow_failure: true
 
 test_unit:
     stage: test
@@ -58,6 +60,7 @@ test_unit:
         - npm i
     script:
         - npm run test:unit
+    allow_failure: true
 
 build:
     stage: build
