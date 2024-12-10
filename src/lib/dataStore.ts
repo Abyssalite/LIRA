@@ -131,7 +131,6 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
     return baseColor;
 }
 
-
 /**
  * Fetch JSON data for the word list and filter it based on status.
  * @param projectPath - The path to the project.
