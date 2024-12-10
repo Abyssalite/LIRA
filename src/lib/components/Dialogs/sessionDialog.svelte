@@ -33,18 +33,17 @@
     console.log("Audio URL:", audioUrl);
 
     fetch(audioUrl)
-    .then((response) => {
-        if (!response.ok) {
-            throw new Error("Failed to fetch audio file.");
-        }
-        return response.json();
-    })
-    .then((data) => {
-        console.log("Audio file data:", data);
-    })
-    .catch((err) => console.error("Error fetching audio file:", err));
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error("Failed to fetch audio file.");
+            }
+            return response.json();
+        })
+        .then((data) => {
+            console.log("Audio file data:", data);
+        })
+        .catch((err) => console.error("Error fetching audio file:", err));
 
-    
     //Similarity Threshold
     onMount(async () => {
         try {
