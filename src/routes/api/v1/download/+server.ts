@@ -12,7 +12,7 @@ export const GET: RequestHandler = ({ url }) => {
     const session = url.searchParams.get("session");
 
     if (!project || !session) {
-        throw error(400, "Project or session is missing.");
+        throw new Error("Project or session is missing.");;
     }
 
     const projectPath = path.join("uploads", project, session);
@@ -22,7 +22,7 @@ export const GET: RequestHandler = ({ url }) => {
         const audioFile = files.find((file) => file.endsWith(".wav"));
 
         if (!audioFile) {
-            throw error(404, "No audio file found.");
+            throw new Error("No audio file found.");;
         }
 
         const filePath = path.join(projectPath, audioFile);
@@ -34,7 +34,6 @@ export const GET: RequestHandler = ({ url }) => {
             }
         });
     } catch (err) {
-        console.error("Error reading directory:", err instanceof Error ? err.message : String(err));
-        throw error(500, "Failed to read directory.");
+        throw new Error("Failed to read directory.");
     }
 };
