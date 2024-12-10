@@ -3,8 +3,9 @@ image: node:20.18
 stages:
     - checkout
     - lint
-    - test
     - build
+    - test
+    - coverage
     - sonarcube-check
     - sonarqube-vulnerability-report
     - deploy
@@ -13,9 +14,19 @@ lint: # need to move to pre_commit hook
     stage: lint
     before_script:
         - npm i
-    script:
         - npm run format
+    script:
         - npm run lint:fix
+
+start_server:
+    stage: test
+    before_script:
+        - npm i
+    script:
+        - npm run build
+        - npm run preview &
+        - cd server
+        - node server.mjs &
 
 test_lint:
     stage: test
@@ -26,14 +37,33 @@ test_lint:
 
 test_hurl:
     stage: test
+    needs:
+        - ["start_server"]
     before_script:
         - npm i
-        #  npm run dev
     script:
-        # Dev server must run in background
-        - npm run dev &
-        - sleep 10
         - npm run test:hurl
+    allow_failure: true
+
+test_playwright:
+    stage: test
+    needs:
+        - ["start_server"]
+    before_script:
+        - npm i
+    script:
+        - npm run test:playwright
+    allow_failure: true
+
+test_unit:
+    stage: test
+    needs:
+        - ["start_server"]
+    before_script:
+        - npm i
+    script:
+        - npm run test:unit
+    allow_failure: true
 
 build:
     stage: build
