@@ -8,6 +8,7 @@
     import { showWarningToast } from "$lib/toasts";
     import { Label } from "$lib/components/ui/shadcn-plugin/label";
     import * as RadioGroup from "$lib/components/ui/radio-group";
+    import { audioErrorsData } from "$lib/dataStore";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -41,30 +42,58 @@
      */
     async function startTranscription(): Promise<void> {
         console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
-        let files = await fm.listFiles(projectName);
-        let file = files[sessionName];
-        console.log("files", files);
-        console.log("file", file);
+        if (!projectName || !sessionName) {
+            throw new Error("Project name or session name is missing");
+        }
 
         try {
+            const files = await fm.listFiles(projectName);
+            const file = files[sessionName];
+            if (!file) {
+                throw new Error("No file found for the session");
+            }
+
             const myHeaders = new Headers();
             myHeaders.append("Content-Type", "application/json");
 
+            // JSON-Daten für die Transkription vorbereiten
             const raw = JSON.stringify({
                 file: `${projectName}/${sessionName}/${file}`
             });
 
-            const requestOptions: RequestInit = {
+            // Transkriptions-Request senden
+            const transcriptionResponse = await fetch(SVELTE_URL + "/api/v1/vosk", {
                 method: "POST",
                 headers: myHeaders,
                 body: raw
-            };
-
-            await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
-                console.error("Error in fetch:", error);
             });
+
+            if (!transcriptionResponse.ok) {
+                throw new Error("Failed to start transcription");
+            }
+
+            console.log("Transcription started successfully.");
+
+            // Audiomistakes laden und speichern
+            const mistakesResponse = await fetch(
+                `${SVELTE_URL}/api/v1/audio-errors?file=
+                ${encodeURIComponent(`${projectName}/${sessionName}/${file}`)}`
+            );
+
+            if (!mistakesResponse.ok) {
+                throw new Error("Failed to fetch audio mistakes");
+            }
+
+            const mistakesData = await mistakesResponse.json();
+            console.log("Loaded audio mistakes:", mistakesData);
+
+            // Speichere die Mistakes-Daten in deinem Store (falls benötigt)
+            audioErrorsData.set(mistakesData);
+
+            console.log("Audio mistakes stored successfully.");
         } catch (error) {
-            console.error("Error starting transcription:", error);
+            console.error("Error during transcription process:", error);
+            throw error; // Fehler weiterwerfen für die Button-Fehlerbehandlung
         }
     }
 

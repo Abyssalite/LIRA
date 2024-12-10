@@ -1,40 +1,94 @@
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
-import { getColor, type WordData } from "../dataStore";
-//import { duration } from "./audioStore";
+import type { WordData } from "../dataStore";
+
+let colors: Record<string, string> = {}; // Speicher für Farben
 
 self.onmessage = function (event) {
     const { action, data } = event.data;
+    if (action === "initializeColors") {
+        initializeColors(data); // Farben initialisieren
+    }
     if (action === "loadAudio") loadAudio(data.filePath);
-    if (action === "prepareSegments") drawRegion(data.wordDatas);
+    if (action === "prepareSegments") {
+        drawRegion(data.wordDatas, data.audioErrorsData || []);
+    }
     if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
 };
 
-function drawRegion(wordDatas: Map<string, WordData>) {
+// Initialisiere Farben im Worker
+function initializeColors(newColors: Record<string, string>) {
+    colors = newColors; // Speichere Farben
+    console.log("Farben initialisiert:", colors);
+}
+
+// Segment-Zeichnung mit den aktuellen Farben
+function drawRegion(
+    wordDatas: Map<string, WordData>,
+    audioErrorsData: { startTime: number; endTime: number; value: number }[]
+) {
     const segments: SegmentOptions[] = [];
+
+    // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
-        if (values.status === "ok") {
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.start ?? 0,
-                editable: false,
-                color: getColor(values.status, "wave"),
-                borderColor: "#0000"
-            });
-        } else {
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.end ?? 0,
-                editable: false,
-                color: getColor(values.status, "wave"),
-                borderColor: "#aaaa"
-            });
-        }
+        if (values.status === "ok") return; // Überspringe Wörter mit Status "ok"
+        const color = getColorFromStatus(values.status); // Verwende gespeicherte Farben
+        segments.push({
+            id: values.ID,
+            startTime: values.start ?? 0,
+            endTime: values.end ?? 0,
+            editable: false,
+            color: color,
+            borderColor: "#aaaa"
+        });
     });
+
+    // Regionen basierend auf audioErrorsData hinzufügen
+    audioErrorsData.forEach((error, index) => {
+        const color = getColorFromStatus("audioErrors"); // Farbe für Audio-Fehler holen
+        segments.push({
+            id: `audioError-${index}`, // Eindeutige ID für jeden Fehler
+            startTime: error.startTime / 1000,
+            endTime: error.endTime / 1000,
+            editable: false,
+            color: color,
+            borderColor: "#aaaa"
+        });
+        console.log("Audio-Fehler-Segment:", {
+            id: `audioError-${index}`,
+            startTime: error.startTime / 1000,
+            endTime: error.endTime / 1000,
+            editable: false,
+            color: color,
+            borderColor: "#aaaa"
+        });
+    });
+
+    // Segmente an die Hauptlogik übergeben
     self.postMessage({ action: "segmentsPrepared", data: segments });
+}
+
+// Hole die richtige Farbe basierend auf dem Status
+function getColorFromStatus(status: string): string {
+    switch (status) {
+        case "wrong in audio":
+            return colors.audioWrong ?? "#CB0700"; // Fallback zu default
+        case "extra in audio":
+            return colors.audioExtra ?? "#0094c6";
+        case "missing in audio":
+            return colors.audioMissing ?? "#E312AB";
+        case "silence":
+            return colors.audioSilence ?? "#56385D";
+        case "audioErrors":
+            return colors.audioErrors ?? "#CB070088";
+        default:
+            return "transparent"; // Standardfarbe
+    }
 }
 
 function loadAudio(filePath: string) {
