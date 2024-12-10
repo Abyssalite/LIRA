@@ -20,9 +20,8 @@
      */
     async function fetchComment(id: string): Promise<void> {
         try {
-            const comment = await em.getCommentByID(projectName, sessionName, id);
-            text = comment.comment;
-            isCommented = comment.isCommented;
+            text = (await em.getCommentByID(projectName, sessionName, id)).comment;
+            isCommented = (await em.getCommentByID(projectName, sessionName, id)).isCommented;
             message = $wordObj?.word;
         } catch (error) {
             console.error(error);
@@ -77,19 +76,6 @@
         isDelete.set(true);
         isHover.set(false);
     }
-
-    function formatTime(time: number): string {
-        const hours = Math.floor(time / 3600)
-            .toString()
-            .padStart(2, "0");
-        const minutes = Math.floor((time % 3600) / 60)
-            .toString()
-            .padStart(2, "0");
-        const seconds = Math.floor(time % 60)
-            .toString()
-            .padStart(2, "0");
-        return `${hours}:${minutes}:${seconds}`;
-    }
 </script>
 
 {#if $isHover}
@@ -104,7 +90,7 @@
         </div>
         <div class="property">
             <h1>Zeitstempel:</h1>
-            <p>{formatTime($wordObj?.start ?? 0)} - {formatTime($wordObj?.end ?? 0)}</p>
+            <p>{$wordObj?.start} - {$wordObj?.end}</p>
         </div>
         <div class="comment">
             <h1>Kommentar</h1>

@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import asyncio
+import pathlib
 import websockets
 import concurrent.futures
 import logging

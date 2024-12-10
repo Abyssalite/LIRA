@@ -1,7 +1,6 @@
 import { readFileSync } from "fs";
-
-import * as WaveFileModule from "wavefile";
-const WaveFile = WaveFileModule.WaveFile;
+import pkg from "wavefile";
+const { WaveFile } = pkg;
 
 interface SilencePeriod {
     start: number;

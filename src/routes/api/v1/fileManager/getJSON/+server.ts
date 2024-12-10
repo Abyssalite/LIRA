@@ -28,16 +28,22 @@ import fs from "fs";
  * @returns Response with JSON content or Error 
  */
 export async function POST({ request }: { request: Request }) {
-    const { projectPath } = await request.json();
-    const jsonPath = path.join(process.cwd(), "uploads", projectPath, "comparator.json");
+    const { projektName, aufnahmeTag } = await request.json();
+    const projectPath = path.join(
+        process.cwd(),
+        "uploads",
+        projektName,
+        aufnahmeTag,
+        "comparator.json"
+    );
 
     // Check if the file exists
-    if (!fs.existsSync(jsonPath)) {
+    if (!fs.existsSync(projectPath)) {
         return new Response("File not found", { status: 404 });
     }
 
     // Read file content
-    const fileContent = fs.readFileSync(jsonPath);
+    const fileContent = fs.readFileSync(projectPath);
     return new Response(fileContent, {
         headers: {
             "Content-Type": "application/json"
