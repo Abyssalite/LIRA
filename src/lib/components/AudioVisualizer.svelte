@@ -119,17 +119,16 @@
                 console.error("Problem with fetching word: " + error);
             });
 
-         // Lade Audio-Fehlerdaten
-         const fileName = file.split(".")[0] + "_audio-errors.json"; // Erzeuge den JSON-Dateinamen aus der MP3-Datei
+        // Lade Audio-Fehlerdaten
+        const fileName = file.split(".")[0] + "_audio-errors.json"; // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
-let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
-try {
-    audioErrorsData = await loadAudioErrors(filePath, fileName);
-    console.log("Geladene Audio-Fehlerdaten:", audioErrorsData);
-} catch (error) {
-    console.error("Problem beim Laden der Audio-Fehlerdaten:", error);
-}
-
+        let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
+        try {
+            audioErrorsData = await loadAudioErrors(filePath, fileName);
+            console.log("Geladene Audio-Fehlerdaten:", audioErrorsData);
+        } catch (error) {
+            console.error("Problem beim Laden der Audio-Fehlerdaten:", error);
+        }
 
         // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
         await fetchJson()
