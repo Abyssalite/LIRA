@@ -30,10 +30,13 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
         }
 
         const newSettings = await request.json();
-        await fs.mkdir(path.dirname(settingsPfad), { recursive: true });
-
-        let currentSettings = getCurrentSettings(settingsPfad);
-
+        let currentSettings = {};
+        try {
+            await fs.access(settingsPfad);
+            currentSettings = JSON.parse(await fs.readFile(settingsPfad, "utf8"));
+        } catch {
+            console.log("settings does not exist or no access");
+        }
         const updatedSettings = Object.assign(currentSettings, newSettings);
 
         await fs.writeFile(settingsPfad, JSON.stringify(updatedSettings, null, 2));
