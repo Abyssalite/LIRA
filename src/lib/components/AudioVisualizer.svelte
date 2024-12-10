@@ -20,24 +20,36 @@
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
-    import type { position } from "$lib/components/HoverErrorMarkers/types";
-
-    import FastForward from "lucide-svelte/icons/fast-forward";
-    import { Rewind, Volume2, Play, Pause } from "lucide-svelte";
-    import { WEBSOCKET_URL } from "$lib/environment";
+    import type { MousePosition } from "./HoverErrorMarkers/types";
+    import { scaleLinear, select } from "d3";
+    import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
-    export let filePath;
+    import { WEBSOCKET_URL } from "$lib/environment";
 
-    let wavesurfer: WaveSurfer;
-    let wsRegions: RegionsPlugin;
-    let audioBufferList: ArrayBuffer[] = [];
-    let wave: HTMLDivElement;
-    const socket: Socket = io(WEBSOCKET_URL + "?filePath=" + filePath);
+    export let file: string;
+    export let filePath: string;
 
-    let formattedCurrentTime = "00:00:00";
-    let formattedDuration = "00:00:00";
+    let Peaks: {
+        init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
+    };
+
+    let worker: Worker;
+    let responseData: JsonWaveformData;
+    let peaksInstance: PeaksInstance;
+    let zoomviewContainer: HTMLDivElement;
+    let overviewContainer: HTMLDivElement;
+    let svgElement: SVGSVGElement;
+    let audioElement: HTMLAudioElement | null = new Audio();
+
+    let inputHours = 0,
+        inputMinutes = 0,
+        inputSeconds = 0;
+    let zoomValues = [300, 240, 180, 120, 60, 10]; // in second
+    let currentZoom = 2;
+    let autoScroll = true;
+    let currentTime = 0;
+    let volume = 1.0;
     let isPlaying = false;
-    let regionsDrawn = false;
 
     $: if ($fWord || $duration || $isDelete) {
         if (($fWord && $isReady) || ($duration && $isReady))
@@ -45,54 +57,35 @@
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
-    onMount(() => {
-        wavesurfer = WaveSurfer.create({
-            container: "#waveform",
-            waveColor: "rgb(227, 125, 0)",
-            progressColor: "rgb(186, 102, 0)",
-            cursorColor: "rgb(169,166,166)",
-            cursorWidth: 2,
-            barWidth: 2,
-            barGap: 1,
-            barRadius: 2,
-            minPxPerSec: minZoom,
-            dragToSeek: true,
-            height: 200,
-            autoScroll: true,
-            autoCenter: true
-        });
-        wordObj.set($filteredWords[0]);
-        currentWord.set($filteredWords[0].ID);
-        wsRegions = wavesurfer.registerPlugin(RegionsPlugin.create());
+    async function fetchJson() {
+        try {
+            const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jsonPath: filePath + file.split(".")[0] })
+            });
 
-        // Audio process events
-        wavesurfer.on("ready", () => {
-            const waveduration = wavesurfer.getDuration();
-            duration.set(waveduration);
-            formattedDuration = formatTime(waveduration);
-        });
-        wavesurfer.on("play", () => {
-            isPlaying = true;
-            drawRegion(wsRegions);
-        });
-        wavesurfer.on("pause", () => (isPlaying = false));
-        wavesurfer.on("audioprocess", () => {
-            if (!$writeBack) updateCurrentTime();
-        });
-        wavesurfer.on("seeking", updateCurrentTime);
+            if (!response.ok) {
+                throw new Error(`Server Error: ${response.statusText}`);
+            }
 
-        // Socket connection and audio chunk handling
-        socket.on("connect", () => socket.emit("request-audio"));
-        socket.on("audio-chunk", (chunk: ArrayBuffer) => {
-            audioBufferList.push(chunk);
-            const audioBlob = new Blob(audioBufferList, { type: "audio/webm" });
-            wavesurfer.empty();
-            void wavesurfer.loadBlob(audioBlob);
+            responseData = await response.json();
+        } catch (err) {
+            console.error("Error fetching JSON file:", err);
+        }
+    }
+
+    onMount(async () => {
+        worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
+            type: "module"
+        });
+        worker.postMessage({
+            action: "loadAudio",
+            data: { filePath: filePath + file.split(".")[0] }
         });
 
-        wsRegions.on("region-in", (region) => {
-            currentWord.set(region.id);
-        });
+        const module = await import("peaks.js");
+        Peaks = module.default;
 
         await loadWordData(filePath)
             .then(() => {
@@ -195,37 +188,33 @@
                     currentWord: audioElement.currentTime,
                     forward: forward
                 }
-                return prev;
-            }, null);
-
-        if (lastWord) {
-            const startRatio = (lastWord.start ?? 0) / wavesurfer.getDuration();
-
-            // Jump to the last mistake
-            wavesurfer.seekTo(startRatio);
-
-            // Update the current time
-            updateCurrentTime();
-        } else {
-            console.log("Kein vorheriges Fehlerwort gefunden.");
-            // Change to alert
+            });
+    };
+    // Update zoom level based on slider input
+    function updateZoom() {
+        if (peaksInstance) {
+            const view = peaksInstance.views.getView("zoomview");
+            if (view) {
+                view.setZoom({ seconds: zoomValues[currentZoom] });
+            }
         }
     }
 
-    /**
-     * Updates the current time and formatted current time.
-     */
-    function updateCurrentTime() {
-        const waveduration = wavesurfer.getCurrentTime();
-        currentTime.set(waveduration);
-        formattedCurrentTime = formatTime(waveduration);
+    function setVolume() {
+        if (audioElement) {
+            audioElement.volume = volume;
+        }
     }
 
-    /**
-     * Formats time in seconds to HH:MM:SS format.
-     * @param time - Time in seconds.
-     * @returns Formatted time string.
-     */
+    function autoCenter() {
+        if (peaksInstance) {
+            const view = peaksInstance.views.getView("zoomview");
+            if (view) {
+                view.enableAutoScroll(autoScroll);
+            }
+        }
+    }
+
     function formatTime(time: number): string {
         const hours = Math.floor(time / 3600)
             .toString()
@@ -376,16 +365,18 @@
      */
     document.addEventListener("keydown", function (event) {
         if (event.key === "ArrowRight") {
-            forward5s();
+            event.preventDefault();
+            skipTime(5);
         }
         if (event.key === "ArrowLeft") {
-            backward5s();
+            event.preventDefault();
+            skipTime(-5);
         }
         if (event.key === "n") {
-            nextMistake();
+            findMistake(true);
         }
         if (event.key === "v") {
-            lastMistake();
+            findMistake(false);
         }
         if (event.key === " ") {
             event.preventDefault();
@@ -395,24 +386,37 @@
     });
 </script>
 
-<!--
-@component
-WaveSurfer Component
-This component initializes WaveSurfer and manages audio streaming via socket.io.
-Provides controls for playing, pausing, seeking, and zooming the audio waveform.
-Streamed audio chunks are coming from server.js via socket.io. The waveform is 
-displayed using the WaveSurfer library. The audio is streamed in chunks and 
-played back in real-time. The user can play, pause, seek, and zoom the waveform. 
-The current time and duration are displayed in HH:MM:SS format. 
-The waveform is displayed in a canvas element. The user can click on the waveform to seek
-to a specific position. The user can also use the keyboard to seek to the center of the waveform.
--->
+<div>
+    <!-- Waveform container -->
+    <div id="waveform-container" role="presentation" bind:this={zoomviewContainer}></div>
 
     {#if !$isReady}
         <div class="loader-container">
             <div class="progress-section">Daten laden....</div>
             <div class="loader"></div>
         </div>
+    {:else}
+        <div class="control">
+            <div class="wave-control">
+                <div class="flex items-center">
+                    Zoom:<input
+                        class="mx-2"
+                        type="range"
+                        min="0"
+                        max="5"
+                        bind:value={currentZoom}
+                        on:input={updateZoom}
+                        step="1"
+                    />
+                </div>
+                <div class="flex items-center">
+                    <input
+                        class="mx-2"
+                        type="checkbox"
+                        bind:checked={autoScroll}
+                        on:change={autoCenter}
+                    />Zentrieren
+                </div>
 
                 <div class="flex justify-between items-center">
                     <button on:click={() => skipTime(-5)} class="rounded-full mx-1"
@@ -498,55 +502,82 @@ to a specific position. The user can also use the keyboard to seek to the center
                 </div>
             </div>
         </div>
+    {/if}
 
-        <div class="flex items-center">
-            <input type="number" bind:value={inputHours} min="0" placeholder="h" class="w-10" />
-            <span>:</span>
-            <input type="number" bind:value={inputMinutes} min="0" placeholder="min" class="w-10" />
-            <span>:</span>
-            <input type="number" bind:value={inputSeconds} min="0" placeholder="sec" class="w-10" />
-            <button
-                on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                class="rounded-full text-white">Von Zeitstempel abspielen</button
-            >
-        </div>
-
-        <ColorPicker></ColorPicker>
-    </div>
-</div>
-
-<div class="timestamp">
-    <span>{formattedCurrentTime} / {formattedDuration}</span>
+    <!-- Overview container -->
+    <svg bind:this={svgElement}></svg>
+    <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
 </div>
 
 <style>
-    #waveform {
+    #waveform-container {
         width: 100%;
-        height: 180px;
-        cursor: pointer;
+        height: 300px;
     }
 
-    .controls {
+    #overview-container {
+        width: 100%;
+        height: 100px;
+    }
+
+    .wave-control {
+        margin: 0.5em;
+        width: 100%;
+        height: 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1000px;
+    }
+    .audio-control {
+        margin: 0.5em;
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 800px;
+    }
+    .control {
+        margin: 0 1em 0 1em;
+        display: flex;
+        flex-direction: column;
         overflow: hidden;
-        margin-top: 40px;
-        padding-bottom: 5px;
     }
 
-    .timestamp {
-        font-size: 14px;
-        color: #333;
+    .loader-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transform: translateY(-8em);
+    }
+    .loader {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #f97316;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+    .progress-section {
+        font-weight: bold;
+        text-align: center;
+        font-size: 1.5rem;
     }
 
     button {
         padding: 0.5em 1em;
-        margin-left: 1em;
         font-size: 16px;
         background-color: rgb(169, 166, 166);
     }
 
-    span {
-        display: inline-block;
-        white-space: nowrap;
-        padding: 0.2rem;
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
     }
 </style>
