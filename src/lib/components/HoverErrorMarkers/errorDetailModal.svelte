@@ -1,0 +1,164 @@
+<script lang="ts">
+    import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
+    import { getColor } from "$lib/dataStore";
+    import * as em from "./browser";
+    import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
+
+    export let projectName: string;
+    export let sessionName: string;
+    let text = "";
+    let isCommented = false;
+    let isOpen = false;
+    let message = "";
+
+    $: if ($wordObj?.ID) {
+        void fetchComment($wordObj.ID);
+    }
+
+    /**
+     * Fetch comment when hovered on different word.
+     */
+    async function fetchComment(id: string): Promise<void> {
+        try {
+            const comment = await em.getCommentByID(projectName, sessionName, id);
+            text = comment.comment;
+            isCommented = comment.isCommented;
+            message = $wordObj?.word;
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    /**
+     * Calculate position of the modal on x axis
+     * @returns position in px.
+     */
+    function calPositionX(): number {
+        if ($modalPosition.x < 200) return $modalPosition.x - 50;
+        else if (window.innerWidth < $modalPosition.x + 200) return $modalPosition.x - 350;
+        else return $modalPosition.x - 200;
+    }
+
+    /**
+     * Calculate position of the modal on y axis
+     * @returns position in px.
+     */
+    function calPositionY(): number {
+        if ($modalPosition.y < window.innerHeight / 3 || $modalPosition.y > window.innerHeight / 2)
+            return window.innerHeight / 3;
+        else return $modalPosition.y;
+    }
+
+    async function onSave() {
+        try {
+            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
+            else await em.addComment(projectName, sessionName, $wordObj.ID, text);
+        } catch (error) {
+            console.error(error);
+        }
+        text = "";
+        isHover.set(false);
+    }
+
+    function onCancel() {
+        text = "";
+        isHover.set(false);
+    }
+
+    async function onDelete() {
+        text = "";
+        try {
+            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
+            await em.removeWordByID(projectName, sessionName, $wordObj.ID);
+        } catch (error) {
+            console.error(error);
+        }
+
+        isDelete.set(true);
+        isHover.set(false);
+    }
+
+    function formatTime(time: number): string {
+        const hours = Math.floor(time / 3600)
+            .toString()
+            .padStart(2, "0");
+        const minutes = Math.floor((time % 3600) / 60)
+            .toString()
+            .padStart(2, "0");
+        const seconds = Math.floor(time % 60)
+            .toString()
+            .padStart(2, "0");
+        return `${hours}:${minutes}:${seconds}`;
+    }
+</script>
+
+{#if $isHover}
+    <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
+        <div class="property">
+            <h1>Transkriptwort:</h1>
+            <p>{$wordObj?.word}</p>
+        </div>
+        <div class="property">
+            <h1>Fehlertyp:</h1>
+            <p style="color: {getColor($wordObj?.status, `textview`)}">{$wordObj?.status}</p>
+        </div>
+        <div class="property">
+            <h1>Zeitstempel:</h1>
+            <p>{formatTime($wordObj?.start ?? 0)} - {formatTime($wordObj?.end ?? 0)}</p>
+        </div>
+        <div class="comment">
+            <h1>Kommentar</h1>
+            <textarea bind:value={text} placeholder="Geben Sie hier Ihren Kommentar ein ..."
+            ></textarea>
+        </div>
+        <ErrorDeleteDialog
+            bind:message
+            bind:isOpen
+            on:delete={onDelete}
+            on:save={onSave}
+            on:cancel={onCancel}
+        />
+    </div>
+{/if}
+
+<style>
+    .property {
+        display: flex;
+        flex-direction: row;
+        margin: 1em 0 1em 0;
+    }
+    .property h1 {
+        font-weight: bold;
+        font-size: 1em;
+        width: 10em;
+    }
+
+    .comment {
+        display: flex;
+        flex-direction: column;
+        margin: 1em 0 0.8em 0;
+    }
+
+    .comment textarea {
+        border: 1px solid lightgray;
+        border-radius: 10px;
+        width: 100%;
+        min-height: 50px;
+        max-height: 160px;
+        height: 160px;
+    }
+
+    .modal {
+        position: absolute;
+        display: block;
+        background: white;
+        border: 1px solid #ccc;
+        padding: 0.5em 2em 1em 2em;
+        box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+        border-radius: 14px;
+        z-index: 10;
+        transform: translateY(1.3em);
+        width: 400px;
+        max-height: 400px;
+    }
+</style>

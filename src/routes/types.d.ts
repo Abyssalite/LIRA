@@ -10,4 +10,6 @@ export interface ProjectDetails {
         beschreibung: string;
         [key: string]: string;
     };
+
+    exists: boolean;
 }

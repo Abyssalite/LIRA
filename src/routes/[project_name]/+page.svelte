@@ -1,7 +1,7 @@
 <!-- AUFNAHMEÜBERSICHT -->
 
 <script lang="ts">
-    import SettingsButton from "$lib/components/settingsButton.svelte";
+    //import SettingsButton from "$lib/components/settingsButton.svelte";
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import { page } from "$app/stores";
     import { filterFiles } from "$lib/filterFiles";
@@ -34,22 +34,34 @@
     });
 </script>
 
-<h1 class="text-center text-4xl">{projectName}</h1>
-
-<SettingsButton title={$page.params.project_name} />
-
-<div>
-    <Button
-        class="mb-5 bg-gray-500 text-gray-100 hover:bg-gray-800"
-        on:click={() => (window.location.href = "/")}
-    >
-        Zurück zur Projektübersicht
-    </Button>
-
-    <div class="flex flex-wrap gap-4">
-        <SessionCardNew link="{projectName}/create_day" />
-        {#each Object.keys(filteredSessions) as sessionName}
-            <SessionCard {sessionName} {projectName} link="/{projectName}/{sessionName}" />
-        {/each}
+{#if sessions.message}
+    <div class="text-center">
+        <h1 class="text-4xl mb-4">Projekt existiert nicht</h1>
+        <Button
+            class="bg-gray-500 text-gray-100 hover:bg-gray-800"
+            on:click={() => (window.location.href = "/")}
+        >
+            Zurück zur Hauptseite
+        </Button>
     </div>
-</div>
+{:else}
+    <h1 class="text-center text-4xl">{projectName}</h1>
+
+    <!--<SettingsButton title={$page.params.project_name} />-->
+
+    <div>
+        <Button
+            class="mb-5 bg-gray-500 text-gray-100 hover:bg-gray-800"
+            on:click={() => (window.location.href = "/")}
+        >
+            Zurück zur Projektübersicht
+        </Button>
+
+        <div class="flex flex-wrap gap-4">
+            <SessionCardNew link="{projectName}/create_day" />
+            {#each Object.keys(filteredSessions) as sessionName}
+                <SessionCard {sessionName} {projectName} link="/{projectName}/{sessionName}" />
+            {/each}
+        </div>
+    </div>
+{/if}

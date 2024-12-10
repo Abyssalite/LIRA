@@ -1,11 +1,13 @@
 <script lang="ts">
     import FileList from "$lib/components/fileList.svelte";
-    import Upload from "$lib/components/uploadWav.svelte";
+    import UploadWav from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
-    import { writable } from "svelte/store";
     import * as fm from "$lib/fileManagerBrowser";
+    import { writable } from "svelte/store";
     import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
+    import { Label } from "$lib/components/ui/shadcn-plugin/label";
+    import * as RadioGroup from "$lib/components/ui/radio-group";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -13,14 +15,16 @@
     // Session name for the recording day
     let sessionName = "";
 
+    // State for method selection
+    let selectedMethod: string | undefined = undefined;
+
     // Flag to trigger file list update
     let update = false;
 
-    // Store to track if the upload is complete
-    let isUploadComplete = writable(false);
+    // Upload progress
+    let uploadProgress = writable(0);
 
-    // Loading state for file upload
-    let isLoading = writable(false);
+    let isUploadComplete = writable(false);
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
@@ -50,11 +54,10 @@
                 file: `${projectName}/${sessionName}/${file}`
             });
 
-            const requestOptions = {
+            const requestOptions: RequestInit = {
                 method: "POST",
                 headers: myHeaders,
-                body: raw,
-                redirect: "follow"
+                body: raw
             };
 
             await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
@@ -67,22 +70,20 @@
 
     // Function to check if the input length is 100 or more
     $: if (sessionName.length >= 100) {
-        showWarningToast("You have reached a limit of 100");
+        showWarningToast("You have reached a limit of 100.");
     }
 </script>
 
 <div class="container">
-    <!-- Header -->
     <div class="header">
         <h1 class="text-2xl font-bold mb-4">Audioupload für {projectName} / {sessionName}</h1>
     </div>
 
-    <!-- Sections -->
     {#if projectName}
-        <!-- Insert session name -->
+        <!-- Eingabe für den Sessionnamen -->
         <div class="section">
             <div class="input-group">
-                <label for="sessionName">Name Aufnahmetag:</label>
+                <label for="sessionName">Name des Aufnahmetages:</label>
                 <input
                     type="text"
                     id="sessionName"
@@ -93,54 +94,78 @@
             </div>
         </div>
 
-        <!-- File list -->
+        <!-- Liste hochgeladener Dateien -->
         <div class="section">
             <h2 class="text-xl font-semibold">Hochgeladene Datei</h2>
             <FileList {projectName} {sessionName} {update} />
         </div>
 
-        <!-- Upload -->
+        <!-- Upload-Bereich -->
         <div class="section">
-            <h2 class="text-xl font-semibold">Upload der Aufnahme (max 2 GB)</h2>
-            <Upload {projectName} {sessionName} on:uploadComplete={triggerUpdate} />
+            <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
+            <div class="py-5">
+                <!-- Auswahl der Methode -->
+                <RadioGroup.Root bind:value={selectedMethod}>
+                    <div class="flex items-center space-x-2">
+                        <RadioGroup.Item value="berlin" id="berlin" />
+                        <Label for="berlin">Berliner Methode</Label>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <RadioGroup.Item value="leipzig" id="leipzig" />
+                        <Label for="leipzig">Leipziger Methode</Label>
+                    </div>
+                </RadioGroup.Root>
+            </div>
+
+            {#if selectedMethod}
+                <!-- UploadWav Komponente -->
+                <UploadWav
+                    {projectName}
+                    {sessionName}
+                    on:progress={(e) => uploadProgress.set(e.detail.progress)}
+                    on:uploadComplete={triggerUpdate}
+                    method={selectedMethod}
+                />
+                {#if $uploadProgress > 0}
+                    <div class="progress-section">
+                        <div class="progress-bar">
+                            <div class="bar" style="width: {$uploadProgress}%"></div>
+                        </div>
+                        <p>Hochladen: {$uploadProgress.toFixed(0)}%</p>
+                    </div>
+                {/if}
+            {:else}
+                <p>Bitte wählen Sie eine Methode aus</p>
+            {/if}
         </div>
     {:else}
         <p>Projektname nicht gefunden</p>
     {/if}
 
-    <!-- Buttons-->
+    <!-- Buttons -->
     <div class="button-container">
         <!-- Back to audios button -->
         <button
             class="btn-back"
             on:click={async () => {
                 try {
-                    isLoading.set(true);
+                    window.location.href = `/${projectName}`;
                     await startTranscription();
-                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
-                window.location.href = `/${projectName}`;
             }}
         >
             Zurück zur Aufnahmeübersicht
         </button>
-
-        <!-- Loaderanimation -->
-        {#if $isLoading}
-            <div class="loader"></div>
-        {/if}
 
         <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
                 try {
-                    isLoading.set(true);
                     window.location.href = `/${projectName}/${sessionName}`;
                     await startTranscription();
-                    isLoading.set(false);
                 } catch (error) {
                     console.error("Error starting transcription:", error);
                 }
@@ -186,14 +211,29 @@
         border: 1px solid #e5e7eb;
         border-radius: 0.25rem;
     }
-
+    .progress-section {
+        margin-top: 1rem;
+        text-align: center;
+    }
+    .progress-bar {
+        width: 100%;
+        height: 20px;
+        background-color: #e0e0e0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1rem 0;
+    }
+    .bar {
+        height: 100%;
+        background-color: #f97316;
+        transition: width 0.4s ease;
+    }
     .button-container {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-top: 1rem;
     }
-
     .btn-back {
         background-color: #c7c6c6;
         color: white;
@@ -204,7 +244,6 @@
     .btn-back:hover {
         background-color: #f97316;
     }
-
     .btn-start {
         background-color: #f97316;
         color: white;
@@ -218,24 +257,5 @@
     }
     .btn-start:hover:enabled {
         background-color: #c2410c;
-    }
-
-    .loader {
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #f97316;
-        border-radius: 50%;
-        width: 30px;
-        height: 30px;
-        animation: spin 1s linear infinite;
-        display: inline-block;
-    }
-
-    @keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-        100% {
-            transform: rotate(360deg);
-        }
     }
 </style>
