@@ -104,13 +104,12 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each Array.from($filteredWords.values())
-            .filter((word) => word.status !== "silence") as word}
+            {#each Array.from($filteredWords.values()).filter((word) => word.status !== "silence") as word}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-transcript-" + word.ID}
                 >
-                    {word.word} 
+                    {word.word}
                 </span>
             {/each}
         </div>
