@@ -110,7 +110,7 @@
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-transcript-" + word.ID}
                 >
-                    {word.word}
+                    {word.word} 
                 </span>
             {/each}
         </div>
