@@ -1,5 +1,5 @@
 import type { RequestHandler } from "@sveltejs/kit";
-import { detectArtifacts, processFile } from "./helpers";
+import { detectArtifacts} from "./helpers";
 import fs from "fs";
 import path from "path";
 
