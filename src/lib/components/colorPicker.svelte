@@ -85,9 +85,7 @@
                     </div>
 
                     <div class="relative w-full">
-                        <Label.Root for="missing" class="text-sm font-medium"
-                            >Stille</Label.Root
-                        >
+                        <Label.Root for="missing" class="text-sm font-medium">Stille</Label.Root>
                         <input
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
