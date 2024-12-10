@@ -99,7 +99,7 @@
 
     // Function to check if the input length is 100 or more
     $: if (sessionName.length >= 100) {
-        showWarningToast("You have reached a limit of 100");
+        showWarningToast("You have reached a limit of 100.");
     }
 </script>
 
