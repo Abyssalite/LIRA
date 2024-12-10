@@ -40,6 +40,7 @@ build:
     before_script:
         - apt-get update && apt-get upgrade -y
         - apt-get install -y libasound2
+        - apt-get update && apt-get upgrade -y
         - npm i
     script:
         - npm run build
