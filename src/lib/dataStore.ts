@@ -165,25 +165,36 @@ export async function loadWordData(projectPath: string): Promise<void> {
  * @returns A promise resolving to the audio error data.
  */
 export async function loadAudioErrors(
-    filePath: string
+    filePath: string,
+    fileName: string
 ): Promise<{ startTime: number; endTime: number; value: number }[]> {
     try {
         console.log("Lade Fehlerdaten für Datei:", filePath);
         const fileParts = filePath.split("/");
         console.log("Dateipfad-Teile:", fileParts);
 
-        if (fileParts.length < 3 || !fileParts[fileParts.length - 1]) {
+        if (fileParts.length < 2) {
             console.error("Fehler: Dateipfad ist nicht korrekt");
             return [];
         }
 
         const fileDir = fileParts.slice(0, -1).join("/");
-        const file = fileParts[fileParts.length - 1];
+        const file = fileParts[fileParts.length - 1] || fileName; // Verwende fileName als Fallback
         console.log("Verzeichnis:", fileDir);
         console.log("Datei:", file);
 
+        const fullPath = `${fileDir}/${file}`; // Erstelle den vollständigen Pfad
+        console.log("Vollständiger Dateipfad für Anfrage:", fullPath);
+
         const response = await fetch(
-            `${SVELTE_URL}/api/audio-errors?file=${encodeURIComponent(fileDir + "/" + file)}`
+            `${SVELTE_URL}/api/v1/audio-errors?file=${encodeURIComponent(fullPath)}`,
+            {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                mode: "cors"
+            }
         );
         console.log("Antwort von API:", response);
 
@@ -203,23 +214,7 @@ export async function loadAudioErrors(
         const data = await response.json();
         console.log("Antwort-Text:", data);
 
-        if (typeof data === "string" && data.startsWith("<!doctype")) {
-            console.log("Antwort ist ein HTML-Dokument, leere Liste zurückgeben");
-            return [];
-        }
-
         return data;
-
-        if (data.startsWith("<!doctype")) {
-            console.log("Antwort ist ein HTML-Dokument, leere Liste zurückgeben");
-            return [];
-        }
-
-        console.log("Parsen Antwort als JSON...");
-        const errorsData = JSON.parse(data);
-        console.log("Geparsete Fehlerdaten:", errorsData);
-
-        return errorsData as { startTime: number; endTime: number; value: number }[];
     } catch (error) {
         console.error("Fehler beim Laden der Fehlerdaten:", error);
         return []; // Leere Liste zurückgeben, wenn ein Fehler auftritt
