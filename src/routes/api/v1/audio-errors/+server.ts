@@ -29,7 +29,8 @@ export const POST: RequestHandler = async ({ request }) => {
     // Convert ArrayBufferLike to ArrayBuffer
     const arrayBuffer = fs.readFileSync(filePath).buffer;
     // eslint-disable-next-line @stylistic/max-len
-    const audioBuffer = arrayBuffer instanceof ArrayBuffer ? arrayBuffer : new Uint8Array(arrayBuffer).buffer;
+    const audioBuffer =
+        arrayBuffer instanceof ArrayBuffer ? arrayBuffer : new Uint8Array(arrayBuffer).buffer;
 
     const artifactRanges = detectArtifacts(audioBuffer);
 

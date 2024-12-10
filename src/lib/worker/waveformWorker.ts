@@ -34,7 +34,6 @@ function drawRegion(
 ) {
     const segments: SegmentOptions[] = [];
 
-
     // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
         if (values.status === "ok") return; // Überspringe Wörter mit Status "ok"
@@ -68,12 +67,10 @@ function drawRegion(
             color: color,
             borderColor: "#aaaa"
         });
-
     });
 
     // Segmente an die Hauptlogik übergeben
     self.postMessage({ action: "segmentsPrepared", data: segments });
-    
 }
 
 // Hole die richtige Farbe basierend auf dem Status
