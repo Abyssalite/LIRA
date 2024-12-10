@@ -160,7 +160,7 @@
                         <div class="progress-bar">
                             <div class="bar" style="width: {$uploadProgress}%"></div>
                         </div>
-                        <p>Uploading: {$uploadProgress.toFixed(0)}%</p>
+                        <p>Hochladen: {$uploadProgress.toFixed(0)}%</p>
                     </div>
                 {/if}
             {:else}
