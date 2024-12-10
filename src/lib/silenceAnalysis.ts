@@ -1,6 +1,8 @@
 import { readFileSync } from "fs";
 
-const waveFile = (await import("wavefile")).WaveFile;
+import * as WaveFileModule from "wavefile";
+const WaveFile = WaveFileModule.WaveFile;
+
 interface SilencePeriod {
     start: number;
     end: number;
@@ -38,7 +40,7 @@ function analyzeSilenceBuffers(
     silenceThreshold: number,
     silenceLengthThreshold: number
 ): Promise<SilencePeriod[]> {
-    const wav = new waveFile(fileBuffer);
+    const wav = new WaveFile(fileBuffer);
     const silencePeriods: SilencePeriod[] = [];
 
     const sampleRate: number = (wav.fmt as { sampleRate: number }).sampleRate;

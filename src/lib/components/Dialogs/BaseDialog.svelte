@@ -27,12 +27,13 @@
 <Dialog.Root bind:open={dialogOpen}>
     <Dialog.Content class="sm:max-w-[425px]">
         <Dialog.Header>
-            <Dialog.Title>{title}</Dialog.Title>
+            <Dialog.Title style="max-width: 380px; overflow:hidden">{title}</Dialog.Title>
             <Dialog.Description></Dialog.Description>
         </Dialog.Header>
 
         <!-- Slot for additional content in the dialog -->
         <slot name="content" />
+        <slot name="similarityThreshold" />
 
         <Dialog.Footer class="flex justify-between space-x-4">
             <!-- Alert dialog for delete confirmation -->
@@ -48,7 +49,7 @@
                 </AlertDialog.Trigger>
                 <AlertDialog.Content>
                     <AlertDialog.Header>
-                        <AlertDialog.Title>
+                        <AlertDialog.Title style="max-width: 380px; overflow:hidden">
                             <slot name="deleteQuestion" />
                         </AlertDialog.Title>
                     </AlertDialog.Header>

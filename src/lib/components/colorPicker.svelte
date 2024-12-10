@@ -4,7 +4,7 @@
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { Label, Separator } from "bits-ui";
-    import { audio_extra, audio_missing, audio_wrong, updateColor } from "$lib/dataStore";
+    import { audioExtra, audioMissing, audioWrong, silence, updateColor } from "$lib/dataStore";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
     import Button from "./ui/button/button.svelte";
@@ -41,51 +41,62 @@
                     class="flex w-full items-center justify-center text-lg 
                     font-semibold tracking-tight"
                 >
-                    Choose your colours
+                    Farben für Fehler auswählen
                 </Dialog.Title>
                 <Separator.Root class="-mx-5 mb-6 mt-5 block h-px bg-muted" />
                 <div class="flex flex-col center gap-1 pb-11 pt-7">
                     <div class="relative w-full">
                         <Label.Root for="wrong" class="text-sm font-medium"
-                            >Wrong in audio</Label.Root
+                            >Falsch in der Audiospur</Label.Root
                         >
                         <input
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="wrong"
-                            bind:value={$audio_wrong}
+                            bind:value={$audioWrong}
                             on:change={(e) => handleColorChange(e, "audio_wrong")}
                         />
                     </div>
 
                     <div class="relative w-full">
                         <Label.Root for="extra" class="text-sm font-medium"
-                            >Extra in audio</Label.Root
+                            >Extra in der Audiospur</Label.Root
                         >
                         <input
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="extra"
-                            bind:value={$audio_extra}
+                            bind:value={$audioExtra}
                             on:change={(e) => handleColorChange(e, "audio_extra")}
                         />
                     </div>
 
                     <div class="relative w-full">
                         <Label.Root for="missing" class="text-sm font-medium"
-                            >Missing in audio</Label.Root
+                            >Fehlend in der Audiospur</Label.Root
                         >
                         <input
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="missing"
-                            bind:value={$audio_missing}
+                            bind:value={$audioMissing}
                             on:change={(e) => handleColorChange(e, "audio_missing")}
+                        />
+                    </div>
+
+                    <div class="relative w-full">
+                        <Label.Root for="missing" class="text-sm font-medium">Stille</Label.Root>
+                        <input
+                            type="color"
+                            class="inline-flex h-input w-full items-center rounded-card-sm"
+                            id="missing"
+                            bind:value={$silence}
+                            on:change={(e) => handleColorChange(e, "silence")}
                         />
                     </div>
                 </div>
                 <Dialog.Footer>
-                    <Button type="submit" on:click={reloadPage}>Submit</Button>
+                    <Button type="submit" on:click={reloadPage}>Speichern</Button>
                 </Dialog.Footer>
             </Dialog.Header>
         </Dialog.Content>

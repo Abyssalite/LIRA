@@ -4,7 +4,8 @@ import { SVELTE_URL } from "$lib/environment";
 
 // Define the WordData interface centrally
 export interface WordData {
-    word: string;
+    ID: string;
+    word?: string;
     status: string;
     similarity?: number;
     comparedTo?: string;
@@ -13,31 +14,38 @@ export interface WordData {
 }
 
 // Shared store for filtered words
-export const filteredWords = writable<WordData[]>([]);
-export const wordDataStore = writable<WordData[]>([]);
+export const fWord = writable<Map<string, WordData>>(new Map());
+export const currentWord = writable<string>("");
+export const isReady = writable(false);
 
 // Color variables of mistakes
-export const audio_wrong = writable("#CB0700");
-export const audio_extra = writable("#0094c6");
-export const audio_missing = writable("#E312AB");
+export const audioWrong = writable("#CB0700");
+export const audioExtra = writable("#0094c6");
+export const audioMissing = writable("#E312AB");
+export const silence = writable("#a06cd5");
 
 // Function to set different colors for color picker
 export function updateColor(status: string, color: string) {
     switch (status) {
-        case "audio_wrong":
-            audio_wrong.set(color);
-            saveColor("audio_wrong", color);
-            console.log("Set audio_wrong color:", color); // Debug log
+        case "audioWrong":
+            audioWrong.set(color);
+            saveColor("audioWrong", color);
+            console.log("Set audioWrong color:", color); // Debug log
             break;
-        case "audio_extra":
-            audio_extra.set(color);
-            saveColor("audio_extra", color);
-            console.log("Set audio_extra color:", color); // Debug log
+        case "audioExtra":
+            audioExtra.set(color);
+            saveColor("audioExtra", color);
+            console.log("Set audioExtra color:", color); // Debug log
             break;
-        case "audio_missing":
-            audio_missing.set(color);
-            saveColor("audio_missing", color);
-            console.log("Set audio_missing color:", color); // Debug log
+        case "audioMissing":
+            audioMissing.set(color);
+            saveColor("audioMissing", color);
+            console.log("Set audioMissing color:", color); // Debug log
+            break;
+        case "silence":
+            silence.set(color);
+            saveColor("silence", color);
+            console.log("Set silence color:", color); // Debug log
             break;
     }
 }
@@ -48,30 +56,33 @@ function saveColor(status: string, color: string) {
 }
 
 // Function to select color based on status
-export function getColor(status: string, context: "heatmap" | "textview" = "heatmap"): string {
+export function getColor(status: string, context: "heatmap" | "textview" | "wave"): string {
     if (context === "textview") {
         switch (status) {
             case "wrong in audio":
-                return get(audio_wrong);
+                return get(audioWrong);
             case "extra in audio":
-                return get(audio_extra);
+                return get(audioExtra);
             case "missing in audio":
-                return get(audio_missing);
+                return get(audioMissing);
             case "silence":
-                return "rgba(86, 56, 93, 0.5)";
+                return get(silence);
             default:
                 return "#black";
         }
     } else {
         switch (status) {
+            //Unify color getter for heatmap and audioWave
             case "wrong in audio":
-                return get(audio_wrong);
+                return get(audioWrong) + (context == "heatmap" ? "" : "88");
             case "extra in audio":
-                return get(audio_extra);
+                return get(audioExtra) + (context == "heatmap" ? "" : "88");
             case "missing in audio":
-                return get(audio_missing);
+                return get(audioMissing) + (context == "heatmap" ? "" : "88");
             case "silence":
-                return "rgba(86, 56, 93, 0.5)";
+                return get(silence) + (context == "heatmap" ? "" : "88");
+            case "ok":
+                return "rgba(0, 0, 0, 0)";
             default:
                 return "#f9fafb";
         }
@@ -79,13 +90,13 @@ export function getColor(status: string, context: "heatmap" | "textview" = "heat
 }
 
 // Function to fetch JSON data
-export async function loadWordData(projectName: string, sessionName: string): Promise<WordData[]> {
+export async function loadWordData(projectPath: string): Promise<void> {
     try {
         const url = `${SVELTE_URL}/api/v1/fileManager/getJSON`;
         const response = await fetch(url, {
             method: "POST",
             headers: { contentType: "application/json" },
-            body: JSON.stringify({ aufnahmeTag: sessionName, projektName: projectName })
+            body: JSON.stringify({ projectPath: projectPath })
         });
         if (!response.ok) throw new Error("Network response was not ok");
 
@@ -95,11 +106,10 @@ export async function loadWordData(projectName: string, sessionName: string): Pr
                 item.status === "ok" ||
                 item.status === "extra in audio" ||
                 item.status === "wrong in audio" ||
-                item.status === "missing in audio"
+                item.status === "missing in audio" ||
+                item.status === "silence"
         );
-
-        filteredWords.set(filtered);
-        return filtered;
+        fWord.set(new Map(filtered.map((obj) => [obj.ID, obj])));
     } catch (error) {
         if (error instanceof Error) {
             throw new Error(`Error loading JSON data: ${error.message}`);

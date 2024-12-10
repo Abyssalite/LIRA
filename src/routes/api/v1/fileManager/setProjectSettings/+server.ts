@@ -10,32 +10,10 @@ interface ProjectsObject {
     projects: Record<string, ProjectDetails>;
 }
 
-export async function POST({ url }: RequestEvent): Promise<Response> {
+export async function POST({ url, request }: RequestEvent): Promise<Response> {
     try {
         const id = url.searchParams.get("id");
         const name = url.searchParams.get("name");
-        const similarityThreshold = url.searchParams.get("similarityThreshold");
-
-        if (similarityThreshold === null) {
-            return new Response(JSON.stringify({ error: "similarityThreshold ist erforderlich" }), {
-                status: 400,
-                headers: { "Content-Type": "application/json" }
-            });
-        }
-
-        const thresholdValue = parseFloat(similarityThreshold);
-        if (isNaN(thresholdValue) || thresholdValue < 0 || thresholdValue > 1) {
-            return new Response(
-                JSON.stringify({
-                    error: "similarityThreshold muss ein Wert zwischen 0 und 1 sein"
-                }),
-                {
-                    status: 400,
-                    headers: { "Content-Type": "application/json" }
-                }
-            );
-        }
-
         const basisPfad = "./uploads/";
         let settingsPfad: string;
 
@@ -51,33 +29,22 @@ export async function POST({ url }: RequestEvent): Promise<Response> {
             });
         }
 
+        const newSettings = await request.json();
+        let currentSettings = {};
         try {
-            const data = await fs.readFile(settingsPfad, "utf-8");
-            const jsonData = JSON.parse(data);
-
-            // Ändere den Wert
-            jsonData.similarityThreshold = thresholdValue;
-
-            // Schreibe die Änderungen zurück in die Datei
-            await fs.writeFile(settingsPfad, JSON.stringify(jsonData, null, 2), "utf-8");
-
-            return new Response(
-                JSON.stringify({ message: "similarityThreshold erfolgreich aktualisiert" }),
-                {
-                    status: 200,
-                    headers: { "Content-Type": "application/json" }
-                }
-            );
-        } catch (err) {
-            console.error("Fehler beim Lesen oder Schreiben der Datei:", err);
-            return new Response(
-                JSON.stringify({ error: "Fehler beim Lesen oder Schreiben der Datei" }),
-                {
-                    status: 500,
-                    headers: { "Content-Type": "application/json" }
-                }
-            );
+            await fs.access(settingsPfad);
+            currentSettings = JSON.parse(await fs.readFile(settingsPfad, "utf8"));
+        } catch {
+            console.log("settings does not exist or no access");
         }
+        const updatedSettings = Object.assign(currentSettings, newSettings);
+
+        await fs.writeFile(settingsPfad, JSON.stringify(updatedSettings, null, 2));
+
+        return new Response(JSON.stringify(updatedSettings), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+        });
     } catch (error) {
         console.error("Fehler beim Verarbeiten der Anfrage:", error);
         return new Response(JSON.stringify({ error: "Fehler beim Verarbeiten der Anfrage" }), {
