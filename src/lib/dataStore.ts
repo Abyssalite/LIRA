@@ -16,6 +16,7 @@ export interface WordData {
 // Shared store for filtered words
 export const fWord = writable<Map<string, WordData>>(new Map());
 export const currentWord = writable<string>("");
+export const isReady = writable(false);
 
 // Color variables of mistakes
 export const audioWrong = writable("#CB0700");
@@ -89,13 +90,13 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
 }
 
 // Function to fetch JSON data
-export async function loadWordData(projectName: string, sessionName: string): Promise<WordData[]> {
+export async function loadWordData(projectPath: string): Promise<void> {
     try {
         const url = `${SVELTE_URL}/api/v1/fileManager/getJSON`;
         const response = await fetch(url, {
             method: "POST",
             headers: { contentType: "application/json" },
-            body: JSON.stringify({ aufnahmeTag: sessionName, projektName: projectName })
+            body: JSON.stringify({ projectPath: projectPath })
         });
         if (!response.ok) throw new Error("Network response was not ok");
 
