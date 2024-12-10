@@ -19,15 +19,27 @@ global.Audio = class {
     constructor() {
         this.src = "";
     }
-    play() {}
-    pause() {}
+    play() {
+        console.log("Playing audio");
+    }
+    pause() {
+        console.log("Pausing audio");
+    }
 };
 
 global.AudioContext = class {
-    createBuffer() {}
-    decodeAudioData() {}
-    createBufferSource() {}
-    close() {}
+    createBuffer() {
+        return { dummy: "Buffer" };
+    }
+    decodeAudioData() {
+        return Promise.resolve("Decoded audio data");
+    }
+    createBufferSource() {
+        return { dummy: "source" };
+    }
+    close() {
+        console.log("Closing audio context");
+    }
 };
 //describe("audioStore", () => {
 test("initial values", () => {
