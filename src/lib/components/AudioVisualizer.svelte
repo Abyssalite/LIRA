@@ -124,7 +124,6 @@
         // Lade Audio-Fehlerdaten
         const fileName = file.split(".")[0] + "_audio-errors.json"; // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
-        let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
         try {
             audioErrorsData = await loadAudioErrors(filePath, fileName);
             console.log("Geladene Audio-Fehlerdaten:", audioErrorsData);
@@ -150,7 +149,6 @@
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "segmentsPrepared" && isReady) {
-                console.log("Empfangene Segmente:", event.data.data);
                 initPeaks(data);
                 isReady.set(true);
             }
@@ -193,11 +191,14 @@
         isReady.set(false);
     });
 
-    const regionHover = _.debounce((word: WordData | undefined, mousePosition: MousePosition) => {
-        if (word && word.status !== "ok") {
-            isHover.set(true);
-            modalPosition.set(mousePosition);
-            wordObj.set(word);
+    const regionHover = _.debounce((segmentId: string | undefined, mousePosition: MousePosition) => {
+        if (segmentId) {
+            const word = $filteredWords.get(segmentId);
+            if (word && word.status !== "ok") {
+                isHover.set(true);
+                modalPosition.set(mousePosition);
+                wordObj.set(word);
+            }
         }
     }, 200);
 
@@ -391,7 +392,7 @@
 
                 peaks.on("segments.mouseenter", function (event) {
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
-                    regionHover($filteredWords.get(event.segment.id ?? ""), mousePosition);
+                    regionHover(event.segment.id, mousePosition);
                 });
 
                 peaks.on("segments.enter", function (event) {
@@ -402,10 +403,7 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(
-        wordData: WordData[],
-        audioErrors: { startTime: number; endTime: number; value: number }[]
-    ) {
+    function drawHeatmap(wordData: WordData[], audioErrors: { startTime: number; endTime: number; value: number }[]) {
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
@@ -437,7 +435,7 @@
             .append("rect")
             .attr("class", "error")
             .attr("x", (d) => xScale(d.startTime / 1000))
-            .attr("y", 10)
+            .attr("y", 30)
             .attr("width", (d) => xScale((d.endTime - d.startTime) / 1000))
             .attr("height", barHeight - 30)
             .attr("fill", getColor("audioErrors", "heatmap"));

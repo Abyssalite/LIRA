@@ -121,11 +121,16 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
 
     // Transparenz nur für heatmap und wave hinzufügen
     if (context !== "textview" && baseColor.length === 7) {
+        // AudioErrors erhalten die gleiche Farbe für heatmap und wave
+        if (status === "audioErrors") {
+            return applyTransparency(get(audioErrors), "88");
+        }
         return applyTransparency(baseColor, "88");
     }
 
     return baseColor;
 }
+
 
 /**
  * Fetch JSON data for the word list and filter it based on status.
