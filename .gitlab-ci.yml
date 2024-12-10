@@ -41,7 +41,8 @@ build:
         # - add-apt-repository ppa:liboss4-salsa-asound2
         - apt-get update && apt-get upgrade -y
         - apt-get install -y libasound2
-        - apt-get update && apt-get upgrade -y
+        - apt-get install libc6
+        # - apt-get update && apt-get upgrade -y
         - npm i
     script:
         - npm run build
