@@ -120,12 +120,14 @@
             });
 
         // Lade Audio-Fehlerdaten
+        const fileName = file.split(".")[0] + "_audio-errors.json"; // Erzeuge den JSON-Dateinamen aus der MP3-Datei
+
         let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
         try {
-            // Hier den filePath direkt an die loadAudioErrors-Funktion übergeben
-            audioErrorsData = await loadAudioErrors(filePath);
+            audioErrorsData = await loadAudioErrors(filePath, fileName);
+            console.log("Geladene Audio-Fehlerdaten:", audioErrorsData);
         } catch (error) {
-            console.error("Problem loading audio errors:", error);
+            console.error("Problem beim Laden der Audio-Fehlerdaten:", error);
         }
 
         // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
@@ -133,7 +135,7 @@
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $filteredWords, audioErrorsData: audioErrorsData }
+                    data: { wordDatas: $filteredWords, audioErrorsData }
                 });
             })
             .catch((error) => {
@@ -146,6 +148,7 @@
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "segmentsPrepared" && isReady) {
+                console.log("Empfangene Segmente:", event.data.data);
                 initPeaks(data);
                 isReady.set(true);
             }

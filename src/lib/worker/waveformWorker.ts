@@ -34,6 +34,7 @@ function drawRegion(
 ) {
     const segments: SegmentOptions[] = [];
 
+
     // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
         if (values.status === "ok") return; // Überspringe Wörter mit Status "ok"
@@ -53,16 +54,26 @@ function drawRegion(
         const color = getColorFromStatus("audioErrors"); // Farbe für Audio-Fehler holen
         segments.push({
             id: `audioError-${index}`, // Eindeutige ID für jeden Fehler
-            startTime: error.startTime,
-            endTime: error.endTime,
+            startTime: error.startTime / 1000,
+            endTime: error.endTime / 1000,
             editable: false,
             color: color,
             borderColor: "#aaaa"
         });
+        console.log("Audio-Fehler-Segment:", {
+            id: `audioError-${index}`,
+            startTime: error.startTime / 1000,
+            endTime: error.endTime / 1000,
+            editable: false,
+            color: color,
+            borderColor: "#aaaa"
+        });
+
     });
 
     // Segmente an die Hauptlogik übergeben
     self.postMessage({ action: "segmentsPrepared", data: segments });
+    
 }
 
 // Hole die richtige Farbe basierend auf dem Status
