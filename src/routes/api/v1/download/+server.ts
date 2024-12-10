@@ -7,7 +7,7 @@ import { error, type RequestHandler } from "@sveltejs/kit";
  * @param url - The URL containing query parameters for project and session.
  * @returns A response with the requested audio file.
  */
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = ({ url }) => {
     const project = url.searchParams.get("project");
     const session = url.searchParams.get("session");
 
