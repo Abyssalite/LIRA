@@ -1,5 +1,5 @@
 import type { RequestHandler } from "@sveltejs/kit";
-import { detectArtifacts } from "./helpers";
+import { detectArtifacts, processFile } from "./helpers";
 import fs from "fs";
 import path from "path";
 
@@ -12,8 +12,8 @@ export const POST: RequestHandler = async ({ request }) => {
         });
     }
 
-    if (!body.file.endsWith(".mp3")) {
-        return new Response("File must be an mp3", {
+    if (!body.file.endsWith(".mp3") && !body.file.endsWith(".json")) {
+        return new Response("File must be an mp3 or a json", {
             status: 400
         });
     }
@@ -26,12 +26,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
     const filePath = body.file;
 
-    // Convert ArrayBufferLike to ArrayBuffer
-    const arrayBuffer = fs.readFileSync(filePath).buffer;
-    // eslint-disable-next-line @stylistic/max-len
-    const audioBuffer =
-        arrayBuffer instanceof ArrayBuffer ? arrayBuffer : new Uint8Array(arrayBuffer).buffer;
-
+    const audioBuffer = await processFile(fs.readFileSync(filePath).buffer);
     const artifactRanges = detectArtifacts(audioBuffer);
 
     console.log("Artifacts detected in these ranges:");
