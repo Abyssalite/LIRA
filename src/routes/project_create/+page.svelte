@@ -97,14 +97,14 @@
         <!-- Select method (Berlin or Leipzig) -->
         <div class="input-group">
             <button
-                class="btn-method {selectedMethod === 'leipzig' ? 'selected' : ''}"
+                class="btn-method {selectedMethod === "leipzig" ? "selected" : ""}"
                 id="btn-leipzig"
                 on:click={() => methodHandleButton("leipzig")}
             >
                 Leipziger Methode
             </button>
             <button
-                class="btn-method {selectedMethod === 'berlin' ? 'selected' : ''}"
+                class="btn-method {selectedMethod === "berlin" ? "selected" : ""}"
                 id="btn-berlin"
                 on:click={() => methodHandleButton("berlin")}
             >
