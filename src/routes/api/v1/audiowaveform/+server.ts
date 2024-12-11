@@ -13,13 +13,13 @@ export const POST: RequestHandler = async ({ request }) => {
         await processAudio(body.inputFile, body.outputFile);
         scaleJSON(body.outputFile);
     } catch (error) {
-        throw new Error("Fehler bei der Audioverarbeitung: " + error);
+        throw new Error("Fehler bei der Audioverarbeitung: " + (error as string));
     }
 
     return new Response("ok");
 };
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = ({ url }) => {
     const file = url.searchParams.get("file");
 
     if (!file) {
@@ -71,15 +71,16 @@ function runCommand(command: string): Promise<string> {
 }
 
 // Audioverarbeitung mit audiowaveform
-async function processAudio(inputFile: any, outputFile: any) {
-    const command = `audiowaveform -i "${inputFile}" -o "${outputFile}" --pixels-per-second 20 --bits 8`;
+async function processAudio(inputFile: string, outputFile: string) {
+    const command = `audiowaveform -i "${inputFile}" -o "${outputFile}" 
+    --pixels-per-second 20 --bits 8`;
     console.log(`Führe aus: ${command}`);
     await runCommand(command);
     console.log(`JSON wurde erzeugt: ${outputFile}`);
 }
 
 // JSON-Skalierung
-function scaleJSON(fileName: fs.PathOrFileDescriptor) {
+function scaleJSON(fileName: string) {
     const fileContent = fs.readFileSync(fileName, "utf8");
     const jsonContent = JSON.parse(fileContent);
     const data = jsonContent.data;
@@ -102,15 +103,15 @@ function scaleJSON(fileName: fs.PathOrFileDescriptor) {
     console.log(`JSON erfolgreich skaliert: ${fileName}`);
 }
 
-function deinterleave(data: any[], channelCount: number) {
+function deinterleave(data: number[], channelCount: number): number[][] {
     const deinterleaved = Array.from({ length: channelCount * 2 }, (_, idx) =>
-        data.filter((_: any, i: number) => i % (channelCount * 2) === idx)
+        data.filter((_, i) => i % (channelCount * 2) === idx)
     );
 
     return Array.from({ length: channelCount }, (_, ch) => {
         const idx1 = ch * 2;
         const idx2 = ch * 2 + 1;
-        const chData = [];
+        const chData: number[] = [];
         for (let i = 0; i < deinterleaved[idx1].length; i++) {
             chData.push(deinterleaved[idx1][i]);
             if (deinterleaved[idx2][i] !== undefined) {
