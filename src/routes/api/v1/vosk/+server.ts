@@ -99,7 +99,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
         });
 
         // Send request to audiowaveform endpoint
-        fetch(SVELTE_URL + "/api/v1/audiowaveform", {
+        await fetch(SVELTE_URL + "/api/v1/audiowaveform", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
