@@ -52,3 +52,27 @@ export const showWarningToast = (m: string) =>
         duration: 3000,
         pausable: true
     });
+
+export const showProgressToast = (m: string) => {
+    const id = toast.push("Loading " + m + ", please wait...", {
+        theme: {
+            "--toastBackground": "rgba(2, 132, 199, 1)",
+            "--toastColor": "white",
+            "--toastBarBackground": "rgba(42, 183, 94, 1)",
+            "--toastBoxShadow": "-0.3em 0 0 0 rgba(22, 152, 219, 1)"
+        },
+        duration: 300, // Each progress change takes 300ms
+        initial: 0,
+        next: 0,
+        dismissable: false
+    });
+    return id;
+};
+
+export const setProgressToast = (id: number, percent: number) => {
+    toast.set(id, { next: percent });
+};
+
+export const removeToast = (id: number) => {
+    toast.pop(id);
+};

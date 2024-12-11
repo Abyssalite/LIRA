@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import type { RequestHandler } from "@sveltejs/kit";
 import fs from "fs";
 import Ffmpeg, { type FfprobeData } from "fluent-ffmpeg";
@@ -85,6 +88,15 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
     if (!fs.existsSync(compressedFilePath)) {
         await convertAudio(filePath, compressedFilePath);
         await convertAudio(filePath, filePath.replace(".wav", ".mp3"));
+
+        // Send request to audio-errors endpoint
+        await fetch(SVELTE_URL + "/api/v1/audio-errors", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ file: filePath.replace(".wav", ".mp3") })
+        });
 
         // Send request to audiowaveform endpoint
         fetch(SVELTE_URL + "/api/v1/audiowaveform", {

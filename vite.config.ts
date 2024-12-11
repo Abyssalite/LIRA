@@ -26,5 +26,8 @@ export default defineConfig({
             }
         },
         port: 5173
+    },
+    worker: {
+        format: "es"
     }
 });
