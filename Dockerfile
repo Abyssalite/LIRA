@@ -39,14 +39,14 @@ RUN apt-get install -y \
     libboost-filesystem-dev \
     libboost-regex-dev \
     && rm -rf /var/lib/apt/lists/*
-    
+
 # Dummy ALSA-Konfiguration hinzufügen
 RUN echo "pcm.!default { type plug; slave.pcm \"null\" }" > /etc/asound.conf
 
 # Lade das audiowaveform .deb-Paket herunter (für Debian 10/Buster)
 # Je nach Porzessorarchitektur wählen
-# RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowaveform_1.10.1-1-12_amd64.deb -O /tmp/audiowaveform.deb
-RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowaveform_1.10.1-1-12_arm64.deb -O /tmp/audiowaveform.deb
+RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowaveform_1.10.1-1-12_amd64.deb -O /tmp/audiowaveform.deb
+# RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowaveform_1.10.1-1-12_arm64.deb -O /tmp/audiowaveform.deb
 
 # Installiere das .deb-Paket und behebe etwaige Abhängigkeitsprobleme
 RUN dpkg -i /tmp/audiowaveform.deb \
