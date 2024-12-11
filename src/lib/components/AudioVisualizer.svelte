@@ -348,7 +348,6 @@
             },
             waveformColor: "rgba(227, 125, 0,1)",
             playheadColor: "rgba(169,166,166, 1)",
-            zoomLevels: zoomValues,
             mediaElement: audioElement!,
             waveformData: {
                 json: responseData
