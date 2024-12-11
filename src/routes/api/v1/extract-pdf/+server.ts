@@ -64,7 +64,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
         // Save the processed text to a file
         const tmpProjName: string =
-        data.get("projectName")?.toString() ?? "test"; /* eslint-disable-line */
+            data.get("projectName")?.toString() ?? "test"; /* eslint-disable-line */
         await fs.writeFile(path.join("uploads", tmpProjName, "/skript.txt"), text, "utf8");
 
         return json({ text });
