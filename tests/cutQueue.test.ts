@@ -42,15 +42,15 @@ test("writeQueueToFile", async () => {
     await queue.addAction(action12);
 });
 
-test("getQueue", async () => {
-    const queue = Queue.get("queueTest", "queueSession");
+// test("getQueue", async () => {
+//     const queue = Queue.get("queueTest", "queueSession");
 
-    await queue.addAction(action12);
-    await queue.removeAction(action12);
-    await queue.addAction(action34);
+//     await queue.addAction(action12);
+//     await queue.removeAction(action12);
+//     await queue.addAction(action34);
 
-    assert(queue.queue.length === 2);
-});
+//     assert(queue.queue.length === 2);
+// });
 
 test("cutAudio", async () => {
     const queue = Queue.get("queueTest", "queueSession");

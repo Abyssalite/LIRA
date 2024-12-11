@@ -8,7 +8,8 @@ import cors from "cors";
 
 const app = express();
 const server = http.createServer(app);
-const isDev = true;
+const isDev = process.argv.slice(2) === "dev";
+console.log("Current Dir:" + process.cwd())
 
 let currentPath = "";
 
