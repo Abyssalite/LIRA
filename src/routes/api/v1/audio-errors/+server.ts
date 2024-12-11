@@ -24,9 +24,13 @@ export const POST: RequestHandler = async ({ request }) => {
         });
     }
 
+    console.log("AUDIOERROR - DATEI GEFUNDEN");
+
     const filePath = body.file;
 
+    console.log("AUDIOERROR - FILEPATH: " + filePath);
     const audioBuffer = await processFile(fs.readFileSync(filePath).buffer);
+    console.log("AUDIOERROR - AUDIOBUFFER GELADEN");
     const artifactRanges = detectArtifacts(audioBuffer);
 
     console.log("Artifacts detected in these ranges:");
