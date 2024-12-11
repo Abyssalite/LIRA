@@ -6,8 +6,8 @@
     import { writable } from "svelte/store";
     import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
-    import { Label } from "$lib/components/ui/shadcn-plugin/label";
-    import * as RadioGroup from "$lib/components/ui/radio-group";
+    //import { Label } from "$lib/components/ui/shadcn-plugin/label";
+    //import * as RadioGroup from "$lib/components/ui/radio-group";
     import { audioErrorsData } from "$lib/dataStore";
 
     // Reactive assignment to get the project name from the URL parameters
@@ -15,9 +15,6 @@
 
     // Session name for the recording day
     let sessionName = "";
-
-    // State for method selection
-    let selectedMethod: string | undefined = undefined;
 
     // Flag to trigger file list update
     let update = false;
@@ -134,8 +131,8 @@
             <h2 class="text-xl font-semibold">Aufnahme hochladen (max 2 GB)</h2>
             <div class="py-5">
                 <!-- Auswahl der Methode -->
-                <RadioGroup.Root bind:value={selectedMethod}>
-                    <div class="flex items-center space-x-2">
+                <!--<div class="flex items-center space-x-2">
+                        <RadioGroup.Root bind:value={selectedMethod}>
                         <RadioGroup.Item value="berlin" id="berlin" />
                         <Label for="berlin">Berliner Methode</Label>
                     </div>
@@ -143,28 +140,23 @@
                         <RadioGroup.Item value="leipzig" id="leipzig" />
                         <Label for="leipzig">Leipziger Methode</Label>
                     </div>
-                </RadioGroup.Root>
+                </RadioGroup.Root> -->
             </div>
 
-            {#if selectedMethod}
-                <!-- UploadWav Komponente -->
-                <UploadWav
-                    {projectName}
-                    {sessionName}
-                    on:progress={(e) => uploadProgress.set(e.detail.progress)}
-                    on:uploadComplete={triggerUpdate}
-                    method={selectedMethod}
-                />
-                {#if $uploadProgress > 0}
-                    <div class="progress-section">
-                        <div class="progress-bar">
-                            <div class="bar" style="width: {$uploadProgress}%"></div>
-                        </div>
-                        <p>Hochladen: {$uploadProgress.toFixed(0)}%</p>
+            <!-- UploadWav Komponente -->
+            <UploadWav
+                {projectName}
+                {sessionName}
+                on:progress={(e) => uploadProgress.set(e.detail.progress)}
+                on:uploadComplete={triggerUpdate}
+            />
+            {#if $uploadProgress > 0}
+                <div class="progress-section">
+                    <div class="progress-bar">
+                        <div class="bar" style="width: {$uploadProgress}%"></div>
                     </div>
-                {/if}
-            {:else}
-                <p>Bitte wählen Sie eine Methode aus</p>
+                    <p>Hochladen: {$uploadProgress.toFixed(0)}%</p>
+                </div>
             {/if}
         </div>
     {:else}

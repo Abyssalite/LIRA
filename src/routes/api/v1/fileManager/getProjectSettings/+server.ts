@@ -31,6 +31,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
             const settingsPath: string = path.join(basePath, name, "settings.json");
 
             try {
+                await fs.mkdir(path.dirname(settingsPath), { recursive: true });
                 const data: string = await fs.readFile(settingsPath, "utf-8");
                 const jsonData: ProjectDetails = JSON.parse(data);
                 return new Response(JSON.stringify(jsonData), {
@@ -48,6 +49,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
             const name: string = getProjectName(id);
             const settingsPath: string = path.join(basePath, name, "settings.json");
             try {
+                await fs.mkdir(path.dirname(settingsPath), { recursive: true });
                 const data: string = await fs.readFile(settingsPath, "utf-8");
                 const jsonData: ProjectDetails = JSON.parse(data);
                 return new Response(JSON.stringify(jsonData), {
