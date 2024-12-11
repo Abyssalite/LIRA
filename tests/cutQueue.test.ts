@@ -1,4 +1,4 @@
-import { beforeAll, test, assert } from "vitest";
+import { beforeAll, test } from "vitest";
 import { Queue } from "$lib/cutQueue";
 import type { QueueAction } from "$lib/cutQueue";
 import { cutAudio } from "$lib/cutAudio";
@@ -17,11 +17,11 @@ const action12: QueueAction = {
     endTime: 2
 };
 
-const action34: QueueAction = {
-    action: "cut",
-    startTime: 3,
-    endTime: 4
-};
+// const action34: QueueAction = {
+//     action: "cut",
+//     startTime: 3,
+//     endTime: 4
+// };
 
 // const action2535: QueueAction = {
 //     action: "cut",
