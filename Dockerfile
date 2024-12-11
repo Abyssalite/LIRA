@@ -1,5 +1,5 @@
 # Schritt 1: Build stage
-FROM node:20.14.0-buster AS builder
+FROM node:20.18 AS builder
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
@@ -8,6 +8,8 @@ WORKDIR /app
 
 # package.json und package-lock.json kopieren und Abhängigkeiten installieren
 COPY package*.json ./
+RUN apt-get update && apt-get upgrade -y
+RUN apt-get install -y libasound2
 RUN npm install --legacy-peer-deps
 
 # Den Rest der App kopieren und bauen
@@ -36,7 +38,9 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Lade das audiowaveform .deb-Paket herunter (für Debian 10/Buster)
-RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowaveform_1.10.1-1-10_amd64.deb -O /tmp/audiowaveform.deb
+# Je nach Porzessorarchitektur wählen
+# RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowaveform_1.10.1-1-10_amd64.deb -O /tmp/audiowaveform.deb
+RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowaveform_1.10.1-1-10_arm64.deb -O /tmp/audiowaveform.deb
 
 # Installiere das .deb-Paket und behebe etwaige Abhängigkeitsprobleme
 RUN dpkg -i /tmp/audiowaveform.deb \
