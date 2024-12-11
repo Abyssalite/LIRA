@@ -1,6 +1,5 @@
 import type { RequestHandler } from "@sveltejs/kit";
 import { exec } from "child_process";
-import fs from "fs";
 
 export const POST: RequestHandler = async ({ request }) => {
     const body: { inputFile?: string; outputFile?: string } = await request.json();
