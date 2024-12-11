@@ -51,7 +51,7 @@
     let inputHours = 0,
         inputMinutes = 0,
         inputSeconds = 0;
-    let zoomValues = [300, 240, 180, 120, 60, 10]; // in second
+    let zoomValues = [2205, 2512, 3024, 4048]; //[300, 240, 180, 120, 60, 10]; // in second
     let currentZoom = 2;
     let autoScroll = true;
     let currentTime = 0;
@@ -348,7 +348,10 @@
             },
             waveformColor: "rgba(227, 125, 0,1)",
             playheadColor: "rgba(169,166,166, 1)",
-
+            zoomLevels: zoomValues,
+            waveformBuilderOptions: {
+                scale: 2205
+            },
             mediaElement: audioElement!,
             waveformData: {
                 json: responseData
