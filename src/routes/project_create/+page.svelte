@@ -7,15 +7,15 @@
     let projectName = "";
     let speaker = "";
     let publisher = "";
-    let selectedMethod: string = "leipzig";
+    let selectedMethod = "leipzig";
 
     /**
      * Handles the button click for the method selection
      */
-    function methodHandleButton(method: string) {
+    async function methodHandleButton(method: string) {
         selectedMethod = method;
 
-        fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
+        await fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -32,10 +32,10 @@
     /**
      * Triggers an update to set upload status to complete
      */
-    function triggerUpdate(): void {
+    async function triggerUpdate() {
         isProjectUploadComplete.set(true);
 
-        fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
+        await fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -97,14 +97,14 @@
         <!-- Select method (Berlin or Leipzig) -->
         <div class="input-group">
             <button
-                class="btn-method {selectedMethod === 'leipzig' ? 'selected' : ''}"
+                class="btn-method {selectedMethod === "leipzig" ? "selected" : ""}"
                 id="btn-leipzig"
                 on:click={() => methodHandleButton("leipzig")}
             >
                 Leipziger Methode
             </button>
             <button
-                class="btn-method {selectedMethod === 'berlin' ? 'selected' : ''}"
+                class="btn-method {selectedMethod === "berlin" ? "selected" : ""}"
                 id="btn-berlin"
                 on:click={() => methodHandleButton("berlin")}
             >
