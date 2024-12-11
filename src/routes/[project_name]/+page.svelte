@@ -1,7 +1,7 @@
 <!-- AUFNAHMEÜBERSICHT -->
 
 <script lang="ts">
-    import SettingsButton from "$lib/components/settingsButton.svelte";
+    //import SettingsButton from "$lib/components/settingsButton.svelte";
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import { page } from "$app/stores";
     import { filterFiles } from "$lib/filterFiles";
@@ -47,7 +47,7 @@
 {:else}
     <h1 class="text-center text-4xl">{projectName}</h1>
 
-    <SettingsButton title={$page.params.project_name} />
+    <!--<SettingsButton title={$page.params.project_name} />-->
 
     <div>
         <Button

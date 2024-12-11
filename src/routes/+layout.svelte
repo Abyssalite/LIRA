@@ -1,6 +1,7 @@
 <script lang="ts">
     import LogoButton from "../lib/components/logoButton.svelte";
-    import { SvelteToast } from "@zerodevx/svelte-toast"; /**button that opens the home page*/
+    /**button that opens the home page*/
+    import { SvelteToast } from "@zerodevx/svelte-toast";
 </script>
 
 <SvelteToast />

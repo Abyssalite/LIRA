@@ -31,19 +31,16 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
             const settingsPath: string = path.join(basePath, name, "settings.json");
 
             try {
+                await fs.mkdir(path.dirname(settingsPath), { recursive: true });
                 const data: string = await fs.readFile(settingsPath, "utf-8");
                 const jsonData: ProjectDetails = JSON.parse(data);
                 return new Response(JSON.stringify(jsonData), {
                     headers: { "content-type": "application/json" }
                 });
-            } catch (error) {
-                console.log(error);
-                return new Response(
-                    JSON.stringify({ error: "Error reading or parsing the file" }),
-                    {
-                        headers: { "content-type": "application/json" }
-                    }
-                );
+            } catch {
+                return new Response(JSON.stringify({}), {
+                    headers: { "content-type": "application/json" }
+                });
             }
         }
 
@@ -52,26 +49,22 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
             const name: string = getProjectName(id);
             const settingsPath: string = path.join(basePath, name, "settings.json");
             try {
+                await fs.mkdir(path.dirname(settingsPath), { recursive: true });
                 const data: string = await fs.readFile(settingsPath, "utf-8");
                 const jsonData: ProjectDetails = JSON.parse(data);
                 return new Response(JSON.stringify(jsonData), {
                     headers: { "content-type": "application/json" }
                 });
-            } catch (error) {
-                console.log(error);
-                return new Response(
-                    JSON.stringify({ error: "Error reading or parsing the file" }),
-                    {
-                        headers: { "content-type": "application/json" }
-                    }
-                );
+            } catch {
+                return new Response(JSON.stringify({}), {
+                    headers: { "content-type": "application/json" }
+                });
             }
         }
 
         // if neither "id", "name" provided, throw error
         throw Error("either name or id is required");
-    } catch (error) {
-        console.log(error);
+    } catch {
         return new Response(JSON.stringify({ error: "Error processing the request" }), {
             headers: { "Content-Type": "application/json" }
         });
