@@ -18,7 +18,6 @@ export const POST: RequestHandler = async ({ request }) => {
     return new Response("ok");
 };
 
-
 // Funktion zum Ausführen eines Befehls
 function runCommand(command: string): Promise<string> {
     return new Promise((resolve, reject) => {
