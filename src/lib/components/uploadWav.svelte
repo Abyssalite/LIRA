@@ -18,7 +18,7 @@
     let isLoading = writable(false); // Loading state for file upload
     let progress = writable(0); // Progress percentage for file upload
     let selectedFileName = writable<string | null>(null); // Store for selected file name
-    let method: string = ""; // Selected method for the project
+    let method = ""; // Selected method for the project
 
     // Event dispatcher
     const dispatch = createEventDispatcher();

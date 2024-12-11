@@ -54,17 +54,6 @@ export async function POST({ url, request }: RequestEvent): Promise<Response> {
     }
 }
 
-async function getCurrentSettings(settingsPfad: string) {
-    try {
-        await fs.access(settingsPfad);
-        const settingsContent = await fs.readFile(settingsPfad, "utf8");
-        if (settingsContent) return JSON.parse(settingsContent);
-        else return {};
-    } catch (e) {
-        return {};
-    }
-}
-
 /**
  * Retrieves the name of a project based on its ID.
  * @param projectId - The ID of the project.
