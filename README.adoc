@@ -56,7 +56,7 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 
 == Starten von Webapp, Websocket und Vosk mit Docker lokal auf deinem Computer
 
-Für ein Tutorial mit mehr Informationen, wo alles nochmal genauer beschrieben wird, siehe [hier]{https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Tutorial/tutorial.md}
+Für ein Tutorial mit mehr Informationen, wo alles genauer beschrieben wird, siehe link:https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Tutorial/tutorial.md[hier].
 
 === 1. Klonen des Repositories
 
