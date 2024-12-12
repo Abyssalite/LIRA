@@ -105,7 +105,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         console.error("Error reading the directory", err);
                         return;
                     }
-                
+
                     (async () => {
                         const wavPath =
                             "uploads/" +
@@ -114,21 +114,21 @@ export const POST: RequestHandler = async ({ request }) => {
                             audioSessionName +
                             "/" +
                             files.find((data) => data.endsWith("_compressed_8000.wav"));
-                
+
                         if (wavPath) {
                             console.log("Found audio file for silence analysis:", wavPath);
-                
+
                             const projectSettings = getProjectSettings(projectName);
                             if (projectSettings) {
                                 const settings = JSON.parse(projectSettings);
                                 const silenceThreshold = settings.silenceThreshold;
                                 const silenceLengthThreshold = settings.silenceLengthThreshold;
-                
+
                                 const jsonPath: string = `uploads/${projectName}/${audioSessionName}/comparator.json`;
-                
+
                                 console.log("Silence Threshold:", silenceThreshold);
                                 console.log("Silence Length Threshold:", silenceLengthThreshold);
-                
+
                                 await insertanalyzeSilence(
                                     wavPath,
                                     silenceThreshold,
@@ -143,7 +143,6 @@ export const POST: RequestHandler = async ({ request }) => {
                         }
                     })();
                 });
-                
 
                 resolve(
                     new Response(JSON.stringify(result), {
