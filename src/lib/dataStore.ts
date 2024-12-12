@@ -169,24 +169,20 @@ export async function loadWordData(projectPath: string): Promise<void> {
  * @param filePath - The path to the audio file.
  * @returns A promise resolving to the audio error data.
  */
-export async function loadAudioErrors(
-    filePath: string,
-    fileName: string
-): Promise<{ startTime: number; endTime: number; value: number }[]> {
+export async function loadAudioErrors(filePath: string, fileName: string): Promise<void> {
     try {
-        console.log("Lade Fehlerdaten für Datei:", filePath);
+        //console.log("Lade Fehlerdaten für Datei:", filePath);
         const fileParts = filePath.split("/");
-        console.log("Dateipfad-Teile:", fileParts);
+        //console.log("Dateipfad-Teile:", fileParts);
 
         if (fileParts.length < 2) {
-            console.error("Fehler: Dateipfad ist nicht korrekt");
-            return [];
+            throw new Error("Fehler: Dateipfad ist nicht korrekt");
         }
 
         const fileDir = fileParts.slice(0, -1).join("/");
         const file = fileParts[fileParts.length - 1] || fileName; // Verwende fileName als Fallback
-        console.log("Verzeichnis:", fileDir);
-        console.log("Datei:", file);
+        //console.log("Verzeichnis:", fileDir);
+        //console.log("Datei:", file);
 
         const fullPath = `${fileDir}/${file}`; // Erstelle den vollständigen Pfad
         console.log("Vollständiger Dateipfad für Anfrage:", fullPath);
@@ -201,10 +197,9 @@ export async function loadAudioErrors(
                 mode: "cors"
             }
         );
-        console.log("Antwort von API:", response);
+        //console.log("Antwort von API:", response);
 
         if (!response.ok) {
-            console.error("Fehler bei der Anfrage:", response.status, response.statusText);
             throw new Error(
                 `Error loading audio error data: ${response.status} ${response.statusText}`
             );
@@ -212,16 +207,15 @@ export async function loadAudioErrors(
 
         const contentType = response.headers.get("content-type");
         if (!contentType?.includes("application/json")) {
-            console.error("Fehler: Unerwartetes Antwortformat", contentType);
-            return [];
+            throw new Error(`Fehler: Unerwartetes Antwortformat: ${contentType}`);
         }
 
         const data = await response.json();
         console.log("Antwort-Text:", data);
 
-        return data;
+        audioErrorsData.set(data);
     } catch (error) {
-        console.error("Fehler beim Laden der Fehlerdaten:", error);
-        return []; // Leere Liste zurückgeben, wenn ein Fehler auftritt
+        const errorString = error as string;
+        throw new Error(`Fehler beim Laden der Fehlerdaten:: ${errorString}`);
     }
 }

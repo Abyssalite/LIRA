@@ -8,7 +8,7 @@
     import { showWarningToast } from "$lib/toasts";
     //import { Label } from "$lib/components/ui/shadcn-plugin/label";
     //import * as RadioGroup from "$lib/components/ui/radio-group";
-    import { audioErrorsData } from "$lib/dataStore";
+    import { loadAudioErrors } from "$lib/dataStore";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -70,24 +70,7 @@
             }
 
             console.log("Transcription started successfully.");
-
-            // Audiomistakes laden und speichern
-            const mistakesResponse = await fetch(
-                `${SVELTE_URL}/api/v1/audio-errors?file=
-                ${encodeURIComponent(`${projectName}/${sessionName}/${file}`)}`
-            );
-
-            if (!mistakesResponse.ok) {
-                throw new Error("Failed to fetch audio mistakes");
-            }
-
-            const mistakesData = await mistakesResponse.json();
-            console.log("Loaded audio mistakes:", mistakesData);
-
-            // Speichere die Mistakes-Daten in deinem Store (falls benötigt)
-            audioErrorsData.set(mistakesData);
-
-            console.log("Audio mistakes stored successfully.");
+            await loadAudioErrors(`${projectName}/${sessionName}`, file);
         } catch (error) {
             console.error("Error during transcription process:", error);
             throw error; // Fehler weiterwerfen für die Button-Fehlerbehandlung
