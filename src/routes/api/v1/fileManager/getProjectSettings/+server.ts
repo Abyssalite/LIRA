@@ -3,7 +3,7 @@ import type { ProjectDetails } from "../../../../types";
 import * as fs from "fs/promises";
 import * as path from "path";
 import { readFileSync } from "fs";
-import {getProjectSettings} from "$lib/fileManager";
+import { getProjectSettings } from "$lib/fileManager";
 
 /**
  * Interface to define the structure of the projects object.
@@ -31,8 +31,8 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
             const settings = getProjectSettings(name);
             if (settings) {
                 const jsonData: ProjectDetails = JSON.parse(settings);
-                return new Response(JSON.stringify(jsonData),{
-                    headers: {"content-type": "application/json"}
+                return new Response(JSON.stringify(jsonData), {
+                    headers: { "content-type": "application/json" }
                 });
             } else {
                 return new Response(JSON.stringify({}), {
@@ -47,8 +47,8 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
             const settings = getProjectSettings(projectName);
             if (settings) {
                 const jsonData: ProjectDetails = JSON.parse(settings);
-                return new Response(JSON.stringify(jsonData),{
-                    headers: {"content-type": "application/json"}
+                return new Response(JSON.stringify(jsonData), {
+                    headers: { "content-type": "application/json" }
                 });
             } else {
                 return new Response(JSON.stringify({}), {

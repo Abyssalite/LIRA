@@ -770,11 +770,9 @@ export function deleteSession(projectName: string, sessionName: string): boolean
     }
 }
 
-export function getProjectSettings(
-    projectName: string
-): string | null{
+export function getProjectSettings(projectName: string): string | null {
     try {
-        const settingsPath = path.join(process.cwd(), "uploads", projectName,"settings.json");
+        const settingsPath = path.join(process.cwd(), "uploads", projectName, "settings.json");
         log(`Trying to retrieve settings from: ${settingsPath}`);
 
         // read the settings.json file as a string

@@ -10,7 +10,7 @@ import {
 } from "./helpers";
 import fs from "fs";
 import { SVELTE_URL } from "$lib/environment";
-import {getProjectSettings} from "$lib/fileManager";
+import { getProjectSettings } from "$lib/fileManager";
 import { insertanalyzeSilence } from "$lib/silenceAnalysis";
 import { json } from "d3";
 
@@ -106,7 +106,13 @@ export const POST: RequestHandler = async ({ request }) => {
                         console.error("Error reading the directory", err);
                     }
 
-                    const wavPath = "uploads/" + projectName + "/" + audioSessionName + "/" + files.find((data) => data.endsWith("_compressed_8000.wav"));
+                    const wavPath =
+                        "uploads/" +
+                        projectName +
+                        "/" +
+                        audioSessionName +
+                        "/" +
+                        files.find((data) => data.endsWith("_compressed_8000.wav"));
 
                     if (wavPath) {
                         console.log("Found audio file for silence analysis:", wavPath);
@@ -122,7 +128,12 @@ export const POST: RequestHandler = async ({ request }) => {
                             console.log("Silence Threshold:", silenceThreshold);
                             console.log("Silence Length Threshold:", silenceLengthThreshold);
 
-                            insertanalyzeSilence(wavPath, silenceThreshold, silenceLengthThreshold, jsonPath);
+                            insertanalyzeSilence(
+                                wavPath,
+                                silenceThreshold,
+                                silenceLengthThreshold,
+                                jsonPath
+                            );
                         } else {
                             console.error("Cannot load project settings");
                         }
