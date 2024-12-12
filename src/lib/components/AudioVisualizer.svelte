@@ -132,7 +132,7 @@
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $fWord, $audioErrorsData }
+                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData }
                 });
             })
             .catch((error) => {
@@ -406,7 +406,7 @@
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
-        const xScale = scaleLinear().domain([0, $duration]).range([0, containerWidth]);
+        const xScale = scaleLinear().domain([0, $duration]).range([1, containerWidth]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -433,6 +433,7 @@
             .enter()
             .append("rect")
             .attr("class", "error")
+            .attr("id", (d) => `rect-${d.ID}`)
             .attr("x", (d) => xScale(d.startTime / 1000))
             .attr("y", 30)
             .attr("width", (d) => xScale((d.endTime - d.startTime) / 1000))

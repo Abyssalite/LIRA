@@ -314,11 +314,6 @@
   resolved "https://registry.npmjs.org/@rollup/rollup-linux-x64-gnu/-/rollup-linux-x64-gnu-4.26.0.tgz"
   integrity sha512-ZuwpfjCwjPkAOxpjAEjabg6LRSfL7cAJb6gSQGZYjGhadlzKKywDkCUnJ+KEfrNY1jH5EEoSIKLCb572jSiglA==
 
-"@rollup/rollup-linux-x64-musl@4.26.0":
-  version "4.26.0"
-  resolved "https://registry.npmjs.org/@rollup/rollup-linux-x64-musl/-/rollup-linux-x64-musl-4.26.0.tgz"
-  integrity sha512-+HJD2lFS86qkeF8kNu0kALtifMpPCZU80HvwztIKnYwym3KnA1os6nsX4BGSTLtS2QVAGG1P3guRgsYyMA0Yhg==
-
 "@socket.io/component-emitter@~3.1.0":
   version "3.1.2"
   resolved "https://registry.npmjs.org/@socket.io/component-emitter/-/component-emitter-3.1.2.tgz"
@@ -3594,7 +3589,8 @@ pathval@^2.0.0:
 
 "pdf-parse@https://gitlab.com/bubba2k/pdf-parse":
   version "1.1.1"
-  resolved "git+ssh://git@gitlab.com/bubba2k/pdf-parse.git#5e07a7cdbf26ec35ce9f60400d8ec4177df05cb2"
+  resolved "git+ssh://git@gitlab.com/bubba2k/pdf-parse.git"
+  integrity sha512-kde5DsIbbXdrv6gO44HqSUGNwjZqtzmbW4dUcrXkcvH1yspnvOz7kku4MxpSjWa1/G0acMcoD2BWhIQ2xza33Q==
   dependencies:
     debug "^3.1.0"
     node-ensure "^0.0.0"
