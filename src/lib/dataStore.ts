@@ -12,6 +12,13 @@ export interface WordData {
     end?: number;
 }
 
+export interface AudioRange {
+    ID: string;
+    startTime: number; // milliseconds
+    endTime: number; // milliseconds
+    value?: number;
+}
+
 // Shared store for filtered words
 export const fWord = writable<Map<string, WordData>>(new Map());
 export const currentWord = writable<string>("");
@@ -25,9 +32,7 @@ export const audioSilence = writable("#56385D88");
 export const audioErrors = writable("#CB070088");
 
 // Audio errors data
-export const audioErrorsData = writable<{ startTime: number; endTime: number; value: number }[]>(
-    []
-);
+export const audioErrorsData = writable<AudioRange[]>([]);
 
 /**
  * Helper function to ensure transparency is applied to a color.
