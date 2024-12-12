@@ -64,7 +64,7 @@ function drawRegion(
     audioErrorsData.forEach((error, index) => {
         const color = getColorFromStatus("audioErrors"); // Farbe für Audio-Fehler holen
         segments.push({
-            id: `audioError-${index}`, // Eindeutige ID für jeden Fehler
+            id: `audio-errors_${index}`, // Eindeutige ID für jeden Fehler
             startTime: error.startTime / 1000,
             endTime: error.endTime / 1000,
             editable: false,
@@ -72,7 +72,7 @@ function drawRegion(
             borderColor: "#aaaa"
         });
         console.log("Audio-Fehler-Segment:", {
-            id: `audioError-${index}`,
+            id: `audio-errors_${index}`,
             startTime: error.startTime / 1000,
             endTime: error.endTime / 1000,
             editable: false,

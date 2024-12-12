@@ -23,7 +23,8 @@
         audioMissing,
         audioSilence,
         audioErrors,
-        loadAudioErrors
+        loadAudioErrors,
+        audioErrorsData
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
@@ -58,11 +59,9 @@
     let volume = 1.0;
     let isPlaying = false;
 
-    let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
-
-    $: if ($fWord || $duration || $isDelete) {
-        if (($fWord && $isReady) || ($duration && $isReady))
-            drawHeatmap(Array.from($fWord.values()), audioErrorsData);
+    $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
+        if (($fWord || $audioErrorsData || $duration) && $isReady)
+            drawHeatmap(Array.from($fWord.values()));
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -125,19 +124,16 @@
         const fileName = file.split(".")[0] + "_audio-errors.json";
         // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
-        try {
-            audioErrorsData = await loadAudioErrors(filePath, fileName);
-            console.log("Geladene Audio-Fehlerdaten:", audioErrorsData);
-        } catch (error) {
+        await loadAudioErrors(filePath, fileName).catch((error) => {
             console.error("Problem beim Laden der Audio-Fehlerdaten:", error);
-        }
+        });
 
         // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
         await fetchJson()
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $fWord, audioErrorsData }
+                    data: { wordDatas: $fWord, $audioErrorsData }
                 });
             })
             .catch((error) => {
@@ -214,7 +210,7 @@
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
-                drawHeatmap(Array.from($fWord.values()), audioErrorsData);
+                drawHeatmap(Array.from($fWord.values()));
             }
         }
     });
@@ -406,10 +402,7 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(
-        wordData: WordData[],
-        audioErrors: { startTime: number; endTime: number; value: number }[]
-    ) {
+    function drawHeatmap(wordData: WordData[]) {
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
@@ -436,7 +429,7 @@
 
         // Draw rectangles representing audio error data
         svg.selectAll("rect.error")
-            .data(audioErrors)
+            .data($audioErrorsData)
             .enter()
             .append("rect")
             .attr("class", "error")
