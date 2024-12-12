@@ -139,7 +139,6 @@ export const POST: RequestHandler = async ({ request }) => {
                         }
                     } else {
                         console.log("No matching audio file found for silence analysis.");
-                        // Optional: you could also return an error response or log more details
                     }
                 });
 
