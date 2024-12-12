@@ -2,14 +2,7 @@
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { Label, Separator } from "bits-ui";
-    import {
-        audioExtra,
-        audioMissing,
-        audioWrong,
-        audioErrors,
-        audioSilence,
-        updateColor
-    } from "$lib/dataStore";
+    import { wordColors, updateColor } from "$lib/dataStore";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
     import Button from "./ui/button/button.svelte";
@@ -63,7 +56,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="wrong"
-                            value={stripAlpha($audioWrong)}
+                            value={stripAlpha($wordColors.audioWrong)}
                             on:change={(e) => handleColorChange(e, "audioWrong")}
                         />
                     </div>
@@ -76,7 +69,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="extra"
-                            value={stripAlpha($audioExtra)}
+                            value={stripAlpha($wordColors.audioExtra)}
                             on:change={(e) => handleColorChange(e, "audioExtra")}
                         />
                     </div>
@@ -89,7 +82,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="missing"
-                            value={stripAlpha($audioMissing)}
+                            value={stripAlpha($wordColors.audioMissing)}
                             on:change={(e) => handleColorChange(e, "audioMissing")}
                         />
                     </div>
@@ -102,7 +95,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="errors"
-                            value={stripAlpha($audioErrors)}
+                            value={stripAlpha($wordColors.audioErrors)}
                             on:change={(e) => handleColorChange(e, "audioErrors")}
                         />
                     </div>
@@ -115,7 +108,7 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="silence"
-                            value={stripAlpha($audioSilence)}
+                            value={stripAlpha($wordColors.audioSilence)}
                             on:change={(e) => handleColorChange(e, "audioSilence")}
                         />
                     </div>
