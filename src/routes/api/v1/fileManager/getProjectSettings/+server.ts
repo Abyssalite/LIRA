@@ -1,7 +1,5 @@
 import type { RequestEvent } from "../$types";
 import type { ProjectDetails } from "../../../../types";
-import * as fs from "fs/promises";
-import * as path from "path";
 import { readFileSync } from "fs";
 import { getProjectSettings } from "$lib/fileManager";
 
@@ -28,7 +26,7 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
     try {
         // Handle case when "name" is provided
         if (name) {
-            const settings = getProjectSettings(name);
+            const settings = await getProjectSettings(name);
             if (settings) {
                 const jsonData: ProjectDetails = JSON.parse(settings);
                 return new Response(JSON.stringify(jsonData), {
@@ -43,8 +41,8 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
 
         // if "id" provided find project settings with matching "id", else error
         if (id) {
-            const projectName = getProjectName(id);
-            const settings = getProjectSettings(projectName);
+            const projectName = await getProjectName(id);
+            const settings = await getProjectSettings(projectName);
             if (settings) {
                 const jsonData: ProjectDetails = JSON.parse(settings);
                 return new Response(JSON.stringify(jsonData), {
