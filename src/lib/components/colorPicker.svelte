@@ -1,13 +1,23 @@
-<!-- Color Picker for errors-->
-
 <script lang="ts">
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { Label, Separator } from "bits-ui";
-    import { audioExtra, audioMissing, audioWrong, updateColor } from "$lib/dataStore";
+    import {
+        audioExtra,
+        audioMissing,
+        audioWrong,
+        audioErrors,
+        audioSilence,
+        updateColor
+    } from "$lib/dataStore";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
     import Button from "./ui/button/button.svelte";
+
+    // Entfernt den Alpha-Wert aus einer Hex-Farbe
+    function stripAlpha(color: string): string {
+        return color.length === 9 ? color.slice(0, 7) : color; // Nur #RRGGBB zurückgeben
+    }
 
     function handleColorChange(e: Event, status: string) {
         const target = e.target as HTMLInputElement;
@@ -53,8 +63,8 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="wrong"
-                            bind:value={$audioWrong}
-                            on:change={(e) => handleColorChange(e, "audio_wrong")}
+                            value={stripAlpha($audioWrong)}
+                            on:change={(e) => handleColorChange(e, "audioWrong")}
                         />
                     </div>
 
@@ -66,8 +76,8 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="extra"
-                            bind:value={$audioExtra}
-                            on:change={(e) => handleColorChange(e, "audio_extra")}
+                            value={stripAlpha($audioExtra)}
+                            on:change={(e) => handleColorChange(e, "audioExtra")}
                         />
                     </div>
 
@@ -79,8 +89,34 @@
                             type="color"
                             class="inline-flex h-input w-full items-center rounded-card-sm"
                             id="missing"
-                            bind:value={$audioMissing}
-                            on:change={(e) => handleColorChange(e, "audio_missing")}
+                            value={stripAlpha($audioMissing)}
+                            on:change={(e) => handleColorChange(e, "audioMissing")}
+                        />
+                    </div>
+
+                    <div class="relative w-full">
+                        <Label.Root for="errors" class="text-sm font-medium"
+                            >Fehler in der Audiospur</Label.Root
+                        >
+                        <input
+                            type="color"
+                            class="inline-flex h-input w-full items-center rounded-card-sm"
+                            id="errors"
+                            value={stripAlpha($audioErrors)}
+                            on:change={(e) => handleColorChange(e, "audioErrors")}
+                        />
+                    </div>
+
+                    <div class="relative w-full">
+                        <Label.Root for="silence" class="text-sm font-medium"
+                            >Stille in der Audiospur</Label.Root
+                        >
+                        <input
+                            type="color"
+                            class="inline-flex h-input w-full items-center rounded-card-sm"
+                            id="silence"
+                            value={stripAlpha($audioSilence)}
+                            on:change={(e) => handleColorChange(e, "audioSilence")}
                         />
                     </div>
                 </div>
