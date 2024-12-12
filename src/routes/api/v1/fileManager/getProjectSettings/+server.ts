@@ -31,13 +31,13 @@ export function GET({ url }: RequestEvent): Promise<Response> {
                 const jsonData: ProjectDetails = JSON.parse(settings);
                 return Promise.resolve(
                     new Response(JSON.stringify(jsonData), {
-                        headers: { "content-type": "application/json" },
+                        headers: { "content-type": "application/json" }
                     })
                 );
             } else {
                 return Promise.resolve(
                     new Response(JSON.stringify({}), {
-                        headers: { "content-type": "application/json" },
+                        headers: { "content-type": "application/json" }
                     })
                 );
             }
@@ -51,13 +51,13 @@ export function GET({ url }: RequestEvent): Promise<Response> {
                 const jsonData: ProjectDetails = JSON.parse(settings);
                 return Promise.resolve(
                     new Response(JSON.stringify(jsonData), {
-                        headers: { "content-type": "application/json" },
+                        headers: { "content-type": "application/json" }
                     })
                 );
             } else {
                 return Promise.resolve(
                     new Response(JSON.stringify({}), {
-                        headers: { "content-type": "application/json" },
+                        headers: { "content-type": "application/json" }
                     })
                 );
             }
@@ -67,12 +67,9 @@ export function GET({ url }: RequestEvent): Promise<Response> {
         throw Error("either name or id is required");
     } catch {
         return Promise.resolve(
-            new Response(
-                JSON.stringify({ error: "Error processing the request" }),
-                {
-                    headers: { "Content-Type": "application/json" },
-                }
-            )
+            new Response(JSON.stringify({ error: "Error processing the request" }), {
+                headers: { "Content-Type": "application/json" }
+            })
         );
     }
 }
