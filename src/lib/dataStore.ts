@@ -149,7 +149,7 @@ export async function loadWordData(projectPath: string): Promise<void> {
         const filtered = data.filter(
             (item) =>
                 item.status === "ok" ||
-                // item.status === "extra in audio" ||
+                item.status === "extra in audio" ||
                 item.status === "wrong in audio" ||
                 item.status === "missing in audio" ||
                 item.status === "silence"
