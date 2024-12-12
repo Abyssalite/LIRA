@@ -769,3 +769,19 @@ export function deleteSession(projectName: string, sessionName: string): boolean
         return false;
     }
 }
+
+export function getProjectSettings(
+    projectName: string
+): string | null{
+    try {
+        const settingsPath = path.join(process.cwd(), "uploads", projectName,"settings.json");
+        log(`Trying to retrieve settings from: ${settingsPath}`);
+
+        // read the settings.json file as a string
+        const settingsContent = readFileSync(settingsPath, "utf-8");
+        return settingsContent;
+    } catch (error) {
+        log(`An error occurred while retrieving settings: ${String(error)}`);
+        return null;
+    }
+}
