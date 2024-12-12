@@ -261,7 +261,8 @@ export function deleteProject(projectName: string): boolean {
 export async function addFileToProject(
     file: File,
     projectName: string,
-    session: string
+    session: string,
+    overwrite = false
 ): Promise<void> {
     log(`trying to add file ${file.name} to project ${projectName}`);
 
@@ -275,7 +276,7 @@ export async function addFileToProject(
     }
 
     // Check if file exists already
-    if (checkForFileInProjectDir(projectName, session, file.name)) {
+    if (checkForFileInProjectDir(projectName, session, file.name) && !overwrite) {
         log(`File "${file.name}" already exists in project "${projectName}".`);
         throw new Error(`File "${file.name}" already exists in project "${projectName}".`);
     }
@@ -428,6 +429,25 @@ export function getProjectFile(projectName: string, session: string, fileName: s
     }
 
     const fileBuffer = readFileSync(path.join(projectDir, fileName));
+    log(`successfully got file ${fileName} from project ${projectName}`);
+    return fileBuffer;
+}
+
+export function getProjectFileFromSession(
+    projectName: string,
+    session: string,
+    fileName: string
+): Buffer {
+    log(`trying to get file ${fileName} from project ${projectName}`);
+
+    const projectDir = path.join(uploadDir, projectName, session, fileName);
+
+    if (!checkForFileInProjectDir(projectName, session, fileName)) {
+        log(`File "${fileName}" does not exist in project "${projectName}".`);
+        throw new Error(`File "${fileName}" does not exist in project "${projectName}".`);
+    }
+
+    const fileBuffer = readFileSync(projectDir);
     log(`successfully got file ${fileName} from project ${projectName}`);
     return fileBuffer;
 }

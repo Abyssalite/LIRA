@@ -48,7 +48,8 @@ module.exports = {
         // allows to redeclarate a variable in an other scope
         "no-redeclare": "off",
         "@typescript-eslint/prefer-for-of": 2,
-        "@stylistic/ts/quotes": [2, "double", { allowTemplateLiterals: true }],
+        // Quotation check commented out due to conflicting internal rules in prettier which cause double quotes to be changed to single quotes
+        // "@stylistic/ts/quotes": [2, "double", { allowTemplateLiterals: true }],
         yoda: 2,
         "@stylistic/max-len": [2, 100],
         "max-depth": [2, 4],
