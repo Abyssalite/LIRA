@@ -33,6 +33,7 @@
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
+    import CuttingOption from "./CuttingOption.svelte";
 
     export let file: string;
     export let filePath: string;
@@ -533,6 +534,7 @@
                     >
                 </div>
                 <ColorPicker></ColorPicker>
+                <CuttingOption></CuttingOption>
             </div>
             <div class="audio-control">
                 <span class=" flex items-center mx-2"
