@@ -12,7 +12,6 @@ import fs from "fs";
 import { SVELTE_URL } from "$lib/environment";
 import { getProjectSettings } from "$lib/fileManager";
 import { insertanalyzeSilence } from "$lib/silenceAnalysis";
-import { json } from "d3";
 
 let stopwords: string[];
 
@@ -123,7 +122,8 @@ export const POST: RequestHandler = async ({ request }) => {
                             const silenceThreshold = settings.silenceThreshold;
                             const silenceLengthThreshold = settings.silenceLengthThreshold;
 
-                            const jsonPath: string = `uploads/${projectName}/${audioSessionName}/comparator.json`;
+                            const jsonPath: string = `uploads/${projectName}/
+                            ${audioSessionName}/comparator.json`;
 
                             console.log("Silence Threshold:", silenceThreshold);
                             console.log("Silence Length Threshold:", silenceLengthThreshold);

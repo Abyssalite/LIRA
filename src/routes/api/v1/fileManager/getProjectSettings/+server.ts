@@ -18,7 +18,7 @@ interface ProjectsObject {
  * @param event - The request event.
  * @returns - A promise that resolves to the response object.
  */
-export async function GET({ url }: RequestEvent): Promise<Response> {
+export function GET({ url }: RequestEvent): Promise<Response> {
     //Extract "id" and "name" query parameters from the URL
     const id: string | null = url.searchParams.get("id");
     const name: string | null = url.searchParams.get("name");
@@ -26,41 +26,54 @@ export async function GET({ url }: RequestEvent): Promise<Response> {
     try {
         // Handle case when "name" is provided
         if (name) {
-            const settings = await getProjectSettings(name);
+            const settings = getProjectSettings(name);
             if (settings) {
                 const jsonData: ProjectDetails = JSON.parse(settings);
-                return new Response(JSON.stringify(jsonData), {
-                    headers: { "content-type": "application/json" }
-                });
+                return Promise.resolve(
+                    new Response(JSON.stringify(jsonData), {
+                        headers: { "content-type": "application/json" },
+                    })
+                );
             } else {
-                return new Response(JSON.stringify({}), {
-                    headers: { "content-type": "application/json" }
-                });
+                return Promise.resolve(
+                    new Response(JSON.stringify({}), {
+                        headers: { "content-type": "application/json" },
+                    })
+                );
             }
         }
 
         // if "id" provided find project settings with matching "id", else error
         if (id) {
-            const projectName = await getProjectName(id);
-            const settings = await getProjectSettings(projectName);
+            const projectName = getProjectName(id);
+            const settings = getProjectSettings(projectName);
             if (settings) {
                 const jsonData: ProjectDetails = JSON.parse(settings);
-                return new Response(JSON.stringify(jsonData), {
-                    headers: { "content-type": "application/json" }
-                });
+                return Promise.resolve(
+                    new Response(JSON.stringify(jsonData), {
+                        headers: { "content-type": "application/json" },
+                    })
+                );
             } else {
-                return new Response(JSON.stringify({}), {
-                    headers: { "content-type": "application/json" }
-                });
+                return Promise.resolve(
+                    new Response(JSON.stringify({}), {
+                        headers: { "content-type": "application/json" },
+                    })
+                );
             }
         }
 
         // if neither "id", "name" provided, throw error
         throw Error("either name or id is required");
     } catch {
-        return new Response(JSON.stringify({ error: "Error processing the request" }), {
-            headers: { "Content-Type": "application/json" }
-        });
+        return Promise.resolve(
+            new Response(
+                JSON.stringify({ error: "Error processing the request" }),
+                {
+                    headers: { "Content-Type": "application/json" },
+                }
+            )
+        );
     }
 }
 
