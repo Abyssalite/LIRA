@@ -446,24 +446,26 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if (event.key === "ArrowRight") {
-            event.preventDefault();
-            skipTime(5);
-        }
-        if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            skipTime(-5);
-        }
-        if (event.key === "n") {
-            findMistake(true);
-        }
-        if (event.key === "v") {
-            findMistake(false);
-        }
-        if (event.key === " ") {
-            event.preventDefault();
-            event.stopPropagation();
-            togglePlay();
+        if(!$isHover) {
+            if (event.key === "ArrowRight") {
+                event.preventDefault();
+                skipTime(5);
+            }
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                skipTime(-5);
+            }
+            if (event.key === "n") {
+                findMistake(true);
+            }
+            if (event.key === "v") {
+                findMistake(false);
+            }
+            if (event.key === " ") {
+                event.preventDefault();
+                event.stopPropagation();
+                togglePlay();
+            }
         }
     });
 </script>
