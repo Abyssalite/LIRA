@@ -84,11 +84,11 @@ docker compose -f docker-compose.local.yml build --build-arg BUILD_COMMAND=build
 docker compose -f docker-compose.local.yml up
 ```
 
-> Im Anschluss ist die WebApp unter [localhostlink:http://localhost:5173[Localhost Port 5173]] erreichbar.
+> Im Anschluss ist die WebApp unter link:http://localhost:5173[Localhost Port 5173] erreichbar.
 
 === 4. Starten der Webapp ohne Docker
 
-Voraussetzungen hierfür sind aktuelle Versionen von Node und npm, sowie eine Installation der Command-Line-Application [audiowaveform]{https://github.com/bbc/audiowaveform}
+Voraussetzungen hierfür sind aktuelle Versionen von Node und npm, sowie eine Installation der Command-Line-Application link:https://github.com/bbc/audiowaveform[audiowaveform]
 
 Es sind zwei Terminal Fenster nötig:
 
@@ -106,7 +106,7 @@ In einem wird die Sveltekit Webapp gestartet:
 npm i
 npm run dev
 ```
-> Im Anschluss ist die WebApp unter [localhostlink2:http://localhost:5173[Localhost Port 5173]] erreichbar.
+> Im Anschluss ist die WebApp unter link:http://localhost:5173[Localhost Port 5173] erreichbar.
 
 
 
@@ -114,7 +114,7 @@ npm run dev
 
 === 1. Verbinde dich auf den Server
 
-Falls du noch keinen SSH Client hast, kannst du dir [termiuslink:https://termius.com/download[Termius]] herunterladen. 
+Falls du noch keinen SSH Client hast, kannst du dir link:https://termius.com/download[Termius] herunterladen. 
 Verbinde dich mit den Serverdaten, die du bei Viktor, Clemens, Kimon oder Theresa erhalten kannst, auf den Server.
 
 Wechsel in das Verzeichnis "buchfunk" mit dem Befehl
@@ -134,7 +134,7 @@ git pull origin main
 
 > Falls benötigt, gib deine HTWK Email Adresse endent auf @stud.htwk-leipzig.de
 > ein sowie als Passwort den
-> [Access Token den du über Gitlab generiert hast](https://gitlab.dit.htwk-leipzig.de/-/user_settings/personal_access_tokens).
+> link:https://gitlab.dit.htwk-leipzig.de/-/user_settings/personal_access_tokens[Access Token den du über Gitlab generiert hast].
 
 
 === 3.a. Falls nötig, builde das Projekt mit Docker Compose
