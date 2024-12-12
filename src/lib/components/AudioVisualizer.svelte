@@ -60,8 +60,7 @@
     let isPlaying = false;
 
     $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
-        if (($fWord || $audioErrorsData || $duration) && $isReady)
-            drawHeatmap();
+        if (($fWord || $audioErrorsData || $duration) && $isReady) drawHeatmap();
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
