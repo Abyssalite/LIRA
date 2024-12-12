@@ -36,16 +36,28 @@ function drawRegion(
 
     // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
-        if (values.status === "ok") return; // Überspringe Wörter mit Status "ok"
         const color = getColorFromStatus(values.status); // Verwende gespeicherte Farben
-        segments.push({
-            id: values.ID,
-            startTime: values.start ?? 0,
-            endTime: values.end ?? 0,
-            editable: false,
-            color: color,
-            borderColor: "#aaaa"
-        });
+
+        if (values.status === "ok") {
+            //ok is need to sync bettween waveform and textView
+            segments.push({
+                id: values.ID,
+                startTime: values.start ?? 0,
+                endTime: values.start ?? 0,
+                editable: false,
+                color: color,
+                borderColor: "#aaa0"
+            });
+        } else {
+            segments.push({
+                id: values.ID,
+                startTime: values.start ?? 0,
+                endTime: values.end ?? 0,
+                editable: false,
+                color: color,
+                borderColor: "#aaaa"
+            });
+        }
     });
 
     // Regionen basierend auf audioErrorsData hinzufügen
