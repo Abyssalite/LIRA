@@ -1,14 +1,9 @@
+import type { AudioRange } from "$lib/dataStore";
 import { AudioContext } from "node-web-audio-api";
 
 export async function processFile(arrayBuffer: ArrayBuffer) {
     const audioContext = new AudioContext();
     return await audioContext.decodeAudioData(arrayBuffer);
-}
-
-export interface AudioRange {
-    startTime: number; // milliseconds
-    endTime: number; // milliseconds
-    value?: number;
 }
 
 export function detectArtifacts(
@@ -54,6 +49,7 @@ export function detectArtifacts(
             artifactStart = start;
         } else if (!hasArtifact && artifactStart !== null) {
             artifacts.push({
+                ID: "audio-errors_" + (i + 1),
                 startTime: (artifactStart / sampleRate) * 1000 - 200,
                 endTime: (start / sampleRate) * 1000 + 200,
                 value: range
@@ -80,6 +76,7 @@ export function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRan
         // If gap between ranges is small enough, merge them
         if (nextRange.startTime - currentRange.endTime <= maxGapMs) {
             currentRange = {
+                ID: currentRange.ID,
                 startTime: currentRange.startTime,
                 endTime: Math.max(currentRange.endTime, nextRange.endTime)
             };
