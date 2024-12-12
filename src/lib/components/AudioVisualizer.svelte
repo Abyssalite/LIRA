@@ -61,7 +61,7 @@
 
     $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
         if (($fWord || $audioErrorsData || $duration) && $isReady)
-            drawHeatmap(Array.from($fWord.values()));
+            drawHeatmap();
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -210,7 +210,7 @@
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
-                drawHeatmap(Array.from($fWord.values()));
+                drawHeatmap();
             }
         }
     });
@@ -402,7 +402,8 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(wordData: WordData[]) {
+    function drawHeatmap() {
+        const wordData = Array.from($fWord.values());
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
