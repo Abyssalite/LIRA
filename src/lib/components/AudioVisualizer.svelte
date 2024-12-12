@@ -1,6 +1,5 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
-    import { get } from "svelte/store";
     import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
@@ -18,12 +17,9 @@
         loadWordData,
         loadSavedColors,
         type WordData,
-        audioWrong,
-        audioExtra,
-        audioMissing,
-        audioSilence,
-        audioErrors,
-        loadAudioErrors
+        wordColors,
+        loadAudioErrors,
+        audioErrorsData
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
@@ -59,11 +55,8 @@
     let volume = 1.0;
     let isPlaying = false;
 
-    let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
-
-    $: if ($fWord || $duration || $isDelete) {
-        if (($fWord && $isReady) || ($duration && $isReady))
-            drawHeatmap(Array.from($fWord.values()), audioErrorsData);
+    $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
+        if (($fWord || $audioErrorsData || $duration) && $isReady) drawHeatmap();
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -89,20 +82,11 @@
         // Lade gespeicherte Farben
         loadSavedColors();
 
-        // Farben aus den Stores holen und an den Worker senden
-        const colors = {
-            audioWrong: get(audioWrong),
-            audioExtra: get(audioExtra),
-            audioMissing: get(audioMissing),
-            audioSilence: get(audioSilence),
-            audioErrors: get(audioErrors)
-        };
-
         // Initialisiere den Worker und sende Farben
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
-        worker.postMessage({ action: "initializeColors", data: colors });
+        worker.postMessage({ action: "initializeColors", data: $wordColors });
 
         // Lade Audio-Daten im Worker
         worker.postMessage({
@@ -126,19 +110,16 @@
         const fileName = file.split(".")[0] + "_audio-errors.json";
         // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
-        try {
-            audioErrorsData = await loadAudioErrors(filePath, fileName);
-            console.log("Geladene Audio-Fehlerdaten:", audioErrorsData);
-        } catch (error) {
+        await loadAudioErrors(filePath, fileName).catch((error) => {
             console.error("Problem beim Laden der Audio-Fehlerdaten:", error);
-        }
+        });
 
         // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
         await fetchJson()
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $fWord, audioErrorsData }
+                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData }
                 });
             })
             .catch((error) => {
@@ -215,7 +196,7 @@
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
-                drawHeatmap(Array.from($fWord.values()), audioErrorsData);
+                drawHeatmap();
             }
         }
     });
@@ -407,14 +388,12 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(
-        wordData: WordData[],
-        audioErrors: { startTime: number; endTime: number; value: number }[]
-    ) {
+    function drawHeatmap() {
+        const wordData = Array.from($fWord.values());
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
-        const xScale = scaleLinear().domain([0, $duration]).range([0, containerWidth]);
+        const xScale = scaleLinear().domain([0, $duration]).range([1, containerWidth]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -437,10 +416,11 @@
 
         // Draw rectangles representing audio error data
         svg.selectAll("rect.error")
-            .data(audioErrors)
+            .data($audioErrorsData)
             .enter()
             .append("rect")
             .attr("class", "error")
+            .attr("id", (d) => `rect-${d.ID}`)
             .attr("x", (d) => xScale(d.startTime / 1000))
             .attr("y", 30)
             .attr("width", (d) => xScale((d.endTime - d.startTime) / 1000))
@@ -452,24 +432,26 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if (event.key === "ArrowRight") {
-            event.preventDefault();
-            skipTime(5);
-        }
-        if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            skipTime(-5);
-        }
-        if (event.key === "n") {
-            findMistake(true);
-        }
-        if (event.key === "v") {
-            findMistake(false);
-        }
-        if (event.key === " ") {
-            event.preventDefault();
-            event.stopPropagation();
-            togglePlay();
+        if (!$isHover) {
+            if (event.key === "ArrowRight") {
+                event.preventDefault();
+                skipTime(5);
+            }
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                skipTime(-5);
+            }
+            if (event.key === "n") {
+                findMistake(true);
+            }
+            if (event.key === "v") {
+                findMistake(false);
+            }
+            if (event.key === " ") {
+                event.preventDefault();
+                event.stopPropagation();
+                togglePlay();
+            }
         }
     });
 </script>
