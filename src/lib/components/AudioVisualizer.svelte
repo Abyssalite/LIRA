@@ -1,6 +1,5 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
-    import { get } from "svelte/store";
     import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
@@ -18,11 +17,7 @@
         loadWordData,
         loadSavedColors,
         type WordData,
-        audioWrong,
-        audioExtra,
-        audioMissing,
-        audioSilence,
-        audioErrors,
+        wordColors,
         loadAudioErrors,
         audioErrorsData
     } from "$lib/dataStore";
@@ -87,20 +82,11 @@
         // Lade gespeicherte Farben
         loadSavedColors();
 
-        // Farben aus den Stores holen und an den Worker senden
-        const colors = {
-            audioWrong: get(audioWrong),
-            audioExtra: get(audioExtra),
-            audioMissing: get(audioMissing),
-            audioSilence: get(audioSilence),
-            audioErrors: get(audioErrors)
-        };
-
         // Initialisiere den Worker und sende Farben
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
-        worker.postMessage({ action: "initializeColors", data: colors });
+        worker.postMessage({ action: "initializeColors", data: $wordColors });
 
         // Lade Audio-Daten im Worker
         worker.postMessage({
@@ -446,7 +432,7 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if(!$isHover) {
+        if (!$isHover) {
             if (event.key === "ArrowRight") {
                 event.preventDefault();
                 skipTime(5);
