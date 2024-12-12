@@ -100,47 +100,50 @@ export const POST: RequestHandler = async ({ request }) => {
 
                 // call silence analysis
                 const projectNameDir = `uploads/${projectName}/${audioSessionName}`;
-                fs.readdir(projectNameDir, async (err, files) => {
+                fs.readdir(projectNameDir, (err, files) => {
                     if (err) {
                         console.error("Error reading the directory", err);
+                        return;
                     }
-
-                    const wavPath =
-                        "uploads/" +
-                        projectName +
-                        "/" +
-                        audioSessionName +
-                        "/" +
-                        files.find((data) => data.endsWith("_compressed_8000.wav"));
-
-                    if (wavPath) {
-                        console.log("Found audio file for silence analysis:", wavPath);
-
-                        const projectSettings = getProjectSettings(projectName);
-                        if (projectSettings) {
-                            const settings = JSON.parse(projectSettings);
-                            const silenceThreshold = settings.silenceThreshold;
-                            const silenceLengthThreshold = settings.silenceLengthThreshold;
-
-                            const jsonPath: string = `uploads/${projectName}/
-                            ${audioSessionName}/comparator.json`;
-
-                            console.log("Silence Threshold:", silenceThreshold);
-                            console.log("Silence Length Threshold:", silenceLengthThreshold);
-
-                            await insertanalyzeSilence(
-                                wavPath,
-                                silenceThreshold,
-                                silenceLengthThreshold,
-                                jsonPath
-                            );
+                
+                    (async () => {
+                        const wavPath =
+                            "uploads/" +
+                            projectName +
+                            "/" +
+                            audioSessionName +
+                            "/" +
+                            files.find((data) => data.endsWith("_compressed_8000.wav"));
+                
+                        if (wavPath) {
+                            console.log("Found audio file for silence analysis:", wavPath);
+                
+                            const projectSettings = getProjectSettings(projectName);
+                            if (projectSettings) {
+                                const settings = JSON.parse(projectSettings);
+                                const silenceThreshold = settings.silenceThreshold;
+                                const silenceLengthThreshold = settings.silenceLengthThreshold;
+                
+                                const jsonPath: string = `uploads/${projectName}/${audioSessionName}/comparator.json`;
+                
+                                console.log("Silence Threshold:", silenceThreshold);
+                                console.log("Silence Length Threshold:", silenceLengthThreshold);
+                
+                                await insertanalyzeSilence(
+                                    wavPath,
+                                    silenceThreshold,
+                                    silenceLengthThreshold,
+                                    jsonPath
+                                );
+                            } else {
+                                console.error("Cannot load project settings");
+                            }
                         } else {
-                            console.error("Cannot load project settings");
+                            console.log("No matching audio file found for silence analysis.");
                         }
-                    } else {
-                        console.log("No matching audio file found for silence analysis.");
-                    }
+                    })();
                 });
+                
 
                 resolve(
                     new Response(JSON.stringify(result), {
