@@ -84,7 +84,7 @@ docker compose -f docker-compose.local.yml build --build-arg BUILD_COMMAND=build
 docker compose -f docker-compose.local.yml up
 ```
 
-> Im Anschluss ist die WebApp unter [localhost Port 5173](http://localhost:5173) erreichbar.
+> Im Anschluss ist die WebApp unter [localhostlink:http://localhost:5173[Localhost Port 5173]] erreichbar.
 
 === 4. Starten der Webapp ohne Docker
 
@@ -106,7 +106,7 @@ In einem wird die Sveltekit Webapp gestartet:
 npm i
 npm run dev
 ```
-> Im Anschluss ist die WebApp unter [localhost Port 5173](http://localhost:5173) erreichbar.
+> Im Anschluss ist die WebApp unter [localhostlink2:http://localhost:5173[Localhost Port 5173]] erreichbar.
 
 
 
@@ -114,10 +114,8 @@ npm run dev
 
 === 1. Verbinde dich auf den Server
 
-Falls du noch keinen SSH Client hast, kannst du dir
-[Termius](https://termius.com/download) herunterladen. Verbinde dich mit den
-Serverdaten, die du bei Viktor, Clemens, Kimon oder Theresa erhalten kannst, auf
-den Server.
+Falls du noch keinen SSH Client hast, kannst du dir [termiuslink:https://termius.com/download[Termius]] herunterladen. 
+Verbinde dich mit den Serverdaten, die du bei Viktor, Clemens, Kimon oder Theresa erhalten kannst, auf den Server.
 
 Wechsel in das Verzeichnis "buchfunk" mit dem Befehl
 
