@@ -770,10 +770,9 @@ export function deleteSession(projectName: string, sessionName: string): boolean
     }
 }
 
-
 /**
  * retrieves the settings for a specific project by reading the corresponding `settings.json` file.
- * 
+ *
  * @param projectName the name of the project whose settings need to be retrieved
  * @returns the content of the settings.json as a string, or null if an error occurs
  */
