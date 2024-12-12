@@ -100,7 +100,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
                 // call silence analysis
                 const projectNameDir = `uploads/${projectName}/${audioSessionName}`;
-                fs.readdir(projectNameDir, (err, files) => {
+                fs.readdir(projectNameDir, async (err, files) => {
                     if (err) {
                         console.error("Error reading the directory", err);
                     }
@@ -128,7 +128,7 @@ export const POST: RequestHandler = async ({ request }) => {
                             console.log("Silence Threshold:", silenceThreshold);
                             console.log("Silence Length Threshold:", silenceLengthThreshold);
 
-                            insertanalyzeSilence(
+                            await insertanalyzeSilence(
                                 wavPath,
                                 silenceThreshold,
                                 silenceLengthThreshold,
