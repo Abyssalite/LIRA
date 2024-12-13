@@ -3594,7 +3594,8 @@ pathval@^2.0.0:
 
 "pdf-parse@https://gitlab.com/bubba2k/pdf-parse":
   version "1.1.1"
-  resolved "git+ssh://git@gitlab.com/bubba2k/pdf-parse.git#5e07a7cdbf26ec35ce9f60400d8ec4177df05cb2"
+  resolved "git+ssh://git@gitlab.com/bubba2k/pdf-parse.git"
+  integrity sha512-kde5DsIbbXdrv6gO44HqSUGNwjZqtzmbW4dUcrXkcvH1yspnvOz7kku4MxpSjWa1/G0acMcoD2BWhIQ2xza33Q==
   dependencies:
     debug "^3.1.0"
     node-ensure "^0.0.0"
