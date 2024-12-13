@@ -124,8 +124,13 @@ export const POST: RequestHandler = async ({ request }) => {
                                 const silenceThreshold = settings.silenceThreshold;
                                 const silenceLengthThreshold = settings.silenceLengthThreshold;
 
-                                const jsonPath = `uploads/${projectName}/
-                                ${audioSessionName}/comparator.json`;
+                                const jsonPath = 
+                                    "uploads/"+
+                                    projectName +
+                                    "/"+
+                                    audioSessionName+
+                                    "/"+
+                                    "comparator.json";
 
                                 console.log("Silence Threshold:", silenceThreshold);
                                 console.log("Silence Length Threshold:", silenceLengthThreshold);
