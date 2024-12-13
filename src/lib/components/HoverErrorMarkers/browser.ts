@@ -14,8 +14,9 @@ export async function getComments(
     session: string
 ): Promise<{ Comments: Comments[] }> {
     try {
+        const path = `${project}/${session}`;
         const response = await fetch(
-            `/api/v1/errorManager/getComments?path=${project + "/" + session}`,
+            `${SVELTE_URL}/api/v1/errorManager/getComments?path=${encodeURIComponent(path)}`,
             {
                 method: "GET",
                 headers: {
@@ -75,8 +76,11 @@ export async function getCommentByID(
     ID: string
 ): Promise<{ success: boolean; comment: string; isCommented: boolean }> {
     try {
+        const path = `${project}/${session}`;
         const response = await fetch(
-            `/api/v1/errorManager/getCommentByID?path=${project + "/" + session}&id=${ID}`,
+            `${SVELTE_URL}/api/v1/errorManager/getCommentByID?path=${encodeURIComponent(
+                path
+            )}&id=${ID}`,
             {
                 method: "GET",
                 headers: {
