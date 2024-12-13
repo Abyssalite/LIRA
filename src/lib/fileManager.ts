@@ -120,7 +120,9 @@ export function createNewProject(projectName: string): boolean {
 
         // Set the standard Settings for the project
         const settingsJsonContent = {
-            similarityThreshold: 0.6
+            similarityThreshold: 0.6,
+            silenceThreshold: 1000,
+            silenceLengthThreshold: 3
         };
 
         // Creats a settings.json in the Project Folder
@@ -765,5 +767,25 @@ export function deleteSession(projectName: string, sessionName: string): boolean
     } catch (error) {
         log(`An error occurred: ${String(error)}`);
         return false;
+    }
+}
+
+/**
+ * retrieves the settings for a specific project by reading the corresponding `settings.json` file.
+ *
+ * @param projectName the name of the project whose settings need to be retrieved
+ * @returns the content of the settings.json as a string, or null if an error occurs
+ */
+export function getProjectSettings(projectName: string): string | null {
+    try {
+        const settingsPath = path.join(process.cwd(), "uploads", projectName, "settings.json");
+        log(`Trying to retrieve settings from: ${settingsPath}`);
+
+        // read the settings.json file as a string
+        const settingsContent = readFileSync(settingsPath, "utf-8");
+        return settingsContent;
+    } catch (error) {
+        log(`An error occurred while retrieving settings: ${String(error)}`);
+        return null;
     }
 }

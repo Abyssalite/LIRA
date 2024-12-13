@@ -5,7 +5,7 @@
 import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
-import type { WordData } from "../dataStore";
+import type { AudioRange, WordData } from "../dataStore";
 
 let colors: Record<string, string> = {}; // Speicher für Farben
 
@@ -16,7 +16,7 @@ self.onmessage = function (event) {
     }
     if (action === "loadAudio") loadAudio(data.filePath);
     if (action === "prepareSegments") {
-        drawRegion(data.wordDatas, data.audioErrorsData || []);
+        drawRegion(data.wordDatas, data.audioErrors || []);
     }
     if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
 };
@@ -28,10 +28,7 @@ function initializeColors(newColors: Record<string, string>) {
 }
 
 // Segment-Zeichnung mit den aktuellen Farben
-function drawRegion(
-    wordDatas: Map<string, WordData>,
-    audioErrorsData: { startTime: number; endTime: number; value: number }[]
-) {
+function drawRegion(wordDatas: Map<string, WordData>, audioErrors: AudioRange[]) {
     const segments: SegmentOptions[] = [];
 
     // Regionen basierend auf wordDatas hinzufügen
@@ -61,24 +58,17 @@ function drawRegion(
     });
 
     // Regionen basierend auf audioErrorsData hinzufügen
-    audioErrorsData.forEach((error, index) => {
+    audioErrors.forEach((error) => {
         const color = getColorFromStatus("audioErrors"); // Farbe für Audio-Fehler holen
         segments.push({
-            id: `audioError-${index}`, // Eindeutige ID für jeden Fehler
+            id: error.ID, // Eindeutige ID für jeden Fehler
             startTime: error.startTime / 1000,
             endTime: error.endTime / 1000,
             editable: false,
             color: color,
             borderColor: "#aaaa"
         });
-        console.log("Audio-Fehler-Segment:", {
-            id: `audioError-${index}`,
-            startTime: error.startTime / 1000,
-            endTime: error.endTime / 1000,
-            editable: false,
-            color: color,
-            borderColor: "#aaaa"
-        });
+        console.log("Audio-Fehler-Segment:", segments[segments.length - 1]);
     });
 
     // Segmente an die Hauptlogik übergeben
