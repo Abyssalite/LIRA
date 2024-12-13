@@ -1,16 +1,23 @@
-import { analyzeSilence } from "$lib/silenceAnalysis";
+import { insertanalyzeSilence } from "$lib/silenceAnalysis";
 
 export async function POST({ request }: { request: Request }): Promise<Response> {
-    const formData = await request.formData();
-    const filePath = formData.get("filePath") as string;
-    const silenceThreshold = Number(formData.get("silenceThreshold"));
-    const silenceLengthThreshold = Number(formData.get("silenceLengthThreshold"));
+    try {
+        const formData = await request.formData();
+        const filePath = formData.get("filePath") as string;
+        const jsonPath = formData.get("jsonPath") as string;
+        const silenceThreshold = Number(formData.get("silenceThreshold"));
+        const silenceLengthThreshold = Number(formData.get("silenceLengthThreshold"));
 
-    const silencePeriods = await analyzeSilence(filePath, silenceThreshold, silenceLengthThreshold);
-
-    return new Response(JSON.stringify(silencePeriods), {
-        headers: {
-            "Content-Type": "application/json"
+        if (!filePath || !jsonPath || isNaN(silenceThreshold) || isNaN(silenceLengthThreshold)) {
+            return new Response(null, { status: 400 });
         }
-    });
+
+        await insertanalyzeSilence(filePath, silenceThreshold, silenceLengthThreshold, jsonPath);
+
+        return new Response(null, { status: 204 });
+    } catch (error) {
+        console.error("Fehler bei der Verarbeitung:", error);
+
+        return new Response(null, { status: 500 });
+    }
 }
