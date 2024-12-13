@@ -23,7 +23,7 @@
             const comment = await em.getCommentByID(projectName, sessionName, id);
             text = comment.comment;
             isCommented = comment.isCommented;
-            message = $wordObj?.word;
+            message = $wordObj?.word ?? "";
         } catch (error) {
             console.error(error);
         }
