@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
-    import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
+    import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
         PeaksInitCallback,
@@ -16,10 +16,10 @@
         isReady,
         loadWordData,
         loadSavedColors,
-        type WordData,
         wordColors,
         loadAudioErrors,
-        audioErrorsData
+        audioErrorsData,
+        type WordData
     } from "$lib/dataStore";
     import { duration } from "$lib/audioStore";
     import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
@@ -86,8 +86,6 @@
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
-        worker.postMessage({ action: "initializeColors", data: $wordColors });
-
         // Lade Audio-Daten im Worker
         worker.postMessage({
             action: "loadAudio",
@@ -119,7 +117,7 @@
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData }
+                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData, colors: $wordColors }
                 });
             })
             .catch((error) => {
@@ -146,7 +144,8 @@
                 audioElement.currentTime = data.start;
             }
             if (action === "noMistake") {
-                showInfoToast("Can't find mistake");
+                removeToast(0);
+                showInfoToast("Kein Fehler gefunden");
             }
         };
 
@@ -202,43 +201,24 @@
     });
 
     const findMistake = (forward: boolean) => {
-        if (audioElement) {
-            const currentTime = audioElement.currentTime;
-
-            // Fehlerliste sortieren und nur Wörter mit Status ungleich "ok" berücksichtigen
-            const filteredErrors = Array.from($fWord.values())
-                .filter((word) => word.status !== "ok") // Nur Wörter mit Fehlerstatus
-                .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
-
-            if (!forward) {
-                // Rückwärtssuche: Finde den letzten Fehler vor der aktuellen Zeit
-                const targetError = filteredErrors
-                    .slice()
-                    .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
-                    .find((error) => currentTime > (error.end ?? 0) + 0.5);
-                // Überspringe aktuelle Fehler
-
-                if (targetError) {
-                    currentWord.set(targetError.ID);
-                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
-                } else {
-                    showInfoToast("Kein vorheriger Fehler gefunden.");
+        if (forward && audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
                 }
-            } else {
-                // Vorwärtssuche: Finde den nächsten Fehler nach der aktuellen Zeit
-                const targetError = filteredErrors.find(
-                    (error) => currentTime < (error.start ?? 0)
-                    // Nächster Fehler beginnt nach aktueller Zeit
-                );
-
-                if (targetError) {
-                    currentWord.set(targetError.ID);
-                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
-                } else {
-                    showInfoToast("Kein nächster Fehler gefunden.");
+            });
+        else if (audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
                 }
-            }
-        }
+            });
     };
 
     // Update zoom level based on slider input
