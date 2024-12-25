@@ -5,35 +5,28 @@
 import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
-import type { AudioRange, WordData } from "../dataStore";
-
-let colors: Record<string, string> = {}; // Speicher für Farben
+import { type WordColor, type AudioRange, type WordData } from "../dataStore";
 
 self.onmessage = function (event) {
     const { action, data } = event.data;
-    if (action === "initializeColors") {
-        initializeColors(data); // Farben initialisieren
-    }
     if (action === "loadAudio") loadAudio(data.filePath);
     if (action === "prepareSegments") {
-        drawRegion(data.wordDatas, data.audioErrors || []);
+        drawRegion(data.wordDatas, data.audioErrors, data.colors);
     }
     if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
 };
 
-// Initialisiere Farben im Worker
-function initializeColors(newColors: Record<string, string>) {
-    colors = newColors; // Speichere Farben
-    console.log("Farben initialisiert:", colors);
-}
-
 // Segment-Zeichnung mit den aktuellen Farben
-function drawRegion(wordDatas: Map<string, WordData>, audioErrors: AudioRange[]) {
+function drawRegion(
+    wordDatas: Map<string, WordData>,
+    audioErrors: AudioRange[],
+    colors: WordColor
+) {
     const segments: SegmentOptions[] = [];
 
     // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
-        const color = getColorFromStatus(values.status); // Verwende gespeicherte Farben
+        const color = getColorFromStatus(values.status, colors); // Verwende gespeicherte Farben
 
         if (values.status === "ok") {
             //ok is need to sync bettween waveform and textView
@@ -59,7 +52,7 @@ function drawRegion(wordDatas: Map<string, WordData>, audioErrors: AudioRange[])
 
     // Regionen basierend auf audioErrorsData hinzufügen
     audioErrors.forEach((error) => {
-        const color = getColorFromStatus("audioErrors"); // Farbe für Audio-Fehler holen
+        const color = getColorFromStatus("audioErrors", colors); // Farbe für Audio-Fehler holen
         segments.push({
             id: error.ID, // Eindeutige ID für jeden Fehler
             startTime: error.startTime / 1000,
@@ -76,7 +69,7 @@ function drawRegion(wordDatas: Map<string, WordData>, audioErrors: AudioRange[])
 }
 
 // Hole die richtige Farbe basierend auf dem Status
-function getColorFromStatus(status: string): string {
+function getColorFromStatus(status: string, colors: WordColor): string {
     switch (status) {
         case "wrong in audio":
             return colors.audioWrong ?? "#CB0700"; // Fallback zu default
@@ -124,12 +117,13 @@ function loadAudio(filePath: string) {
 }
 
 function findMistake(wordDatas: Map<string, WordData>, currentWord: number, forward: boolean) {
-    const wordArr = forward
-        ? Array.from(wordDatas.values())
-        : Array.from(wordDatas.values()).reverse();
+    const wordArr = (
+        forward ? Array.from(wordDatas.values()) : Array.from(wordDatas.values()).reverse()
+    ).filter((word) => word.status !== "ok"); // Nur Wörter mit Fehlerstatus
+
     const findWord = wordArr.find((word) => {
-        if (forward) return word.start && word.start > currentWord && word.status !== "ok";
-        else return word.start && word.start < currentWord && word.status !== "ok";
+        if (forward) return word.start && word.start > currentWord;
+        else return word.start && word.start < currentWord && word.end <= currentWord;
     });
     if (findWord) self.postMessage({ action: "foundMistake", data: findWord });
     else self.postMessage({ action: "noMistake" });
