@@ -4,12 +4,12 @@ import { SVELTE_URL } from "$lib/environment";
 // Define the WordData interface centrally
 export interface WordData {
     ID: string;
-    word?: string;
+    word: string;
     status: string;
     similarity?: number;
     comparedTo?: string;
-    start?: number;
-    end?: number;
+    start: number;
+    end: number;
 }
 
 export interface AudioRange {
