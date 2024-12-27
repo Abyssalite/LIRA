@@ -1,71 +1,41 @@
 <!-- HAUPTSEITE -->
 <script lang="ts">
-    //kit.svelte.dev/docs/load
-    //export let data: {
-    //    project: {
-    //        project_name: string;
-    //        title: string;
-    //        description: string;
-    //        audios: {
-    //            audio_id: string;
-    //            title: string;
-    //            audio_src: string;
-    //            description: string;
-    //        }[];
-    //    };
-    //    audio: {
-    //        audio_id: string;
-    //        title: string;
-    //        audio_src: string;
-    //        description: string;
-    //    };
-    //};
     export let data;
-    console.log(data.project.files[data.files]);
-
     import { onMount } from "svelte";
-    import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
-    import TextView from "$lib/components/TextView.svelte";
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
-    import Heatmap from "$lib/components/Heatmap.svelte";
     import { SVELTE_URL } from "$lib/environment.js";
     import ErrorExportButton from "$lib/components/errorExportButton.svelte";
+    import { isHover } from "$lib/errorHoverStore";
+    import { isReady } from "$lib/dataStore";
 
-    // Get project name and session name from URL
+    import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
+    import TextView from "$lib/components/TextView.svelte";
+    import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
+
     let projectName = $page.params.project_name;
-
-    // Get audio id from URL
     let sessionName = $page.params.audio_id;
+    let filePath: string;
+    let file: string;
+    let projectExists = data.project?.exists ?? false;
+    let fileExists = data.project?.files?.[data.files] !== undefined;
 
-    // Progress of transcription and conversion
     let progress = {
         conversion: 0,
         transcription: 0
     };
-
-    // Boolean to show the transcription even if it is not finished
     let viewButton = false;
+    let fetchingProgressFinished = false;
 
-    let filePath: string;
-
-    /**
-     * Fetches the progress of the transcription.
-     * is called recursively every 3 seconds.
-     * @returns {Promise<void>}
-     * @throws {Error} - Error fetching progress
-     */
     async function fetchProgress(): Promise<void> {
-        // Get the file path with fileManager
         let files: Record<string, string> = await fm.listFiles(projectName);
-        let file: string;
 
         if (files[sessionName] === undefined) {
             console.error("Session nicht gefunden");
             return;
         } else {
-            file = files[sessionName];
-            filePath = `${projectName}/${sessionName}/${file}`;
+            file = files[sessionName] + "";
+            filePath = `${projectName}/${sessionName}/`;
         }
 
         try {
@@ -73,71 +43,40 @@
                 SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
             );
             progress = await response.json();
+            if (Number(progress.conversion) === 100 && Number(progress.transcription) === 100) {
+                fetchingProgressFinished = true;
+                return;
+            }
         } catch (error) {
             console.error("Fehler beim Abrufen des Fortschritts:", error);
         }
-
         setTimeout(() => {
-            // eslint-disable-next-line promise/prefer-await-to-then
-            fetchProgress().catch((error) => console.error("Error fetching progress:", error));
-        }, 3000);
+            void (async () => {
+                try {
+                    await fetchProgress();
+                } catch (error) {
+                    console.error("Error fetching progress:", error);
+                }
+            })();
+        }, 2000);
     }
 
-    /**
-     * Starts the Vosk server for transcription.
-     * @returns {Promise<void>}
-     * @throws {Error} - Error starting transcription
-     */
-    // async function startTranscription(): Promise<void> {
-    //     try {
-    //         // Get the file path with fileManager
-    //         let files: Record<string, string> = await fm.listFiles(projectName);
-    //         let file: string;
-
-    //         if (files[sessionName] === undefined) {
-    //             console.error("Session nicht gefunden");
-    //             return;
-    //         } else {
-    //             file = files[sessionName];
-    //             filePath = `${projectName}/${sessionName}/${file}`;
-    //         }
-
-    //         if (file === undefined) {
-    //             console.error("File nicht gefunden");
-    //             return;
-    //         }
-
-    //         const myHeaders: Headers = new Headers();
-    //         myHeaders.append("Content-Type", "application/json");
-
-    //         const raw: string = JSON.stringify({
-    //             file: `${projectName}/${sessionName}/${file}`
-    //         });
-
-    //         const requestOptions: RequestInit = {
-    //             method: "POST",
-    //             headers: myHeaders,
-    //             body: raw,
-    //             redirect: "follow"
-    //         };
-
-    //         await fetch(SVELTE_URL + "/api/v1/vosk", requestOptions).catch((error) => {
-    //             console.error("Error in fetch:", error);
-    //         });
-    //     } catch (error) {
-    //         console.error("Error starting transcription:", error);
-    //     }
-    // }
-
-    /**
-     * Fetches the progress of the transcription when the page is loaded.
-     */
     onMount(async () => {
-        try {
-            await fetchProgress();
-        } catch (error) {
-            console.error("Error fetching progress:", error);
+        if (projectExists && fileExists) {
+            if (!fetchingProgressFinished) {
+                try {
+                    await fetchProgress();
+                } catch (error) {
+                    console.error("Error fetching progress:", error);
+                }
+            }
         }
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                event.preventDefault();
+                handleClick();
+            }
+        });
     });
 
     /**
@@ -147,50 +86,69 @@
     function setViewButtonTrue(): void {
         viewButton = true;
     }
+
+    function handleClick() {
+        if ($isHover) {
+            isHover.set(false); // Close the dropdown if the click is outside
+        }
+    }
 </script>
 
-<!-- Header -->
-<div class="header">
-    <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Aufnahme: {sessionName}</h1>
-</div>
+{#if !projectExists || !fileExists}
+    <!-- Nachricht, wenn Projekt oder Session nicht gefunden wird -->
+    <div class="container">
+        <div class="header">
+            <h1 class="text-2xl font-bold mb-4">
+                Projekt oder der gewählte Aufnahme-Tag existiert nicht!
+            </h1>
+            <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+                Zurück zur Aufnahmeübersicht
+            </button>
+        </div>
+    </div>
+{:else}
+    <!-- Header -->
+    <div class="header">
+        <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Aufnahme: {sessionName}</h1>
+    </div>
 
-<!-- Sections -->
-<div class="section">
-    <!-- If file is converting -->
-    {#if progress.transcription == 0 && viewButton === false}
-        <div class="loader-container">
+    <!-- Sections -->
+    <div class="section" on:click={handleClick} role="presentation">
+        <!-- If file is converting -->
+        {#if progress.transcription == 0 && viewButton === false}
+            <div class="loader-container">
+                <div class="progress-section">
+                    Konvertierung läuft. Transkription wird gleich gestartet.
+                </div>
+                <div class="loader"></div>
+            </div>
             <div class="progress-section">
-                Konvertierung läuft. Transkription wird gleich gestartet.
+                Fortschritt:
+                <div class="progress-bar">
+                    <div class="percent">{progress.conversion.toFixed(2)}%</div>
+                    <div class="bar" style="width: {progress.conversion}%"></div>
+                </div>
             </div>
-            <div class="loader"></div>
-        </div>
-        <div class="progress-section">
-            Fortschritt:
-            <div class="progress-bar">
-                <div class="percent">{progress.conversion.toFixed(2)}%</div>
-                <div class="bar" style="width: {progress.conversion}%"></div>
-            </div>
-        </div>
 
-        <!-- Progress bar of transcription -->
-    {:else if progress.transcription != 100 && viewButton === false}
-        <div class="loader-container">
-            <div class="progress-section">Transkription läuft.</div>
-            <div class="loader"></div>
-        </div>
-        <div class="progress-section">
-            Fortschritt:
-            <div class="progress-bar">
-                <div class="percent">{progress.transcription.toFixed(2)}%</div>
-                <div class="bar" style="width: {progress.transcription}%"></div>
+            <!-- Progress bar of transcription -->
+        {:else if progress.transcription != 100 && viewButton === false}
+            <div class="loader-container">
+                <div class="progress-section">Transkription läuft.</div>
+                <div class="loader"></div>
             </div>
-        </div>
+            <div class="progress-section">
+                Fortschritt:
+                <div class="progress-bar">
+                    <div class="percent">{progress.transcription.toFixed(2)}%</div>
+                    <div class="bar" style="width: {progress.transcription}%"></div>
+                </div>
+            </div>
 
-        <div class="button-container">
-            <!-- Button to restart transcription -->
-            <!-- TODO: This starts another Transcription progress
+            <div class="button-container">
+                <!-- Button to restart transcription -->
+                <!-- TODO: This starts another Transcription progress
                 without aborting the existing one -->
-            <!-- <button
+                <!-- <button
                 class="btn-reboot"
                 on:click={async () => {
                     try {
@@ -212,16 +170,14 @@
         <AudioVisualizer {projectName} {sessionName} {filePath} />
         <Heatmap {projectName} {sessionName} />
         <TextView {projectName} {sessionName} />
-        <div class="flex justify-end mt-4">
-            <ErrorExportButton {projectName} {sessionName} />
-        </div>
     {/if}
 </div>
 
-<!-- Back button -->
-<button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
-    Zurück zur Aufnahmeübersicht
-</button>
+    <!-- Back button -->
+    <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
+        Zurück zur Aufnahmeübersicht
+    </button>
+{/if}
 
 <style>
     .header {
@@ -271,18 +227,6 @@
         justify-content: end;
         margin-top: 1rem;
     }
-    /* .btn-reboot {
-        background-color: #f97316;
-        color: white;
-        font-weight: bold;
-        padding: 0.5rem;
-        margin: 1rem 0;
-        margin-right: 1rem;
-        border-radius: 4px;
-    }
-    .btn-reboot:hover {
-        background-color: #c2410c;
-    } */
     .btn-view {
         background-color: #f97316;
         color: white;
@@ -294,14 +238,12 @@
     .btn-view:hover {
         background-color: #c2410c;
     }
-
     .loader-container {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
     }
-
     .loader {
         border: 4px solid #f3f3f3;
         border-top: 4px solid #f97316;
@@ -311,7 +253,6 @@
         animation: spin 1s linear infinite;
         display: inline-block;
     }
-
     @keyframes spin {
         0% {
             transform: rotate(0deg);

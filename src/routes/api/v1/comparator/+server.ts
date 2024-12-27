@@ -10,10 +10,13 @@ import {
 } from "./helpers";
 import fs from "fs";
 import { SVELTE_URL } from "$lib/environment";
+import { getProjectSettings } from "$lib/fileManager";
+import { insertanalyzeSilence } from "$lib/silenceAnalysis";
 
 let stopwords: string[];
 
 let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
+let id = 1;
 
 /**
  * This endpoint compares two texts and returns a JSON of every word and its
@@ -92,8 +95,60 @@ export const POST: RequestHandler = async ({ request }) => {
 
                 fs.writeFileSync(
                     "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
-                    JSON.stringify(result)
+                    JSON.stringify(result, null, 2)
                 );
+
+                // call silence analysis
+                const projectNameDir = `uploads/${projectName}/${audioSessionName}`;
+                fs.readdir(projectNameDir, (err, files) => {
+                    if (err) {
+                        console.error("Error reading the directory", err);
+                        return;
+                    }
+
+                    void (async () => {
+                        const wavPath =
+                            "uploads/" +
+                            projectName +
+                            "/" +
+                            audioSessionName +
+                            "/" +
+                            files.find((data) => data.endsWith("_compressed_8000.wav"));
+
+                        if (wavPath) {
+                            console.log("Found audio file for silence analysis:", wavPath);
+
+                            const projectSettings = getProjectSettings(projectName);
+                            if (projectSettings) {
+                                const settings = JSON.parse(projectSettings);
+                                const silenceThreshold = settings.silenceThreshold;
+                                const silenceLengthThreshold = settings.silenceLengthThreshold;
+
+                                const jsonPath =
+                                    "uploads/" +
+                                    projectName +
+                                    "/" +
+                                    audioSessionName +
+                                    "/" +
+                                    "comparator.json";
+
+                                console.log("Silence Threshold:", silenceThreshold);
+                                console.log("Silence Length Threshold:", silenceLengthThreshold);
+
+                                await insertanalyzeSilence(
+                                    wavPath,
+                                    silenceThreshold,
+                                    silenceLengthThreshold,
+                                    jsonPath
+                                );
+                            } else {
+                                console.error("Cannot load project settings");
+                            }
+                        } else {
+                            console.log("No matching audio file found for silence analysis.");
+                        }
+                    })();
+                });
 
                 resolve(
                     new Response(JSON.stringify(result), {
@@ -131,12 +186,14 @@ function compare(
         // in wordsA as 'extra in audio'
         if (j >= wordsB.length) {
             result[i + "_" + j] = {
+                ID: id + "_extra-in-audio",
                 word: wordsA[i],
                 status: "extra in audio",
                 start: voskAudioData[i].start,
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
             continue;
         }
 
@@ -144,6 +201,7 @@ function compare(
         const similarity: number = stringSimilarity.compareTwoStrings(wordsA[i], wordsB[j]);
         if (similarity >= SIMILARITY_TRESHOLD) {
             result[i + "_" + j] = {
+                ID: id + "_ok",
                 word: wordsA[i],
                 status: "ok",
                 similarity,
@@ -152,6 +210,7 @@ function compare(
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
             j++;
             continue;
         }
@@ -164,10 +223,13 @@ function compare(
             // Only add to results if not already added, to avoid duplicates
             // when previously stated an error with missing words in audio
             result[i + "_" + j] = {
+                ID: id + "_missing-in-audio",
                 word: wordsB[j],
                 status: "missing in audio"
             };
+            id++;
             result[i + "_" + (j + 1)] = {
+                ID: id + "_ok",
                 word: wordsB[j + 1],
                 status: "ok",
                 similarity: similarityNext,
@@ -176,6 +238,7 @@ function compare(
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
 
             // Skip the already processed words in wordsB
             j = j + 2;
@@ -192,12 +255,14 @@ function compare(
             );
             if (similarityPrev >= SIMILARITY_TRESHOLD) {
                 result[i + "_" + j] = {
+                    ID: id + "_extra-in-audio",
                     word: wordsA[i],
                     status: "extra in audio",
                     start: voskAudioData[i].start,
                     end: voskAudioData[i].end,
                     vosk_confidence: voskAudioData[i].conf
                 };
+                id++;
                 continue;
             }
         }
@@ -206,6 +271,7 @@ function compare(
         // add the correct word for reference
         if (showError) {
             result[i + "_" + j] = {
+                ID: id + "_wrong-in-audio",
                 word: wordsA[i],
                 status: "wrong in audio",
                 similarity,
@@ -214,6 +280,7 @@ function compare(
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
+            id++;
         }
         j++;
 
@@ -278,19 +345,23 @@ function compare(
             // the old position and the new one to the result list
             for (let o = nextBaseWordIndexA; o < indexA; o++) {
                 result[o + "_" + j] = {
+                    ID: id + "_extra-in-audio",
                     word: wordsA[o],
                     status: "extra in audio",
                     start: voskAudioData[o].start,
                     end: voskAudioData[o].end,
                     vosk_confidence: voskAudioData[o].conf
                 };
+                id++;
             }
             if (showError) {
                 for (let k = j; k < indexB; k++) {
                     result[i + "_" + k] = {
+                        ID: id + "_missing-in-audio",
                         word: wordsB[k],
                         status: "missing in audio"
                     };
+                    id++;
                 }
             }
 
@@ -303,9 +374,11 @@ function compare(
     // Add remaining words in wordsB as 'missing in audio'
     /* while (j < wordsB.length) {
         result[wordsA.length + "_" + j] = {
+            ID: id,
             word: wordsB[j],
             status: "missing in audio"
         };
+        id++;
         j++;
     }*/
 

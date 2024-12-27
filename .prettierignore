@@ -4,6 +4,7 @@ package-lock.json
 yarn.lock
 .gitlab/*
 vosk/*
+demo/*
 # Ignore HTML templates for doc generation
 genDocs/*.html
 Projektsteckbrief.md

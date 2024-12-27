@@ -6,7 +6,7 @@ const config: PlaywrightTestConfig = {
         port: 4173
     },
     testDir: "tests",
-    testMatch: /(.+\.)?(playwright)\.[jt]s/
+    testMatch: /(.+\.)playwright\.[jt]s/
 };
 
 export default config;

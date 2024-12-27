@@ -4,13 +4,12 @@ import http from "http";
 import { Server } from "socket.io";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 import cors from "cors";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 const app = express();
 const server = http.createServer(app);
+const isDev = process.argv.slice(2) == "dev";
+console.log("Current Dir:" + process.cwd() + " isDev: " + isDev);
 
 let currentPath = "";
 
@@ -19,7 +18,7 @@ app.use(
     cors({
         origin: "*",
         methods: ["GET", "POST"],
-        allowedHeaders: ["lira-audio-stream"],
+        allowedHeaders: ["Content-Type", "lira-audio-stream"],
         credentials: true
     })
 );
@@ -33,12 +32,47 @@ const io = new Server(server, {
     }
 });
 
-const CHUNK_SIZE = 512 * 1024; // 512 KB
+app.post("/fetch-json", express.json(), (req, res) => {
+    const { jsonPath } = req.body;
+
+    if (!jsonPath) {
+        return res.status(400).json({ error: "No JSON path provided" });
+    }
+
+    const resolvedPath = path.resolve(
+        isDev ? "../uploads/" : "uploads/",
+        jsonPath + "_audiowaveform.json"
+    );
+    console.log(resolvedPath);
+
+    fs.readFile(resolvedPath, "utf8", (err, data) => {
+        if (err) {
+            console.error("Error reading JSON file:", err);
+            return res.status(500).json({ error: "Failed to read JSON file" });
+        }
+
+        try {
+            const jsonData = JSON.parse(data);
+            res.json(jsonData);
+        } catch (parseError) {
+            console.error("Error parsing JSON file:", parseError);
+            res.status(500).json({ error: "Invalid JSON format" });
+        }
+    });
+});
+
+const CHUNK_SIZE = 2048 * 1024; // 2MB
 
 io.on("connection", (socket) => {
     console.log("New client connected");
-    const _filePath = "../uploads/" + socket.handshake.query.filePath.split(".")[0] + ".mp3";
+
+    const _filePath =
+        (isDev ? "../uploads/" : "uploads/") +
+        socket.handshake.query.filePath.split(".wav")[0] +
+        ".mp3";
     console.log(_filePath);
+    const fileSize = fs.statSync(_filePath).size;
+    const numberOfChunks = Math.ceil(fileSize / CHUNK_SIZE);
 
     const streamAudioFile = (filePath) => {
         if (!filePath) {
@@ -58,20 +92,19 @@ io.on("connection", (socket) => {
         readStream.on("end", () => {
             socket.emit("audio-end");
             console.log("Audio streaming ended");
+            socket.disconnect();
         });
 
         readStream.on("error", (err) => {
             console.error("Error reading audio file", err);
             socket.emit("audio-error", "Error reading audio file");
+            socket.disconnect();
         });
     };
 
     socket.on("request-audio", () => {
+        socket.emit("num-data", numberOfChunks);
         streamAudioFile(_filePath);
-    });
-
-    socket.on("disconnect", () => {
-        console.log("Client disconnected");
     });
 });
 

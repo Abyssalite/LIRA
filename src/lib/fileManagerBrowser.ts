@@ -89,18 +89,28 @@ export async function listProjects() {
  * @param projectName - The name of the project to delete.
  * @returns boolean to indicate if the project was deleted successfully.
  */
-export async function deleteProject(projectName: string) {
+
+export async function deleteProject(projectName: string): Promise<boolean> {
     try {
-        await fetch(SVELTE_URL + "/api/v1/fileManager/deleteProject", {
+        const response = await fetch(SVELTE_URL + "/api/v1/fileManager/deleteProject", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({ projectName })
         });
+
+        if (!response.ok) {
+            return false;
+        }
+        const responseData = await response.json();
+        if (responseData.success === false || responseData.deleted === false) {
+            return false;
+        }
+        return true;
     } catch (error) {
-        const errorString = error as string;
-        throw new Error("An error occurred while deleting the project." + errorString);
+        console.error("An error occurred while deleting the project:", error);
+        throw new Error("An error occurred while deleting the project.");
     }
 }
 
@@ -191,10 +201,39 @@ export async function getProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
 
-        return response.json();
+        // Debugging: Log the response status and body
+        console.log("Response status:", response.status);
+
+        const text = await response.text();
+        //console.log("Response body:", text);
+
+        // Check if the response body is empty or not JSON
+        if (!text) {
+            throw new Error("Empty response received from the server.");
+        }
+
+        try {
+            const json = JSON.parse(text);
+
+            // Validate JSON structure
+            if (!json.name || !json.files || !json.metadata) {
+                throw new Error("Invalid project structure in the JSON response.");
+            }
+
+            return Object.assign(json, { exists: true });
+        } catch (jsonError) {
+            if (jsonError instanceof Error) {
+                throw new Error("Invalid JSON response: " + jsonError.message);
+            }
+            throw new Error("Invalid JSON response: Unknown error occurred during JSON parsing.");
+        }
     } catch (error) {
-        const errorString = error as string;
-        throw new Error("An error occurred while getting the project." + errorString);
+        if (error instanceof Error) {
+            console.error("An error occurred while getting the project:", error);
+            throw new Error("An error occurred while getting the project: " + error.message);
+        }
+        console.error("An unexpected error occurred:", error);
+        throw new Error("An unexpected error occurred while getting the project.");
     }
 }
 /**
