@@ -11,8 +11,7 @@ interface MarkerData {
     status: string;
 }
 
-let listOfMarker: { Position: { value: number | undefined }, Comment: { value: string } }[] = [];
-
+let listOfMarker: { Position: { value: number | undefined }; Comment: { value: string } }[] = [];
 
 export const POST: RequestHandler = async ({ request }) => {
     try {
@@ -57,7 +56,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Textdatei generieren
                 const textContent = generateTextContent(listOfMarker);
                 return new Response(textContent, {
-                    headers: { "Content-Type": "text/plain" },
+                    headers: { "Content-Type": "text/plain" }
                 });
             } else {
                 return json({ error: "Unsupported export type" }, { status: 400 });
@@ -83,14 +82,14 @@ export const POST: RequestHandler = async ({ request }) => {
 function generateMarker(data: MarkerData[]) {
     listOfMarker = data.map((item) => ({
         Position: { value: item.start },
-        Comment: { value: `${item.status} ${item.word}` },
+        Comment: { value: `${item.status} ${item.word}` }
     }));
 }
 
 async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
     return new Promise((resolve) => {
         const pythonProcess = spawn("python3", ["generateAAF.py"], {
-            env: { ...process.env },
+            env: { ...process.env }
         });
 
         // Daten an das Python-Skript senden

@@ -161,17 +161,17 @@
                 Neustart Transkription
             </button> -->
 
-            <!-- Button to show AudioVisualizer etc. -->
-            <button class="btn-view" on:click={() => setViewButtonTrue()}>
-                Visualisierung bereits anzeigen
-            </button>
-        </div>
-    {:else}
-        <AudioVisualizer {projectName} {sessionName} {filePath} />
-        <Heatmap {projectName} {sessionName} />
-        <TextView {projectName} {sessionName} />
-    {/if}
-</div>
+                <!-- Button to show AudioVisualizer etc. -->
+                <button class="btn-view" on:click={() => setViewButtonTrue()}>
+                    Visualisierung bereits anzeigen
+                </button>
+            </div>
+        {:else}
+            <AudioVisualizer {projectName} {sessionName} {filePath} />
+            <Heatmap {projectName} {sessionName} />
+            <TextView {projectName} {sessionName} />
+        {/if}
+    </div>
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
