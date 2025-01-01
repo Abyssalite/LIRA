@@ -45,8 +45,11 @@ export const POST: RequestHandler = async ({ request }) => {
             console.log(`${range.start.toFixed(2)}ms - ${range.end.toFixed(2)}ms - ${range.value}`);
         });
 
+        const projectName = filePath.split("/")[1];
+        const audioSessionName = filePath.split("/")[2];
+
         fs.writeFileSync(
-            filePath.replace(".mp3", "_audio-errors.json"),
+            "uploads/" + projectName + "/" + audioSessionName + "/audio-errors.json",
             JSON.stringify(artifactRanges)
         );
 
