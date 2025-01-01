@@ -14,8 +14,9 @@ export interface WordData {
 
 export interface AudioRange {
     ID: string;
-    startTime: number; // milliseconds
-    endTime: number; // milliseconds
+    start: number; // milliseconds
+    end: number; // milliseconds
+    status: string;
     value?: number;
 }
 
