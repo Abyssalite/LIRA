@@ -181,6 +181,15 @@
                     isHover.set(true);
                     modalPosition.set(mousePosition);
                     wordObj.set(word);
+                } else {
+                    const word = $audioErrorsData.find(
+                        (obj: { ID: string }) => obj.ID === segmentId
+                    );
+                    if (word) {
+                        isHover.set(true);
+                        modalPosition.set(mousePosition);
+                        wordObj.set(word);
+                    }
                 }
             }
         },
@@ -401,9 +410,9 @@
             .append("rect")
             .attr("class", "error")
             .attr("id", (d) => `rect-${d.ID}`)
-            .attr("x", (d) => xScale(d.startTime / 1000))
+            .attr("x", (d) => xScale(d.start / 1000))
             .attr("y", 30)
-            .attr("width", (d) => xScale((d.endTime - d.startTime) / 1000))
+            .attr("width", (d) => xScale((d.end - d.start) / 1000))
             .attr("height", barHeight - 30)
             .attr("fill", getColor("audioErrors", "heatmap"));
     }

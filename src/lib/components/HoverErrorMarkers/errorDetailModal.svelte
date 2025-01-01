@@ -1,6 +1,6 @@
 <script lang="ts">
     import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
-    import { getColor } from "$lib/dataStore";
+    import { getColor, type AudioRange, type WordData } from "$lib/dataStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
 
@@ -15,6 +15,10 @@
         void fetchComment($wordObj.ID);
     }
 
+    function isWordData(data: WordData | AudioRange): data is WordData {
+        return (data as WordData).word !== undefined;
+    }
+
     /**
      * Fetch comment when hovered on different word.
      */
@@ -23,7 +27,9 @@
             const comment = await em.getCommentByID(projectName, sessionName, id);
             text = comment.comment;
             isCommented = comment.isCommented;
-            message = $wordObj?.word ?? "";
+
+            if (isWordData($wordObj)) message = $wordObj?.word;
+            else message = "Audio error";
         } catch (error) {
             console.error(error);
         }
@@ -69,7 +75,9 @@
         text = "";
         try {
             if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
-            await em.removeWordByID(projectName, sessionName, $wordObj.ID);
+            if (isWordData($wordObj))
+                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "comparator");
+            else await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors");
         } catch (error) {
             console.error(error);
         }
@@ -95,8 +103,10 @@
 {#if $isHover}
     <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
         <div class="property">
-            <h1>Transkriptwort:</h1>
-            <p>{$wordObj?.word}</p>
+            {#if isWordData($wordObj)}
+                <h1>Transkriptwort:</h1>
+                <p>{message}</p>
+            {/if}
         </div>
         <div class="property">
             <h1>Fehlertyp:</h1>
