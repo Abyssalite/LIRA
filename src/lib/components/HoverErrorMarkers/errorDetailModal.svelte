@@ -76,8 +76,9 @@
         try {
             if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
             if (isWordData($wordObj))
-                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "comparator");
-            else await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors");
+                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "comparator.json");
+            else
+                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors.json");
         } catch (error) {
             console.error(error);
         }

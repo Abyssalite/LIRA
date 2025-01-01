@@ -105,7 +105,7 @@
             });
 
         // Lade Audio-Fehlerdaten
-        const fileName = file.split(".")[0] + "_audio-errors.json";
+        const fileName = "audio-errors.json";
         // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
         await loadAudioErrors(filePath, fileName).catch((error) => {
