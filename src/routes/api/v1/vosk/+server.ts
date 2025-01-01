@@ -95,7 +95,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ file: filePath.split("uploads/")[1].replace(".wav", ".json") })
+            body: JSON.stringify({ file: filePath.replace(".wav", ".mp3") })
         });
 
         // Send request to audiowaveform endpoint

@@ -208,18 +208,13 @@ export async function loadWordData(projectPath: string): Promise<void> {
  */
 export async function loadAudioErrors(filePath: string, fileName: string): Promise<void> {
     try {
-        //console.log("Lade Fehlerdaten für Datei:", filePath);
         const fileParts = filePath.split("/");
-        //console.log("Dateipfad-Teile:", fileParts);
-
         if (fileParts.length < 2) {
             throw new Error("Fehler: Dateipfad ist nicht korrekt");
         }
 
         const fileDir = fileParts.slice(0, -1).join("/");
         const file = fileParts[fileParts.length - 1] || fileName; // Verwende fileName als Fallback
-        //console.log("Verzeichnis:", fileDir);
-        //console.log("Datei:", file);
 
         const fullPath = `${fileDir}/${file}`; // Erstelle den vollständigen Pfad
         console.log("Vollständiger Dateipfad für Anfrage:", fullPath);

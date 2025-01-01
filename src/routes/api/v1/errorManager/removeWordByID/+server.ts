@@ -9,7 +9,7 @@ export async function DELETE({ request }) {
         return json({ error: "Missing project or ID" }, { status: 400 });
     }
 
-    const projectPath = path.join(process.cwd(), "uploads", project, location + ".json");
+    const projectPath = path.join(process.cwd(), "uploads", project, location);
 
     try {
         // Read and parse the JSON file
