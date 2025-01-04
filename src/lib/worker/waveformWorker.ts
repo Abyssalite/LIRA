@@ -5,7 +5,8 @@
 import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
-import { type WordColor, type AudioRange, type WordData } from "../dataStore";
+import { type WordColor, type WordData } from "../stores/dataStore";
+import type { AudioRange } from "$lib/stores/audioStore";
 
 self.onmessage = function (event) {
     const { action, data } = event.data;

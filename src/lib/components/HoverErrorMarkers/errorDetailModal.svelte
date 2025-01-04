@@ -1,6 +1,7 @@
 <script lang="ts">
-    import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
-    import { getColor, type AudioRange, type WordData } from "$lib/dataStore";
+    import { isDelete, isHover, modalPosition, wordObj } from "$lib/stores/errorHoverStore";
+    import { getColor, type WordData } from "$lib/stores/dataStore";
+    import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
 

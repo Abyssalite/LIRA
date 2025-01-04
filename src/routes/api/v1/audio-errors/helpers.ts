@@ -1,4 +1,4 @@
-import type { AudioRange } from "$lib/dataStore";
+import type { AudioRange } from "$lib/stores/audioStore";
 import { AudioContext } from "node-web-audio-api";
 
 export async function processFile(arrayBuffer: ArrayBuffer) {
