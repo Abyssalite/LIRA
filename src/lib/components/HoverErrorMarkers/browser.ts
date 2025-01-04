@@ -1,5 +1,5 @@
 import { SVELTE_URL } from "$lib/environment";
-import type { Comments } from "$lib/components/HoverErrorMarkers/types";
+import type { Comments } from "$lib/stores/errorHoverStore";
 
 /**
  * Get all comments .

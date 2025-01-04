@@ -8,7 +8,7 @@
     import { showWarningToast } from "$lib/toasts";
     //import { Label } from "$lib/components/ui/shadcn-plugin/label";
     //import * as RadioGroup from "$lib/components/ui/radio-group";
-    import { loadAudioErrors } from "$lib/dataStore";
+    import { loadAudioErrors } from "$lib/stores/audioStore";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
