@@ -17,13 +17,16 @@
         loadWordData,
         loadSavedColors,
         wordColors,
-        loadAudioErrors,
-        audioErrorsData,
         type WordData
-    } from "$lib/dataStore";
-    import { duration } from "$lib/audioStore";
-    import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
-    import type { MousePosition } from "./HoverErrorMarkers/types";
+    } from "$lib/stores/dataStore";
+    import { audioErrorsData, duration, loadAudioErrors } from "$lib/stores/audioStore";
+    import {
+        isHover,
+        modalPosition,
+        wordObj,
+        isDelete,
+        type MousePosition
+    } from "$lib/stores/errorHoverStore";
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
@@ -56,7 +59,7 @@
     let isPlaying = false;
 
     $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
-        if (($fWord || $audioErrorsData || $duration) && $isReady) drawHeatmap();
+        if ($isReady && ($fWord || $audioErrorsData || $duration)) drawHeatmap();
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -565,7 +568,7 @@
     {/if}
 
     <!-- Overview container -->
-    <svg bind:this={svgElement}></svg>
+    <svg style="width: 100%;" bind:this={svgElement}></svg>
     <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
 </div>
 

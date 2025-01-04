@@ -1,4 +1,4 @@
-import { type WordData } from "../dataStore";
+import { type WordData } from "../stores/dataStore";
 
 self.onmessage = function (event) {
     const { action, data } = event.data;
