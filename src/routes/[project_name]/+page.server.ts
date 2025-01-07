@@ -11,18 +11,9 @@ export async function load({ params }) {
     try {
         project = await fm.getProject(params.project_name);
     } catch (error) {
-        console.error("Error with fetching data.");
-        console.error(error);
-        project = {
-            name: "",
-            id: "",
-            files: {},
-            metadata: {
-                created: "",
-                sprecher: "",
-                beschreibung: ""
-            },
-            exists: false
+        return {
+            status: 500,
+            error: new Error ("Error with fetching dara.")
         };
     }
 
