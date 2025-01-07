@@ -207,12 +207,14 @@
         color: white;
         font-weight: bold;
         padding: 0.5rem;
-        margin: 1rem 0;
+        margin: 1rem 0.6013979436%;
         border-radius: 4px;
         border-color: #f97316;
-        width: 49.5%;
+        width: 48.5%;
         text-align: center;
-        transition: transform 0.3s ease, background-color 0.3s ease;
+        transition:
+            transform 0.3s ease,
+            background-color 0.3s ease;
     }
 
     .btn-method.selected {
