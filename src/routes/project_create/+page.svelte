@@ -211,11 +211,15 @@
         border-radius: 4px;
         border-color: #f97316;
         width: 49.5%;
+        text-align: center;
+        transition: transform 0.3s ease, background-color 0.3s ease;
     }
+
     .btn-method.selected {
         background-color: #f97316;
     }
+
     .btn-method:hover {
-        border: solid 1px #f97316;
+        transform: scale(1.05); /* Visuelle Vergrößerung */
     }
 </style>
