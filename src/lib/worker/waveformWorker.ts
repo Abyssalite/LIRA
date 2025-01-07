@@ -124,7 +124,7 @@ function findMistake(
     currentWord: number,
     forward: boolean
 ) {
-     // Nur Wörter mit Fehlerstatus
+    // Nur Wörter mit Fehlerstatus
     const wordArr = Array.from(wordDatas.values()).filter((word) => word.status !== "ok");
     const findArray = forward
         ? [...wordArr, ...audioErrors].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
