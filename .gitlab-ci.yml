@@ -10,14 +10,6 @@ stages:
     - sonarqube-vulnerability-report
     - deploy
 
-lint: # need to move to pre_commit hook
-    stage: lint
-    before_script:
-        - npm i
-        - npm run format
-    script:
-        - npm run lint:fix
-
 start_server:
     stage: test
     before_script:
