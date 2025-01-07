@@ -159,11 +159,6 @@
             >
                 Neustart Transkription
             </button> -->
-
-                <!-- Button to show AudioVisualizer etc. -->
-                <button class="btn-view" on:click={() => setViewButtonTrue()}>
-                    Visualisierung bereits anzeigen
-                </button>
             </div>
         {:else}
             <!-- Waiting all data to load before show page -->
@@ -228,17 +223,6 @@
         display: flex;
         justify-content: end;
         margin-top: 1rem;
-    }
-    .btn-view {
-        background-color: #f97316;
-        color: white;
-        font-weight: bold;
-        padding: 0.5rem;
-        margin: 1rem 0;
-        border-radius: 4px;
-    }
-    .btn-view:hover {
-        background-color: #c2410c;
     }
     .loader-container {
         display: flex;
