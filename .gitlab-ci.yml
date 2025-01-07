@@ -1,5 +1,9 @@
 image: node:20.18
 
+cache: 
+    paths:
+    - node_modules/
+
 stages:
     - checkout
     - lint
