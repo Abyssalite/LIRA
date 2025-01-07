@@ -49,7 +49,7 @@ export function detectArtifacts(
             artifactStart = start;
         } else if (!hasArtifact && artifactStart !== null) {
             artifacts.push({
-                ID: "audio-errors_" + (i + 1),
+                ID: i + 1 + "_audio-errors",
                 start: (artifactStart / sampleRate) * 1000 - 200,
                 end: (start / sampleRate) * 1000 + 200,
                 value: range,
@@ -63,7 +63,7 @@ export function detectArtifacts(
     return mergeCloseRanges(artifacts);
 }
 
-export function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRange[] {
+function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRange[] {
     if (ranges.length < 2) return ranges;
 
     // Sort ranges by start time
@@ -89,5 +89,13 @@ export function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRan
     }
 
     mergedRanges.push(currentRange);
-    return mergedRanges;
+    return fixTime(mergedRanges);
+}
+
+function fixTime(ranges: AudioRange[]) {
+    return ranges.map((item) => ({
+        ...item,
+        start: Math.round((item.start / 1000) * 100) / 100,
+        end: Math.round((item.end / 1000) * 100) / 100
+    }));
 }

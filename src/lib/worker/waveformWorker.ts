@@ -14,7 +14,8 @@ self.onmessage = function (event) {
     if (action === "prepareSegments") {
         drawRegion(data.wordDatas, data.audioErrors, data.colors);
     }
-    if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
+    if (action === "findMistake")
+        findMistake(data.audioErrors, data.wordDatas, data.currentWord, data.forward);
 };
 
 // Segment-Zeichnung mit den aktuellen Farben
@@ -56,8 +57,8 @@ function drawRegion(
         const color = getColorFromStatus("audioErrors", colors); // Farbe für Audio-Fehler holen
         segments.push({
             id: error.ID, // Eindeutige ID für jeden Fehler
-            startTime: error.start / 1000,
-            endTime: error.end / 1000,
+            startTime: error.start,
+            endTime: error.end,
             editable: false,
             color: color,
             borderColor: "#aaaa"
@@ -117,15 +118,23 @@ function loadAudio(filePath: string) {
     });
 }
 
-function findMistake(wordDatas: Map<string, WordData>, currentWord: number, forward: boolean) {
-    const wordArr = (
-        forward ? Array.from(wordDatas.values()) : Array.from(wordDatas.values()).reverse()
-    ).filter((word) => word.status !== "ok"); // Nur Wörter mit Fehlerstatus
+function findMistake(
+    audioErrors: AudioRange[],
+    wordDatas: Map<string, WordData>,
+    currentWord: number,
+    forward: boolean
+) {
+     // Nur Wörter mit Fehlerstatus
+    const wordArr = Array.from(wordDatas.values()).filter((word) => word.status !== "ok");
+    const findArray = forward
+        ? [...wordArr, ...audioErrors].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
+        : [...wordArr, ...audioErrors].sort((a, b) => (a.start ?? 0) - (b.start ?? 0)).reverse();
 
-    const findWord = wordArr.find((word) => {
+    const findWord = findArray.find((word) => {
         if (forward) return word.start && word.start > currentWord;
         else return word.start && word.start < currentWord && word.end <= currentWord;
     });
+
     if (findWord) self.postMessage({ action: "foundMistake", data: findWord });
     else self.postMessage({ action: "noMistake" });
 }

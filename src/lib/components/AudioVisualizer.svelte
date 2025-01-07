@@ -217,6 +217,7 @@
             worker.postMessage({
                 action: "findMistake",
                 data: {
+                    audioErrors: $audioErrorsData,
                     wordDatas: $fWord,
                     currentWord: audioElement.currentTime,
                     forward: forward
@@ -226,6 +227,7 @@
             worker.postMessage({
                 action: "findMistake",
                 data: {
+                    audioErrors: $audioErrorsData,
                     wordDatas: $fWord,
                     currentWord: audioElement.currentTime,
                     forward: forward
@@ -413,9 +415,9 @@
             .append("rect")
             .attr("class", "error")
             .attr("id", (d) => `rect-${d.ID}`)
-            .attr("x", (d) => xScale(d.start / 1000))
+            .attr("x", (d) => xScale(d.start))
             .attr("y", 30)
-            .attr("width", (d) => xScale((d.end - d.start) / 1000))
+            .attr("width", (d) => xScale(d.end - d.start))
             .attr("height", barHeight - 30)
             .attr("fill", getColor("audioErrors", "heatmap"));
     }
