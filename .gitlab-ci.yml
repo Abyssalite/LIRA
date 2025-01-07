@@ -1,8 +1,8 @@
 image: node:20.18
 
-cache: 
+cache:
     paths:
-    - node_modules/
+        - node_modules/
 
 stages:
     - checkout
@@ -82,4 +82,4 @@ deploy:
     before_script:
         - chmod 400 $SSH_PRIVATE_KEY
     script:
-        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "$START_SERVER_SCRIPT"
+        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "$START_SERVER_SCRIPT || exit 1"
