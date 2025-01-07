@@ -5,8 +5,8 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/errorHoverStore";
-    import { isReady } from "$lib/dataStore";
+    import { isHover } from "$lib/stores/errorHoverStore.js";
+    import { isReady } from "$lib/stores/dataStore.js";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
