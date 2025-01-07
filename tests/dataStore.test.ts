@@ -106,7 +106,7 @@ test("loadWordData should load and filter word data", async () => {
     const projectPath = "dummy/path";
     await loadWordData(projectPath);
     const filtered = get(filteredWords);
-    expect(filteredWords.size).toBe(4);
+    expect(filtered.size).toBe(4);
 
     expect(filtered.has("1")).toBe(true);
     expect(filtered.has("2")).toBe(true);
