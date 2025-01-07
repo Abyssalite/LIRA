@@ -23,7 +23,6 @@
         conversion: 0,
         transcription: 0
     };
-    let viewButton = false;
     let fetchingProgressFinished = false;
 
     async function fetchProgress(): Promise<void> {
@@ -78,14 +77,6 @@
         });
     });
 
-    /**
-     * Sets the viewButton to true.
-     * This is used to show the transcription even if it is not finished.
-     */
-    function setViewButtonTrue(): void {
-        viewButton = true;
-    }
-
     function handleClick() {
         if ($isHover) {
             isHover.set(false); // Close the dropdown if the click is outside
@@ -114,7 +105,7 @@
     <!-- Sections -->
     <div class="section" on:click={handleClick} role="presentation">
         <!-- If file is converting -->
-        {#if progress.transcription == 0 && viewButton === false}
+        {#if progress.transcription == 0}
             <div class="loader-container">
                 <div class="progress-section">
                     Konvertierung läuft. Transkription wird gleich gestartet.
@@ -130,7 +121,7 @@
             </div>
 
             <!-- Progress bar of transcription -->
-        {:else if progress.transcription != 100 && viewButton === false}
+        {:else if progress.transcription != 100}
             <div class="loader-container">
                 <div class="progress-section">Transkription läuft.</div>
                 <div class="loader"></div>
@@ -163,7 +154,7 @@
         {:else}
             <!-- Waiting all data to load before show page -->
             <AudioVisualizer {filePath} {file} />
-            {#if $isReady || viewButton}
+            {#if $isReady}
                 <TextView />
             {/if}
         {/if}
