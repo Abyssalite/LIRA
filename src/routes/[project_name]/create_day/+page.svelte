@@ -55,8 +55,8 @@
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    file: `${projectName}/${sessionName}/${file}`,
-                }),
+                    file: `${projectName}/${sessionName}/${file}`
+                })
             });
 
             if (!transcriptionResponse.ok) {
