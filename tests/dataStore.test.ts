@@ -103,7 +103,7 @@ test("loadWordData should load and filter word data", async () => {
         json: () => mockData
     });
 
-    const projectPath = "dummy/path";
+    const projectPath = "./lib/datastore.ts";
     await loadWordData(projectPath);
     const filtered = get(filteredWords);
     expect(filtered.size).toBe(4);
@@ -122,7 +122,7 @@ test("loadWordData should handle errors", async () => {
         ok: false
     });
 
-    const projectPath = "dummy/path";
+    const projectPath = "./src/data/words.json";
     await expect(loadWordData(projectPath)).rejects.toThrow(
         "Error loading JSON data: Network response was not ok"
     );
