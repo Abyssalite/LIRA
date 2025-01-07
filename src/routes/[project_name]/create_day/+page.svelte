@@ -50,19 +50,13 @@
                 throw new Error("No file found for the session");
             }
 
-            const myHeaders = new Headers();
-            myHeaders.append("Content-Type", "application/json");
-
-            // JSON-Daten für die Transkription vorbereiten
-            const raw = JSON.stringify({
-                file: `${projectName}/${sessionName}/${file}`
-            });
-
             // Transkriptions-Request senden
-            const transcriptionResponse = await fetch(SVELTE_URL + "/api/v1/vosk", {
+            const transcriptionResponse = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
                 method: "POST",
-                headers: myHeaders,
-                body: raw
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    file: `${projectName}/${sessionName}/${file}`,
+                }),
             });
 
             if (!transcriptionResponse.ok) {
