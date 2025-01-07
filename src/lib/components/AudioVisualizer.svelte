@@ -614,7 +614,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transform: translateY(-8em);
+        transform: translateY(-6em);
     }
     .loader {
         border: 4px solid #f3f3f3;
