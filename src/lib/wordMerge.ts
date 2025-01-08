@@ -33,7 +33,9 @@ export function wordMerge(sptJson: WordJson[], buchText: string): WordJson[] {
             sptJson[index].word = originalBuchText[originalIndex];
             sptJson[index].start = start;
             sptJson[index].end = end;
-            sptJson[index].conf = Math.min(...sptJson.slice(index, index + length).map((item) => item.conf));
+            sptJson[index].conf = Math.min(
+                ...sptJson.slice(index, index + length).map((item) => item.conf)
+            );
 
             // Clear merged tokens
             for (let j = 1; j < length; j++) {
@@ -58,18 +60,14 @@ export function wordMerge(sptJson: WordJson[], buchText: string): WordJson[] {
         const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2];
         const combinedToken2 = sptTokens[i] + sptTokens[i + 1];
 
-        if (
-            mergeTokens(i, combinedToken3, 3) ||
-            mergeTokens(i, combinedToken2, 2)
-        ) {
+        if (mergeTokens(i, combinedToken3, 3) || mergeTokens(i, combinedToken2, 2)) {
             continue;
         }
     }
 
-    // Filter out cleared tokens    
+    // Filter out cleared tokens
     return sptJson.filter((token) => token.word !== "");
 }
-
 
 // //still WIP, very slow (1000x compared to without levenshtein),
 // // probably not feasible for large texts
