@@ -15,14 +15,18 @@ export interface CompareResult {
     end?: number;
     start?: number;
     vosk_confidence?: number;
+    showError?: boolean;
+    wordAtA?: string;
+    wordAtB?: string;
 }
 
 export interface MatchingSegment {
     indexA: number;
     indexB: number;
+    matchLength: number;
 }
 
-export const SIMILARITY_TRESHOLD = 0.6;
+export const SIMILARITY_TRESHOLD = 0.65;
 
 const numberWords = [
     "null",
@@ -127,25 +131,40 @@ const numberWords = [
     "neunundneunzig"
 ];
 
-function numberToWords(num: number) {
+function numberToWords(num: number): string {
     if (num < 100) return numberWords[num];
 
-    const hundreds = Math.floor(num / 100);
-    const remainder = num % 100;
+    if (num < 1000) {
+        const hundreds = Math.floor(num / 100);
+        const remainder = num % 100;
 
-    let result = numberWords[hundreds] + "hundert";
-
-    if (remainder > 0) {
-        result += numberToWords(remainder);
+        let result: string = numberWords[hundreds] + "hundert";
+        if (remainder > 0) {
+            result += numberToWords(remainder);
+        }
+        return result;
     }
 
-    return result;
+    if (num < 1000000) {
+        // For numbers up to 999,999
+        const thousands = Math.floor(num / 1000);
+        const remainder = num % 1000;
+
+        let result: string = numberToWords(thousands) + "tausend";
+        if (remainder > 0) {
+            result += numberToWords(remainder);
+        }
+        return result;
+    }
+
+    // If you need to extend for millions or higher, add more logic here
+    return num.toString(); // fallback if we don't have the logic for large numbers
 }
 
 function replaceNumbersWithWords(text: string) {
     return text.replace(/\b\d+\b/g, (match) => {
         const num = parseInt(match, 10);
-        if (num <= 999) {
+        if (num <= 999999) {
             return numberToWords(num);
         }
         return match;
@@ -163,7 +182,13 @@ function replaceNumbersWithWords(text: string) {
  * @returns The array of words
  */
 export function textToWords(text: string): string[] {
-    return replaceNumbersWithWords(text)
+    return replaceNumbersWithWords(
+        // zusammensetzen von getrennten tausender zahlen etc (40 000 -> 40000) und alle ß durch ss ersetzen
+        text.replace(/\b(\d+) (0{3,})\b/g, (match, group1, group2) => {
+            return group1 + group2;
+        })
+    )
+        .replace(/ß/g, "ss")
         .replace(/\\n/g, "")
         .replace(/\\r/g, "")
         .replace(/[^a-zA-ZäöüÄÖÜß\s]/g, "")
@@ -197,6 +222,9 @@ export function cleanUpResult(
         delete r.similarityB;
         delete r.comparedToA;
         delete r.comparedToB;
+        delete r.wordAtA;
+        delete r.wordAtB;
+        delete r.showError;
 
         // Remove fields similarity, comparedTo if similarity is 1
         // as they are not needed
@@ -219,60 +247,63 @@ export function cleanUpResult(
  * @returns The indexes of the next matching segment
  */
 export function findNextMatchingSegment(
-    stopwords: string[],
     array: string[],
     segment: string[],
     startIndexA: number,
     startIndexB: number,
-    searchFull = false
+    searchRange = 50
 ): MatchingSegment {
     let indexA = -1;
     let indexB = -1;
 
-    for (let j = startIndexB; j < segment.length; j++) {
-        if (stopwords.includes(segment[j]) || segment[j].length < 3) continue;
-        startIndexB = j;
-        break;
-    }
+    let matchLength = 0;
 
     // Loop through the array and segment to find the next matching segment
     for (let i = startIndexA; i < array.length; i++) {
-        if (stopwords.includes(array[i]) || array[i].length < 3) continue;
+        if (i - startIndexA > searchRange) break;
         for (let j = startIndexB; j < segment.length; j++) {
-            if (stopwords.includes(segment[j]) || segment[j].length < 3) continue;
+            if (j - startIndexB > searchRange) break;
             // Compare the similarity of the current word in the
             // array to the current word in the segment
             const similarity: number = stringSimilarity.compareTwoStrings(array[i], segment[j]);
             if (similarity >= SIMILARITY_TRESHOLD) {
                 // If the similarity is above the treshold, we found a
                 // matching segment
-                indexA = i;
-                indexB = j;
-                break;
-            }
-            if (!searchFull) break;
-        }
+                //indexA = i;
+                //indexB = j;
 
-        if (indexA !== -1 && indexB !== -1) {
-            break;
+                // If we found a matching segment, we look for the length of the match
+                let length = 0; // Ensure length is reset for each iteration
+                let k = i + 1,
+                    l = j + 1;
+                while (
+                    array[k] &&
+                    segment[l] &&
+                    stringSimilarity.compareTwoStrings(array[k], segment[l]) >= SIMILARITY_TRESHOLD
+                ) {
+                    length++;
+                    k++;
+                    l++;
+                }
+
+                if (length > matchLength || (i < indexA && matchLength >= 2)) {
+                    matchLength = length;
+                    indexA = i;
+                    indexB = j;
+                }
+                continue;
+            }
         }
+        if (matchLength >= 2) break;
     }
 
     if (
         (indexA === -1 || indexB === -1) &&
-        !searchFull &&
         startIndexA < array.length - 1 &&
         startIndexB < segment.length - 1
     ) {
-        return findNextMatchingSegment(
-            stopwords,
-            array,
-            segment,
-            startIndexA + 1,
-            startIndexB + 1,
-            true
-        );
+        return findNextMatchingSegment(array, segment, startIndexA, startIndexB, searchRange + 50);
     }
 
-    return { indexA, indexB };
+    return { indexA, indexB, matchLength };
 }
