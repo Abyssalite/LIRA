@@ -144,7 +144,7 @@ export const genericField = `
 // of those functions defined within the file.
 export const fileHead = `
     <body>
-        <div class="container">
+        <div class="container" id="{idCode}">
         <h2>{sourceFile}</h2>
 `;
 export const fileFoot = `
