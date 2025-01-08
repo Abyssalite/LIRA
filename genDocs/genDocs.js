@@ -119,11 +119,9 @@ function buildHTML() {
     let html = template.head;
     let componentComments = [];
 
-    allTypeScriptPaths.forEach((sourcePath) => {
-        html += buildFileHTML(sourcePath);
-    });
+    const allPaths = allTypeScriptPaths.concat(allSveltePaths);
 
-    allSveltePaths.forEach((sourcePath) => {
+    allPaths.forEach((sourcePath) => {
         html += buildFileHTML(sourcePath);
     });
 
