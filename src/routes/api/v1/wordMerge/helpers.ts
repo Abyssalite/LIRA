@@ -138,8 +138,9 @@ function replaceNumbersWithWords(text: string) {
  */
 export function textToWords(text: string): string {
     return replaceNumbersWithWords(text)
-        .replace(/\\n/g, "")
-        .replace(/\\r/g, "")
-        .replace(/[^a-zA-ZäöüÄÖÜß\s]/g, "")
-        .toLowerCase();
+        .replace(/\n/g, " ")
+        .replace(/[^a-zA-ZäöüÄÖÜß0-9\s]/g, "")
+        .replace(/\s\s+/g, " ")
+        .toLowerCase()
+        .trim();
 }
