@@ -142,6 +142,10 @@ function buildHTML() {
       tocList.push(entry);
     });
 
+    // Build TOC html
+    html += template.tocHead;
+    html += template.tocFoot;
+
     // Parse comments here
     allPaths.forEach((sourcePath) => {
         html += buildFileHTML(sourcePath);
