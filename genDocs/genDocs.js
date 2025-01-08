@@ -118,7 +118,8 @@ function buildFileHTML(sourcePath) {
 
     html += template.fileFoot;
 
-    html = html.replaceAll("{sourceFile}", sourcePath);
+    html = html.replaceAll("{sourceFile}", sourcePath)
+               .replaceAll("{idCode}", toString(hashCode(sourcePath)));
 
     return html;
 }
