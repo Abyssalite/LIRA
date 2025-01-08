@@ -17,6 +17,15 @@ function escapeHTML(string) {
                  .replaceAll("'", '&#039;');
 }
 
+// Quick and simple string hash function, used exclusivly for Table of contents
+function hashCode(s) {
+    var h = 0, l = s.length, i = 0;
+    if ( l > 0 )
+        while (i < l)
+            h = (h << 5) - h + s.charCodeAt(i++) | 0;
+    return h;
+};
+
 function buildBlockHTML(blockInfo) {
     let html = template.blockHead + "";
 
@@ -122,6 +131,13 @@ function buildHTML() {
     const allPaths = allTypeScriptPaths.concat(allSveltePaths);
 
     // Collect the data for the TOC here.
+    let tocList = [];
+    allPaths.forEach((sourcePath) => {
+      let entry = {};
+      entry.name = sourcePath;
+      entry.hash = hashCode(sourcePath);
+      tocList.push(entry);
+    });
     
     // Parse comments here
     allPaths.forEach((sourcePath) => {
