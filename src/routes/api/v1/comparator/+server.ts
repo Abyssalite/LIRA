@@ -87,7 +87,6 @@ export const POST: RequestHandler = async ({ request }) => {
                 const wordsB = textToWords(skriptData);
 
                 console.log(wordsA);
-                
 
                 const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
 

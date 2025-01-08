@@ -166,16 +166,14 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 
             const projektname = filePath.split("/")[1];
 
-
-        try {
-                const response = await fetch(
-                    `${SVELTE_URL}/api/v1/wordMerge`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
-                            skript: projektname + "/skript.txt"
-                        })
+            try {
+                const response = await fetch(`${SVELTE_URL}/api/v1/wordMerge`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
+                        skript: projektname + "/skript.txt"
+                    })
                 });
                 if (!response.ok) {
                     throw new Error(
@@ -185,7 +183,6 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 
                 const data = await response.json();
                 console.log(data);
-                
             } catch (error) {
                 console.error(`Fehler beim Laden der Fehlerdaten: ${error}`);
             }
