@@ -44,7 +44,6 @@ export async function loadAudioErrors(filePath: string, fileName: string): Promi
                 mode: "cors"
             }
         );
-        //console.log("Antwort von API:", response);
 
         if (!response.ok) {
             throw new Error(
