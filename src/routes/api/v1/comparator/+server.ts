@@ -30,16 +30,6 @@ let id = 1;
 export const POST: RequestHandler = async ({ request }) => {
     const body: { skript?: string; audio?: string } = await request.json();
 
-    // Disabled for testing
-    if (
-        !body.skript ||
-        !body.audio ||
-        fs.existsSync("uploads/" + body.audio) === false ||
-        fs.existsSync("uploads/" + body.skript) === false
-    ) {
-        return new Response("Missing skript or audio in request", { status: 400 });
-    }
-
     if (!stopwords) {
         const data = await fetch(SVELTE_URL + "/stopwords.txt");
         if (!data?.ok) {

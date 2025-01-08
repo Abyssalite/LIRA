@@ -145,47 +145,58 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
             console.error("WebSocket connection error:", error);
         });
 
-        connection.on("close", async function () {
-            console.warn("WebSocket connection closed");
-            clearInterval(pingInterval);
-            fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
+        connection.on("close", function () {
+            void (async () => {
+                console.warn("WebSocket connection closed");
+                clearInterval(pingInterval);
+                fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
 
-            console.log(
-                "Transkription beendet nach " +
-                    (new Date().getTime() - startTime) / 1000 +
-                    " Sekunden"
-            );
+                console.log(
+                    "Transkription beendet nach " +
+                        (new Date().getTime() - startTime) / 1000 +
+                        " Sekunden"
+                );
 
-            fs.writeFileSync(
-                filePath.replace(".wav", "_progress.json"),
-                JSON.stringify({
-                    conversion: 100,
-                    transcription: 100
-                })
-            );
-
-            const projektname = filePath.split("/")[1];
-
-            try {
-                const response = await fetch(`${SVELTE_URL}/api/v1/wordMerge`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
-                        skript: projektname + "/skript.txt"
+                fs.writeFileSync(
+                    filePath.replace(".wav", "_progress.json"),
+                    JSON.stringify({
+                        conversion: 100,
+                        transcription: 100
                     })
-                });
-                if (!response.ok) {
-                    throw new Error(
-                        `Error loading data: ${response.status} ${response.statusText}`
-                    );
-                }
+                );
 
-                const data = await response.json();
-                console.log(data);
-            } catch (error) {
-                console.error(`Fehler beim Laden der Fehlerdaten: ${error}`);
-            }
+                const projektname = filePath.split("/")[1];
+                try {
+                    const response = await fetch(`${SVELTE_URL}/api/v1/wordMerge`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
+                            skript: projektname + "/skript.txt"
+                        })
+                    });
+                    if (!response.ok) {
+                        throw new Error(
+                            `Error loading data: ${response.status} ${response.statusText}`
+                        );
+                    }
+
+                    const data = await response.json();
+                    fs.writeFileSync(
+                        filePath.replace(".wav", "_test.json"),
+                        JSON.stringify(data.result, null, 2),
+                        "utf-8"
+                    );
+                    fs.writeFileSync(
+                        filePath.replace(".wav", "_test1.json"),
+                        JSON.stringify(data.skriptWords),
+                        "utf-8"
+                    );
+                } catch (error) {
+                    const errorString = error as string;
+                    console.error(`Error with the transcript: ${errorString}`);
+                }
+            })();
         });
 
         connection.on("message", (message) => {

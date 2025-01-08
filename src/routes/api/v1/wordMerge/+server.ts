@@ -9,8 +9,6 @@ import { textToWords } from "./helpers";
  */
 export async function POST({ request }) {
     try {
-        let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
-
         const { skript, audio } = await request.json();
 
         if (!skript || !audio) {
@@ -24,21 +22,17 @@ export async function POST({ request }) {
         const voskData: { partial?: string; text: string; result: [] }[] =
             JSON.parse(voskDataString);
 
-        for (const data of voskData.filter((data) => data.partial || data.text)) {
-            for (const word of data.result ?? []) {
-                voskAudioData.push(word);
-            }
-        }
+        const voskAudioData = voskData.reduce((acc, { result }) => acc.concat(result), []);
 
         // Read script data
         const skriptData = await fs.readFile(`uploads/${skript}`, "utf8");
 
         // Process and merge
-        const wordsB = textToWords(skriptData);
-        const result = wordMerge(voskAudioData, skriptData);
+        const skriptWords = textToWords(skriptData);
+        const result = wordMerge(voskAudioData, skriptWords);
 
         // Return response
-        return new Response(JSON.stringify(result), {
+        return new Response(JSON.stringify({ result, skriptWords }), {
             headers: { "Content-Type": "application/json" }
         });
     } catch (error) {

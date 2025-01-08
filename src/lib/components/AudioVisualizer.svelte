@@ -30,7 +30,7 @@
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
-    import { SVELTE_URL, WEBSOCKET_URL } from "$lib/environment";
+    import { WEBSOCKET_URL } from "$lib/environment";
     import CuttingOption from "./CuttingOption.svelte";
 
     export let file: string;
