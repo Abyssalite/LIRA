@@ -9,9 +9,6 @@ export function wordMerge(sptJson: WordJson[], buchText: string): WordJson[] {
     //speech to text split word by space into tokens lowercase
     const sptTokens = sptJson.map(({ word }) => word.toLocaleLowerCase("de-DE"));
 
-    // speech to text split word by space into tokens
-    const originalSptTokens = sptJson.map(({ word }) => word);
-
     const originalBuchText = buchText.split(" ");
     const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
 
