@@ -2,10 +2,9 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { Queue } from '$lib/cutQueue';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const POST: RequestHandler = async ({ request }) => {
     try {
-        const project = url.searchParams.get('project');
-        const session = url.searchParams.get('session');
+        const { project, session } = await request.json();
 
         if (!project || !session) {
             return new Response('Missing required parameters', { status: 400 });

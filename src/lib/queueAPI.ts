@@ -6,12 +6,17 @@ export interface QueueAction {
     endTime: number;
 }
 
-const apiBaseUrl = SVELTE_URL+'api/v1/cutQueue';
+const apiBaseUrl = SVELTE_URL + "/api/v1/cutQueue";
 
-export async function addAction(project: string, session: string, wavPath: string, action: QueueAction) {
+export async function addAction(
+    project: string,
+    session: string,
+    wavPath: string,
+    action: QueueAction
+) {
     const response = await fetch(`${apiBaseUrl}/add`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project, session, wavPath, action })
     });
 
@@ -25,8 +30,8 @@ export async function addAction(project: string, session: string, wavPath: strin
 
 export async function clearQueue(project: string, session: string) {
     const response = await fetch(`${apiBaseUrl}/clear`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project, session })
     });
 
@@ -40,8 +45,8 @@ export async function clearQueue(project: string, session: string) {
 
 export async function removeAction(project: string, session: string, action: QueueAction) {
     const response = await fetch(`${apiBaseUrl}/remove`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project, session, action })
     });
 
@@ -54,15 +59,15 @@ export async function removeAction(project: string, session: string, action: Que
 }
 
 export async function getQueue(project: string, session: string) {
-    const response = await fetch('${apiBaseUrl}/get', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+    const response = await fetch(`${apiBaseUrl}/get`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ project, session })
     });
 
     if (!response.ok) {
         const error = await response.text();
-        throw new Error('Failed to fetch queue: ${error}');
+        throw new Error(`Failed to fetch queue: ${error}`);
     }
 
     return response.json();
