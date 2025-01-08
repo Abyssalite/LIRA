@@ -145,7 +145,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
             console.error("WebSocket connection error:", error);
         });
 
-        connection.on("close", function () {
+        connection.on("close", async function () {
             console.warn("WebSocket connection closed");
             clearInterval(pingInterval);
             fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
@@ -166,17 +166,29 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
 
             const projektname = filePath.split("/")[1];
 
-            console.log("Sending request to comparator...");
-            void fetch(SVELTE_URL + "/api/v1/comparator", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
-                    skript: projektname + "/skript.txt"
-                })
-            });
+
+        try {
+                const response = await fetch(
+                    `${SVELTE_URL}/api/v1/wordMerge`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
+                            skript: projektname + "/skript.txt"
+                        })
+                });
+                if (!response.ok) {
+                    throw new Error(
+                        `Error loading data: ${response.status} ${response.statusText}`
+                    );
+                }
+
+                const data = await response.json();
+                console.log(data);
+                
+            } catch (error) {
+                console.error(`Fehler beim Laden der Fehlerdaten: ${error}`);
+            }
         });
 
         connection.on("message", (message) => {

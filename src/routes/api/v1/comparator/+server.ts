@@ -86,6 +86,9 @@ export const POST: RequestHandler = async ({ request }) => {
                 const wordsA = textToWords(voskAudioText);
                 const wordsB = textToWords(skriptData);
 
+                console.log(wordsA);
+                
+
                 const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
 
                 console.log(result);
