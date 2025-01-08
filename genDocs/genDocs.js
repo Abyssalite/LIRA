@@ -144,6 +144,9 @@ function buildHTML() {
 
     // Build TOC html
     html += template.tocHead;
+    tocList.forEach(entry => {
+        html += `<div><a href="#${toString(entry.code)}"> ${entry.name} </a></div>\n`;
+    });
     html += template.tocFoot;
 
     // Parse comments here
