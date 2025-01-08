@@ -119,7 +119,7 @@ function buildFileHTML(sourcePath) {
     html += template.fileFoot;
 
     html = html.replaceAll("{sourceFile}", sourcePath)
-               .replaceAll("{idCode}", toString(hashCode(sourcePath)));
+               .replaceAll("{idCode}", String(hashCode(sourcePath)));
 
     return html;
 }
@@ -146,7 +146,7 @@ function buildHTML() {
     // Build TOC html
     html += template.tocHead;
     tocList.forEach(entry => {
-        html += `<div><a href="#${toString(entry.code)}"> ${entry.name} </a></div>\n`;
+        html += `<div><a href="#${String(entry.code)}"> ${entry.name} </a></div>\n`;
     });
     html += template.tocFoot;
 
