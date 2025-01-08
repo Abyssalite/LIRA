@@ -121,6 +121,9 @@ function buildHTML() {
 
     const allPaths = allTypeScriptPaths.concat(allSveltePaths);
 
+    // Collect the data for the TOC here.
+    
+    // Parse comments here
     allPaths.forEach((sourcePath) => {
         html += buildFileHTML(sourcePath);
     });
