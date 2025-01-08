@@ -1,12 +1,12 @@
 // src/routes/api/queue/add/+server.ts
-import type { RequestHandler } from '@sveltejs/kit';
-import { Queue } from '$lib/cutQueue';
+import type { RequestHandler } from "@sveltejs/kit";
+import { Queue } from "$lib/cutQueue";
 
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const { project, session, wavPath, action } = await request.json();
         if (!project || !session || !wavPath || !action) {
-            return new Response('Missing required fields', { status: 400 });
+            return new Response("Missing required fields", { status: 400 });
         }
 
         const queue = Queue.get(project, session);
@@ -15,7 +15,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
         return new Response(JSON.stringify(queue), { status: 200 });
     } catch (error) {
-        console.error('Error adding action:', error);
-        return new Response('Error adding action', { status: 500 });
+        console.error("Error adding action:", error);
+        return new Response("Error adding action", { status: 500 });
     }
 };
