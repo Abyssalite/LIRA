@@ -133,12 +133,15 @@ function buildHTML() {
     // Collect the data for the TOC here.
     let tocList = [];
     allPaths.forEach((sourcePath) => {
-      let entry = {};
+      let entry = {
+          name: "",
+          code:  0
+      };
       entry.name = sourcePath;
-      entry.hash = hashCode(sourcePath);
+      entry.code = hashCode(sourcePath);
       tocList.push(entry);
     });
-    
+
     // Parse comments here
     allPaths.forEach((sourcePath) => {
         html += buildFileHTML(sourcePath);
