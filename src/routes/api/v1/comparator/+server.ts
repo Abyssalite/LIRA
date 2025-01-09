@@ -85,6 +85,58 @@ export const POST: RequestHandler = async ({ request }) => {
                     JSON.stringify(result, null, 2)
                 );
 
+                // call silence analysis
+                const projectNameDir = `uploads/${projectName}/${audioSessionName}`;
+                fs.readdir(projectNameDir, (err, files) => {
+                    if (err) {
+                        console.error("Error reading the directory", err);
+                        return;
+                    }
+
+                    void (async () => {
+                        const wavPath =
+                            "uploads/" +
+                            projectName +
+                            "/" +
+                            audioSessionName +
+                            "/" +
+                            files.find((data) => data.endsWith("_compressed_8000.wav"));
+
+                        if (wavPath) {
+                            console.log("Found audio file for silence analysis:", wavPath);
+
+                            const projectSettings = getProjectSettings(projectName);
+                            if (projectSettings) {
+                                const settings = JSON.parse(projectSettings);
+                                const silenceThreshold = settings.silenceThreshold;
+                                const silenceLengthThreshold = settings.silenceLengthThreshold;
+
+                                const jsonPath =
+                                    "uploads/" +
+                                    projectName +
+                                    "/" +
+                                    audioSessionName +
+                                    "/" +
+                                    "comparator.json";
+
+                                console.log("Silence Threshold:", silenceThreshold);
+                                console.log("Silence Length Threshold:", silenceLengthThreshold);
+
+                                await insertanalyzeSilence(
+                                    wavPath,
+                                    silenceThreshold,
+                                    silenceLengthThreshold,
+                                    jsonPath
+                                );
+                            } else {
+                                console.error("Cannot load project settings");
+                            }
+                        } else {
+                            console.log("No matching audio file found for silence analysis.");
+                        }
+                    })();
+                });
+
                 resolve(
                     new Response(JSON.stringify(result), {
                         status: 200,

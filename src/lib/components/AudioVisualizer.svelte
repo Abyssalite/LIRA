@@ -1,7 +1,6 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
-    import { get } from "svelte/store";
-    import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
+    import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
         PeaksInitCallback,
@@ -17,21 +16,22 @@
         isReady,
         loadWordData,
         loadSavedColors,
-        type WordData,
-        audioWrong,
-        audioExtra,
-        audioMissing,
-        audioSilence,
-        audioErrors,
-        loadAudioErrors
-    } from "$lib/dataStore";
-    import { duration } from "$lib/audioStore";
-    import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
-    import type { MousePosition } from "./HoverErrorMarkers/types";
+        wordColors,
+        type WordData
+    } from "$lib/stores/dataStore";
+    import { audioErrorsData, duration, loadAudioErrors } from "$lib/stores/audioStore";
+    import {
+        isHover,
+        modalPosition,
+        wordObj,
+        isDelete,
+        type MousePosition
+    } from "$lib/stores/errorHoverStore";
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
+    import CuttingOption from "./CuttingOption.svelte";
 
     export let file: string;
     export let filePath: string;
@@ -51,18 +51,15 @@
     let inputHours = 0,
         inputMinutes = 0,
         inputSeconds = 0;
-    let zoomValues = [2205, 2512, 3024, 4048]; //[300, 240, 180, 120, 60, 10]; // in second
+    let zoomValues = [300, 240, 180, 120, 60, 10]; // in second
     let currentZoom = 2;
     let autoScroll = true;
     let currentTime = 0;
     let volume = 1.0;
     let isPlaying = false;
 
-    let audioErrorsData: { startTime: number; endTime: number; value: number }[] = [];
-
-    $: if ($fWord || $duration || $isDelete) {
-        if (($fWord && $isReady) || ($duration && $isReady))
-            drawHeatmap(Array.from($fWord.values()), audioErrorsData);
+    $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
+        if ($isReady && ($fWord || $audioErrorsData || $duration)) drawHeatmap();
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -88,21 +85,10 @@
         // Lade gespeicherte Farben
         loadSavedColors();
 
-        // Farben aus den Stores holen und an den Worker senden
-        const colors = {
-            audioWrong: get(audioWrong),
-            audioExtra: get(audioExtra),
-            audioMissing: get(audioMissing),
-            audioSilence: get(audioSilence),
-            audioErrors: get(audioErrors)
-        };
-
         // Initialisiere den Worker und sende Farben
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
-        worker.postMessage({ action: "initializeColors", data: colors });
-
         // Lade Audio-Daten im Worker
         worker.postMessage({
             action: "loadAudio",
@@ -122,22 +108,19 @@
             });
 
         // Lade Audio-Fehlerdaten
-        const fileName = file.split(".")[0] + "_audio-errors.json";
+        const fileName = "audio-errors.json";
         // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
-        try {
-            audioErrorsData = await loadAudioErrors(filePath, fileName);
-            console.log("Geladene Audio-Fehlerdaten:", audioErrorsData);
-        } catch (error) {
+        await loadAudioErrors(filePath, fileName).catch((error) => {
             console.error("Problem beim Laden der Audio-Fehlerdaten:", error);
-        }
+        });
 
         // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
         await fetchJson()
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $fWord, audioErrorsData }
+                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData, colors: $wordColors }
                 });
             })
             .catch((error) => {
@@ -164,7 +147,8 @@
                 audioElement.currentTime = data.start;
             }
             if (action === "noMistake") {
-                showInfoToast("Can't find mistake");
+                removeToast(0);
+                showInfoToast("Kein Fehler gefunden");
             }
         };
 
@@ -200,6 +184,15 @@
                     isHover.set(true);
                     modalPosition.set(mousePosition);
                     wordObj.set(word);
+                } else {
+                    const word = $audioErrorsData.find(
+                        (obj: { ID: string }) => obj.ID === segmentId
+                    );
+                    if (word) {
+                        isHover.set(true);
+                        modalPosition.set(mousePosition);
+                        wordObj.set(word);
+                    }
                 }
             }
         },
@@ -214,49 +207,32 @@
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
-                drawHeatmap(Array.from($fWord.values()), audioErrorsData);
+                drawHeatmap();
             }
         }
     });
 
     const findMistake = (forward: boolean) => {
-        if (audioElement) {
-            const currentTime = audioElement.currentTime;
-
-            // Fehlerliste sortieren und nur Wörter mit Status ungleich "ok" berücksichtigen
-            const filteredErrors = Array.from($fWord.values())
-                .filter((word) => word.status !== "ok") // Nur Wörter mit Fehlerstatus
-                .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
-
-            if (!forward) {
-                // Rückwärtssuche: Finde den letzten Fehler vor der aktuellen Zeit
-                const targetError = filteredErrors
-                    .slice()
-                    .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
-                    .find((error) => currentTime > (error.end ?? 0) + 0.5);
-                // Überspringe aktuelle Fehler
-
-                if (targetError) {
-                    currentWord.set(targetError.ID);
-                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
-                } else {
-                    showInfoToast("Kein vorheriger Fehler gefunden.");
+        if (forward && audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    audioErrors: $audioErrorsData,
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
                 }
-            } else {
-                // Vorwärtssuche: Finde den nächsten Fehler nach der aktuellen Zeit
-                const targetError = filteredErrors.find(
-                    (error) => currentTime < (error.start ?? 0)
-                    // Nächster Fehler beginnt nach aktueller Zeit
-                );
-
-                if (targetError) {
-                    currentWord.set(targetError.ID);
-                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
-                } else {
-                    showInfoToast("Kein nächster Fehler gefunden.");
+            });
+        else if (audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    audioErrors: $audioErrorsData,
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
                 }
-            }
-        }
+            });
     };
 
     // Update zoom level based on slider input
@@ -348,10 +324,6 @@
             },
             waveformColor: "rgba(227, 125, 0,1)",
             playheadColor: "rgba(169,166,166, 1)",
-            zoomLevels: zoomValues,
-            waveformBuilderOptions: {
-                scale: 2205
-            },
             mediaElement: audioElement!,
             waveformData: {
                 json: responseData
@@ -410,14 +382,12 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(
-        wordData: WordData[],
-        audioErrors: { startTime: number; endTime: number; value: number }[]
-    ) {
+    function drawHeatmap() {
+        const wordData = Array.from($fWord.values());
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
-        const xScale = scaleLinear().domain([0, $duration]).range([0, containerWidth]);
+        const xScale = scaleLinear().domain([0, $duration]).range([1, containerWidth]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
@@ -440,13 +410,14 @@
 
         // Draw rectangles representing audio error data
         svg.selectAll("rect.error")
-            .data(audioErrors)
+            .data($audioErrorsData)
             .enter()
             .append("rect")
             .attr("class", "error")
-            .attr("x", (d) => xScale(d.startTime / 1000))
+            .attr("id", (d) => `rect-${d.ID}`)
+            .attr("x", (d) => xScale(d.start))
             .attr("y", 30)
-            .attr("width", (d) => xScale((d.endTime - d.startTime) / 1000))
+            .attr("width", (d) => xScale(d.end - d.start))
             .attr("height", barHeight - 30)
             .attr("fill", getColor("audioErrors", "heatmap"));
     }
@@ -455,24 +426,26 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if (event.key === "ArrowRight") {
-            event.preventDefault();
-            skipTime(5);
-        }
-        if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            skipTime(-5);
-        }
-        if (event.key === "n") {
-            findMistake(true);
-        }
-        if (event.key === "v") {
-            findMistake(false);
-        }
-        if (event.key === " ") {
-            event.preventDefault();
-            event.stopPropagation();
-            togglePlay();
+        if (!$isHover) {
+            if (event.key === "ArrowRight") {
+                event.preventDefault();
+                skipTime(5);
+            }
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                skipTime(-5);
+            }
+            if (event.key === "n") {
+                findMistake(true);
+            }
+            if (event.key === "v") {
+                findMistake(false);
+            }
+            if (event.key === " ") {
+                event.preventDefault();
+                event.stopPropagation();
+                togglePlay();
+            }
         }
     });
 </script>
@@ -543,6 +516,7 @@
                     >
                 </div>
                 <ColorPicker></ColorPicker>
+                <CuttingOption></CuttingOption>
             </div>
             <div class="audio-control">
                 <span class=" flex items-center mx-2"
@@ -596,7 +570,7 @@
     {/if}
 
     <!-- Overview container -->
-    <svg bind:this={svgElement}></svg>
+    <svg style="width: 100%;" bind:this={svgElement}></svg>
     <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
 </div>
 
@@ -640,7 +614,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transform: translateY(-8em);
+        transform: translateY(-6em);
     }
     .loader {
         border: 4px solid #f3f3f3;

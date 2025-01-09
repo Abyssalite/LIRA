@@ -29,23 +29,34 @@ export const POST: RequestHandler = async ({ request }) => {
     const filePath = body.file;
 
     console.log("AUDIOERROR - FILEPATH: " + filePath);
-    const audioBuffer = await processFile(fs.readFileSync(filePath).buffer);
-    console.log("AUDIOERROR - AUDIOBUFFER GELADEN");
-    const artifactRanges = detectArtifacts(audioBuffer);
-
-    console.log("Artifacts detected in these ranges:");
-    artifactRanges.forEach((range) => {
-        console.log(
-            `${range.startTime.toFixed(2)}ms - ${range.endTime.toFixed(2)}ms - ${range.value}`
-        );
-    });
-
-    fs.writeFileSync(
-        filePath.replace(".mp3", "_audio-errors.json"),
-        JSON.stringify(artifactRanges)
+    const fileData = fs.readFileSync(filePath);
+    const arrayBuffer = fileData.buffer.slice(
+        fileData.byteOffset,
+        fileData.byteOffset + fileData.byteLength
     );
 
-    return new Response(JSON.stringify(artifactRanges));
+    if (arrayBuffer instanceof ArrayBuffer) {
+        const audioBuffer = await processFile(arrayBuffer);
+        console.log("AUDIOERROR - AUDIOBUFFER GELADEN");
+        const artifactRanges = detectArtifacts(audioBuffer);
+
+        console.log("Artifacts detected in these ranges:");
+        artifactRanges.forEach((range) => {
+            console.log(`${range.start.toFixed(2)}ms - ${range.end.toFixed(2)}ms - ${range.value}`);
+        });
+
+        const projectName = filePath.split("/")[1];
+        const audioSessionName = filePath.split("/")[2];
+
+        fs.writeFileSync(
+            "uploads/" + projectName + "/" + audioSessionName + "/audio-errors.json",
+            JSON.stringify(artifactRanges)
+        );
+
+        return new Response(JSON.stringify(artifactRanges));
+    } else {
+        throw new Error("Data is not an ArrayBuffer");
+    }
 };
 
 export const GET: RequestHandler = ({ url }) => {
