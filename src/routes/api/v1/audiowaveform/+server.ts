@@ -72,9 +72,9 @@ function runCommand(command: string): Promise<string> {
 
 // Audioverarbeitung mit audiowaveform
 async function processAudio(inputFile: string, outputFile: string) {
-    const command = `audiowaveform -i "${inputFile}" -o "${outputFile}" --pixels-per-second 20 --bits 8`;
-    console.log(`Führe aus: ${command}`);
-    await runCommand(command);
+    const c = `audiowaveform -i "${inputFile}" -o "${outputFile}" --pixels-per-second 20 --bits 8`;
+    console.log(`Führe aus: ${c}`);
+    await runCommand(c);
     console.log(`JSON wurde erzeugt: ${outputFile}`);
 }
 

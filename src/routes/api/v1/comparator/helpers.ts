@@ -183,7 +183,8 @@ function replaceNumbersWithWords(text: string) {
  */
 export function textToWords(text: string): string[] {
     return replaceNumbersWithWords(
-        // zusammensetzen von getrennten tausender zahlen etc (40 000 -> 40000) und alle ß durch ss ersetzen
+        // zusammensetzen von getrennten tausender zahlen etc (40 000 -> 40000)
+        //  und alle ß durch ss ersetzen
         text.replace(/\b(\d+) (0{3,})\b/g, (match, group1, group2) => {
             return group1 + group2;
         })
@@ -302,7 +303,9 @@ export function findNextMatchingSegment(
         startIndexA < array.length - 1 &&
         startIndexB < segment.length - 1
     ) {
-        return findNextMatchingSegment(array, segment, startIndexA, startIndexB, searchRange + 50);
+        const a = startIndexA;
+        const b = startIndexB;
+        return findNextMatchingSegment(array, segment, a, b, searchRange + 50);
     }
 
     return { indexA, indexB, matchLength };
