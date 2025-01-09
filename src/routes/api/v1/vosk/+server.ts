@@ -180,7 +180,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
                     });
                     if (!mergResponse.ok) {
                         throw new Error(
-                            `Error with word merge: ${mergResponse.status} ${mergResponse.statusText}`
+                            `Word merge err: ${mergResponse.status} ${mergResponse.statusText}`
                         );
                     }
 
@@ -195,7 +195,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
                     });
                     if (!compResponse.ok) {
                         throw new Error(
-                            `Error with comparator: ${compResponse.status} ${compResponse.statusText}`
+                            `Comparator err: ${compResponse.status} ${compResponse.statusText}`
                         );
                     }
                     const comparatorData = await compResponse.json();
@@ -218,7 +218,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
                     });
                     if (!silResponse.ok) {
                         throw new Error(
-                            `Error with silence analysis: ${silResponse.status} ${silResponse.statusText}`
+                            `Silence analyze err: ${silResponse.status} ${silResponse.statusText}`
                         );
                     }
                 } catch (error) {
