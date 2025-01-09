@@ -105,7 +105,7 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                inputFile: filePath.replace(".wav", ".mp3"),
+                inputFile: filePath,
                 outputFile: filePath.replace(".wav", "_audiowaveform.json")
             })
         });
