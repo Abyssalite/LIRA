@@ -146,37 +146,86 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
         });
 
         connection.on("close", function () {
-            console.warn("WebSocket connection closed");
-            clearInterval(pingInterval);
-            fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
+            void (async () => {
+                console.warn("WebSocket connection closed");
+                clearInterval(pingInterval);
+                fs.writeFileSync(filePath.replace(".wav", ".json"), result.slice(0, -1) + "]");
 
-            console.log(
-                "Transkription beendet nach " +
-                    (new Date().getTime() - startTime) / 1000 +
-                    " Sekunden"
-            );
+                console.log(
+                    "Transkription beendet nach " +
+                        (new Date().getTime() - startTime) / 1000 +
+                        " Sekunden"
+                );
 
-            fs.writeFileSync(
-                filePath.replace(".wav", "_progress.json"),
-                JSON.stringify({
-                    conversion: 100,
-                    transcription: 100
-                })
-            );
+                fs.writeFileSync(
+                    filePath.replace(".wav", "_progress.json"),
+                    JSON.stringify({
+                        conversion: 100,
+                        transcription: 100
+                    })
+                );
 
-            const projektname = filePath.split("/")[1];
+                const projectName = filePath.split("/")[1];
+                const audioSessionName = filePath.split("/")[2];
+                const file = filePath.split("/")[3];
 
-            console.log("Sending request to comparator...");
-            void fetch(SVELTE_URL + "/api/v1/comparator", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
-                    skript: projektname + "/skript.txt"
-                })
-            });
+                try {
+                    const mergResponse = await fetch(`${SVELTE_URL}/api/v1/wordMerge`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
+                            skript: projectName + "/skript.txt"
+                        })
+                    });
+                    if (!mergResponse.ok) {
+                        throw new Error(
+                            `Word merge err: ${mergResponse.status} ${mergResponse.statusText}`
+                        );
+                    }
+
+                    const wordMergeData = await mergResponse.json();
+                    const compResponse = await fetch(`${SVELTE_URL}/api/v1/comparator`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            audio: wordMergeData.result,
+                            skript: wordMergeData.skriptWords
+                        })
+                    });
+                    if (!compResponse.ok) {
+                        throw new Error(
+                            `Comparator err: ${compResponse.status} ${compResponse.statusText}`
+                        );
+                    }
+                    const comparatorData = await compResponse.json();
+
+                    fs.writeFileSync(
+                        "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
+
+                        JSON.stringify(comparatorData, null, 2),
+                        "utf-8"
+                    );
+
+                    const silResponse = await fetch(`${SVELTE_URL}/api/v1/silenceAnalysis`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            projectName: projectName,
+                            audioSessionName: audioSessionName,
+                            file: file
+                        })
+                    });
+                    if (!silResponse.ok) {
+                        throw new Error(
+                            `Silence analyze err: ${silResponse.status} ${silResponse.statusText}`
+                        );
+                    }
+                } catch (error) {
+                    const errorString = error as string;
+                    console.error(`Error with the transcript: ${errorString}`);
+                }
+            })();
         });
 
         connection.on("message", (message) => {
