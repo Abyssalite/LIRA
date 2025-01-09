@@ -165,33 +165,62 @@ export const POST: RequestHandler = async ({ request, fetch }) => {
                     })
                 );
 
-                const projektname = filePath.split("/")[1];
+                const projectName = filePath.split("/")[1];
+                const audioSessionName = filePath.split("/")[2];
+                const file = filePath.split("/")[3];
+
                 try {
-                    const response = await fetch(`${SVELTE_URL}/api/v1/wordMerge`, {
+                    const mergResponse = await fetch(`${SVELTE_URL}/api/v1/wordMerge`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({
                             audio: filePath.split("uploads/")[1].replace(".wav", ".json"),
-                            skript: projektname + "/skript.txt"
+                            skript: projectName + "/skript.txt"
                         })
                     });
-                    if (!response.ok) {
+                    if (!mergResponse.ok) {
                         throw new Error(
-                            `Error loading data: ${response.status} ${response.statusText}`
+                            `Error loading data: ${mergResponse.status} ${mergResponse.statusText}`
                         );
                     }
 
-                    const data = await response.json();
+                    const wordMergeData = await mergResponse.json();
+                    const compResponse = await fetch(`${SVELTE_URL}/api/v1/comparator`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            audio: wordMergeData.result,
+                            skript: wordMergeData.skriptWords
+                        })
+                    });
+                    if (!compResponse.ok) {
+                        throw new Error(
+                            `Error loading data: ${compResponse.status} ${compResponse.statusText}`
+                        );
+                    }
+                    const comparatorData = await compResponse.json();
+
                     fs.writeFileSync(
-                        filePath.replace(".wav", "_test.json"),
-                        JSON.stringify(data.result, null, 2),
+                        "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
+
+                        JSON.stringify(comparatorData, null, 2),
                         "utf-8"
                     );
-                    fs.writeFileSync(
-                        filePath.replace(".wav", "_test1.json"),
-                        JSON.stringify(data.skriptWords),
-                        "utf-8"
-                    );
+
+                    const silResponse = await fetch(`${SVELTE_URL}/api/v1/silenceAnalysis`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            projectName: projectName,
+                            audioSessionName: audioSessionName,
+                            file: file
+                        })
+                    });
+                    if (!silResponse.ok) {
+                        throw new Error(
+                            `Error loading data: ${silResponse.status} ${silResponse.statusText}`
+                        );
+                    }
                 } catch (error) {
                     const errorString = error as string;
                     console.error(`Error with the transcript: ${errorString}`);
