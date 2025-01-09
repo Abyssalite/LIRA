@@ -3,7 +3,12 @@ import { AudioContext } from "node-web-audio-api";
 
 export async function processFile(arrayBuffer: ArrayBuffer) {
     const audioContext = new AudioContext();
-    return await audioContext.decodeAudioData(arrayBuffer);
+    try {
+        const audioData = await audioContext.decodeAudioData(arrayBuffer);
+        return audioData;
+    } finally {
+        await audioContext.close();
+    }
 }
 
 export function detectArtifacts(
