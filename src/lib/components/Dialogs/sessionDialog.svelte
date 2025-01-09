@@ -63,9 +63,6 @@
         }
 
         try {
-            console.log(
-                `SessionDialog 77 - Trying to fetch from ${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`
-            );
             const response = await fetch(
                 `${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`
             );
