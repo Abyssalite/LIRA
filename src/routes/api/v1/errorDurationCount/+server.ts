@@ -23,6 +23,10 @@ export const POST: RequestHandler = async ({ request }) => {
         // Determine if processing a single session or multiple sessions
         const sessionList = session ? [session] : sessions;
 
+        console.log("Input data:", { project, session, sessions });
+        console.log("Session list:", sessionList);
+
+
         // Initialize variables to aggregate error counts and total recording length
         let totalErrorCount = 0;
         let totalRecordingLength = 0;
@@ -63,7 +67,9 @@ export const POST: RequestHandler = async ({ request }) => {
                     }
                 });
 
-                console.log(`Session: ${sessionName}, Errors: ${sessionErrorCount}, Length: ${sessionRecordingLength}`);
+                console.log(
+                    `Session: ${sessionName}, Errors: ${sessionErrorCount}, Length: ${sessionRecordingLength}`
+                );
 
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
@@ -76,6 +82,9 @@ export const POST: RequestHandler = async ({ request }) => {
 
         console.log(`Total Error Count: ${totalErrorCount}`);
         console.log(`Total Recording Length (seconds): ${totalRecordingLength}`);
+        console.log("Input data:", { project, session, sessions });
+        console.log("Session list:", sessionList);
+        console.log("---------------------------------------------");
 
         // Convert total recording length from seconds to minutes
         totalRecordingLength = Math.round(totalRecordingLength / 60);
