@@ -9,6 +9,8 @@ import {
     type MatchingSegment
 } from "./helpers";
 import fs from "fs";
+import { getProjectSettings } from "$lib/fileManager";
+import { insertanalyzeSilence } from "$lib/silenceAnalysis";
 
 let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
 let id = 1;
