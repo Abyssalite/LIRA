@@ -1,14 +1,10 @@
-export function wordMerge(sptText: string, buchText: string): string {
+import type { WordJson } from "../routes/types";
+
+export function wordMerge(sptJson: WordJson[], buchText: string): WordJson[] {
     //speech to text split word by space into tokens lowercase
-    const sptTokens = sptText.toLocaleLowerCase("de-DE").split(" ");
+    const sptTokens = sptJson.map(({ word }) => word.toLocaleLowerCase("de-DE"));
 
-    // speech to text split word by space into tokens
-    const originalSptTokens = sptText.split(" ");
-
-    // book text split word by space
     const originalBuchText = buchText.split(" ");
-
-    // book text split word by space into tokens lowercase
     const buchTokens = buchText.toLocaleLowerCase("de-DE").replaceAll("\n", "").split(" ");
 
     // Map of book tokens to their indices
@@ -19,20 +15,30 @@ export function wordMerge(sptText: string, buchText: string): string {
         }
     }
 
-    //internal function to replace the tokens
-    function updateTokens(index: number, combinedToken: string, length: number): boolean {
+    function mergeTokens(index: number, combinedToken: string, length: number): boolean {
         if (buchTokenMap.has(combinedToken)) {
             const originalIndex = buchTokenMap.get(combinedToken)!;
-            originalSptTokens[index] = originalBuchText[originalIndex];
+            const start = sptJson[index].start;
+            const end = sptJson[index + length - 1].end;
+
+            // Replace tokens in the JSON
+            sptJson[index].word = originalBuchText[originalIndex];
+            sptJson[index].start = start;
+            sptJson[index].end = end;
+            sptJson[index].conf = Math.min(
+                ...sptJson.slice(index, index + length).map((item) => item.conf)
+            );
+
+            // Clear merged tokens
             for (let j = 1; j < length; j++) {
-                originalSptTokens[index + j] = "";
+                sptJson[index + j].word = "";
             }
             return true;
         }
         return false;
     }
 
-    //loop through the text and look for matches, if found replace the tokens
+    // Loop through the tokens and look for matches
     const limit = sptTokens.length - 2;
     for (let i = 0; i < limit; i++) {
         if (
@@ -44,23 +50,17 @@ export function wordMerge(sptText: string, buchText: string): string {
             sptTokens[i] += "s";
         }
         const combinedToken3 = sptTokens[i] + sptTokens[i + 1] + sptTokens[i + 2];
-        // const combinedDashedToken3 = sptTokens[i] + "-"
-        //+ sptTokens[i + 1] + "-" + sptTokens[i + 2];
         const combinedToken2 = sptTokens[i] + sptTokens[i + 1];
-        // const combinedDashedToken2 = sptTokens[i] + "-" + sptTokens[i + 1];
 
-        if (
-            updateTokens(i, combinedToken3, 3) ||
-            // updateTokens(i, combinedDashedToken3, 3) ||
-            updateTokens(i, combinedToken2, 2) //||
-            // updateTokens(i, combinedDashedToken2, 2)
-        ) {
+        if (mergeTokens(i, combinedToken3, 3) || mergeTokens(i, combinedToken2, 2)) {
             continue;
         }
     }
-    // return the result joined by space
-    return originalSptTokens.filter((token) => token !== "").join(" ");
+
+    // Filter out cleared tokens
+    return sptJson.filter((token) => token.word !== "");
 }
+
 // //still WIP, very slow (1000x compared to without levenshtein),
 // // probably not feasible for large texts
 // export function wordMergeWithLevenshtein(sptText: string, buchText: string): string {
