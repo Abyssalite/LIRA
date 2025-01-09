@@ -1,6 +1,7 @@
 import { wordMerge } from "$lib/wordMerge";
 import fs from "fs/promises";
 import { textToWords } from "./helpers";
+import type { WordJson } from "../../../types";
 
 /**
  * Handles the POST request to process and merge words.
@@ -19,16 +20,23 @@ export async function POST({ request }) {
 
         // Read audio data
         const voskDataString = await fs.readFile(`uploads/${audio}`, "utf8");
-        const voskData: { partial?: string; text: string; result: [] }[] =
+        const voskData: { partial?: string; text: string; result: WordJson[] }[] =
             JSON.parse(voskDataString);
-
-        const voskAudioData = voskData.reduce((acc, { result }) => acc.concat(result), []);
 
         // Read script data
         const skriptData = await fs.readFile(`uploads/${skript}`, "utf8");
 
         // Process and merge
+        const voskAudioData = voskData.reduce<WordJson[]>((acc, { result }) => {
+            const cleanedResult = result.map((item) => ({
+                ...item,
+                word: item.word.replace(/ß/g, "ss").replace(/[^a-zA-ZäöüÄÖÜß\s]/g, "")
+            }));
+            return acc.concat(cleanedResult);
+        }, []);
+
         const skriptWords = textToWords(skriptData);
+
         const result = wordMerge(voskAudioData, skriptWords);
 
         // Return response
