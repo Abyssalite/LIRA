@@ -157,9 +157,16 @@
             audioElement.oncanplaythrough = () => {
                 duration.set(audioElement?.duration ?? 0);
             };
-            resizeObserver.observe(zoomviewContainer);
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
+            });
+
+            resizeObserver.observe(zoomviewContainer);
+            overviewContainer.addEventListener("mousedown", () => {
+                audioElement?.pause();
+            });
+            overviewContainer.addEventListener("mouseup", () => {
+                if (isPlaying) void audioElement?.play();
             });
         }
     });
