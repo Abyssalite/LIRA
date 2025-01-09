@@ -63,6 +63,8 @@ export const POST: RequestHandler = async ({ request }) => {
                     }
                 });
 
+                console.log(`Session: ${sessionName}, Errors: ${sessionErrorCount}, Length: ${sessionRecordingLength}`);
+
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
@@ -71,6 +73,9 @@ export const POST: RequestHandler = async ({ request }) => {
                 continue; // Skip if the file can't be read or processed
             }
         }
+
+        console.log(`Total Error Count: ${totalErrorCount}`);
+        console.log(`Total Recording Length (seconds): ${totalRecordingLength}`);
 
         // Convert total recording length from seconds to minutes
         totalRecordingLength = Math.round(totalRecordingLength / 60);
