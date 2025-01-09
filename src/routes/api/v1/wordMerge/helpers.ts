@@ -101,25 +101,40 @@ const numberWords = [
     "neunundneunzig"
 ];
 
-function numberToWords(num: number) {
+function numberToWords(num: number): string {
     if (num < 100) return numberWords[num];
 
-    const hundreds = Math.floor(num / 100);
-    const remainder = num % 100;
+    if (num < 1000) {
+        const hundreds = Math.floor(num / 100);
+        const remainder = num % 100;
 
-    let result = numberWords[hundreds] + "hundert";
-
-    if (remainder > 0) {
-        result += numberToWords(remainder);
+        let result: string = numberWords[hundreds] + "hundert";
+        if (remainder > 0) {
+            result += numberToWords(remainder);
+        }
+        return result;
     }
 
-    return result;
+    if (num < 1000000) {
+        // For numbers up to 999,999
+        const thousands = Math.floor(num / 1000);
+        const remainder = num % 1000;
+
+        let result: string = numberToWords(thousands) + "tausend";
+        if (remainder > 0) {
+            result += numberToWords(remainder);
+        }
+        return result;
+    }
+
+    // If you need to extend for millions or higher, add more logic here
+    return num.toString(); // fallback if we don't have the logic for large numbers
 }
 
 function replaceNumbersWithWords(text: string) {
     return text.replace(/\b\d+\b/g, (match) => {
         const num = parseInt(match, 10);
-        if (num <= 999) {
+        if (num <= 999999) {
             return numberToWords(num);
         }
         return match;
@@ -137,9 +152,17 @@ function replaceNumbersWithWords(text: string) {
  * @returns The array of words
  */
 export function textToWords(text: string): string {
-    return replaceNumbersWithWords(text)
-        .replace(/\n/g, " ")
-        .replace(/[^a-zA-ZäöüÄÖÜß0-9\s]/g, "")
+    return replaceNumbersWithWords(
+        // zusammensetzen von getrennten tausender zahlen etc (40 000 -> 40000)
+        //  und alle ß durch ss ersetzen
+        text.replace(/\b(\d+) (0{3,})\b/g, (match, group1, group2) => {
+            return group1 + group2;
+        })
+    )
+        .replace(/\n/g, "")
+        .replace(/\r/g, "")
+        .replace(/ß/g, "ss")
+        .replace(/[^a-zA-ZäöüÄÖÜß\s]/g, "")
         .replace(/\s\s+/g, " ")
         .toLowerCase()
         .trim();
