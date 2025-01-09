@@ -1,9 +1,4 @@
-interface WordJson {
-    conf: number;
-    start: number;
-    end: number;
-    word: string;
-}
+import type { WordJson } from "../routes/types";
 
 export function wordMerge(sptJson: WordJson[], buchText: string): WordJson[] {
     //speech to text split word by space into tokens lowercase
