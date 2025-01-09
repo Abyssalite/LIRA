@@ -1,14 +1,9 @@
+import type { AudioRange } from "$lib/stores/audioStore";
 import { AudioContext } from "node-web-audio-api";
 
 export async function processFile(arrayBuffer: ArrayBuffer) {
     const audioContext = new AudioContext();
     return await audioContext.decodeAudioData(arrayBuffer);
-}
-
-export interface AudioRange {
-    startTime: number; // milliseconds
-    endTime: number; // milliseconds
-    value?: number;
 }
 
 export function detectArtifacts(
@@ -54,9 +49,11 @@ export function detectArtifacts(
             artifactStart = start;
         } else if (!hasArtifact && artifactStart !== null) {
             artifacts.push({
-                startTime: (artifactStart / sampleRate) * 1000 - 200,
-                endTime: (start / sampleRate) * 1000 + 200,
-                value: range
+                ID: i + 1 + "_audio-errors",
+                start: (artifactStart / sampleRate) * 1000 - 200,
+                end: (start / sampleRate) * 1000 + 200,
+                value: range,
+                status: "audioErrors"
             });
             artifactStart = null;
         }
@@ -66,11 +63,11 @@ export function detectArtifacts(
     return mergeCloseRanges(artifacts);
 }
 
-export function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRange[] {
+function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRange[] {
     if (ranges.length < 2) return ranges;
 
     // Sort ranges by start time
-    const sortedRanges = [...ranges].sort((a, b) => a.startTime - b.startTime);
+    const sortedRanges = [...ranges].sort((a, b) => a.start - b.start);
     const mergedRanges: AudioRange[] = [];
     let currentRange = sortedRanges[0];
 
@@ -78,10 +75,12 @@ export function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRan
         const nextRange = sortedRanges[i];
 
         // If gap between ranges is small enough, merge them
-        if (nextRange.startTime - currentRange.endTime <= maxGapMs) {
+        if (nextRange.start - currentRange.end <= maxGapMs) {
             currentRange = {
-                startTime: currentRange.startTime,
-                endTime: Math.max(currentRange.endTime, nextRange.endTime)
+                ID: currentRange.ID,
+                start: currentRange.start,
+                end: Math.max(currentRange.end, nextRange.end),
+                status: "audioErrors"
             };
         } else {
             mergedRanges.push(currentRange);
@@ -90,5 +89,13 @@ export function mergeCloseRanges(ranges: AudioRange[], maxGapMs = 500): AudioRan
     }
 
     mergedRanges.push(currentRange);
-    return mergedRanges;
+    return fixTime(mergedRanges);
+}
+
+function fixTime(ranges: AudioRange[]) {
+    return ranges.map((item) => ({
+        ...item,
+        start: Math.round((item.start / 1000) * 100) / 100,
+        end: Math.round((item.end / 1000) * 100) / 100
+    }));
 }
