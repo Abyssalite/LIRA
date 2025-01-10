@@ -12,7 +12,7 @@
     export let speaker: string;
 
     // File to be uploaded
-    let file: File;
+    let file: File | null;
 
     // Loading state for file upload
     let isLoading = writable(false);
@@ -75,8 +75,11 @@
      */
     async function uploadFile(): Promise<void> {
         const formData = new FormData();
-        formData.append("file", file);
-
+        if (file) {
+            formData.append("file", file);
+        } else {
+            return; // Exit the function if file is null
+        }
         // Check if project name is set
         if (!projectName || projectName === "") {
             showWarningToast("Bitte geben Sie einen Projektnamen ein.");
@@ -157,10 +160,12 @@
         }
 
         // Reset file input
-        const input = document.querySelector("input[type=file]")!;
-        input.value = "";
-        file = null;
-        selectedFileName.set(null);
+        const input = document.querySelector("input[type=file]");
+        if (input instanceof HTMLInputElement) {
+            input.value = "";
+            file = null;
+            selectedFileName.set(null);
+        }
     }
 </script>
 
