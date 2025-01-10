@@ -10,7 +10,10 @@ export const POST: RequestHandler = async ({ request }) => {
         }
 
         const queue = Queue.get(project, session);
+        console.log("Queue:", queue);
         await queue.removeAction(action);
+        console.log("Queue:", queue);
+
 
         return new Response(JSON.stringify(queue), { status: 200 });
     } catch (error) {
