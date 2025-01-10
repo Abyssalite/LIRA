@@ -81,7 +81,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
         console.log("Final Total Error Count:", totalErrorCount);
         console.log("Final Total Recording Length (seconds):", totalRecordingLength);
-        
+
         // Convert total recording length from seconds to minutes
         totalRecordingLength = Math.round(totalRecordingLength / 60);
 

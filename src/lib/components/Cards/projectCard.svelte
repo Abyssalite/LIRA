@@ -63,7 +63,7 @@
                 sessions: sessionNames
             });
 
-            console.log("---------------------------")
+            console.log("---------------------------");
 
             const response = await fetch(`${SVELTE_URL}/api/v1/errorDurationCount`, {
                 method: "POST",
