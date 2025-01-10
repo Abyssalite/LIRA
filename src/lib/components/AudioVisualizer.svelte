@@ -51,8 +51,8 @@
     let inputHours = 0,
         inputMinutes = 0,
         inputSeconds = 0;
-    let zoomValues = [300, 240, 180, 120, 60, 10]; // in second
-    let currentZoom = 2;
+    let zoomValues = [300, 240, 180, 120, 60, 30, 20, 10]; // in second
+    let currentZoom = 6;
     let autoScroll = true;
     let currentTime = 0;
     let volume = 1.0;
@@ -157,9 +157,16 @@
             audioElement.oncanplaythrough = () => {
                 duration.set(audioElement?.duration ?? 0);
             };
-            resizeObserver.observe(zoomviewContainer);
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
+            });
+
+            resizeObserver.observe(zoomviewContainer);
+            overviewContainer.addEventListener("mousedown", () => {
+                audioElement?.pause();
+            });
+            overviewContainer.addEventListener("mouseup", () => {
+                if (isPlaying) void audioElement?.play();
             });
         }
     });
@@ -361,6 +368,7 @@
 
                     peaksInstance = peaks;
                     peaks.segments.add(data);
+                    updateZoom();
                 });
                 peaks.on("overview.contextmenu", function (event) {
                     event.evt.preventDefault();
@@ -467,7 +475,7 @@
                         class="mx-2"
                         type="range"
                         min="0"
-                        max="5"
+                        max="7"
                         bind:value={currentZoom}
                         on:input={updateZoom}
                         step="1"
