@@ -26,6 +26,9 @@ export const POST: RequestHandler = async ({ request }) => {
             return json({ error: "No sessions provided" }, { status: 400 });
         }
 
+        console.log("Received Project:", project);
+        console.log("Received Session List:", sessionList);
+
         // Initialize variables to aggregate error counts and total recording length
         let totalErrorCount = 0;
         let totalRecordingLength = 0;
@@ -50,7 +53,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
                     )
                 ) {
-                    console.warn(`Invalid data format in session ${session}`, data);
+                    console.warn(`Invalid data format in session ${session}`);
                     continue; // Skip if the data format is invalid
                 }
 
@@ -76,6 +79,9 @@ export const POST: RequestHandler = async ({ request }) => {
             }
         }
 
+        console.log("Final Total Error Count:", totalErrorCount);
+        console.log("Final Total Recording Length (seconds):", totalRecordingLength);
+        
         // Convert total recording length from seconds to minutes
         totalRecordingLength = Math.round(totalRecordingLength / 60);
 
