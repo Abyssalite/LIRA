@@ -199,3 +199,5 @@ package
 uploads/
 
 docs/
+
+yarn.lock

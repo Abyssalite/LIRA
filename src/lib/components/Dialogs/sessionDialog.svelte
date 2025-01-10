@@ -31,7 +31,7 @@
     let projectPath = `${projectName}/${sessionName}`;
     let audioUrl = `${SVELTE_URL}/api/v1/download?project=${projectName}&session=${sessionName}`;
     //console.log("Audio URL:", audioUrl);
-
+    console.log(`SessionDialog 45 - Trying to fetch from ${audioUrl}`);
     fetch(audioUrl)
         .then((response) => {
             if (!response.ok) {

@@ -13,3 +13,10 @@ export interface ProjectDetails {
 
     exists: boolean;
 }
+
+export interface WordJson {
+    conf: number;
+    start: number;
+    end: number;
+    word: string;
+}
