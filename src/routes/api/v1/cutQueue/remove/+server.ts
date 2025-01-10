@@ -14,7 +14,6 @@ export const POST: RequestHandler = async ({ request }) => {
         await queue.removeAction(action);
         console.log("Queue:", queue);
 
-
         return new Response(JSON.stringify(queue), { status: 200 });
     } catch (error) {
         console.error("Error removing action:", error);
