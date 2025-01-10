@@ -34,6 +34,7 @@ export const POST: RequestHandler = async ({ request }) => {
         // Iterate over each provided session
         for (const sessionName of sessionList) {
             const filePath = path.join("uploads", project, sessionName, "comparator.json");
+            console.log("Processing session:", sessionName, "File Path:", filePath);
 
             try {
                 // Check if the file exists
