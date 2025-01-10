@@ -30,6 +30,14 @@ export class Queue {
         }
     }
 
+    private compareActions(action1: QueueAction, action2: QueueAction) {
+        return (
+            action1.action === action2.action &&
+            action1.startTime === action2.startTime &&
+            action1.endTime === action2.endTime
+        );
+    }
+
     public async addAction(action: QueueAction) {
         this.queue.push(action);
         await this.saveToFile();
@@ -41,8 +49,12 @@ export class Queue {
     }
 
     public async removeAction(action: QueueAction) {
-        const index = this.queue.findIndex((queueAction) => queueAction === action);
+        const index = this.queue.findIndex((queueAction) =>
+            this.compareActions(queueAction, action)
+        );
+        console.log("Index:", index);
         if (index !== -1) {
+            console.log("Removing action at index:", index);
             this.queue.splice(index, 1);
             await this.saveToFile();
         }
