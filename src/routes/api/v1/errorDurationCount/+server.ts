@@ -22,6 +22,10 @@ export const POST: RequestHandler = async ({ request }) => {
 
         // Determine if processing a single session or multiple sessions
         const sessionList = session ? [session] : sessions;
+        if (!sessionList || sessionList.length === 0) {
+            return json({ error: "No sessions provided" }, { status: 400 });
+        }
+        
 
         // Initialize variables to aggregate error counts and total recording length
         let totalErrorCount = 0;
@@ -46,7 +50,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
                     )
                 ) {
-                    //console.warn(`Invalid data format in session ${session}`);
+                    console.warn(`Invalid data format in session ${session}`, data);
                     continue; // Skip if the data format is invalid
                 }
 
@@ -67,7 +71,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
             } catch {
-                //console.warn(`Could not read or process file for session ${session}:`, error);
+                console.warn(`Could not read or process file for session ${session}:`);
                 continue; // Skip if the file can't be read or processed
             }
         }
