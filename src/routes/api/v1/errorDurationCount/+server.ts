@@ -25,7 +25,6 @@ export const POST: RequestHandler = async ({ request }) => {
         if (!sessionList || sessionList.length === 0) {
             return json({ error: "No sessions provided" }, { status: 400 });
         }
-        
 
         // Initialize variables to aggregate error counts and total recording length
         let totalErrorCount = 0;
