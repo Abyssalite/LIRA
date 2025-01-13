@@ -4,13 +4,6 @@
 == Dokumentations Repository
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation[Dokumentationen]
 
-== Sprint 2
-https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/sprint2.adoc[Sprint2.adoc]
-
-== Sprint 3
-https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/sprint3.adoc?ref_type=heads[Sprint3.adoc]
-
-
 == Gruppe
 * Anton Neumann @anton.neumann.1
 * Clemens Berkenhoff @clemens.Berkenhoff
@@ -32,10 +25,6 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/
 * Theresa Artus @theresa.artus
 * Ulrike Hofmann @ulrike.hofmann 
 * Victor Tofan @victor.tofan
-
-
-
-
 
 == Ergebnisse Design-Thinking
 
@@ -65,17 +54,68 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 * https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Projectmanagementdocuments/health_register.adoc?ref_type=heads[health_register.adoc]
 
 
+== Starten von Webapp, Websocket und Vosk mit Docker lokal auf deinem Computer
+
+Für ein Tutorial mit mehr Informationen, wo alles genauer beschrieben wird, siehe link:https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Tutorial/tutorial.md[hier].
+
+=== 1. Klonen des Repositories
+
+```bash
+git clone https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk.git
+cd buchfunk
+```
+
+=== 2. Neueste Version pullen
+
+Bei Bedarf, laden Sie die neuste Version von Gitlab über den Befehl
+
+```bash
+git pull origin main
+```
+
+=== 3. Starten mit Docker Compose
+
+Die Voraussetzung für sämtlich Ausführungen mit Docker ist eine vorhandene Installation.
+
+HINWEIS: In Zeile 48-49 im root Dockerfile muss die korrekte Prozessor-Architektur (AMD oder ARM) aktiv sein, um die richtige Version der audiowaveform App zu installieren bzw. zu verwenden. Die Zeile mit der "falschen" Architekur also einfach rauskommentieren.
+
+```bash
+docker compose -f docker-compose.local.yml build --build-arg BUILD_COMMAND=build-local-production
+docker compose -f docker-compose.local.yml up
+```
+
+> Im Anschluss ist die WebApp unter link:http://localhost:5173[Localhost Port 5173] erreichbar.
+
+=== 4. Starten der Webapp ohne Docker
+
+Voraussetzungen hierfür sind aktuelle Versionen von Node und npm, sowie eine Installation der Command-Line-Application link:https://github.com/bbc/audiowaveform[audiowaveform]
+
+Es sind zwei Terminal Fenster nötig:
+
+In einem wird der Websocket Server gestartet:
+
+```bash
+npm i
+cd server
+node server.mjs dev
+```
+
+In einem wird die Sveltekit Webapp gestartet:
+
+```bash
+npm i
+npm run dev
+```
+> Im Anschluss ist die WebApp unter link:http://localhost:5173[Localhost Port 5173] erreichbar.
+
 
 
 == Starten von Webapp, Websocket und Vosk auf dem Server
 
-
 === 1. Verbinde dich auf den Server
 
-Falls du noch keinen SSH Client hast, kannst du dir
-[Termius](https://termius.com/download) herunterladen. Verbinde dich mit den
-Serverdaten, die du bei Viktor, Clemens, Kimon oder Theresa erhalten kannst, auf
-den Server.
+Falls du noch keinen SSH Client hast, kannst du dir link:https://termius.com/download[Termius] herunterladen. 
+Verbinde dich mit den Serverdaten, die du bei Viktor, Clemens, Kimon oder Theresa erhalten kannst, auf den Server.
 
 Wechsel in das Verzeichnis "buchfunk" mit dem Befehl
 
@@ -94,7 +134,7 @@ git pull origin main
 
 > Falls benötigt, gib deine HTWK Email Adresse endent auf @stud.htwk-leipzig.de
 > ein sowie als Passwort den
-> [Access Token den du über Gitlab generiert hast](https://gitlab.dit.htwk-leipzig.de/-/user_settings/personal_access_tokens).
+> link:https://gitlab.dit.htwk-leipzig.de/-/user_settings/personal_access_tokens[Access Token den du über Gitlab generiert hast].
 
 
 === 3.a. Falls nötig, builde das Projekt mit Docker Compose
@@ -163,63 +203,3 @@ Stoppe die Websocket über folgenden Befehl
 docker kill buchfunk_websocket_server_1
 ```
 
-
-== Starten von Webapp, Websocket und Vosk mit Docker lokal auf deinem Computer
-
-
-=== 1. Starte Docker Desktop
-
-> Wenn du Docker Desktop noch nicht hast kannst du es [hier](https://www.docker.com/products/docker-desktop) herunterladen.
-
-Öffne Docker Desktop und stelle sicher das die Docker Engine ausgeführt wird.
-
-
-=== 2. Builde die Docker Images
-
-Verwende dazu den Befehl
-
-```bash
-docker-compose build --build-arg BUILD_COMMAND=build-local-production
-```
-
-
-=== 3. Starte die Container
-
-Verwende dazu den Befehl
-
-```bash
-docker-compose up
-```
-
-
-=== Verwaltung der Container
-
-Die Verwaltung erfolgt über Docker Desktop. Dort kannst du die Container auch starten, stoppen, neustarten und die Logs einsehen.
-
-
-== Starten von Webapp, Websocket und Vosk OHNE Docker lokal auf deinem Computer 
-
-=== 1. Öffne ein Terminal im Verzeichnis des Projektbeschreibung
-
-=== 2. Starte die Webapp
-
-Verwende dazu den Befehl
-
-```bash
-npm run dev
-```
-
-=== 2. Starte die Websocket
-
-Öffne ein neues Terminal
-
-Verwende dazu die Befehle
-
-```bash
-cd server
-node server.mjs
-```
-
-=== Stoppen von Webapp und Websocket
-
-Schließe einfach das entsprechende Terminal oder verwende den Shortcut STRG + C.

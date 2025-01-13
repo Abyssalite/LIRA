@@ -4,19 +4,12 @@ import { SVELTE_URL } from "$lib/environment";
 // Define the WordData interface centrally
 export interface WordData {
     ID: string;
-    word?: string;
+    word: string;
     status: string;
     similarity?: number;
     comparedTo?: string;
-    start?: number;
-    end?: number;
-}
-
-export interface AudioRange {
-    ID: string;
-    startTime: number; // milliseconds
-    endTime: number; // milliseconds
-    value?: number;
+    start: number;
+    end: number;
 }
 
 export interface WordColor {
@@ -39,9 +32,6 @@ export const wordColors = writable<WordColor>({
     audioSilence: "#56385D88",
     audioErrors: "#CB070088"
 });
-
-// Audio errors data
-export const audioErrorsData = writable<AudioRange[]>([]);
 
 /**
  * Helper function to ensure transparency is applied to a color.
@@ -197,61 +187,5 @@ export async function loadWordData(projectPath: string): Promise<void> {
         } else {
             throw new Error("Error loading JSON data: unknown error");
         }
-    }
-}
-
-/**
- * Fetch audio error data.
- * @param filePath - The path to the audio file.
- * @returns A promise resolving to the audio error data.
- */
-export async function loadAudioErrors(filePath: string, fileName: string): Promise<void> {
-    try {
-        //console.log("Lade Fehlerdaten für Datei:", filePath);
-        const fileParts = filePath.split("/");
-        //console.log("Dateipfad-Teile:", fileParts);
-
-        if (fileParts.length < 2) {
-            throw new Error("Fehler: Dateipfad ist nicht korrekt");
-        }
-
-        const fileDir = fileParts.slice(0, -1).join("/");
-        const file = fileParts[fileParts.length - 1] || fileName; // Verwende fileName als Fallback
-        //console.log("Verzeichnis:", fileDir);
-        //console.log("Datei:", file);
-
-        const fullPath = `${fileDir}/${file}`; // Erstelle den vollständigen Pfad
-        console.log("Vollständiger Dateipfad für Anfrage:", fullPath);
-
-        const response = await fetch(
-            `${SVELTE_URL}/api/v1/audio-errors?file=${encodeURIComponent(fullPath)}`,
-            {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                mode: "cors"
-            }
-        );
-        //console.log("Antwort von API:", response);
-
-        if (!response.ok) {
-            throw new Error(
-                `Error loading audio error data: ${response.status} ${response.statusText}`
-            );
-        }
-
-        const contentType = response.headers.get("content-type");
-        if (!contentType?.includes("application/json")) {
-            throw new Error(`Fehler: Unerwartetes Antwortformat: ${contentType}`);
-        }
-
-        const data = await response.json();
-        console.log("Antwort-Text:", data);
-
-        audioErrorsData.set(data);
-    } catch (error) {
-        const errorString = error as string;
-        throw new Error(`Fehler beim Laden der Fehlerdaten:: ${errorString}`);
     }
 }
