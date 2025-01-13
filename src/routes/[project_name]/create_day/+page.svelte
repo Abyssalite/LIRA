@@ -23,7 +23,10 @@
     let uploadProgress = writable(0);
 
     let isUploadComplete = writable(false);
-    let isTranscriptionInProgress = writable(false); // Neuer Zustand für Button-Deaktivierung
+
+    let isTranscriptionInProgress = writable(false);
+
+    let wavIsUploaded = writable(false);
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
@@ -31,6 +34,7 @@
     function triggerUpdate(): void {
         update = true;
         isUploadComplete.set(true);
+        $wavIsUploaded = true
     }
 
     /**
@@ -147,14 +151,18 @@
         <button
             class="btn-back"
             on:click={async () => {
-                try {
-                    $isTranscriptionInProgress = true;
-                    await startTranscription();
+                if ($wavIsUploaded) {
+                    try {
+                        $isTranscriptionInProgress = true;
+                        await startTranscription();
+                        window.location.href = `/${projectName}`;
+                    } catch (error) {
+                        console.error("Error starting transcription:", error);
+                    } finally {
+                        $isTranscriptionInProgress = false;
+                    }
+                } else {
                     window.location.href = `/${projectName}`;
-                } catch (error) {
-                    console.error("Error starting transcription:", error);
-                } finally {
-                    $isTranscriptionInProgress = false;
                 }
             }}
             disabled={$isTranscriptionInProgress}
