@@ -26,15 +26,12 @@
 
     let isTranscriptionInProgress = writable(false);
 
-    let wavIsUploaded = writable(false);
-
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
     function triggerUpdate(): void {
         update = true;
         isUploadComplete.set(true);
-        $wavIsUploaded = true;
     }
 
     /**
@@ -151,7 +148,7 @@
         <button
             class="btn-back"
             on:click={async () => {
-                if ($wavIsUploaded) {
+                if ($isUploadComplete) {
                     try {
                         $isTranscriptionInProgress = true;
                         await startTranscription();
