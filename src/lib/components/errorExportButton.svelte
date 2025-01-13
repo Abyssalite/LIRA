@@ -15,6 +15,9 @@
 
             const blob = await fetchAAFData();
 
+            // DEBUG
+            console.log("Fetch Data erfolgreich");
+
             // Speicherabfrage
             await saveFile(blob);
         } catch (error) {
@@ -25,6 +28,8 @@
 
     // API-Call oder Generierung von AAF-Daten
     async function fetchAAFData(): Promise<Blob> {
+        // DEBUG
+        console.log("Exporting as", $exportType, "for project", projectName, "and session", sessionName);
         const response = await fetch(`${SVELTE_URL}/api/v1/parseComparator-AAF`, {
             method: "POST",
             headers: {

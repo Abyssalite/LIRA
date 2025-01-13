@@ -3,6 +3,7 @@ import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
 import { spawn } from "child_process";
+import { SVELTE_URL } from "$lib/environment";
 
 interface MarkerData {
     start?: number;
@@ -13,9 +14,15 @@ interface MarkerData {
 
 let listOfMarker: { Position: { value: number | undefined }; Comment: { value: string } }[] = [];
 
+console.log("AAF Parse Started");
+
+
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const { projectName, sessionName, exportType } = await request.json();
+
+        // Debugging: Überprüfe die Eingabedaten
+        console.log("Request payload:", { projectName, sessionName, exportType });
 
         if (!projectName || !sessionName || !exportType) {
             return json({ error: "Invalid input" }, { status: 400 });
@@ -42,13 +49,14 @@ export const POST: RequestHandler = async ({ request }) => {
 
             generateMarker(data);
 
-            if (exportType === "AAF") {
-                const outputAAFPath = path.join("outputs", `${projectName}_${sessionName}.aaf`);
+            console.log({SVELTE_URL});
 
-                // AAF-Datei generieren
+            if (exportType === "AAF") {
+                const outputAAFPath = path.join("uploads", `${projectName}_${sessionName}.AAF`);
+
                 const pythonResult = await runPythonScript(listOfMarker, outputAAFPath);
                 if (pythonResult.error) {
-                    return json({ error: pythonResult.error }, { status: 500 });
+                    return json({ error: pythonResult.error }, { status: 501 });
                 }
 
                 return json({ success: true, outputPath: outputAAFPath });
@@ -63,7 +71,7 @@ export const POST: RequestHandler = async ({ request }) => {
             }
         } catch (error) {
             console.error("Failed to process project data:", error);
-            return json({ error: "Failed to process project data" }, { status: 500 });
+            return json({ error: "Failed to process project data" }, { status: 502 });
         }
     } catch (error) {
         console.error("Failed to parse request:", error);
@@ -82,13 +90,13 @@ export const POST: RequestHandler = async ({ request }) => {
 function generateMarker(data: MarkerData[]) {
     listOfMarker = data.map((item) => ({
         Position: { value: item.start },
-        Comment: { value: `${item.status} ${item.word}` }
+        Comment: { value: `${item.status} (${item.word})` }
     }));
 }
 
 async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
     return new Promise((resolve) => {
-        const pythonProcess = spawn("python3", ["generateAAF.py"], {
+        const pythonProcess = spawn("python3", [`./test.py`], {
             env: { ...process.env }
         });
 
@@ -113,6 +121,6 @@ async function runPythonScript(markers: any[], outputPath: string): Promise<{ er
 
 function generateTextContent(markers: any[]): string {
     return markers
-        .map((marker) => `Position: ${marker.Position.value}, Comment: ${marker.Comment.value}`)
+        .map((marker, index) => `${index + 1}. Position: ${marker.Position.value}, Comment: ${marker.Comment.value}`)
         .join("\n");
 }
