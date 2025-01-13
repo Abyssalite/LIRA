@@ -145,7 +145,7 @@
     <div class="button-container">
         <!-- Back to audios button -->
         <button
-            class="btn-start"
+            class="btn-back"
             on:click={async () => {
                 try {
                     $isTranscriptionInProgress = true;
@@ -257,7 +257,7 @@
         padding: 0.5rem;
         border-radius: 4px;
     }
-    .btn-start:disabled {
+    .btn-start:disabled, .btn-back:disabled {
         background-color: #ccc;
         cursor: not-allowed;
     }
