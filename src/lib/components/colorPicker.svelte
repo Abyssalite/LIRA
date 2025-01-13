@@ -2,7 +2,7 @@
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";
     import { Label, Separator } from "bits-ui";
-    import { wordColors, updateColor } from "$lib/dataStore";
+    import { wordColors, updateColor } from "$lib/stores/dataStore";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
     import Button from "./ui/button/button.svelte";

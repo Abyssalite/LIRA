@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { getColor, fWord, currentWord } from "$lib/dataStore";
-    import type { WordData } from "$lib/dataStore";
+    import { getColor, fWord, currentWord } from "$lib/stores/dataStore";
+    import type { WordData } from "$lib/stores/dataStore";
 
     let worker: Worker;
     let manuscriptWords: WordData[] = []; // Separate manuscript words

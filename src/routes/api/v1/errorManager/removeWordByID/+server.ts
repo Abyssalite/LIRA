@@ -3,13 +3,13 @@ import fs from "fs/promises";
 import { json } from "@sveltejs/kit";
 
 export async function DELETE({ request }) {
-    const { project, ID } = await request.json();
+    const { project, ID, location } = await request.json();
 
     if (!project || !ID) {
         return json({ error: "Missing project or ID" }, { status: 400 });
     }
 
-    const projectPath = path.join(process.cwd(), "uploads", project, "comparator.json");
+    const projectPath = path.join(process.cwd(), "uploads", project, location);
 
     try {
         // Read and parse the JSON file

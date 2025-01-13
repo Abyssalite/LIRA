@@ -17,6 +17,15 @@ function escapeHTML(string) {
                  .replaceAll("'", '&#039;');
 }
 
+// Quick and simple string hash function, used exclusivly for Table of contents
+function hashCode(s) {
+    var h = 0, l = s.length, i = 0;
+    if ( l > 0 )
+        while (i < l)
+            h = (h << 5) - h + s.charCodeAt(i++) | 0;
+    return h;
+};
+
 function buildBlockHTML(blockInfo) {
     let html = template.blockHead + "";
 
@@ -109,7 +118,8 @@ function buildFileHTML(sourcePath) {
 
     html += template.fileFoot;
 
-    html = html.replaceAll("{sourceFile}", sourcePath);
+    html = html.replaceAll("{sourceFile}", sourcePath)
+               .replaceAll("{idCode}", String(hashCode(sourcePath)));
 
     return html;
 }
@@ -119,11 +129,29 @@ function buildHTML() {
     let html = template.head;
     let componentComments = [];
 
-    allTypeScriptPaths.forEach((sourcePath) => {
-        html += buildFileHTML(sourcePath);
+    const allPaths = allTypeScriptPaths.concat(allSveltePaths);
+
+    // Collect the data for the TOC here.
+    let tocList = [];
+    allPaths.forEach((sourcePath) => {
+      let entry = {
+          name: "",
+          code:  0
+      };
+      entry.name = sourcePath;
+      entry.code = hashCode(sourcePath);
+      tocList.push(entry);
     });
 
-    allSveltePaths.forEach((sourcePath) => {
+    // Build TOC html
+    html += template.tocHead;
+    tocList.forEach(entry => {
+        html += `<div><a href="#${String(entry.code)}"> ${entry.name} </a></div>\n`;
+    });
+    html += template.tocFoot;
+
+    // Parse comments here
+    allPaths.forEach((sourcePath) => {
         html += buildFileHTML(sourcePath);
     });
 
