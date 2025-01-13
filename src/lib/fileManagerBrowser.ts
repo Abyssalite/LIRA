@@ -170,6 +170,8 @@ export async function deleteFile(fileName: string, session: string, projectName:
  */
 export async function listFiles(projectName: string) {
     try {
+        console.log("Listing files for project:", projectName);
+
         const response = await fetch(SVELTE_URL + "/api/v1/fileManager/listFiles", {
             method: "POST",
             headers: {
@@ -178,10 +180,26 @@ export async function listFiles(projectName: string) {
             body: JSON.stringify({ projectName })
         });
 
-        return response.json();
+        // Debug: Log response status and body
+        console.log("Response status:", response.status);
+
+        const text = await response.text();
+        console.log("Response body:", text);
+
+        // Check if the response is empty
+        if (!text) {
+            throw new Error("Empty response received while listing files.");
+        }
+
+        // Parse and return the JSON response
+        const json = JSON.parse(text);
+        console.log("Parsed JSON response:", json);  
+
+        return json;  // Directly return the parsed JSON object
+
     } catch (error) {
         const errorString = error as string;
-        throw new Error("An error occurred while listing the files." + errorString);
+        throw new Error("An error occurred while listing the files: " + errorString);
     }
 }
 /**
@@ -193,6 +211,8 @@ export async function listFiles(projectName: string) {
  */
 export async function getProject(projectName: string) {
     try {
+        console.log("Fetching project:", projectName);
+
         const response = await fetch(SVELTE_URL + "/api/v1/fileManager/getProject", {
             method: "POST",
             headers: {
@@ -205,7 +225,7 @@ export async function getProject(projectName: string) {
         console.log("Response status:", response.status);
 
         const text = await response.text();
-        //console.log("Response body:", text);
+        console.log("Response body:", text);
 
         // Check if the response body is empty or not JSON
         if (!text) {
@@ -214,6 +234,7 @@ export async function getProject(projectName: string) {
 
         try {
             const json = JSON.parse(text);
+            console.log("Parsed JSON response:", json);
 
             // Validate JSON structure
             if (!json.name || !json.files || !json.metadata) {

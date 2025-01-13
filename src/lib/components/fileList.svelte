@@ -13,6 +13,11 @@
     // Currently selected file
     let file: string[];
 
+    // Reactive statement to update file list when project or session changes
+    $: if (projectName && sessionName) {
+        updateFileList();
+    }
+
     /**
      * Initializes the file manager and retrieves the list of files for the given project.
      * @returns {Promise<void>} - A promise that resolves when the file list is updated.
@@ -21,7 +26,11 @@
     async function updateFileList(): Promise<void> {
         try {
             allProjectFiles = await fm.listFiles(projectName);
+            console.log("Project Name:", projectName);
+            console.log("Session Name:", sessionName);
+            console.log("All Project Files:", allProjectFiles);
             file = allProjectFiles[sessionName];
+            console.log("Selected File:", file);
         } catch (error) {
             console.error("Error updating file list:", error);
         }
@@ -31,9 +40,17 @@
      * Lifecycle function that runs after the component is mounted.
      * Initializes the file manager and updates the file list.
      */
-    onMount(async () => {
-        await fm.init();
-        await updateFileList();
+     onMount(async () => {
+        console.log("File list - All Project Files:", allProjectFiles);
+        console.log("File list - File for Session:", file);
+
+        try {
+            await fm.init();
+            console.log("File Manager initialized.");
+            await updateFileList();
+        } catch (error) {
+            console.error("Error during onMount:", error);
+        }
     });
 
     /**
@@ -44,6 +61,7 @@
     $: if (update === true) {
         void (async () => {
             try {
+                console.log("Reactive update triggered. Updating file list...");
                 await updateFileList();
                 update = false;
             } catch (error) {

@@ -14,10 +14,17 @@ import path from "path";
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const { project, session, sessions } = await request.json();
+        console.log("Received POST data:", { project, session, sessions });
 
         // Validate input
-        if (typeof project !== "string" || (!session && !Array.isArray(sessions))) {
-            return json({ error: "Invalid request format" }, { status: 400 });
+        if (!project || (!session && !Array.isArray(sessions))) {
+            console.error("Invalid request format:", { project, session, sessions }); // Detailed log
+            return json({ error: "Invalid project or session data" }, { status: 400 });
+        }
+
+        if (!project || (!session && !sessions)) {
+            console.error("Invalid input. Missing project or session/sessions.");
+            return json({ error: "Invalid input" }, { status: 400 });
         }
 
         // Determine if processing a single session or multiple sessions
@@ -46,6 +53,7 @@ export const POST: RequestHandler = async ({ request }) => {
             try {
                 // Check if the file exists
                 await fs.access(filePath);
+                console.log("File exists:", filePath);
 
                 // Read and parse the JSON file content
                 const fileContent = await fs.readFile(filePath, "utf8");

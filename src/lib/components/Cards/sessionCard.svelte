@@ -27,6 +27,9 @@
 
     // Fetches the first audio file name for the given session on component mount
     onMount(async () => {
+        console.log("Session selection - Project Name:", projectName);
+        console.log("Session selection - Session Name:", sessionName);
+
         try {
             const result = await fm.listFiles(projectName);
             let files = result;
