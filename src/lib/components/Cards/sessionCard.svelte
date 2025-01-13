@@ -30,7 +30,7 @@
         try {
             const result = await fm.listFiles(projectName);
             let files = result;
-                
+
             if (files[sessionName] && files[sessionName].length > 0) {
                 audioFileName = files[sessionName][0];
             } else {
@@ -44,6 +44,11 @@
 
         // API call to count errors and calculate recording length for the session
         try {
+            console.log("Sending API request with:", {
+                project: projectName,
+                session: sessionName
+            });
+        
             const response = await fetch(`${SVELTE_URL}/api/v1/errorDurationCount`, {
                 method: "POST",
                 headers: {
@@ -54,17 +59,20 @@
                     session: sessionName
                 })
             });
-
+        
             if (response.ok) {
                 const data = await response.json();
-                sessionErrors = data.totalErrorCount;
-                recordingLength = data.totalRecordingLength;
+                console.log("API response data:", data);
+            
+                sessionErrors = data.totalErrorCount || 0;
+                recordingLength = data.totalRecordingLength || 0;
             } else {
                 console.error("Error fetching session data:", response.statusText);
             }
         } catch (error) {
             console.error("Error fetching session data:", error);
         }
+        
     });
 </script>
 
