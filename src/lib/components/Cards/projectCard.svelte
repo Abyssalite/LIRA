@@ -83,7 +83,6 @@
             const data = await response.json();
             projectErrors = data.totalErrorCount || 0;
             totalRecordingLength = data.totalRecordingLength || 0;
-            
         } catch (error) {
             console.error("Error fetching project errors:", error);
             projectErrors = 0;
