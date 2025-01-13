@@ -40,7 +40,7 @@
      * Lifecycle function that runs after the component is mounted.
      * Initializes the file manager and updates the file list.
      */
-     onMount(async () => {
+    onMount(async () => {
         console.log("File list - All Project Files:", allProjectFiles);
         console.log("File list - File for Session:", file);
 

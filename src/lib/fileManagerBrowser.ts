@@ -193,10 +193,9 @@ export async function listFiles(projectName: string) {
 
         // Parse and return the JSON response
         const json = JSON.parse(text);
-        console.log("Parsed JSON response:", json);  
+        console.log("Parsed JSON response:", json);
 
-        return json;  // Directly return the parsed JSON object
-
+        return json; // Directly return the parsed JSON object
     } catch (error) {
         const errorString = error as string;
         throw new Error("An error occurred while listing the files: " + errorString);
