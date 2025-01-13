@@ -76,15 +76,18 @@
                 })
             });
 
-            if (response.ok) {
-                const data = await response.json();
-                projectErrors = data.totalErrorCount;
-                totalRecordingLength = data.totalRecordingLength;
-            } else {
-                console.error("Error in API response:", await response.text());
+            if (!response.ok) {
+                throw new Error(`API error: ${await response.text()}`);
             }
+
+            const data = await response.json();
+            projectErrors = data.totalErrorCount || 0;
+            totalRecordingLength = data.totalRecordingLength || 0;
+            
         } catch (error) {
             console.error("Error fetching project errors:", error);
+            projectErrors = 0;
+            totalRecordingLength = 0;
         }
     });
 </script>
