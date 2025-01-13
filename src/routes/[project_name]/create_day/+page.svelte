@@ -23,6 +23,7 @@
     let uploadProgress = writable(0);
 
     let isUploadComplete = writable(false);
+    let isTranscriptionInProgress = writable(false); // Neuer Zustand für Button-Deaktivierung
 
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
@@ -144,15 +145,19 @@
     <div class="button-container">
         <!-- Back to audios button -->
         <button
-            class="btn-back"
+            class="btn-start"
             on:click={async () => {
                 try {
-                    window.location.href = `/${projectName}`;
+                    $isTranscriptionInProgress = true;
                     await startTranscription();
+                    window.location.href = `/${projectName}`;
                 } catch (error) {
                     console.error("Error starting transcription:", error);
+                } finally {
+                    $isTranscriptionInProgress = false;
                 }
             }}
+            disabled={$isTranscriptionInProgress}
         >
             Zurück zur Aufnahmeübersicht
         </button>
@@ -162,13 +167,16 @@
             class="btn-start"
             on:click={async () => {
                 try {
-                    window.location.href = `/${projectName}/${sessionName}`;
+                    $isTranscriptionInProgress = true;
                     await startTranscription();
+                    window.location.href = `/${projectName}/${sessionName}`;
                 } catch (error) {
                     console.error("Error starting transcription:", error);
+                } finally {
+                    $isTranscriptionInProgress = false;
                 }
             }}
-            disabled={$isUploadComplete === false}
+            disabled={$isTranscriptionInProgress || $isUploadComplete === false}
         >
             Zur Visualisierung
         </button>
