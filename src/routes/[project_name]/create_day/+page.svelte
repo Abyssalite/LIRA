@@ -34,7 +34,7 @@
     function triggerUpdate(): void {
         update = true;
         isUploadComplete.set(true);
-        $wavIsUploaded = true
+        $wavIsUploaded = true;
     }
 
     /**
