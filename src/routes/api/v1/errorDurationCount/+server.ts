@@ -76,11 +76,10 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
-                
+
                 console.log(
                     `Session: ${sessionName}, Errors: ${sessionErrorCount}, Length: ${sessionRecordingLength}`
                 );
-
             } catch {
                 console.warn(`Could not read or process file for session ${session}:`);
                 continue; // Skip if the file can't be read or processed
