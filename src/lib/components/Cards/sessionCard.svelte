@@ -30,9 +30,16 @@
         try {
             const result = await fm.listFiles(projectName);
             let files = result;
-            audioFileName = files[sessionName][0];
+                
+            if (files[sessionName] && files[sessionName].length > 0) {
+                audioFileName = files[sessionName][0];
+            } else {
+                console.warn(`No audio file found for session: ${sessionName}`);
+                audioFileName = "No file found";
+            }
         } catch (error) {
             console.error("Error fetching audioFileName:", error);
+            audioFileName = "Error fetching file";
         }
 
         // API call to count errors and calculate recording length for the session
