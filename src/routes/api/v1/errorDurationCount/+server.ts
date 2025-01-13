@@ -35,6 +35,11 @@ export const POST: RequestHandler = async ({ request }) => {
 
         // Iterate over each provided session
         for (const sessionName of sessionList) {
+            if (!sessionName) {
+                console.warn(`Skipping invalid session name: ${sessionName}`);
+                continue;
+            }
+
             const filePath = path.join("uploads", project, sessionName, "comparator.json");
             console.log("Processing session:", sessionName, "File Path:", filePath);
 
@@ -65,18 +70,17 @@ export const POST: RequestHandler = async ({ request }) => {
                     if (item.status !== "ok") {
                         sessionErrorCount++;
                     }
-                    if (item.end > sessionRecordingLength) {
-                        sessionRecordingLength = item.end;
-                    }
+                    sessionRecordingLength = Math.max(sessionRecordingLength, item.end);
                 });
-
-                console.log(
-                    `Session: ${sessionName}, Errors: ${sessionErrorCount}, Length: ${sessionRecordingLength}`
-                );
 
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
+                
+                console.log(
+                    `Session: ${sessionName}, Errors: ${sessionErrorCount}, Length: ${sessionRecordingLength}`
+                );
+
             } catch {
                 console.warn(`Could not read or process file for session ${session}:`);
                 continue; // Skip if the file can't be read or processed
@@ -98,8 +102,8 @@ export const POST: RequestHandler = async ({ request }) => {
             totalRecordingLength,
             type: session ? "single-session" : "multi-session"
         });
-    } catch {
-        //console.error("Failed to process project data:", error);
+    } catch (error) {
+        console.error("Failed to process project data:", error);
         return json({ error: "Failed to process project data" }, { status: 500 });
     }
 };
