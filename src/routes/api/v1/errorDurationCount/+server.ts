@@ -22,9 +22,12 @@ export const POST: RequestHandler = async ({ request }) => {
 
         // Determine if processing a single session or multiple sessions
         const sessionList = session ? [session] : sessions;
+        if (!sessionList || sessionList.length === 0) {
+            return json({ error: "No sessions provided" }, { status: 400 });
+        }
 
-        console.log("Input data:", { project, session, sessions });
-        console.log("Session list:", sessionList);
+        console.log("Received Project:", project);
+        console.log("Received Session List:", sessionList);
 
         // Initialize variables to aggregate error counts and total recording length
         let totalErrorCount = 0;
@@ -33,6 +36,7 @@ export const POST: RequestHandler = async ({ request }) => {
         // Iterate over each provided session
         for (const sessionName of sessionList) {
             const filePath = path.join("uploads", project, sessionName, "comparator.json");
+            console.log("Processing session:", sessionName, "File Path:", filePath);
 
             try {
                 // Check if the file exists
@@ -49,7 +53,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
                     )
                 ) {
-                    //console.warn(`Invalid data format in session ${session}`);
+                    console.warn(`Invalid data format in session ${session}`);
                     continue; // Skip if the data format is invalid
                 }
 
@@ -74,7 +78,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
             } catch {
-                //console.warn(`Could not read or process file for session ${session}:`, error);
+                console.warn(`Could not read or process file for session ${session}:`);
                 continue; // Skip if the file can't be read or processed
             }
         }

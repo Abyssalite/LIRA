@@ -58,6 +58,13 @@
 
         // API call to count errors and calculate recording length for all sessions
         try {
+            console.log("POST request payload:", {
+                project: title,
+                sessions: sessionNames
+            });
+
+            console.log("---------------------------");
+
             const response = await fetch(`${SVELTE_URL}/api/v1/errorDurationCount`, {
                 method: "POST",
                 headers: {
