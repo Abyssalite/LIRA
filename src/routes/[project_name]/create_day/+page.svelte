@@ -257,7 +257,8 @@
         padding: 0.5rem;
         border-radius: 4px;
     }
-    .btn-start:disabled, .btn-back:disabled {
+    .btn-start:disabled,
+    .btn-back:disabled {
         background-color: #ccc;
         cursor: not-allowed;
     }
