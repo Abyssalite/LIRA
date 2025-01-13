@@ -42,13 +42,21 @@
             audioFileName = "Error fetching file";
         }
 
+        // Fetch session stats
+        if (!sessionName || !projectName) {
+            console.warn("Invalid session or project name:", { sessionName, projectName });
+            sessionErrors = 0;
+            recordingLength = 0;
+            return;
+        }
+
         // API call to count errors and calculate recording length for the session
         try {
             console.log("Sending API request with:", {
                 project: projectName,
                 session: sessionName
             });
-        
+
             const response = await fetch(`${SVELTE_URL}/api/v1/errorDurationCount`, {
                 method: "POST",
                 headers: {
@@ -59,11 +67,11 @@
                     session: sessionName
                 })
             });
-        
+
             if (response.ok) {
                 const data = await response.json();
                 console.log("API response data:", data);
-            
+
                 sessionErrors = data.totalErrorCount || 0;
                 recordingLength = data.totalRecordingLength || 0;
             } else {
@@ -72,7 +80,6 @@
         } catch (error) {
             console.error("Error fetching session data:", error);
         }
-        
     });
 </script>
 
