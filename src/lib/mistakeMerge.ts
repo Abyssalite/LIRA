@@ -20,11 +20,11 @@ function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boo
  */
 function mergeItems(item1: DataItem, item2: DataItem): DataItem {
     const mergedItem: DataItem = {
+        ID: item2.ID, //always the last items id
         word: item1.word + " " + item2.word,
         status: item1.status,
         start: item1.start,
-        end: item2.end,
-        ID: item2.ID //always the last items id
+        end: item2.end
     };
     if (item1.similarity !== undefined && item2.similarity !== undefined) {
         mergedItem.similarity = (item1.similarity + item2.similarity) / 2;
@@ -47,7 +47,7 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
  *  and are close to each other in time.
  * THe time treshold is given by the timeTolerance parameter.
  */
-export function mistakeMerge(data: DataItem[], timeTolerance: number) {
+export function mistakeMerge(data: DataItem[], timeTolerance: number): DataItem[] {
     for (let i = 0; i < data.length - 1; i++) {
         if (compStatus(data[i], data[i + 1]) && compStart(data[i], data[i + 1], timeTolerance)) {
             data[i] = mergeItems(data[i], data[i + 1]);
@@ -56,4 +56,5 @@ export function mistakeMerge(data: DataItem[], timeTolerance: number) {
             i = i - 1;
         }
     }
+    return data;
 }
