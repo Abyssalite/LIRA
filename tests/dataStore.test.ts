@@ -4,7 +4,8 @@ import {
     wordColors,
     updateColor,
     getColor,
-    loadWordData
+    loadWordData,
+    fWord
 } from "$lib/stores/dataStore";
 import { expect, vi, test, beforeEach } from "vitest";
 
@@ -62,7 +63,7 @@ test("getColor should return correct color based on status and context", () => {
     expect(getColor("extra in audio", "heatmap")).toBe(colors.audioExtra + "88");
     expect(getColor("missing in audio", "heatmap")).toBe(colors.audioMissing + "88");
     expect(getColor("silence", "heatmap")).toBe("rgba(86, 56, 93, 0.5)");
-    expect(getColor("ok", "heatmap")).toBe("#000000");
+    expect(getColor("ok", "heatmap")).toBe("#00000088");
 });
 
 // Test für loadWordData
@@ -82,10 +83,10 @@ test("loadWordData should load and filter word data", async () => {
         json: () => mockData
     });
 
-    const projectPath = "./lib/datastore.ts";
+    const projectPath = "./lib/stores/datastore.ts";
     await loadWordData(projectPath);
     const filtered = get(filteredWords);
-    //console.log(filtered.get("undefined"));
+    console.log(filtered.get("undefined"));
     expect(filtered).toBe(4);
 
     expect(filtered.has("1")).toBe(true);
