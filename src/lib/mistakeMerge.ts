@@ -1,22 +1,16 @@
-import type { CompareResult } from "../routes/api/v1/comparator/helpers";
+import type { CompareResult as DataItem } from "../routes/api/v1/comparator/helpers";
 
-//change this to import from somewhere at some point
-interface DataItem {
-    word: string;
-    status: string;
-    similarity?: number;
-    comparedTo?: string;
-    start: number;
-    end: number;
-    vosk_confidence?: number;
-}
 // internal function for comparing two items status
 function compStatus(item1: DataItem, item2: DataItem): boolean {
     return JSON.stringify(item1.status) === JSON.stringify(item2.status);
 }
 //internal function for comparing two items start and end time within a tolerance
 function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boolean {
-    return Math.abs(item1.end - item2.start) <= timeTolerance;
+    return (
+        item1.end !== undefined &&
+        item2.start !== undefined &&
+        Math.abs(item1.end - item2.start) <= timeTolerance
+    );
 }
 /**
  * internal function for merging 2 items,
@@ -29,7 +23,8 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
         word: item1.word + " " + item2.word,
         status: item1.status,
         start: item1.start,
-        end: item2.end
+        end: item2.end,
+        ID: item2.ID //always the last items id
     };
     if (item1.similarity !== undefined && item2.similarity !== undefined) {
         mergedItem.similarity = (item1.similarity + item2.similarity) / 2;
@@ -37,22 +32,22 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
     if (item1.comparedTo !== undefined && item2.comparedTo !== undefined) {
         mergedItem.comparedTo = item1.comparedTo + " " + item2.comparedTo;
     }
+    if (item1.vosk_confidence !== undefined && item2.vosk_confidence !== undefined) {
+        mergedItem.vosk_confidence = (item1.vosk_confidence + item2.vosk_confidence) / 2;
+    }
+
     return mergedItem;
 }
 /**
  *
- * @param jsonPath Path to the Comparator.json file
+ * @param data array of items to be merged
  * @param timeTolerance maximum time distance between two items to be merged
- * @param inPlace if true, the merged items will be saved in the same file,
- *                otherwise a new file will be created
  *
- * This function merges items in a json file that have the same status
- *  and are close to each other in time. The new file can be saved either in place or in a new file.
+ * This function merges items in an array that have the same status
+ *  and are close to each other in time.
  * THe time treshold is given by the timeTolerance parameter.
  */
-export function mistakeMerge(json: CompareResult[], timeTolerance: number) {
-    const data = json as DataItem[];
-
+export function mistakeMerge(data: DataItem[], timeTolerance: number) {
     for (let i = 0; i < data.length - 1; i++) {
         if (compStatus(data[i], data[i + 1]) && compStart(data[i], data[i + 1], timeTolerance)) {
             data[i] = mergeItems(data[i], data[i + 1]);
@@ -61,14 +56,4 @@ export function mistakeMerge(json: CompareResult[], timeTolerance: number) {
             i = i - 1;
         }
     }
-
-    return data;
-    // //save the File
-    // if (!inPlace) {
-    //     const mergedPath = path.join(path.dirname(jsonPath), "
-    // merged_" + path.basename(jsonPath));
-    //     fs.writeFileSync(mergedPath, JSON.stringify(data));
-    // } else {
-    //     fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
-    // }
 }
