@@ -33,7 +33,7 @@ beforeEach(() => {
 // Test für updateColor
 test("updateColor", () => {
     const newColor = "#FF5733";
-    updateColor("audioWrong", newColor); 
+    updateColor("audioWrong", newColor);
 
     const colors = get(wordColors);
     expect(colors.audioWrong).toBe(newColor + "88");
