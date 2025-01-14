@@ -17,6 +17,23 @@ export const head = `
                 padding: 0;
                 background-color: #f4f4f4;
             }
+            .tocContainer {
+                max-width: 800px;
+                margin: 10px auto;
+                padding: 20px;
+                background: #fff;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            }
+            .tocContainer h1 {
+                margin-top: 0;
+                font-size: 2.3em;
+                text-align: center;
+                color: #000;
+            }
+            .tocContainer a {
+                margin-top: 1;
+                text-align: center;
+            }
             .container {
                 max-width: 800px;
                 margin: 20px auto;
@@ -63,6 +80,19 @@ export const head = `
 export const foot = `
     </body>
 </html>
+`;
+
+// Head of Table of contents
+export const tocHead = `
+    <body>
+        <div class="tocContainer">
+        <h1> Table of Contents </h2>
+`;
+
+// Foot of table of contents
+export const tocFoot = `
+        </div>
+    </body>
 `;
 
 // Beginning and end of the list of parameters.
@@ -114,7 +144,7 @@ export const genericField = `
 // of those functions defined within the file.
 export const fileHead = `
     <body>
-        <div class="container">
+        <div class="container" id="{idCode}">
         <h2>{sourceFile}</h2>
 `;
 export const fileFoot = `

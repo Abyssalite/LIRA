@@ -1,27 +1,44 @@
+/* eslint-disable no-console */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 import { io, Socket } from "socket.io-client";
 import { WEBSOCKET_URL } from "$lib/environment";
 import type { SegmentOptions } from "peaks.js";
-import { getColor, type WordData } from "../dataStore";
-//import { duration } from "./audioStore";
+import { type WordColor, type WordData } from "../stores/dataStore";
+import type { AudioRange } from "$lib/stores/audioStore";
 
 self.onmessage = function (event) {
     const { action, data } = event.data;
     if (action === "loadAudio") loadAudio(data.filePath);
-    if (action === "prepareSegments") drawRegion(data.wordDatas);
-    if (action === "findMistake") findMistake(data.wordDatas, data.currentWord, data.forward);
+    if (action === "prepareSegments") {
+        drawRegion(data.wordDatas, data.audioErrors, data.colors);
+    }
+    if (action === "findMistake")
+        findMistake(data.audioErrors, data.wordDatas, data.currentWord, data.forward);
 };
 
-function drawRegion(wordDatas: Map<string, WordData>) {
+// Segment-Zeichnung mit den aktuellen Farben
+function drawRegion(
+    wordDatas: Map<string, WordData>,
+    audioErrors: AudioRange[],
+    colors: WordColor
+) {
     const segments: SegmentOptions[] = [];
+
+    // Regionen basierend auf wordDatas hinzufügen
     wordDatas.forEach((values) => {
+        const color = getColorFromStatus(values.status, colors); // Verwende gespeicherte Farben
+
         if (values.status === "ok") {
+            //ok is need to sync bettween waveform and textView
             segments.push({
                 id: values.ID,
                 startTime: values.start ?? 0,
                 endTime: values.start ?? 0,
                 editable: false,
-                color: getColor(values.status, "wave"),
-                borderColor: "#0000"
+                color: color,
+                borderColor: "#aaa0"
             });
         } else {
             segments.push({
@@ -29,12 +46,46 @@ function drawRegion(wordDatas: Map<string, WordData>) {
                 startTime: values.start ?? 0,
                 endTime: values.end ?? 0,
                 editable: false,
-                color: getColor(values.status, "wave"),
+                color: color,
                 borderColor: "#aaaa"
             });
         }
     });
+
+    // Regionen basierend auf audioErrorsData hinzufügen
+    audioErrors.forEach((error) => {
+        const color = getColorFromStatus("audioErrors", colors); // Farbe für Audio-Fehler holen
+        segments.push({
+            id: error.ID, // Eindeutige ID für jeden Fehler
+            startTime: error.start,
+            endTime: error.end,
+            editable: false,
+            color: color,
+            borderColor: "#aaaa"
+        });
+        console.log("Audio-Fehler-Segment:", segments[segments.length - 1]);
+    });
+
+    // Segmente an die Hauptlogik übergeben
     self.postMessage({ action: "segmentsPrepared", data: segments });
+}
+
+// Hole die richtige Farbe basierend auf dem Status
+function getColorFromStatus(status: string, colors: WordColor): string {
+    switch (status) {
+        case "wrong in audio":
+            return colors.audioWrong ?? "#CB0700"; // Fallback zu default
+        case "extra in audio":
+            return colors.audioExtra ?? "#0094c6";
+        case "missing in audio":
+            return colors.audioMissing ?? "#E312AB";
+        case "silence":
+            return colors.audioSilence ?? "#56385D";
+        case "audioErrors":
+            return colors.audioErrors ?? "#CB070088";
+        default:
+            return "transparent"; // Standardfarbe
+    }
 }
 
 function loadAudio(filePath: string) {
@@ -67,14 +118,23 @@ function loadAudio(filePath: string) {
     });
 }
 
-function findMistake(wordDatas: Map<string, WordData>, currentWord: number, forward: boolean) {
-    const wordArr = forward
-        ? Array.from(wordDatas.values())
-        : Array.from(wordDatas.values()).reverse();
-    const findWord = wordArr.find((word) => {
-        if (forward) return word.start && word.start > currentWord && word.status !== "ok";
-        else return word.start && word.start < currentWord && word.status !== "ok";
+function findMistake(
+    audioErrors: AudioRange[],
+    wordDatas: Map<string, WordData>,
+    currentWord: number,
+    forward: boolean
+) {
+    // Nur Wörter mit Fehlerstatus
+    const wordArr = Array.from(wordDatas.values()).filter((word) => word.status !== "ok");
+    const findArray = forward
+        ? [...wordArr, ...audioErrors].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
+        : [...wordArr, ...audioErrors].sort((a, b) => (a.start ?? 0) - (b.start ?? 0)).reverse();
+
+    const findWord = findArray.find((word) => {
+        if (forward) return word.start && word.start > currentWord;
+        else return word.start && word.start < currentWord && word.end <= currentWord;
     });
+
     if (findWord) self.postMessage({ action: "foundMistake", data: findWord });
     else self.postMessage({ action: "noMistake" });
 }

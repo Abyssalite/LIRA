@@ -120,7 +120,9 @@ export function createNewProject(projectName: string): boolean {
 
         // Set the standard Settings for the project
         const settingsJsonContent = {
-            similarityThreshold: 0.6
+            similarityThreshold: 0.6,
+            silenceThreshold: 1000,
+            silenceLengthThreshold: 3
         };
 
         // Creats a settings.json in the Project Folder
@@ -259,7 +261,8 @@ export function deleteProject(projectName: string): boolean {
 export async function addFileToProject(
     file: File,
     projectName: string,
-    session: string
+    session: string,
+    overwrite = false
 ): Promise<void> {
     log(`trying to add file ${file.name} to project ${projectName}`);
 
@@ -273,7 +276,7 @@ export async function addFileToProject(
     }
 
     // Check if file exists already
-    if (checkForFileInProjectDir(projectName, session, file.name)) {
+    if (checkForFileInProjectDir(projectName, session, file.name) && !overwrite) {
         log(`File "${file.name}" already exists in project "${projectName}".`);
         throw new Error(`File "${file.name}" already exists in project "${projectName}".`);
     }
@@ -426,6 +429,25 @@ export function getProjectFile(projectName: string, session: string, fileName: s
     }
 
     const fileBuffer = readFileSync(path.join(projectDir, fileName));
+    log(`successfully got file ${fileName} from project ${projectName}`);
+    return fileBuffer;
+}
+
+export function getProjectFileFromSession(
+    projectName: string,
+    session: string,
+    fileName: string
+): Buffer {
+    log(`trying to get file ${fileName} from project ${projectName}`);
+
+    const projectDir = path.join(uploadDir, projectName, session, fileName);
+
+    if (!checkForFileInProjectDir(projectName, session, fileName)) {
+        log(`File "${fileName}" does not exist in project "${projectName}".`);
+        throw new Error(`File "${fileName}" does not exist in project "${projectName}".`);
+    }
+
+    const fileBuffer = readFileSync(projectDir);
     log(`successfully got file ${fileName} from project ${projectName}`);
     return fileBuffer;
 }
@@ -745,5 +767,25 @@ export function deleteSession(projectName: string, sessionName: string): boolean
     } catch (error) {
         log(`An error occurred: ${String(error)}`);
         return false;
+    }
+}
+
+/**
+ * retrieves the settings for a specific project by reading the corresponding `settings.json` file.
+ *
+ * @param projectName the name of the project whose settings need to be retrieved
+ * @returns the content of the settings.json as a string, or null if an error occurs
+ */
+export function getProjectSettings(projectName: string): string | null {
+    try {
+        const settingsPath = path.join(process.cwd(), "uploads", projectName, "settings.json");
+        log(`Trying to retrieve settings from: ${settingsPath}`);
+
+        // read the settings.json file as a string
+        const settingsContent = readFileSync(settingsPath, "utf-8");
+        return settingsContent;
+    } catch (error) {
+        log(`An error occurred while retrieving settings: ${String(error)}`);
+        return null;
     }
 }

@@ -4,16 +4,13 @@ import {
     SIMILARITY_TRESHOLD,
     cleanUpResult,
     findNextMatchingSegment,
-    textToWords,
+    splitJson,
+    splitText,
     type CompareResult,
     type MatchingSegment
 } from "./helpers";
-import fs from "fs";
-import { SVELTE_URL } from "$lib/environment";
-
-let stopwords: string[];
-
-let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
+import type { WordJson } from "../../../types";
+let voskAudioData: WordJson[] = [];
 let id = 1;
 
 /**
@@ -26,84 +23,22 @@ let id = 1;
  * @returns {Response} the response code including message from the server
  */
 export const POST: RequestHandler = async ({ request }) => {
-    const body: { skript?: string; audio?: string } = await request.json();
+    const body: { skript: string; audio: WordJson[] } = await request.json();
 
-    // Disabled for testing
-    if (
-        !body.skript ||
-        !body.audio ||
-        fs.existsSync("uploads/" + body.audio) === false ||
-        fs.existsSync("uploads/" + body.skript) === false
-    ) {
-        return new Response("Missing skript or audio in request", { status: 400 });
-    }
-
-    if (!stopwords) {
-        const data = await fetch(SVELTE_URL + "/stopwords.txt");
-        if (!data?.ok) {
-            console.error("Error reading stopwords file");
-        } else {
-            stopwords = (await data.text()).split("\r\n");
-        }
-    }
-
-    return new Promise((resolve, reject) => {
-        fs.readFile("uploads/" + body.audio!, "utf8", (err, _voskData) => {
-            if (err) {
-                console.error(err);
-                const error = new Error("Error reading audio file") as Error & {
-                    response?: Response;
-                };
-                error.response = new Response("Error reading audio file", { status: 500 });
-                return reject(error);
-            }
-
-            const voskData: { partial?: string; text: string; result: [] }[] =
-                JSON.parse(_voskData);
-
-            voskAudioData = [];
-
-            let voskAudioText = "";
-            for (const data of voskData.filter((data) => !data.partial)) {
-                voskAudioText += data.text + " ";
-                for (const word of data.result ?? []) {
-                    voskAudioData.push(word);
-                }
-            }
-
-            fs.readFile("uploads/" + body.skript!, "utf8", (err, skriptData) => {
-                if (err) {
-                    console.error(err);
-                    const error = new Error("Error reading audio file") as Error & {
-                        response?: Response;
-                    };
-                    error.response = new Response("Error reading audio file", { status: 500 });
-                    return reject(error);
-                }
-
-                const wordsA = textToWords(voskAudioText);
-                const wordsB = textToWords(skriptData);
-
-                const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}));
-
-                console.log(result);
-
-                const projectName = body.audio!.split("/")[0];
-                const audioSessionName = body.audio!.split("/")[1];
-
-                fs.writeFileSync(
-                    "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
-                    JSON.stringify(result, null, 2)
-                );
-
-                resolve(
-                    new Response(JSON.stringify(result), {
-                        status: 200,
-                        headers: { "Content-Type": "application/json" }
-                    })
-                );
-            });
+    if (!body.skript || !body.audio) {
+        return new Response("Missing skript or audio in request", {
+            status: 400
         });
+    }
+
+    voskAudioData = body.audio;
+    const wordsA = splitJson(body.audio);
+    const wordsB = splitText(body.skript);
+
+    const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}), false);
+
+    return new Response(JSON.stringify(result), {
+        headers: { "Content-Type": "application/json" }
     });
 };
 
@@ -122,12 +57,11 @@ function compare(
     startIndexB = 0,
     result: Record<string, CompareResult>
 ): Record<string, CompareResult> {
+    console.warn("compare", startIndexA, startIndexB, wordsA[startIndexA], wordsB[startIndexB]);
     let j: number = startIndexB;
 
     // Compare each word in wordsA to the corresponding word in wordsB
     for (let i = startIndexA; i < wordsA.length; i++) {
-        if (i != startIndexA) showError = true;
-
         // Check if we have reached the end of wordsB, if so, mark the word
         // in wordsA as 'extra in audio'
         if (j >= wordsB.length) {
@@ -136,6 +70,8 @@ function compare(
                 word: wordsA[i],
                 status: "extra in audio",
                 start: voskAudioData[i].start,
+                wordAtA: wordsA[i],
+                wordAtB: wordsB[j],
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
@@ -153,6 +89,8 @@ function compare(
                 similarity,
                 comparedTo: wordsB[j],
                 start: voskAudioData[i].start,
+                wordAtA: wordsA[i],
+                wordAtB: wordsB[j],
                 end: voskAudioData[i].end,
                 vosk_confidence: voskAudioData[i].conf
             };
@@ -168,6 +106,32 @@ function compare(
         if (similarityNext >= SIMILARITY_TRESHOLD) {
             // Only add to results if not already added, to avoid duplicates
             // when previously stated an error with missing words in audio
+
+            const similarityTogether: number = stringSimilarity.compareTwoStrings(
+                wordsA[i],
+                wordsB[j] + " " + wordsB[j + 1]
+            );
+            // The words combined fit the word in the script, e.g. da ran -> daran
+            if (similarityTogether >= SIMILARITY_TRESHOLD) {
+                result[i + "_" + (j + 1)] = {
+                    ID: id + "_ok",
+                    word: wordsB[j] + wordsB[j + 1],
+                    status: "ok",
+                    similarity: similarityTogether,
+                    comparedTo: wordsA[i],
+                    start: voskAudioData[i].start,
+                    end: voskAudioData[i].end,
+                    wordAtA: wordsA[i],
+                    wordAtB: wordsB[j],
+                    vosk_confidence: voskAudioData[i].conf
+                };
+                id++;
+
+                // Skip the already processed words in wordsB
+                j = j + 2;
+                continue;
+            }
+
             result[i + "_" + j] = {
                 ID: id + "_missing-in-audio",
                 word: wordsB[j],
@@ -182,6 +146,8 @@ function compare(
                 comparedTo: wordsA[i],
                 start: voskAudioData[i].start,
                 end: voskAudioData[i].end,
+                wordAtA: wordsA[i],
+                wordAtB: wordsB[j],
                 vosk_confidence: voskAudioData[i].conf
             };
             id++;
@@ -206,6 +172,8 @@ function compare(
                     status: "extra in audio",
                     start: voskAudioData[i].start,
                     end: voskAudioData[i].end,
+                    wordAtA: wordsA[i],
+                    wordAtB: wordsB[j],
                     vosk_confidence: voskAudioData[i].conf
                 };
                 id++;
@@ -215,120 +183,76 @@ function compare(
 
         // If its not extra or missing, mark as 'wrong in audio' and
         // add the correct word for reference
-        if (showError) {
-            result[i + "_" + j] = {
-                ID: id + "_wrong-in-audio",
-                word: wordsA[i],
-                status: "wrong in audio",
-                similarity,
-                comparedTo: wordsB[j],
-                start: voskAudioData[i].start,
-                end: voskAudioData[i].end,
-                vosk_confidence: voskAudioData[i].conf
+        result[i + "_" + j] = {
+            ID: id + "_wrong-in-audio",
+            word: wordsA[i],
+            status: "wrong in audio",
+            similarity,
+            comparedTo: wordsB[j],
+            start: voskAudioData[i].start,
+            end: voskAudioData[i].end,
+            wordAtA: wordsA[i],
+            wordAtB: wordsB[j],
+            vosk_confidence: voskAudioData[i].conf
+        };
+        id++;
+
+        // This is used to find a new entry point for the comparison
+        // which is the next matching word or segment
+        // Can be experimted with by searching not only for one
+        // word but for a segment of words but it worked
+        // best with one word in my tests
+        const { indexA, indexB, matchLength }: MatchingSegment = findNextMatchingSegment(
+            wordsA,
+            wordsB,
+            i,
+            j
+        );
+        console.log(
+            "found next matching segment (length " + matchLength + ")",
+            indexA,
+            indexB,
+            i,
+            j,
+            wordsA[indexA],
+            wordsB[indexB],
+            wordsA[i],
+            wordsB[j]
+        );
+        if (indexA === -1 || indexB === -1) {
+            continue;
+        }
+
+        // Add the missing words in audio and skript between
+        // the old position and the new one to the result list
+        for (let o = i; o < indexA; o++) {
+            result[o + "_" + j] = {
+                ID: id + "_extra-in-audio",
+                word: wordsA[o],
+                status: "extra in audio",
+                start: voskAudioData[o].start,
+                end: voskAudioData[o].end,
+                wordAtA: wordsA[o],
+                wordAtB: wordsB[j],
+                vosk_confidence: voskAudioData[o].conf
             };
             id++;
         }
-        j++;
-
-        let nextBaseWordIndexA = i;
-
-        //If the current word in wordsA is a stopword, move to the next word that isnt one
-        if (stopwords.includes(wordsA[i])) {
-            for (let k = i; k < wordsA.length; k++) {
-                if (!stopwords.includes(wordsA[k]) || wordsA[k].length < 3) {
-                    nextBaseWordIndexA = k;
-                    break;
-                }
-            }
+        for (let k = j; k < indexB; k++) {
+            result[i + "_" + k] = {
+                ID: id + "_missing-in-audio",
+                word: wordsB[k],
+                status: "missing in audio",
+                wordAtA: wordsA[i],
+                wordAtB: wordsB[k]
+            };
+            id++;
         }
 
-        // Loop until we find a matching word in wordsB to continue
-        // the comparison
-        for (let k = j; k < wordsB.length; k++) {
-            if (stopwords.includes(wordsB[k]) || wordsB[k].length < 3) continue;
-
-            // Similarity of the current word in wordsA to the
-            // current word in wordsB
-            /*const similarity: number = stringSimilarity.compareTwoStrings(
-                wordsA[nextBaseWordIndexA] ?? "",
-                wordsB[k] ?? ""
-            );*/
-            // Similarity of the next word in wordsA to the
-            // current word in wordsB
-            /*const similarityNext: number = stringSimilarity.compareTwoStrings(
-                wordsA[nextBaseWordIndexA + 1] ?? "",
-                wordsB[k] ?? ""
-            );*/
-            //if (similarity < SIMILARITY_TRESHOLD && similarityNext
-            // < SIMILARITY_TRESHOLD) continue;
-
-            /*if (similarity >= SIMILARITY_TRESHOLD || similarityNext >= SIMILARITY_TRESHOLD) {
-                // If the similarity is above the treshold, we found a
-                // matching word and can continue the comparison
-                j = k;
-                //console.log("2");
-
-                break;
-            }*/
-
-            // This is used to find a new entry point for the comparison
-            // which is the next matching word or segment
-            // Can be experimted with by searching not only for one
-            // word but for a segment of words but it worked
-            // best with one word in my tests
-            const { indexA, indexB }: MatchingSegment = findNextMatchingSegment(
-                stopwords,
-                wordsA,
-                wordsB,
-                nextBaseWordIndexA,
-                j
-            );
-            if (indexA === -1 || indexB === -1) {
-                continue;
-            }
-
-            // Add the missing words in audio and skript between
-            // the old position and the new one to the result list
-            for (let o = nextBaseWordIndexA; o < indexA; o++) {
-                result[o + "_" + j] = {
-                    ID: id + "_extra-in-audio",
-                    word: wordsA[o],
-                    status: "extra in audio",
-                    start: voskAudioData[o].start,
-                    end: voskAudioData[o].end,
-                    vosk_confidence: voskAudioData[o].conf
-                };
-                id++;
-            }
-            if (showError) {
-                for (let k = j; k < indexB; k++) {
-                    result[i + "_" + k] = {
-                        ID: id + "_missing-in-audio",
-                        word: wordsB[k],
-                        status: "missing in audio"
-                    };
-                    id++;
-                }
-            }
-
-            // If we found a matching segment, we can continue
-            // the comparison from there
-            return compare(wordsA, wordsB, indexA, indexB, result);
-        }
+        // If we found a matching segment, we can continue
+        // the comparison from there
+        return compare(wordsA, wordsB, indexA, indexB, result);
     }
-
-    // Add remaining words in wordsB as 'missing in audio'
-    /* while (j < wordsB.length) {
-        result[wordsA.length + "_" + j] = {
-            ID: id,
-            word: wordsB[j],
-            status: "missing in audio"
-        };
-        id++;
-        j++;
-    }*/
 
     return result;
 }
-
-let showError = false;

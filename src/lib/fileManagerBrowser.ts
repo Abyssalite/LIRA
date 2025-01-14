@@ -201,10 +201,39 @@ export async function getProject(projectName: string) {
             body: JSON.stringify({ projectName })
         });
 
-        return Object.assign(await response.json(), { exists: true });
+        // Debugging: Log the response status and body
+        console.log("Response status:", response.status);
+
+        const text = await response.text();
+        //console.log("Response body:", text);
+
+        // Check if the response body is empty or not JSON
+        if (!text) {
+            throw new Error("Empty response received from the server.");
+        }
+
+        try {
+            const json = JSON.parse(text);
+
+            // Validate JSON structure
+            if (!json.name || !json.files || !json.metadata) {
+                throw new Error("Invalid project structure in the JSON response.");
+            }
+
+            return Object.assign(json, { exists: true });
+        } catch (jsonError) {
+            if (jsonError instanceof Error) {
+                throw new Error("Invalid JSON response: " + jsonError.message);
+            }
+            throw new Error("Invalid JSON response: Unknown error occurred during JSON parsing.");
+        }
     } catch (error) {
-        const errorString = error as string;
-        throw new Error("An error occurred while getting the project." + errorString);
+        if (error instanceof Error) {
+            console.error("An error occurred while getting the project:", error);
+            throw new Error("An error occurred while getting the project: " + error.message);
+        }
+        console.error("An unexpected error occurred:", error);
+        throw new Error("An unexpected error occurred while getting the project.");
     }
 }
 /**

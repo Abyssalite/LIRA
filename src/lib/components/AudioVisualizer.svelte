@@ -1,7 +1,6 @@
 <script lang="ts">
-    import { onMount } from "svelte";
-    import { onDestroy } from "svelte";
-    import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
+    import { onMount, onDestroy } from "svelte";
+    import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
         PeaksInitCallback,
@@ -12,19 +11,27 @@
     } from "peaks.js";
     import {
         currentWord,
-        filteredWords,
+        fWord,
         getColor,
         isReady,
         loadWordData,
+        loadSavedColors,
+        wordColors,
         type WordData
-    } from "$lib/dataStore";
-    import { duration } from "$lib/audioStore";
-    import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
-    import type { MousePosition } from "./HoverErrorMarkers/types";
+    } from "$lib/stores/dataStore";
+    import { audioErrorsData, duration, loadAudioErrors } from "$lib/stores/audioStore";
+    import {
+        isHover,
+        modalPosition,
+        wordObj,
+        isDelete,
+        type MousePosition
+    } from "$lib/stores/errorHoverStore";
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
+    import CuttingOption from "./CuttingOption.svelte";
 
     export let file: string;
     export let filePath: string;
@@ -44,16 +51,15 @@
     let inputHours = 0,
         inputMinutes = 0,
         inputSeconds = 0;
-    let zoomValues = [300, 240, 180, 120, 60, 10]; // in second
-    let currentZoom = 2;
+    let zoomValues = [300, 240, 180, 120, 60, 30, 20, 10]; // in second
+    let currentZoom = 6;
     let autoScroll = true;
     let currentTime = 0;
     let volume = 1.0;
     let isPlaying = false;
 
-    $: if ($filteredWords || $duration || $isDelete) {
-        if (($filteredWords && $isReady) || ($duration && $isReady))
-            drawHeatmap(Array.from($filteredWords.values()));
+    $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
+        if ($isReady && ($fWord || $audioErrorsData || $duration)) drawHeatmap();
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -76,9 +82,14 @@
     }
 
     onMount(async () => {
+        // Lade gespeicherte Farben
+        loadSavedColors();
+
+        // Initialisiere den Worker und sende Farben
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
+        // Lade Audio-Daten im Worker
         worker.postMessage({
             action: "loadAudio",
             data: { filePath: filePath + file.split(".")[0] }
@@ -87,26 +98,38 @@
         const module = await import("peaks.js");
         Peaks = module.default;
 
+        // Lade Wörterdaten
         await loadWordData(filePath)
             .then(() => {
-                currentWord.set($filteredWords.keys().next().value ?? "");
+                currentWord.set($fWord.keys().next().value ?? "");
             })
             .catch((error) => {
-                console.error("Problem with fetching word " + error);
+                console.error("Problem with fetching word: " + error);
             });
 
+        // Lade Audio-Fehlerdaten
+        const fileName = "audio-errors.json";
+        // Erzeuge den JSON-Dateinamen aus der MP3-Datei
+
+        await loadAudioErrors(filePath, fileName).catch((error) => {
+            console.error("Problem beim Laden der Audio-Fehlerdaten:", error);
+        });
+
+        // Lade JSON-Daten und sende sie an den Worker zur Vorbereitung der Segmente
         await fetchJson()
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $filteredWords }
+                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData, colors: $wordColors }
                 });
             })
             .catch((error) => {
-                console.error("Problem with fetching json " + error);
+                console.error("Problem with fetching JSON: " + error);
             });
 
         const toastID = showProgressToast("audio data");
+
+        // Worker-Nachrichten behandeln
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "segmentsPrepared" && isReady) {
@@ -124,38 +147,64 @@
                 audioElement.currentTime = data.start;
             }
             if (action === "noMistake") {
-                showInfoToast("Can't find mistake");
+                removeToast(0);
+                showInfoToast("Kein Fehler gefunden");
             }
         };
 
+        // Audio-Element initialisieren
         if (audioElement) {
-            audioElement.oncanplaythrough = function () {
+            audioElement.oncanplaythrough = () => {
                 duration.set(audioElement?.duration ?? 0);
             };
-            resizeObserver.observe(zoomviewContainer);
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
+            });
+
+            resizeObserver.observe(zoomviewContainer);
+            overviewContainer.addEventListener("mousedown", () => {
+                audioElement?.pause();
+            });
+            overviewContainer.addEventListener("mouseup", () => {
+                if (isPlaying) void audioElement?.play();
             });
         }
     });
 
     onDestroy(() => {
         worker.terminate();
-        peaksInstance.destroy();
-        audioElement!.src = "";
-        audioElement = null;
+        peaksInstance?.destroy();
+        if (audioElement) {
+            audioElement.src = "";
+            audioElement = null;
+        }
         duration.set(0);
         isHover.set(false);
         isReady.set(false);
     });
 
-    const regionHover = _.debounce((word: WordData | undefined, mousePosition: MousePosition) => {
-        if (word && word.status !== "ok") {
-            isHover.set(true);
-            modalPosition.set(mousePosition);
-            wordObj.set(word);
-        }
-    }, 200);
+    const regionHover = _.debounce(
+        (segmentId: string | undefined, mousePosition: MousePosition) => {
+            if (segmentId) {
+                const word = $fWord.get(segmentId);
+                if (word && word.status !== "ok") {
+                    isHover.set(true);
+                    modalPosition.set(mousePosition);
+                    wordObj.set(word);
+                } else {
+                    const word = $audioErrorsData.find(
+                        (obj: { ID: string }) => obj.ID === segmentId
+                    );
+                    if (word) {
+                        isHover.set(true);
+                        modalPosition.set(mousePosition);
+                        wordObj.set(word);
+                    }
+                }
+            }
+        },
+        200
+    );
 
     const resizeObserver = new ResizeObserver(() => {
         if (peaksInstance) {
@@ -165,7 +214,7 @@
             if (zoomview && overview) {
                 zoomview.fitToContainer();
                 overview.fitToContainer();
-                drawHeatmap(Array.from($filteredWords.values()));
+                drawHeatmap();
             }
         }
     });
@@ -175,7 +224,8 @@
             worker.postMessage({
                 action: "findMistake",
                 data: {
-                    wordDatas: $filteredWords,
+                    audioErrors: $audioErrorsData,
+                    wordDatas: $fWord,
                     currentWord: audioElement.currentTime,
                     forward: forward
                 }
@@ -184,12 +234,14 @@
             worker.postMessage({
                 action: "findMistake",
                 data: {
-                    wordDatas: $filteredWords,
+                    audioErrors: $audioErrorsData,
+                    wordDatas: $fWord,
                     currentWord: audioElement.currentTime,
                     forward: forward
                 }
             });
     };
+
     // Update zoom level based on slider input
     function updateZoom() {
         if (peaksInstance) {
@@ -256,7 +308,7 @@
     }
 
     function removeRegion(ID: string) {
-        filteredWords.update((map) => {
+        fWord.update((map) => {
             const updatedMap = new Map(map);
             updatedMap.delete(ID);
             return updatedMap;
@@ -279,7 +331,6 @@
             },
             waveformColor: "rgba(227, 125, 0,1)",
             playheadColor: "rgba(169,166,166, 1)",
-
             mediaElement: audioElement!,
             waveformData: {
                 json: responseData
@@ -317,6 +368,7 @@
 
                     peaksInstance = peaks;
                     peaks.segments.add(data);
+                    updateZoom();
                 });
                 peaks.on("overview.contextmenu", function (event) {
                     event.evt.preventDefault();
@@ -327,7 +379,7 @@
 
                 peaks.on("segments.mouseenter", function (event) {
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
-                    regionHover($filteredWords.get(event.segment.id ?? ""), mousePosition);
+                    regionHover(event.segment.id, mousePosition);
                 });
 
                 peaks.on("segments.enter", function (event) {
@@ -338,50 +390,70 @@
     }
 
     //New home for heatmap
-    function drawHeatmap(data: WordData[]) {
+    function drawHeatmap() {
+        const wordData = Array.from($fWord.values());
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
-        const xScale = scaleLinear().domain([0, $duration]).range([0, containerWidth]);
+        const xScale = scaleLinear().domain([0, $duration]).range([1, containerWidth]);
 
         const svg = select(svgElement).attr("width", containerWidth).attr("height", height);
         svg.selectAll("*").remove();
 
+        // Filter out words with status "ok"
+        const filteredData = wordData.filter((d) => d.status !== "ok");
+
         // Draw rectangles representing word data
-        svg.selectAll("rect")
-            .data(data)
+        svg.selectAll("rect.word")
+            .data(filteredData)
             .enter()
             .append("rect")
+            .attr("class", "word")
             .attr("id", (d: WordData) => `rect-${d.ID}`)
             .attr("x", (d: WordData) => xScale(d.start ?? 0))
             .attr("y", 30)
             .attr("width", (d: WordData) => xScale((d.end ?? 0) - (d.start ?? 0)))
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
+
+        // Draw rectangles representing audio error data
+        svg.selectAll("rect.error")
+            .data($audioErrorsData)
+            .enter()
+            .append("rect")
+            .attr("class", "error")
+            .attr("id", (d) => `rect-${d.ID}`)
+            .attr("x", (d) => xScale(d.start))
+            .attr("y", 30)
+            .attr("width", (d) => xScale(d.end - d.start))
+            .attr("height", barHeight - 30)
+            .attr("fill", getColor("audioErrors", "heatmap"));
     }
 
     /**
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if (event.key === "ArrowRight") {
-            event.preventDefault();
-            skipTime(5);
-        }
-        if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            skipTime(-5);
-        }
-        if (event.key === "n") {
-            findMistake(true);
-        }
-        if (event.key === "v") {
-            findMistake(false);
-        }
-        if (event.key === " ") {
-            event.preventDefault();
-            event.stopPropagation();
-            togglePlay();
+        if (!$isHover) {
+            if (event.key === "ArrowRight") {
+                event.preventDefault();
+                skipTime(5);
+            }
+            if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                skipTime(-5);
+            }
+            if (event.key === "n") {
+                findMistake(true);
+            }
+            if (event.key === "v") {
+                findMistake(false);
+            }
+            if (event.key === " ") {
+                event.preventDefault();
+                event.stopPropagation();
+                togglePlay();
+            }
         }
     });
 </script>
@@ -392,7 +464,7 @@
 
     {#if !$isReady}
         <div class="loader-container">
-            <div class="progress-section">Loading data....</div>
+            <div class="progress-section">Daten laden....</div>
             <div class="loader"></div>
         </div>
     {:else}
@@ -403,7 +475,7 @@
                         class="mx-2"
                         type="range"
                         min="0"
-                        max="5"
+                        max="7"
                         bind:value={currentZoom}
                         on:input={updateZoom}
                         step="1"
@@ -452,6 +524,7 @@
                     >
                 </div>
                 <ColorPicker></ColorPicker>
+                <CuttingOption></CuttingOption>
             </div>
             <div class="audio-control">
                 <span class=" flex items-center mx-2"
@@ -497,7 +570,7 @@
                     <button
                         class="rounded-full text-white mx-2"
                         on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
-                        >Play from Timestamp</button
+                        >Von Zeitpunkt abspielen</button
                     >
                 </div>
             </div>
@@ -505,7 +578,7 @@
     {/if}
 
     <!-- Overview container -->
-    <svg bind:this={svgElement}></svg>
+    <svg style="width: 100%;" bind:this={svgElement}></svg>
     <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
 </div>
 
@@ -549,7 +622,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transform: translateY(-8em);
+        transform: translateY(-6em);
     }
     .loader {
         border: 4px solid #f3f3f3;

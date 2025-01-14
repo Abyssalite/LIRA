@@ -8,10 +8,10 @@
     export let update: boolean;
 
     // List of all files of project
-    let allProjectFiles: string[] = [];
+    let allProjectFiles: Record<string, string[]>;
 
     // Currently selected file
-    let file: string;
+    let file: string[];
 
     /**
      * Initializes the file manager and retrieves the list of files for the given project.

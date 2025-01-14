@@ -1,11 +1,20 @@
 <script lang="ts">
     import Upload from "$lib/components/uploadPdf.svelte";
+    import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
     import { writable } from "svelte/store";
 
     let projectName = "";
     let speaker = "";
     let publisher = "";
+    let selectedMethod = "leipzig";
+
+    /**
+     * Handles the button click for the method selection
+     */
+    function methodHandleButton(method: string) {
+        selectedMethod = method;
+    }
 
     // Store if the project is uploaded and complete
     let isProjectUploadComplete = writable(false);
@@ -13,8 +22,18 @@
     /**
      * Triggers an update to set upload status to complete
      */
-    function triggerUpdate(): void {
+    async function triggerUpdate() {
         isProjectUploadComplete.set(true);
+
+        await fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                selectedMethod
+            })
+        });
     }
 
     // Function to check if the input length is 100 or more
@@ -63,6 +82,24 @@
                 placeholder="(optional)"
                 maxlength="100"
             />
+        </div>
+
+        <!-- Select method (Berlin or Leipzig) -->
+        <div class="input-group">
+            <button
+                class="btn-method {selectedMethod === 'leipzig' ? 'selected' : ''}"
+                id="btn-leipzig"
+                on:click={() => methodHandleButton("leipzig")}
+            >
+                Leipziger Methode
+            </button>
+            <button
+                class="btn-method {selectedMethod === 'berlin' ? 'selected' : ''}"
+                id="btn-berlin"
+                on:click={() => methodHandleButton("berlin")}
+            >
+                Berliner Methode
+            </button>
         </div>
     </div>
 
@@ -153,5 +190,22 @@
 
     .btn-project:hover:enabled {
         background-color: #c2410c;
+    }
+
+    .btn-method {
+        background-color: #c7c6c6;
+        color: white;
+        font-weight: bold;
+        padding: 0.5rem;
+        margin: 1rem 0;
+        border-radius: 4px;
+        border-color: #f97316;
+        width: 49.5%;
+    }
+    .btn-method.selected {
+        background-color: #f97316;
+    }
+    .btn-method:hover {
+        border: solid 1px #f97316;
     }
 </style>

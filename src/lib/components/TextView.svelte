@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { getColor, filteredWords, currentWord } from "$lib/dataStore";
-    import type { WordData } from "$lib/dataStore";
+    import { getColor, fWord, currentWord } from "$lib/stores/dataStore";
+    import type { WordData } from "$lib/stores/dataStore";
 
     let worker: Worker;
     let manuscriptWords: WordData[] = []; // Separate manuscript words
@@ -32,7 +32,7 @@
             previous = word;
         });
 
-        filteredWords.subscribe((wordDatas: Map<string, WordData>) => {
+        fWord.subscribe((wordDatas: Map<string, WordData>) => {
             worker.postMessage({
                 action: "mapWord",
                 data: { wordDatas: wordDatas }
@@ -60,7 +60,7 @@
      */
     function highlightWord(element: HTMLElement, index: string, view: string) {
         const words = index.split("_");
-        if (view === "manuscript" && words[1] === "extra-in-audio") {
+        if ((view === "manuscript" && words[1] === "extra-in-audio") || words[1] === "silence") {
             console.log("Not in manuscript");
         } else {
             const wordElement = document.getElementById(`word-${element.id}-${index}`);
@@ -104,7 +104,7 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each Array.from($filteredWords.values()) as word}
+            {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-transcript-" + word.ID}

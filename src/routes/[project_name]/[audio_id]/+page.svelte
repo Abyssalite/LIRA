@@ -5,8 +5,8 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/errorHoverStore";
-    import { isReady } from "$lib/dataStore";
+    import { isHover } from "$lib/stores/errorHoverStore.js";
+    import { isReady } from "$lib/stores/dataStore.js";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
@@ -23,7 +23,6 @@
         conversion: 0,
         transcription: 0
     };
-    let viewButton = false;
     let fetchingProgressFinished = false;
 
     async function fetchProgress(): Promise<void> {
@@ -78,14 +77,6 @@
         });
     });
 
-    /**
-     * Sets the viewButton to true.
-     * This is used to show the transcription even if it is not finished.
-     */
-    function setViewButtonTrue(): void {
-        viewButton = true;
-    }
-
     function handleClick() {
         if ($isHover) {
             isHover.set(false); // Close the dropdown if the click is outside
@@ -108,13 +99,13 @@
 {:else}
     <!-- Header -->
     <div class="header">
-        <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Session: {sessionName}</h1>
+        <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Aufnahme: {sessionName}</h1>
     </div>
 
     <!-- Sections -->
     <div class="section" on:click={handleClick} role="presentation">
         <!-- If file is converting -->
-        {#if progress.transcription == 0 && viewButton === false}
+        {#if progress.transcription == 0}
             <div class="loader-container">
                 <div class="progress-section">
                     Konvertierung läuft. Transkription wird gleich gestartet.
@@ -130,7 +121,7 @@
             </div>
 
             <!-- Progress bar of transcription -->
-        {:else if progress.transcription != 100 && viewButton === false}
+        {:else if progress.transcription != 100}
             <div class="loader-container">
                 <div class="progress-section">Transkription läuft.</div>
                 <div class="loader"></div>
@@ -159,16 +150,11 @@
             >
                 Neustart Transkription
             </button> -->
-
-                <!-- Button to show AudioVisualizer etc. -->
-                <button class="btn-view" on:click={() => setViewButtonTrue()}>
-                    Visualisierung bereits anzeigen
-                </button>
             </div>
         {:else}
             <!-- Waiting all data to load before show page -->
             <AudioVisualizer {filePath} {file} />
-            {#if $isReady || viewButton}
+            {#if $isReady}
                 <TextView />
             {/if}
         {/if}
@@ -228,17 +214,6 @@
         display: flex;
         justify-content: end;
         margin-top: 1rem;
-    }
-    .btn-view {
-        background-color: #f97316;
-        color: white;
-        font-weight: bold;
-        padding: 0.5rem;
-        margin: 1rem 0;
-        border-radius: 4px;
-    }
-    .btn-view:hover {
-        background-color: #c2410c;
     }
     .loader-container {
         display: flex;

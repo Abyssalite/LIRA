@@ -9,6 +9,7 @@ import cors from "cors";
 const app = express();
 const server = http.createServer(app);
 const isDev = true;
+console.log("Current Dir:" + process.cwd() + " isDev: " + isDev);
 
 let currentPath = "";
 
@@ -40,7 +41,7 @@ app.post("/fetch-json", express.json(), (req, res) => {
 
     const resolvedPath = path.resolve(
         isDev ? "../uploads/" : "uploads/",
-        jsonPath + "_waveform.json"
+        jsonPath + "_audiowaveform.json"
     );
     console.log(resolvedPath);
 

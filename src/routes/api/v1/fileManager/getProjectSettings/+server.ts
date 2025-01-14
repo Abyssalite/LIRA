@@ -1,8 +1,7 @@
 import type { RequestEvent } from "../$types";
 import type { ProjectDetails } from "../../../../types";
-import * as fs from "fs/promises";
-import * as path from "path";
 import { readFileSync } from "fs";
+import { getProjectSettings } from "$lib/fileManager";
 
 /**
  * Interface to define the structure of the projects object.
@@ -19,53 +18,59 @@ interface ProjectsObject {
  * @param event - The request event.
  * @returns - A promise that resolves to the response object.
  */
-export async function GET({ url }: RequestEvent): Promise<Response> {
+export function GET({ url }: RequestEvent): Promise<Response> {
     //Extract "id" and "name" query parameters from the URL
     const id: string | null = url.searchParams.get("id");
     const name: string | null = url.searchParams.get("name");
-    const basePath = "./uploads/";
 
     try {
-        // if "name" provided find project settings with matching "name", else error
+        // Handle case when "name" is provided
         if (name) {
-            const settingsPath: string = path.join(basePath, name, "settings.json");
-
-            try {
-                const data: string = await fs.readFile(settingsPath, "utf-8");
-                const jsonData: ProjectDetails = JSON.parse(data);
-                return new Response(JSON.stringify(jsonData), {
-                    headers: { "content-type": "application/json" }
-                });
-            } catch {
-                return new Response(JSON.stringify({}), {
-                    headers: { "content-type": "application/json" }
-                });
+            const settings = getProjectSettings(name);
+            if (settings) {
+                const jsonData: ProjectDetails = JSON.parse(settings);
+                return Promise.resolve(
+                    new Response(JSON.stringify(jsonData), {
+                        headers: { "content-type": "application/json" }
+                    })
+                );
+            } else {
+                return Promise.resolve(
+                    new Response(JSON.stringify({}), {
+                        headers: { "content-type": "application/json" }
+                    })
+                );
             }
         }
 
         // if "id" provided find project settings with matching "id", else error
         if (id) {
-            const name: string = getProjectName(id);
-            const settingsPath: string = path.join(basePath, name, "settings.json");
-            try {
-                const data: string = await fs.readFile(settingsPath, "utf-8");
-                const jsonData: ProjectDetails = JSON.parse(data);
-                return new Response(JSON.stringify(jsonData), {
-                    headers: { "content-type": "application/json" }
-                });
-            } catch {
-                return new Response(JSON.stringify({}), {
-                    headers: { "content-type": "application/json" }
-                });
+            const projectName = getProjectName(id);
+            const settings = getProjectSettings(projectName);
+            if (settings) {
+                const jsonData: ProjectDetails = JSON.parse(settings);
+                return Promise.resolve(
+                    new Response(JSON.stringify(jsonData), {
+                        headers: { "content-type": "application/json" }
+                    })
+                );
+            } else {
+                return Promise.resolve(
+                    new Response(JSON.stringify({}), {
+                        headers: { "content-type": "application/json" }
+                    })
+                );
             }
         }
 
         // if neither "id", "name" provided, throw error
         throw Error("either name or id is required");
     } catch {
-        return new Response(JSON.stringify({ error: "Error processing the request" }), {
-            headers: { "Content-Type": "application/json" }
-        });
+        return Promise.resolve(
+            new Response(JSON.stringify({ error: "Error processing the request" }), {
+                headers: { "Content-Type": "application/json" }
+            })
+        );
     }
 }
 

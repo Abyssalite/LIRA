@@ -4,11 +4,12 @@
     import { writable } from "svelte/store";
     import { createEventDispatcher } from "svelte";
     import { showSuccessToast, showErrorToast, showWarningToast, showInfoToast } from "../toasts";
+    import { page } from "$app/stores";
+    import { SVELTE_URL } from "$lib/environment";
 
     // Exported properties
     export let projectName: string;
     export let sessionName: string;
-    export let method: string; // Selected method ("leipzig" or "berlin")
 
     // File to be uploaded
     let file: File | null = null;
@@ -17,6 +18,7 @@
     let isLoading = writable(false); // Loading state for file upload
     let progress = writable(0); // Progress percentage for file upload
     let selectedFileName = writable<string | null>(null); // Store for selected file name
+    let method = ""; // Selected method for the project
 
     // Event dispatcher
     const dispatch = createEventDispatcher();
@@ -26,13 +28,33 @@
         method === "leipzig" ? ["mp3", "wav"] : method === "berlin" ? ["wav"] : [];
 
     /**
-     * Initializes the file manager on component mount.
+     * Fetch method data on component mount.
      */
     onMount(async () => {
+        const projectNameFromUrl = $page.params.project_name;
+        projectName = projectNameFromUrl;
+
         try {
             await fm.init();
         } catch (error) {
             console.error("Error initializing file manager:", error);
+        }
+
+        if (projectName) {
+            try {
+                const response = await fetch(
+                    `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=${projectName}`
+                );
+                if (response.ok) {
+                    const data = await response.json();
+                    method = data.selectedMethod;
+                } else {
+                    console.error("Error fetching method data:", response.statusText);
+                }
+            } catch (error) {
+                console.error("Error fetching method data:", error);
+                showErrorToast("Failed to fetch method type.");
+            }
         }
     });
 
@@ -180,7 +202,7 @@
     </div>
 
     <!-- File Input -->
-    <input type="file" accept=".mp3,.wav" on:change={handleFileChange} />
+    <input type="file" accept={"." + allowedFileTypes.join(",.")} on:change={handleFileChange} />
 
     <!-- Progress Bar -->
     {#if $isLoading}
