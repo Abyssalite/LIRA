@@ -20,7 +20,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
         // Validate input
         if (!project || (!session && !Array.isArray(sessions))) {
-            console.error("Invalid request format:", { project, session, sessions }); // Detailed log
+            console.error("Invalid request format:", { project, session, sessions }); 
             return json({ error: "Invalid project or session data" }, { status: 400 });
         }
 
@@ -89,7 +89,8 @@ export const POST: RequestHandler = async ({ request }) => {
                 totalRecordingLength += sessionRecordingLength;
 
                 console.log(
-                    `Session: ${sessionName}, Errors: ${sessionErrorCount}, Length: ${sessionRecordingLength}`
+                    `Session: ${sessionName}, Errors: ${sessionErrorCount}, 
+                    Length: ${sessionRecordingLength}`
                 );
             } catch {
                 console.warn(`Could not read or process file for session ${session}:`);
