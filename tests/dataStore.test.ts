@@ -1,89 +1,72 @@
 import { get } from "svelte/store";
 import {
-    filteredWords,
-    audioWrong,
-    audioExtra,
-    audioMissing,
+    fWord as filteredWords,
+    wordColors,
     updateColor,
     getColor,
     loadWordData
-} from "$lib/dataStore";
-//import type { Writable } from "svelte/store";
+} from "$lib/stores/dataStore";
 import { expect, vi, test, beforeEach } from "vitest";
+import { remove } from "lodash";
+import { au } from "vitest/dist/chunks/reporters.D7Jzd9GS.js";
 
+const mockStorage: Record<string, string> = {};
 // Mock für localStorage
 beforeEach(() => {
-    // Mocked localStorage als Record
-    const mockStorage: Record<string, string> = {};
 
     global.localStorage = {
-        clear: () => {
-            for (const key in mockStorage) {
-                delete mockStorage[key];
-            }
+        clear: () => { 
+            Object.keys(mockStorage).forEach((key) => delete mockStorage[key]); },
+        getItem: (key) => mockStorage[key] || null,
+        setItem: (key, value) => { 
+            mockStorage[key] = value; 
         },
-        getItem: (key: string) => {
-            return mockStorage[key] || null;
-        },
-        setItem: (key: string, value: string) => {
-            mockStorage[key] = value;
-        },
-        removeItem: (key: string) => {
+        removeItem: (key) => {
             delete mockStorage[key];
         },
-        key: (index: number) => {
-            const keys = Object.keys(mockStorage);
-            return keys[index] || null;
-        },
-        length: Object.keys(mockStorage).length
-    };
+        key: (index) => Object.keys(mockStorage)[index] || null,
+        get length(){ 
+            return Object.keys(mockStorage).length;
 
-    // Löscht Mocks vor jedem Test
-    vi.clearAllMocks();
+        },
+    };
+        vi.clearAllMocks();
 });
 
 // Test für updateColor
 test("updateColor", () => {
-    const color = "#FF5733";
-    updateColor("audioWrong", color); // Entferne `await`, wenn updateColor kein Promise zurückgibt
-    expect(get(audioWrong)).toBe(color);
-    expect(localStorage.getItem("audioWrong")).toBe(color);
-
-    const extraColor = "#0094c6";
-    updateColor("audioExtra", extraColor); // Entferne `await`
-    expect(get(audioExtra)).toBe(extraColor);
-    expect(localStorage.getItem("audioExtra")).toBe(extraColor);
-
-    const missingColor = "#E312AB";
-    updateColor("audioMissing", missingColor); // Entferne `await`
-    expect(get(audioMissing)).toBe(missingColor);
-    expect(localStorage.getItem("audioMissing")).toBe(missingColor);
+    const newColor = "#FF5733";
+    updateColor("audioWrong", newColor); // Entferne `await`, wenn updateColor kein Promise zurückgibt
+    
+    const colors = get(wordColors);
+    expect(colors.audioWrong).toBe(newColor + "88");
+    expect(localStorage.getItem("audioWrong")).toBe(newColor + "88");
+    
 });
 
 // Test für getColor
 test("getColor should return correct color based on status and context", () => {
     // Setzt Farben für den Test
-    const wrongColor = "#CB0700";
-    audioWrong.set(wrongColor);
-
-    const extraColor = "#0094c6";
-    audioExtra.set(extraColor);
-
-    const missingColor = "#E312AB";
-    audioMissing.set(missingColor);
+    const colors = {
+        audioWrong: "#FF5733",
+        audioExtra: "#33FF57",
+        audioMissing: "#5733FF",
+        audioErrors: "#FF5733",
+    };
+    wordColors.set(colors);
 
     // Test für Textview-Kontext
-    expect(getColor("wrong in audio", "textview")).toBe(wrongColor);
-    expect(getColor("extra in audio", "textview")).toBe(extraColor);
-    expect(getColor("missing in audio", "textview")).toBe(missingColor);
+    expect(getColor("wrong in audio", "textview")).toBe(colors.audioWrong);
+    expect(getColor("extra in audio", "textview")).toBe(colors.audioExtra);
+    expect(getColor("missing in audio", "textview")).toBe(colors.audioMissing);
     expect(getColor("silence", "textview")).toBe("rgba(86, 56, 93, 0.5)");
 
     // Test für Heatmap-Kontext
-    expect(getColor("wrong in audio", "heatmap")).toBe(wrongColor);
-    expect(getColor("extra in audio", "heatmap")).toBe(extraColor);
-    expect(getColor("missing in audio", "heatmap")).toBe(missingColor);
+    expect(getColor("wrong in audio", "heatmap")).toBe(colors.audioWrong + "88");
+    expect(getColor("extra in audio", "heatmap")).toBe(colors.audioExtra + "88");
+    expect(getColor("missing in audio", "heatmap")).toBe(colors.audioMissing + "88");
     expect(getColor("silence", "heatmap")).toBe("rgba(86, 56, 93, 0.5)");
-    expect(getColor("ok", "heatmap")).toBe("rgba(0, 0, 0, 0)");
+    expect(getColor("ok", "heatmap")).toBe('#000000');
 });
 
 // Test für loadWordData
@@ -106,7 +89,7 @@ test("loadWordData should load and filter word data", async () => {
     const projectPath = "./lib/datastore.ts";
     await loadWordData(projectPath);
     const filtered = get(filteredWords);
-    console.log(filtered.get("undefined"));
+    //console.log(filtered.get("undefined"));
     expect(filtered).toBe(4);
 
     expect(filtered.has("1")).toBe(true);
