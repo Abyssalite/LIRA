@@ -134,13 +134,15 @@ function buildHTML() {
     // Collect the data for the TOC here.
     let tocList = [];
     allPaths.forEach((sourcePath) => {
-      let entry = {
-          name: "",
-          code:  0
-      };
-      entry.name = sourcePath;
-      entry.code = hashCode(sourcePath);
-      tocList.push(entry);
+        if(buildFileHTML(sourcePath) != "") {
+            let entry = {
+                name: "",
+                code:  0
+            };
+            entry.name = sourcePath;
+            entry.code = hashCode(sourcePath);
+            tocList.push(entry);
+        }
     });
 
     // Build TOC html
