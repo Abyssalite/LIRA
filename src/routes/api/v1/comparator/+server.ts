@@ -35,7 +35,7 @@ export const POST: RequestHandler = async ({ request }) => {
     const wordsA = splitJson(body.audio);
     const wordsB = splitText(body.skript);
 
-    const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}), true);
+    const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}), false);
 
     return new Response(JSON.stringify(result), {
         headers: { "Content-Type": "application/json" }
