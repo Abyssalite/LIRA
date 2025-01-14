@@ -48,7 +48,8 @@ test("getColor should return correct color based on status and context", () => {
         audioWrong: "#FF5733",
         audioExtra: "#33FF57",
         audioMissing: "#5733FF",
-        audioErrors: "#FF5733"
+        audioErrors: "#FF5733",
+        audioSilence: "rgba(86, 56, 93, 0.5)"
     };
     wordColors.set(colors);
 
