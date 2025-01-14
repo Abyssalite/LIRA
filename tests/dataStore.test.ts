@@ -1,11 +1,9 @@
 import { get } from "svelte/store";
-import {
-    fWord,
-    wordColors,
-    updateColor,
-    getColor,
-    loadWordData,
-} from "$lib/stores/dataStore";
+import { fWord, 
+    wordColors, 
+    updateColor, 
+    getColor, 
+    loadWordData } from "$lib/stores/dataStore";
 import { expect, vi, test, beforeEach } from "vitest";
 
 const mockStorage: Record<string, string> = {};
