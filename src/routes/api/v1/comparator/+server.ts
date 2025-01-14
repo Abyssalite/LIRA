@@ -39,6 +39,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
     const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}), false);
 
+    //merge consecutive items with the same status
     const merged_result = mistakeMerge(result, THRESHOLD_MISTAKE_MERGE);
 
     return new Response(JSON.stringify(merged_result), {
