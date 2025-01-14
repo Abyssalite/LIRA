@@ -2,6 +2,7 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
+import type { CompareResult } from "../comparator/helpers";
 
 /**
  * Aggregates error counts and recording lengths for a specific project,
@@ -13,6 +14,7 @@ import path from "path";
  */
 export const POST: RequestHandler = async ({ request }) => {
     try {
+        console.log("Ich bin in der errorDurationCount API");
         const { project, session, sessions } = await request.json();
         console.log("Received POST data:", { project, session, sessions });
 
@@ -60,7 +62,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 const data = JSON.parse(fileContent);
 
                 // Validate that the data is in the expected format
-                if (
+                /*if (
                     !Array.isArray(data) ||
                     data.some(
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
@@ -68,17 +70,18 @@ export const POST: RequestHandler = async ({ request }) => {
                 ) {
                     console.warn(`Invalid data format in session ${session}`);
                     continue; // Skip if the data format is invalid
-                }
+                }*/
 
                 // Calculate error count and recording length for the current session
                 let sessionErrorCount = 0;
                 let sessionRecordingLength = 0;
 
-                data.forEach((item) => {
+                data.forEach((item: CompareResult) => {
                     if (item.status !== "ok") {
                         sessionErrorCount++;
+                        console.log("SessionErrorCount: " + sessionErrorCount);
                     }
-                    sessionRecordingLength = Math.max(sessionRecordingLength, item.end);
+                    sessionRecordingLength = Math.max(sessionRecordingLength, item.end??0);
                 });
 
                 // Add session results to the total
