@@ -106,7 +106,8 @@ test("loadWordData should load and filter word data", async () => {
     const projectPath = "./lib/datastore.ts";
     await loadWordData(projectPath);
     const filtered = get(filteredWords);
-    expect(filtered.size).toBe(4);
+    console.log(filtered.get("undefined"));
+    expect(filtered).toBe(4);
 
     expect(filtered.has("1")).toBe(true);
     expect(filtered.has("2")).toBe(true);
