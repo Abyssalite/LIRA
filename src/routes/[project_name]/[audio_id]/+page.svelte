@@ -11,7 +11,7 @@
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
-    import ErrorExportButton from "$lib/components/errorExportButton.svelte"; 
+    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;

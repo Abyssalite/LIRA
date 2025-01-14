@@ -2,8 +2,7 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
-import { spawn } from "child_process";
-import { SVELTE_URL } from "$lib/environment";
+import { execFile } from "child_process";
 
 interface MarkerData {
     start?: number;
@@ -14,15 +13,9 @@ interface MarkerData {
 
 let listOfMarker: { Position: { value: number | undefined }; Comment: { value: string } }[] = [];
 
-console.log("AAF Parse Started");
-
-
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const { projectName, sessionName, exportType } = await request.json();
-
-        // Debugging: Überprüfe die Eingabedaten
-        console.log("Request payload:", { projectName, sessionName, exportType });
 
         if (!projectName || !sessionName || !exportType) {
             return json({ error: "Invalid input" }, { status: 400 });
@@ -49,10 +42,13 @@ export const POST: RequestHandler = async ({ request }) => {
 
             generateMarker(data);
 
-            console.log({SVELTE_URL});
-
             if (exportType === "AAF") {
-                const outputAAFPath = path.join("uploads", `${projectName}_${sessionName}.AAF`);
+                const outputAAFPath = path.join(
+                    "uploads",
+                    projectName,
+                    sessionName,
+                    `${projectName}_${sessionName}.AAF`
+                );
 
                 const pythonResult = await runPythonScript(listOfMarker, outputAAFPath);
                 if (pythonResult.error) {
@@ -88,39 +84,49 @@ export const POST: RequestHandler = async ({ request }) => {
  * @param data The data to generate markers with positon and comment
  */
 function generateMarker(data: MarkerData[]) {
+    console.log("Input data for generateMarker:", data);
+
     listOfMarker = data.map((item) => ({
-        Position: { value: item.start },
-        Comment: { value: `${item.status} (${item.word})` }
+        Position: { value: Math.floor((item.start ?? 0) * 25) },
+        Comment: { value: `${item.status} (${item.word || "no word"})` }
     }));
 }
 
 async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
+    const scriptPath = path.resolve(
+        "/home/joris/Dokumente/Sofware/VisualStudio/Buchfunk/buchfunk/src/routes/api/v1/generateAAF-Python/generateAAF.py"
+    );
+    const inputData = JSON.stringify({ markers, outputPath });
+
     return new Promise((resolve) => {
-        const pythonProcess = spawn("python3", [`./test.py`], {
-            env: { ...process.env }
-        });
-
-        // Daten an das Python-Skript senden
-        pythonProcess.stdin.write(JSON.stringify({ markers, outputPath }));
-        pythonProcess.stdin.end();
-
-        let errorOutput = "";
-        pythonProcess.stderr.on("data", (data) => {
-            errorOutput += data.toString();
-        });
-
-        pythonProcess.on("close", (code) => {
-            if (code === 0) {
-                resolve({});
-            } else {
-                resolve({ error: `Python script failed with code ${code}: ${errorOutput}` });
+        const pythonProcess = execFile(
+            "python3",
+            [scriptPath],
+            { maxBuffer: 1024 * 1024 * 10 },
+            (error, stdout, stderr) => {
+                if (error) {
+                    resolve({ error: `Execution failed: ${stderr || error.message}` });
+                } else {
+                    console.log("Python output:", stdout);
+                    resolve({});
+                }
             }
-        });
+        );
+
+        if (pythonProcess.stdin) {
+            pythonProcess.stdin.write(inputData);
+            pythonProcess.stdin.end();
+        } else {
+            resolve({ error: "Failed to write data to Python script." });
+        }
     });
 }
 
 function generateTextContent(markers: any[]): string {
     return markers
-        .map((marker, index) => `${index + 1}. Position: ${marker.Position.value}, Comment: ${marker.Comment.value}`)
+        .map(
+            (marker, index) =>
+                `${index + 1}. Position: ${marker.Position.value}, Comment: ${marker.Comment.value}`
+        )
         .join("\n");
 }

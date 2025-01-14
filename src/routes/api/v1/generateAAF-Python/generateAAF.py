@@ -7,6 +7,7 @@ def main():
     input_data = json.loads(sys.stdin.read())
     markers = input_data['markers']
     output_path = input_data['outputPath']
+    
 
     with aaf2.open(output_path, 'w') as f:
         event_mob_slot = f.create.EventMobSlot()
@@ -18,8 +19,10 @@ def main():
 
         for marker in markers:
             descriptive_marker = f.create.DescriptiveMarker()
+            descriptive_marker['DescribedSlots'].value = {1}
             descriptive_marker['Position'].value = marker['Position']['value']
             descriptive_marker['Comment'].value = marker['Comment']['value']
+            descriptive_marker['CommentMarkerUser'].value = "Lira"
             sequence.components.append(descriptive_marker)
 
         event_mob_slot.segment = sequence

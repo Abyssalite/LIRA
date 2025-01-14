@@ -2,34 +2,75 @@
     import { SVELTE_URL } from "$lib/environment";
     import Button from "./ui/button/button.svelte";
     import { showErrorToast, showSuccessToast } from "$lib/toasts";
-    import { writable } from "svelte/store";
+    import ErrorExportButtonDialog from "$lib/components/Dialogs/errorExportButtonDialog.svelte";
 
     export let projectName: string;
     export let sessionName: string;
 
-    const exportType = writable<"AAF" | "Text">("AAF"); // Standard ist AAF
+    let dialogOpen = false; // Zustand für Dialog-Steuerung
+    let exportType: "AAF" | "Text" | null = null; // Speichert die Benutzerwahl
 
     async function handleExport() {
         try {
-            console.log("Exporting markers for project", projectName, "and session", sessionName);
+            dialogOpen = true; // Dialog öffnen
 
-            const blob = await fetchAAFData();
+            // Warte, bis der Benutzer eine Auswahl trifft
+            await new Promise<void>((resolve) => {
+                const interval = setInterval(() => {
+                    if (exportType) {
+                        clearInterval(interval);
+                        resolve(); // Auflösen, sobald der Benutzer eine Auswahl trifft
+                    }
+                }, 50);
+            });
 
-            // DEBUG
-            console.log("Fetch Data erfolgreich");
+            if (!exportType) {
+                throw new Error("Kein Exportformat ausgewählt!");
+            }
 
-            // Speicherabfrage
-            await saveFile(blob);
+            const suggestedName = `${projectName}_${sessionName}.${exportType === "AAF" ? "AAF" : "txt"}`;
+
+            if (window.showSaveFilePicker) {
+                // Standard: File Picker nutzen
+                const fileHandle = await window.showSaveFilePicker({
+                    suggestedName,
+                    types: [
+                        {
+                            description: "Advanced Authoring Format (AAF)",
+                            accept: { "application/octet-stream": [".AAF"] }
+                        },
+                        {
+                            description: "Textdatei",
+                            accept: { "text/plain": [".txt"] }
+                        }
+                    ]
+                });
+
+                // API-Aufruf, um die Exportdaten zu erhalten
+                const blob = await fetchExportData(exportType as "AAF" | "Text");
+
+                // Datei schreiben
+                const writableStream = await fileHandle.createWritable();
+                await writableStream.write(blob);
+                await writableStream.close();
+                showSuccessToast("Die Datei wurde erfolgreich gespeichert!");
+            } else {
+                // Fallback: Download-Mechanismus
+                console.warn("showSaveFilePicker wird nicht unterstützt. Fallback wird verwendet.");
+                const blob = await fetchExportData(exportType as "AAF" | "Text");
+                const fallbackFileName = `${projectName}_${sessionName}.${exportType === "AAF" ? "AAF" : "txt"}`;
+                downloadFallback(blob, fallbackFileName);
+                showSuccessToast("Die Datei wurde heruntergeladen!");
+            }
         } catch (error) {
             console.error("Export fehlgeschlagen:", error);
             showErrorToast("Export fehlgeschlagen. Bitte versuchen Sie es erneut.");
+        } finally {
+            exportType = null; // Zurücksetzen für den nächsten Export
         }
     }
 
-    // API-Call oder Generierung von AAF-Daten
-    async function fetchAAFData(): Promise<Blob> {
-        // DEBUG
-        console.log("Exporting as", $exportType, "for project", projectName, "and session", sessionName);
+    async function fetchExportData(exportType: "AAF" | "Text"): Promise<Blob> {
         const response = await fetch(`${SVELTE_URL}/api/v1/parseComparator-AAF`, {
             method: "POST",
             headers: {
@@ -38,7 +79,7 @@
             body: JSON.stringify({
                 projectName,
                 sessionName,
-                exportType: $exportType // "AAF" ? "AAF" : "Text"
+                exportType
             })
         });
 
@@ -46,7 +87,7 @@
             throw new Error(`API returned status ${response.status}: ${response.statusText}`);
         }
 
-        if ($exportType === "Text") {
+        if (exportType === "Text") {
             const textData = await response.text();
             return new Blob([textData], { type: "text/plain" });
         }
@@ -62,47 +103,6 @@
         return await fileResponse.blob();
     }
 
-    async function saveFile(blob: Blob) {
-        if (blob.size === 0) {
-            console.error("Die Datei ist leer. Abbruch.");
-            showErrorToast("Die Datei ist leer und konnte nicht gespeichert werden.");
-            return;
-        }
-
-        if (window.showSaveFilePicker) {
-            try {
-                const fileHandle = await window.showSaveFilePicker({
-                    suggestedName: `${projectName}_${sessionName}.${$exportType === "AAF" ? "AAF" : "txt"}`,
-                    types: [
-                        {
-                            description:
-                                $exportType === "AAF"
-                                    ? "Advanced Authoring Format (AAF)"
-                                    : "Textdatei",
-                            accept: {
-                                "application/octet-stream": [".AAF"],
-                                "text/plain": [".txt"]
-                            }
-                        }
-                    ]
-                });
-
-                const writableStream = await fileHandle.createWritable();
-                await writableStream.write(blob);
-                await writableStream.close();
-                showSuccessToast("Die Datei wurde erfolgreich gespeichert!");
-            } catch (error) {
-                console.error("Fehler beim Speichern der Datei:", error);
-                showErrorToast("Speichern abgebrochen oder fehlgeschlagen.");
-            }
-        } else {
-            downloadFallback(
-                blob,
-                `${projectName}_${sessionName}.${$exportType === "AAF" ? "AAF" : "txt"}`
-            );
-        }
-    }
-
     function downloadFallback(blob: Blob, fileName: string) {
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -115,13 +115,5 @@
     }
 </script>
 
-<div>
-    <label>
-        <input type="radio" bind:group={$exportType} value="AAF" /> AAF-Export
-    </label>
-    <label>
-        <input type="radio" bind:group={$exportType} value="Text" /> Text-Export
-    </label>
-</div>
-
 <Button on:click={handleExport}>Exportieren</Button>
+<ErrorExportButtonDialog bind:dialogOpen bind:exportType />
