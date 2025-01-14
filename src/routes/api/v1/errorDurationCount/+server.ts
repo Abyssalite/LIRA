@@ -20,7 +20,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
         // Validate input
         if (!project || (!session && !Array.isArray(sessions))) {
-            console.error("Invalid request format:", { project, session, sessions }); 
+            console.error("Invalid request format:", { project, session, sessions });
             return json({ error: "Invalid project or session data" }, { status: 400 });
         }
 
