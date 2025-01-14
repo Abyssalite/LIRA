@@ -7,41 +7,37 @@ import {
     loadWordData
 } from "$lib/stores/dataStore";
 import { expect, vi, test, beforeEach } from "vitest";
-import { remove } from "lodash";
-import { au } from "vitest/dist/chunks/reporters.D7Jzd9GS.js";
 
 const mockStorage: Record<string, string> = {};
 // Mock für localStorage
 beforeEach(() => {
-
     global.localStorage = {
-        clear: () => { 
-            Object.keys(mockStorage).forEach((key) => delete mockStorage[key]); },
+        clear: () => {
+            Object.keys(mockStorage).forEach((key) => delete mockStorage[key]);
+        },
         getItem: (key) => mockStorage[key] || null,
-        setItem: (key, value) => { 
-            mockStorage[key] = value; 
+        setItem: (key, value) => {
+            mockStorage[key] = value;
         },
         removeItem: (key) => {
             delete mockStorage[key];
         },
         key: (index) => Object.keys(mockStorage)[index] || null,
-        get length(){ 
+        get length() {
             return Object.keys(mockStorage).length;
-
-        },
+        }
     };
-        vi.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 // Test für updateColor
 test("updateColor", () => {
     const newColor = "#FF5733";
-    updateColor("audioWrong", newColor); // Entferne `await`, wenn updateColor kein Promise zurückgibt
-    
+    updateColor("audioWrong", newColor); 
+
     const colors = get(wordColors);
     expect(colors.audioWrong).toBe(newColor + "88");
     expect(localStorage.getItem("audioWrong")).toBe(newColor + "88");
-    
 });
 
 // Test für getColor
@@ -51,7 +47,7 @@ test("getColor should return correct color based on status and context", () => {
         audioWrong: "#FF5733",
         audioExtra: "#33FF57",
         audioMissing: "#5733FF",
-        audioErrors: "#FF5733",
+        audioErrors: "#FF5733"
     };
     wordColors.set(colors);
 
@@ -66,7 +62,7 @@ test("getColor should return correct color based on status and context", () => {
     expect(getColor("extra in audio", "heatmap")).toBe(colors.audioExtra + "88");
     expect(getColor("missing in audio", "heatmap")).toBe(colors.audioMissing + "88");
     expect(getColor("silence", "heatmap")).toBe("rgba(86, 56, 93, 0.5)");
-    expect(getColor("ok", "heatmap")).toBe('#000000');
+    expect(getColor("ok", "heatmap")).toBe("#000000");
 });
 
 // Test für loadWordData
