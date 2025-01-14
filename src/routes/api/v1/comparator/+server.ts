@@ -10,6 +10,7 @@ import {
     type MatchingSegment
 } from "./helpers";
 import type { WordJson } from "../../../types";
+import { mistakeMerge } from "$lib/mistakeMerge";
 let voskAudioData: WordJson[] = [];
 let id = 1;
 
@@ -36,6 +37,8 @@ export const POST: RequestHandler = async ({ request }) => {
     const wordsB = splitText(body.skript);
 
     const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}), false);
+
+    const merged_result = mistakeMerge(result, 0.5);
 
     return new Response(JSON.stringify(result), {
         headers: { "Content-Type": "application/json" }

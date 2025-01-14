@@ -1,5 +1,4 @@
-import * as fs from "fs";
-import * as path from "path";
+import type { CompareResult } from "../routes/api/v1/comparator/helpers";
 
 //change this to import from somewhere at some point
 interface DataItem {
@@ -51,9 +50,8 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
  *  and are close to each other in time. The new file can be saved either in place or in a new file.
  * THe time treshold is given by the timeTolerance parameter.
  */
-export function mistakeMerge(jsonPath: string, timeTolerance: number, inPlace = false): void {
-    //read the file as DataItem[]
-    const data: DataItem[] = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as DataItem[];
+export function mistakeMerge(json: CompareResult[], timeTolerance: number) {
+    const data = json as DataItem[];
 
     for (let i = 0; i < data.length - 1; i++) {
         if (compStatus(data[i], data[i + 1]) && compStart(data[i], data[i + 1], timeTolerance)) {
@@ -63,11 +61,14 @@ export function mistakeMerge(jsonPath: string, timeTolerance: number, inPlace = 
             i = i - 1;
         }
     }
-    //save the File
-    if (!inPlace) {
-        const mergedPath = path.join(path.dirname(jsonPath), "merged_" + path.basename(jsonPath));
-        fs.writeFileSync(mergedPath, JSON.stringify(data));
-    } else {
-        fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
-    }
+
+    return data;
+    // //save the File
+    // if (!inPlace) {
+    //     const mergedPath = path.join(path.dirname(jsonPath), "
+    // merged_" + path.basename(jsonPath));
+    //     fs.writeFileSync(mergedPath, JSON.stringify(data));
+    // } else {
+    //     fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2));
+    // }
 }
