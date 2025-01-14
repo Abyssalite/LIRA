@@ -12,18 +12,8 @@
     /**
      * Handles the button click for the method selection
      */
-    async function methodHandleButton(method: string) {
+    function methodHandleButton(method: string) {
         selectedMethod = method;
-
-        await fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                selectedMethod
-            })
-        });
     }
 
     // Store if the project is uploaded and complete

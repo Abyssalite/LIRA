@@ -4,15 +4,13 @@ import {
     SIMILARITY_TRESHOLD,
     cleanUpResult,
     findNextMatchingSegment,
-    textToWords,
+    splitJson,
+    splitText,
     type CompareResult,
     type MatchingSegment
 } from "./helpers";
-import fs from "fs";
-import { getProjectSettings } from "$lib/fileManager";
-import { insertanalyzeSilence } from "$lib/silenceAnalysis";
-
-let voskAudioData: { start: number; end: number; word: string; conf: number }[] = [];
+import type { WordJson } from "../../../types";
+let voskAudioData: WordJson[] = [];
 let id = 1;
 
 /**
@@ -25,128 +23,22 @@ let id = 1;
  * @returns {Response} the response code including message from the server
  */
 export const POST: RequestHandler = async ({ request }) => {
-    const body: { skript?: string; audio?: string } = await request.json();
+    const body: { skript: string; audio: WordJson[] } = await request.json();
 
-    // Disabled for testing
-    if (
-        !body.skript ||
-        !body.audio ||
-        fs.existsSync("uploads/" + body.audio) === false ||
-        fs.existsSync("uploads/" + body.skript) === false
-    ) {
-        return new Response("Missing skript or audio in request", { status: 400 });
+    if (!body.skript || !body.audio) {
+        return new Response("Missing skript or audio in request", {
+            status: 400
+        });
     }
 
-    return new Promise((resolve, reject) => {
-        fs.readFile("uploads/" + body.audio!, "utf8", (err, _voskData) => {
-            if (err) {
-                console.error(err);
-                const error = new Error("Error reading audio file") as Error & {
-                    response?: Response;
-                };
-                error.response = new Response("Error reading audio file", { status: 500 });
-                return reject(error);
-            }
+    voskAudioData = body.audio;
+    const wordsA = splitJson(body.audio);
+    const wordsB = splitText(body.skript);
 
-            const voskData: { partial?: string; text: string; result: [] }[] =
-                JSON.parse(_voskData);
+    const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}), true);
 
-            voskAudioData = [];
-
-            let voskAudioText = "";
-            for (const data of voskData.filter((data) => !data.partial)) {
-                voskAudioText += data.text + " ";
-                for (const word of data.result ?? []) {
-                    voskAudioData.push(word);
-                }
-            }
-
-            fs.readFile("uploads/" + body.skript!, "utf8", (err, skriptData) => {
-                if (err) {
-                    console.error(err);
-                    const error = new Error("Error reading audio file") as Error & {
-                        response?: Response;
-                    };
-                    error.response = new Response("Error reading audio file", { status: 500 });
-                    return reject(error);
-                }
-
-                const wordsA = textToWords(voskAudioText);
-                const wordsB = textToWords(skriptData);
-
-                const result: CompareResult[] = cleanUpResult(
-                    compare(wordsA, wordsB, 0, 0, {}),
-                    true
-                );
-
-                const projectName = body.audio!.split("/")[0];
-                const audioSessionName = body.audio!.split("/")[1];
-
-                fs.writeFileSync(
-                    "uploads/" + projectName + "/" + audioSessionName + "/comparator.json",
-                    JSON.stringify(result, null, 2)
-                );
-
-                // call silence analysis
-                const projectNameDir = `uploads/${projectName}/${audioSessionName}`;
-                fs.readdir(projectNameDir, (err, files) => {
-                    if (err) {
-                        console.error("Error reading the directory", err);
-                        return;
-                    }
-
-                    void (async () => {
-                        const wavPath =
-                            "uploads/" +
-                            projectName +
-                            "/" +
-                            audioSessionName +
-                            "/" +
-                            files.find((data) => data.endsWith("_compressed_8000.wav"));
-
-                        if (wavPath) {
-                            console.log("Found audio file for silence analysis:", wavPath);
-
-                            const projectSettings = getProjectSettings(projectName);
-                            if (projectSettings) {
-                                const settings = JSON.parse(projectSettings);
-                                const silenceThreshold = settings.silenceThreshold;
-                                const silenceLengthThreshold = settings.silenceLengthThreshold;
-
-                                const jsonPath =
-                                    "uploads/" +
-                                    projectName +
-                                    "/" +
-                                    audioSessionName +
-                                    "/" +
-                                    "comparator.json";
-
-                                console.log("Silence Threshold:", silenceThreshold);
-                                console.log("Silence Length Threshold:", silenceLengthThreshold);
-
-                                await insertanalyzeSilence(
-                                    wavPath,
-                                    silenceThreshold,
-                                    silenceLengthThreshold,
-                                    jsonPath
-                                );
-                            } else {
-                                console.error("Cannot load project settings");
-                            }
-                        } else {
-                            console.log("No matching audio file found for silence analysis.");
-                        }
-                    })();
-                });
-
-                resolve(
-                    new Response(JSON.stringify(result), {
-                        status: 200,
-                        headers: { "Content-Type": "application/json" }
-                    })
-                );
-            });
-        });
+    return new Response(JSON.stringify(result), {
+        headers: { "Content-Type": "application/json" }
     });
 };
 
