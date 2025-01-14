@@ -51,7 +51,7 @@
 
             // Count the total number of sessions
             sessionNames = Object.keys(files);
-            sessionCount = sessionNames.length;
+            sessionCount = sessionNames.length - 1;
         } catch (error) {
             console.error("Error fetching files:", error);
         }
