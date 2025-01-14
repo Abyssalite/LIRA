@@ -13,10 +13,23 @@
     // Currently selected file
     let file: string[];
 
-    // Reactive statement to update file list when project or session changes
-    $: if (projectName && sessionName) {
-        updateFileList();
-    }
+    /**
+    * Reactive statement that updates the file list when the update flag is set to true.
+    * Encapsulates asynchronous logic in a self-invoking async function.
+    * @returns {void} - No return value as the promise is marked with `void` to explicitly ignore it.
+    * @throws {Error} - Logs an error if updating the file list fails.
+    */
+    $: if (update === true) {
+    (async () => {
+        try {
+            await updateFileList();
+            update = false;
+        } catch (error) {
+            console.error("Error in reactive statement:", error);
+        }
+    })();
+}
+
 
     /**
      * Initializes the file manager and retrieves the list of files for the given project.
