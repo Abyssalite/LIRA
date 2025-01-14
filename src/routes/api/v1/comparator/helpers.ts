@@ -287,7 +287,7 @@ export function findNextMatchingSegment(
                     l++;
                 }
 
-                if (length > matchLength || (i < indexA && matchLength >= 2)) {
+                if (length > matchLength || (i < indexA && length >= 2)) {
                     matchLength = length;
                     indexA = i;
                     indexB = j;
@@ -299,7 +299,7 @@ export function findNextMatchingSegment(
     }
 
     if (
-        (indexA === -1 || indexB === -1) &&
+        (indexA === -1 || indexB === -1 || matchLength < 2) &&
         startIndexA < array.length - 1 &&
         startIndexB < segment.length - 1
     ) {
