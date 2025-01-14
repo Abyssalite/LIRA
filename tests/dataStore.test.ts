@@ -1,11 +1,10 @@
 import { get } from "svelte/store";
 import {
-    fWord as filteredWords,
+    fWord,
     wordColors,
     updateColor,
     getColor,
     loadWordData,
-    fWord
 } from "$lib/stores/dataStore";
 import { expect, vi, test, beforeEach } from "vitest";
 
@@ -86,7 +85,7 @@ test("loadWordData should load and filter word data", async () => {
 
     const projectPath = "./lib/stores/datastore.ts";
     await loadWordData(projectPath);
-    const filtered = get(filteredWords);
+    const filtered = get(fWord);
     console.log(filtered.get("undefined"));
     expect(filtered).toBe(4);
 
