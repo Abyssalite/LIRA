@@ -24,8 +24,7 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
         status: item1.status,
         start: item1.start,
         end: item2.end,
-        ID: item2.ID, //always the last items id
-
+        ID: item2.ID //always the last items id
     };
     if (item1.similarity !== undefined && item2.similarity !== undefined) {
         mergedItem.similarity = (item1.similarity + item2.similarity) / 2;
@@ -45,7 +44,7 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
  * @param timeTolerance maximum time distance between two items to be merged
  *
  * This function merges items in an array that have the same status
- *  and are close to each other in time. 
+ *  and are close to each other in time.
  * THe time treshold is given by the timeTolerance parameter.
  */
 export function mistakeMerge(data: DataItem[], timeTolerance: number) {
