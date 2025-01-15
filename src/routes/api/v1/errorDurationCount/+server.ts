@@ -14,9 +14,9 @@ import type { CompareResult } from "../comparator/helpers";
  */
 export const POST: RequestHandler = async ({ request }) => {
     try {
-        console.log("Ich bin in der errorDurationCount API");
+        //console.log("Ich bin in der errorDurationCount API");
         const { project, session, sessions } = await request.json();
-        console.log("Received POST data:", { project, session, sessions });
+        //console.log("Received POST data:", { project, session, sessions });
 
         // Validate input
         if (!project || (!session && !Array.isArray(sessions))) {
@@ -35,8 +35,8 @@ export const POST: RequestHandler = async ({ request }) => {
             return json({ error: "No sessions provided" }, { status: 400 });
         }
 
-        console.log("Received Project:", project);
-        console.log("Received Session List:", sessionList);
+        //console.log("Received Project:", project);
+        //console.log("Received Session List:", sessionList);
 
         // Initialize variables to aggregate error counts and total recording length
         let totalErrorCount = 0;
@@ -45,17 +45,17 @@ export const POST: RequestHandler = async ({ request }) => {
         // Iterate over each provided session
         for (const sessionName of sessionList) {
             if (!sessionName) {
-                console.warn(`Skipping invalid session name: ${sessionName}`);
+                //console.warn(`Skipping invalid session name: ${sessionName}`);
                 continue;
             }
 
             const filePath = path.join("uploads", project, sessionName, "comparator.json");
-            console.log("Processing session:", sessionName, "File Path:", filePath);
+            //console.log("Processing session:", sessionName, "File Path:", filePath);
 
             try {
                 // Check if the file exists
                 await fs.access(filePath);
-                console.log("File exists:", filePath);
+                //console.log("File exists:", filePath);
 
                 // Read and parse the JSON file content
                 const fileContent = await fs.readFile(filePath, "utf8");
@@ -79,7 +79,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 data.forEach((item: CompareResult) => {
                     if (item.status !== "ok") {
                         sessionErrorCount++;
-                        console.log("SessionErrorCount: " + sessionErrorCount);
+                        //console.log("SessionErrorCount: " + sessionErrorCount);
                     }
                     sessionRecordingLength = Math.max(sessionRecordingLength, item.end ?? 0);
                 });
@@ -88,21 +88,21 @@ export const POST: RequestHandler = async ({ request }) => {
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
 
-                console.log(
+                /*console.log(
                     `Session: ${sessionName}, Errors: ${sessionErrorCount}, 
                     Length: ${sessionRecordingLength}`
-                );
+                );*/
             } catch {
-                console.warn(`Could not read or process file for session ${session}:`);
+                //console.warn(`Could not read or process file for session ${session}:`);
                 continue; // Skip if the file can't be read or processed
             }
         }
 
-        console.log(`Total Error Count: ${totalErrorCount}`);
+        /*console.log(`Total Error Count: ${totalErrorCount}`);
         console.log(`Total Recording Length (seconds): ${totalRecordingLength}`);
         console.log("Input data:", { project, session, sessions });
         console.log("Session list:", sessionList);
-        console.log("---------------------------------------------");
+        console.log("---------------------------------------------");*/
 
         // Convert total recording length from seconds to minutes
         totalRecordingLength = Math.round(totalRecordingLength / 60);
@@ -114,7 +114,7 @@ export const POST: RequestHandler = async ({ request }) => {
             type: session ? "single-session" : "multi-session"
         });
     } catch (error) {
-        console.error("Failed to process project data:", error);
+        //console.error("Failed to process project data:", error);
         return json({ error: "Failed to process project data" }, { status: 500 });
     }
 };
