@@ -10,7 +10,7 @@ export async function load({ params }) {
     let project: ProjectDetails;
     try {
         project = await fm.getProject(params.project_name);
-    } catch (error) {
+    } catch {
         return {
             status: 500,
             error: new Error("Error with fetching dara.")
