@@ -24,7 +24,7 @@ export async function POST({ request }) {
 
         data[objIndex] = {
             ...data[objIndex],
-            ...{ status: "ok" }
+            status: "ok"
         };
 
         // Write the updated data back to the file

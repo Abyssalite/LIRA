@@ -84,7 +84,7 @@ function getColorFromStatus(status: string, colors: WordColor): string {
         case "audioErrors":
             return colors.audioErrors ?? "#CB070088";
         default:
-            return "transparent"; // Standardfarbe
+            return "#0000"; // Standardfarbe
     }
 }
 

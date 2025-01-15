@@ -358,7 +358,7 @@
                 editable: false,
                 overlayOpacity: 1,
                 overlayBorderWidth: 1,
-                overlayCornerRadius: 5
+                overlayCornerRadius: 3
             },
 
             axisLabelColor: "#000c",
