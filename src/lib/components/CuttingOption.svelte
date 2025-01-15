@@ -6,7 +6,6 @@
     import { Scissors } from "lucide-svelte";
     import { addAction, clearQueue, removeAction, getQueue, type QueueAction } from "$lib/queueAPI";
     import { Button } from "./ui/button";
-   
 
     let project = "";
     let session = "";
@@ -59,8 +58,9 @@
         }
     }
 
-
-    function submitCutAction(event: SubmitEvent & { currentTarget: EventTarget & HTMLFormElement; }) {
+    function submitCutAction(
+        event: SubmitEvent & { currentTarget: EventTarget & HTMLFormElement }
+    ) {
         throw new Error("Function not implemented.");
     }
 </script>
@@ -71,31 +71,30 @@
             <Scissors />
         </Dialog.Trigger>
         <Dialog.Overlay class="fixed inset-0 z-50">
-            <div transition:fade="{{ duration: 150 }}" class="absolute inset-0 bg-black/10"></div>
+            <div transition:fade={{ duration: 150 }} class="absolute inset-0 bg-black/10"></div>
         </Dialog.Overlay>
         <Dialog.Content>
             <Dialog.Header>
                 <Dialog.Title>Fehlerübersicht / Cutting Options</Dialog.Title>
             </Dialog.Header>
-            <form on:submit|preventDefault="{submitCutAction}">
+            <form on:submit|preventDefault={submitCutAction}>
                 <div class="flex flex-col gap-4">
                     <div class="flex gap-2 items-center">
                         <label for="startTime">Startzeit:</label>
-                        <input id="startTime" type="text" bind:value="{startTime}" />
+                        <input id="startTime" type="text" bind:value={startTime} />
                     </div>
                     <div class="flex gap-2 items-center">
                         <label for="endTime">Endzeit:</label>
-                        <input id="endTime" type="text" bind:value="{endTime}" />
+                        <input id="endTime" type="text" bind:value={endTime} />
                     </div>
                 </div>
                 <Dialog.Footer class="flex justify-between mt-4">
-                    <Button type="button" on:click="{handleAddAction}">Add Action</Button>
-                    <Button type="button" on:click="{handleRemoveAction}">Remove Action</Button>
-                    <Button type="button" on:click="{handleClearQueue}">Clear Queue</Button>
-                    <Button type="button" on:click="{handleGetQueue}">Get Queue</Button>
+                    <Button type="button" on:click={handleAddAction}>Add Action</Button>
+                    <Button type="button" on:click={handleRemoveAction}>Remove Action</Button>
+                    <Button type="button" on:click={handleClearQueue}>Clear Queue</Button>
+                    <Button type="button" on:click={handleGetQueue}>Get Queue</Button>
                 </Dialog.Footer>
             </form>
         </Dialog.Content>
     </Dialog.Root>
 </div>
-
