@@ -320,7 +320,7 @@
                     status: "ok"
                 };
                 updatedMap.set(ID, updatedWord);
-            }
+            } else console.error("Fehler beim Löschen des Wortfehlers");
 
             return updatedMap;
         });
