@@ -27,6 +27,9 @@ export const POST: RequestHandler = async ({ request }) => {
         let totalErrorCount = 0;
         let totalRecordingLength = 0;
 
+        // Collect errors for debugging purposes
+        const errors = [];
+
         // Iterate over each provided session
         for (const sessionName of sessionList) {
             const filePath = path.join("uploads", project, sessionName, "comparator.json");
@@ -46,8 +49,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
                     )
                 ) {
-                    //console.warn(`Invalid data format in session ${session}`);
-                    continue; // Skip if the data format is invalid
+                    throw new Error("Invalid data format");
                 }
 
                 // Calculate error count and recording length for the current session
@@ -66,9 +68,9 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
-            } catch {
-                //console.warn(`Could not read or process file for session ${session}:`, error);
-                continue; // Skip if the file can't be read or processed
+            } catch (error) {
+                // Collect session-specific error
+                errors.push({ session: sessionName, error: error.message });
             }
         }
 
@@ -79,10 +81,12 @@ export const POST: RequestHandler = async ({ request }) => {
         return json({
             totalErrorCount,
             totalRecordingLength,
-            type: session ? "single-session" : "multi-session"
+            errors,
+            type: session ? "single-session" : "multi-session",
         });
-    } catch {
-        //console.error("Failed to process project data:", error);
+    } catch (error) {
+        // Log and return a general error
+        console.error("Failed to process project data:", error);
         return json({ error: "Failed to process project data" }, { status: 500 });
     }
 };
