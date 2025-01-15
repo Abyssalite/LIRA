@@ -114,7 +114,7 @@ export const POST: RequestHandler = async ({ request }) => {
             type: session ? "single-session" : "multi-session"
         });
     } catch (error) {
-        //console.error("Failed to process project data:", error);
+        console.error("Failed to process project data:", error);
         return json({ error: "Failed to process project data" }, { status: 500 });
     }
 };
