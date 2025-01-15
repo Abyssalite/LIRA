@@ -60,7 +60,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         sessionErrorCount++;
                         console.log("SessionErrorCount: " + sessionErrorCount);
                     }
-                    sessionRecordingLength = Math.max(sessionRecordingLength, item.end??0);
+                    sessionRecordingLength = Math.max(sessionRecordingLength, item.end ?? 0);
                 });
 
                 // Add session results to the total
