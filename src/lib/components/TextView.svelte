@@ -59,30 +59,25 @@
      * @param index - The index of the current word.
      */
     function highlightWord(element: HTMLElement, index: string, view: string) {
-        const words = index.split("_");
-        if ((view === "manuscript" && words[1] === "extra-in-audio") || words[1] === "silence") {
-            console.log("Not in manuscript");
+        const wordElement = document.getElementById(`word-${element.id}-${index}`);
+        if (wordElement) {
+            wordElement.style.fontWeight = "bold";
+
+            const parentRect = element.getBoundingClientRect();
+            const wordRect = wordElement.getBoundingClientRect();
+
+            const offsetX =
+                wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+            const offsetY =
+                wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
+
+            element.scrollTo({
+                left: element.scrollLeft + offsetX,
+                top: element.scrollTop + offsetY
+            });
+            resetWordColor(element, previous);
         } else {
-            const wordElement = document.getElementById(`word-${element.id}-${index}`);
-            if (wordElement) {
-                wordElement.style.fontWeight = "bold";
-
-                const parentRect = element.getBoundingClientRect();
-                const wordRect = wordElement.getBoundingClientRect();
-
-                const offsetX =
-                    wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
-                const offsetY =
-                    wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
-
-                element.scrollTo({
-                    left: element.scrollLeft + offsetX,
-                    top: element.scrollTop + offsetY
-                });
-                resetWordColor(element, previous);
-            } else {
-                console.error(`Word element not found: word-${element.id}-${index}`);
-            }
+            console.log(`Word element not found: ${view}-${index}`);
         }
     }
 

@@ -4,6 +4,7 @@
     import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
+    import { showErrorToast } from "$lib/toasts";
 
     export let projectName: string;
     export let sessionName: string;
@@ -62,6 +63,7 @@
             else await em.addComment(projectName, sessionName, $wordObj.ID, text);
         } catch (error) {
             console.error(error);
+            showErrorToast("Fehler beim Speichern des Wortfehlers");
         }
         text = "";
         isHover.set(false);
@@ -82,6 +84,7 @@
                 await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors.json");
         } catch (error) {
             console.error(error);
+            showErrorToast("Fehler beim Löschen des Wortfehlers");
         }
 
         isDelete.set(true);
