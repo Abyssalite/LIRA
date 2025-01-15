@@ -82,7 +82,7 @@ export const POST: RequestHandler = async ({ request }) => {
             totalErrorCount,
             totalRecordingLength,
             errors,
-            type: session ? "single-session" : "multi-session",
+            type: session ? "single-session" : "multi-session"
         });
     } catch (error) {
         // Log and return a general error
