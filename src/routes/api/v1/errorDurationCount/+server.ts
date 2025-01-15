@@ -3,7 +3,6 @@ import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
 import type { CompareResult } from "../comparator/helpers";
-import type { CompareResult } from "../comparator/helpers";
 
 /**
  * Aggregates error counts and recording lengths for a specific project,
