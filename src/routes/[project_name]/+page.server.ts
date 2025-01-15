@@ -12,7 +12,7 @@ export async function load({ params }) {
         project = await fm.getProject(params.project_name);
     } catch (error) {
         return {
-            status: 500,
+            status: 500
             // error: new Error("Error with fetching dara.")
         };
     }
