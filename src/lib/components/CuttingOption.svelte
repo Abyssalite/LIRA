@@ -3,15 +3,17 @@
     import { Separator } from "bits-ui";
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
-    import Button from "./ui/button/button.svelte";
     import { Scissors } from "lucide-svelte";
-    import { addAction, clearQueue, removeAction, getQueue } from "$lib/queueAPI";
-    import { Queue, type QueueAction } from "$lib/cutQueue";
+    import { addAction, clearQueue, removeAction, getQueue, type QueueAction } from "$lib/queueAPI";
+    import { Button } from "./ui/button";
+   
 
     let project = "";
     let session = "";
     let wavPath = "";
     let action: QueueAction | null = null;
+    let startTime = "";
+    let endTime = "";
 
     async function handleAddAction() {
         try {
@@ -56,57 +58,44 @@
             console.error(error);
         }
     }
+
+
+    function submitCutAction(event: SubmitEvent & { currentTarget: EventTarget & HTMLFormElement; }) {
+        throw new Error("Function not implemented.");
+    }
 </script>
 
-<!-- Dialog -->
 <div class="flex items-center">
     <Dialog.Root>
-        <Dialog.Trigger><Scissors /></Dialog.Trigger>
-        <Dialog.Overlay
-            transition={fade}
-            transitionConfig={{ duration: 150 }}
-            class="fixed inset-0 z-50 bg-black/10"
-        />
-        <Dialog.Content
-            transition={flyAndScale}
-            class="fixed left-[50%] top-[50%] z-50 w-full max-w-[94%] 
-      translate-x-[-50%] translate-y-[-50%] rounded-card-lg border 
-      bg-background p-5 shadow-popover outline-none sm:max-w-[490px] md:w-full"
-        >
+        <Dialog.Trigger>
+            <Scissors />
+        </Dialog.Trigger>
+        <Dialog.Overlay class="fixed inset-0 z-50">
+            <div transition:fade="{{ duration: 150 }}" class="absolute inset-0 bg-black/10"></div>
+        </Dialog.Overlay>
+        <Dialog.Content>
             <Dialog.Header>
-                <Dialog.Title
-                    class="flex w-full items-center justify-center text-lg 
-        font-semibold tracking-tight"
-                >
-                    Hier oder irgendwo anders Fehlerübersicht
-                </Dialog.Title>
-                <Separator.Root class="-mx-5 mb-6 mt-5 block h-px bg-muted" />
-
-                <div class="flex flex-col space-y-4">
-                    <div>
-                        <label for="project">Project:</label>
-                        <input type="text" id="project" bind:value={project} />
+                <Dialog.Title>Fehlerübersicht / Cutting Options</Dialog.Title>
+            </Dialog.Header>
+            <form on:submit|preventDefault="{submitCutAction}">
+                <div class="flex flex-col gap-4">
+                    <div class="flex gap-2 items-center">
+                        <label for="startTime">Startzeit:</label>
+                        <input id="startTime" type="text" bind:value="{startTime}" />
                     </div>
-                    <div>
-                        <label for="session">Session:</label>
-                        <input type="text" id="session" bind:value={session} />
-                    </div>
-                    <div>
-                        <label for="wavPath">WAV Path:</label>
-                        <input type="text" id="wavPath" bind:value={wavPath} />
-                    </div>
-                    <div>
-                        <label for="action">Action:</label>
+                    <div class="flex gap-2 items-center">
+                        <label for="endTime">Endzeit:</label>
+                        <input id="endTime" type="text" bind:value="{endTime}" />
                     </div>
                 </div>
-
-                <Dialog.Footer>
-                    <Button type="submit" on:click={handleAddAction}>Add Action</Button>
-                    <Button type="submit" on:click={handleClearQueue}>Clear Queue</Button>
-                    <Button type="submit" on:click={handleRemoveAction}>Remove Action</Button>
-                    <Button type="submit" on:click={handleGetQueue}>Get Queue</Button>
+                <Dialog.Footer class="flex justify-between mt-4">
+                    <Button type="button" on:click="{handleAddAction}">Add Action</Button>
+                    <Button type="button" on:click="{handleRemoveAction}">Remove Action</Button>
+                    <Button type="button" on:click="{handleClearQueue}">Clear Queue</Button>
+                    <Button type="button" on:click="{handleGetQueue}">Get Queue</Button>
                 </Dialog.Footer>
-            </Dialog.Header>
+            </form>
         </Dialog.Content>
     </Dialog.Root>
 </div>
+
