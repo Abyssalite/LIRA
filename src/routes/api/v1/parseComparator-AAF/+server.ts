@@ -5,10 +5,11 @@ import path from "path";
 import { execFile } from "child_process";
 
 interface MarkerData {
+    ID: string;
+    word: string;
+    status: string;
     start?: number;
     end?: number;
-    word?: string;
-    status: string;
 }
 
 let listOfMarker: { Position: { value: number | undefined }; Comment: { value: string } }[] = [];
@@ -29,12 +30,12 @@ export const POST: RequestHandler = async ({ request }) => {
 
             // Read and parse the JSON file content
             const fileContent = await fs.readFile(filePath, "utf8");
-            const data = JSON.parse(fileContent);
+            const data: MarkerData[] = JSON.parse(fileContent);
 
-            // Validate data format
+            // Validierung der Daten
             if (
                 !Array.isArray(data) ||
-                data.some((item) => typeof item.end !== "number" || typeof item.status !== "string")
+                data.some((item) => !item.ID || !item.status || typeof item.word !== "string")
             ) {
                 console.warn(`Invalid data format in session ${sessionName}`);
                 return json({ error: "Invalid data format" }, { status: 400 });
@@ -86,10 +87,27 @@ export const POST: RequestHandler = async ({ request }) => {
 function generateMarker(data: MarkerData[]) {
     console.log("Input data for generateMarker:", data);
 
-    listOfMarker = data.map((item) => ({
-        Position: { value: Math.floor((item.start ?? 0) * 25) },
-        Comment: { value: `${item.status} (${item.word || "no word"})` }
-    }));
+    let lastValidStart: number = 0; // Initialisiere mit 0, falls kein `start`-Wert existiert
+
+    // Filtere die Daten, um nur die relevanten Statuswerte zu behalten
+    const relevantData = data.filter((item) =>
+        ["missing in audio", "extra in audio", "wrong in audio"].includes(item.status)
+    );
+
+    listOfMarker = relevantData.map((item) => {
+        // Aktualisiere `lastValidStart`, wenn ein gültiger `start`-Wert vorhanden ist
+        if (item.start !== undefined) {
+            lastValidStart = item.start;
+        }
+
+        // Verwende den letzten verfügbaren `start`-Wert (oder 0, falls keiner existiert)
+        return {
+            Position: { value: Math.floor(lastValidStart) },
+            Comment: {
+                value: `${item.status} (${item.word})`
+            }
+        };
+    });
 }
 
 async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
@@ -126,7 +144,7 @@ function generateTextContent(markers: any[]): string {
     return markers
         .map(
             (marker, index) =>
-                `${index + 1}. Position: ${marker.Position.value}, Comment: ${marker.Comment.value}`
+                `${index + 1}. Position: ${marker.Position.value ?? "unknown"}, Comment: ${marker.Comment.value}`
         )
         .join("\n");
 }
