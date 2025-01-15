@@ -2,6 +2,7 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
+import type { CompareResult } from "../comparator/helpers";
 
 /**
  * Aggregates error counts and recording lengths for a specific project,
@@ -54,13 +55,12 @@ export const POST: RequestHandler = async ({ request }) => {
                 let sessionErrorCount = 0;
                 let sessionRecordingLength = 0;
 
-                data.forEach((item) => {
+                data.forEach((item: CompareResult) => {
                     if (item.status !== "ok") {
                         sessionErrorCount++;
+                        console.log("SessionErrorCount: " + sessionErrorCount);
                     }
-                    if (item.end > sessionRecordingLength) {
-                        sessionRecordingLength = item.end;
-                    }
+                    sessionRecordingLength = Math.max(sessionRecordingLength, item.end??0);
                 });
 
                 // Add session results to the total
