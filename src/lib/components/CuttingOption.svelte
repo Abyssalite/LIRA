@@ -6,46 +6,45 @@
     import Button from "./ui/button/button.svelte";
     import { Scissors } from "lucide-svelte";
 
-    import { addAction, clearQueue,removeAction,  getQueue } from "$lib/queueAPI";
+    import { addAction, clearQueue, removeAction, getQueue } from "$lib/queueAPI";
 
     let startTime = "";
     let endTime = "";
     let errorMessage = "";
     let successMessage = "";
 
-    export let project: string; 
-    export let session: string; 
-    export let wavPath: string; 
+    export let project: string;
+    export let session: string;
+    export let wavPath: string;
 
     async function handleAddAction() {
-    try {
-        if (!project || !session || !wavPath) {
-            throw new Error("Projekt-, Sitzungs- oder Pfadangabe fehlt.");
+        try {
+            if (!project || !session || !wavPath) {
+                throw new Error("Projekt-, Sitzungs- oder Pfadangabe fehlt.");
+            }
+
+            const action = {
+                action: "cut",
+                startTime: parseFloat(startTime),
+                endTime: parseFloat(endTime)
+            };
+
+            if (isNaN(action.startTime) || isNaN(action.endTime)) {
+                throw new Error("Start- und Endzeit müssen gültige Zahlen sein.");
+            }
+
+            console.log("Sending Data:", { project, session, wavPath, action });
+
+            await addAction(project, session, wavPath, action);
+            successMessage = "Aktion erfolgreich hinzugefügt.";
+            errorMessage = "";
+            startTime = "";
+            endTime = "";
+        } catch (error) {
+            errorMessage = `Fehler beim Hinzufügen der Aktion: ${(error as Error).message}`;
+            successMessage = "";
         }
-
-        const action = {
-            action: "cut",
-            startTime: parseFloat(startTime),
-            endTime: parseFloat(endTime),
-        };
-
-        if (isNaN(action.startTime) || isNaN(action.endTime)) {
-            throw new Error("Start- und Endzeit müssen gültige Zahlen sein.");
-        }
-
-        console.log("Sending Data:", { project, session, wavPath, action });
-
-        await addAction(project, session, wavPath, action);
-        successMessage = "Aktion erfolgreich hinzugefügt.";
-        errorMessage = "";
-        startTime = "";
-        endTime = "";
-    } catch (error) {
-        errorMessage = `Fehler beim Hinzufügen der Aktion: ${(error as Error).message}`;
-        successMessage = "";
     }
-}
-
 
     async function handleClearQueue() {
         try {
