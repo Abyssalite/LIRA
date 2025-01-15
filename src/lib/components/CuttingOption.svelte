@@ -134,7 +134,7 @@
 
             <div class="mt-4 flex gap-4">
                 <Button on:click={handleClearQueue}>Queue leeren</Button>
-                <Button on:click={handleExecuteQueue}>Queue ausführen</Button>
+                <Button on:click={handlePlayQueue}>Queue ausführen</Button>
             </div>
 
             {#if errorMessage}
