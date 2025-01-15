@@ -87,33 +87,66 @@ export const POST: RequestHandler = async ({ request }) => {
 function generateMarker(data: MarkerData[]) {
     console.log("Input data for generateMarker:", data);
 
-    let lastValidStart: number = 0; // Initialisiere mit 0, falls kein `start`-Wert existiert
-
-    // Filtere die Daten, um nur die relevanten Statuswerte zu behalten
+    // Filtere nur relevante Statuswerte
     const relevantData = data.filter((item) =>
         ["missing in audio", "extra in audio", "wrong in audio"].includes(item.status)
     );
 
-    listOfMarker = relevantData.map((item) => {
-        // Aktualisiere `lastValidStart`, wenn ein gültiger `start`-Wert vorhanden ist
+    let lastValidStart: number | null = null; // Speichert den letzten gültigen Startwert
+    let lastComputedStart: number | null = null; // Speichert den zuletzt berechneten Mittelwert
+
+    // Finde den nächsten gültigen `start`-Wert für jeden Eintrag
+    const filledData = relevantData.map((item, index) => {
         if (item.start !== undefined) {
-            lastValidStart = item.start;
+            lastValidStart = item.start; // Aktualisiere den letzten gültigen Startwert
+            lastComputedStart = null; // Zurücksetzen, da wir jetzt einen echten Startwert haben
+            return item; // Wenn der `start`-Wert existiert, behalte ihn
         }
 
-        // Verwende den letzten verfügbaren `start`-Wert (oder 0, falls keiner existiert)
-        return {
-            Position: { value: Math.floor(lastValidStart) },
-            Comment: {
-                value: `${item.status} (${item.word})`
+        // Suche den nächsten gültigen `start`-Wert
+        let nextValidStart: number | null = null;
+        for (let i = index + 1; i < relevantData.length; i++) {
+            if (relevantData[i].start !== undefined) {
+                nextValidStart = relevantData[i].start ?? null;
+                break;
             }
-        };
+        }
+
+        // Berechne den Mittelwert oder verwende den letzten gültigen Wert
+        const computedStart =
+            lastValidStart !== null && nextValidStart !== null
+                ? (lastValidStart + nextValidStart) / 2 // Mittelwert
+                : lastValidStart !== null
+                    ? lastValidStart // Nur der letzte gültige Wert vorhanden
+                    : nextValidStart; // Nur der nächste gültige Wert vorhanden
+
+        // Falls aufeinanderfolgende Einträge ohne `start`-Wert, nutze den zuletzt berechneten Startwert
+        if (computedStart === undefined && lastComputedStart !== null) {
+            item.start = lastComputedStart;
+        } else {
+            item.start = computedStart ?? 0; // Fallback zu 0, falls keine Werte gefunden
+        }
+
+        // Speichere den berechneten Startwert für den nächsten Eintrag
+        lastComputedStart = item.start;
+
+        return item;
     });
+
+    // Generiere die Marker-Liste
+    listOfMarker = filledData.map((item) => ({
+        Position: { value: Math.floor((item.start ?? 0)) },
+        Comment: {
+            value: `${item.status} (${item.word})`
+        }
+    }));
 }
 
+
+
 async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
-    const scriptPath = path.resolve(
-        "/home/joris/Dokumente/Sofware/VisualStudio/Buchfunk/buchfunk/src/routes/api/v1/generateAAF-Python/generateAAF.py"
-    );
+    const scriptPath = path.resolve("./src/routes/api/v1/generateAAF-Python/generateAAF.py");
+
     const inputData = JSON.stringify({ markers, outputPath });
 
     return new Promise((resolve) => {
