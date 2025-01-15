@@ -117,8 +117,8 @@ function generateMarker(data: MarkerData[]) {
             lastValidStart !== null && nextValidStart !== null
                 ? (lastValidStart + nextValidStart) / 2 // Mittelwert
                 : lastValidStart !== null
-                    ? lastValidStart // Nur der letzte gültige Wert vorhanden
-                    : nextValidStart; // Nur der nächste gültige Wert vorhanden
+                  ? lastValidStart // Nur der letzte gültige Wert vorhanden
+                  : nextValidStart; // Nur der nächste gültige Wert vorhanden
 
         // Falls aufeinanderfolgende Einträge ohne `start`-Wert, nutze den zuletzt berechneten Startwert
         if (computedStart === undefined && lastComputedStart !== null) {
@@ -135,14 +135,12 @@ function generateMarker(data: MarkerData[]) {
 
     // Generiere die Marker-Liste
     listOfMarker = filledData.map((item) => ({
-        Position: { value: Math.floor((item.start ?? 0)) },
+        Position: { value: Math.floor(item.start ?? 0) },
         Comment: {
             value: `${item.status} (${item.word})`
         }
     }));
 }
-
-
 
 async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
     const scriptPath = path.resolve("./src/routes/api/v1/generateAAF-Python/generateAAF.py");
