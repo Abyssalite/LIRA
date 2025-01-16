@@ -23,10 +23,10 @@
 
     onMount(async () => {
         try {
-            const response = await fetch('/api/v1/getwavpath', {
-                method: 'POST',
+            const response = await fetch("/api/v1/getwavpath", {
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json'
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify({ project, session })
             });
@@ -117,17 +117,32 @@
                 <div>
                     <!-- Eingabefelder -->
                     <label for="start-time">Startzeit (Sekunden):</label>
-                    <input id="start-time" type="number" bind:value={startTime} class="w-full p-2 border" />
+                    <input
+                        id="start-time"
+                        type="number"
+                        bind:value={startTime}
+                        class="w-full p-2 border"
+                    />
 
                     <label for="end-time" class="mt-4 block">Endzeit (Sekunden):</label>
-                    <input id="end-time" type="number" bind:value={endTime} class="w-full p-2 border" />
+                    <input
+                        id="end-time"
+                        type="number"
+                        bind:value={endTime}
+                        class="w-full p-2 border"
+                    />
 
                     <div class="mt-6 flex flex-col space-y-4">
                         <!-- Buttons für verschiedene Aktionen -->
                         <Button type="button" on:click={handleAddAction}>Aktion hinzufügen</Button>
-                        <Button type="button" on:click={handleRemoveAction}>Aktion entfernen</Button>
-                        <Button type="button" on:click={handleClearQueue}>Warteschlange löschen</Button>
-                        <Button type="button" on:click={handleGetQueue}>Warteschlange abrufen</Button>
+                        <Button type="button" on:click={handleRemoveAction}>Aktion entfernen</Button
+                        >
+                        <Button type="button" on:click={handleClearQueue}
+                            >Warteschlange löschen</Button
+                        >
+                        <Button type="button" on:click={handleGetQueue}
+                            >Warteschlange abrufen</Button
+                        >
                     </div>
                 </div>
                 <Separator.Root class="-mx-5 my-6 block h-px bg-muted" />

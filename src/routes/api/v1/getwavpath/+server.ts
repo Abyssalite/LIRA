@@ -11,8 +11,8 @@ export const POST: RequestHandler = async ({ request }) => {
 
         const sessionDir = path.join(process.cwd(), "uploads", project, session);
         const files = readdirSync(sessionDir);
-        const wavFile = files.find(file => 
-            file.endsWith(".wav") && !file.endsWith("_compressed_8000.wav")
+        const wavFile = files.find(
+            (file) => file.endsWith(".wav") && !file.endsWith("_compressed_8000.wav")
         );
 
         if (!wavFile) {
