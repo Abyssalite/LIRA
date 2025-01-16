@@ -34,6 +34,8 @@
         <!-- Slot for additional content in the dialog -->
         <slot name="content" />
         <slot name="similarityThreshold" />
+        <slot name="silenceThreshold" />
+        <slot name="silenceLengthThreshold" />
         <slot name="wavDownload" />
 
         <Dialog.Footer class="flex justify-between space-x-4">

@@ -26,6 +26,14 @@
     let newSimilarityThreshold = "";
     //let showSettings = false;
 
+    console.log(url);
+
+    //Silence Settings
+    let silenceThreshold: number | null = null;
+    let newSilenceThreshold: string = "";
+    let silenceLengthThreshold: number | null = null;
+    let newSilenceLengthThreshold: string = "";
+
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
     let audioUrl = `${SVELTE_URL}/api/v1/download?project=${projectName}&session=${sessionName}`;
@@ -239,6 +247,148 @@
                         // Increase the threshold, ensuring it doesn't exceed the maximum (1)
                         let newValue = parseFloat(newSimilarityThreshold) + 0.1;
                         if (newValue <= 1) newSimilarityThreshold = newValue.toFixed(2);
+                    }}
+                >
+                    <svg
+                        class="w-4 h-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M5 12h14"></path>
+                        <path d="M12 5v14"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Silence Threshold Input Section -->
+    <div slot="silenceThreshold" class="grid gap-4 py-4">
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Silence Threshold</Label>
+            <div class="col-span-3 flex items-center space-x-2">
+                <input
+                    class="st-input w-full p-2 bg-transparent border border-gray-300
+                    rounded-md text-gray-800 focus:ring-0"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="1"
+                    bind:value={newSilenceThreshold}
+                />
+
+                <!-- Decrease Button -->
+                <button
+                    type="button"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600
+                     hover:bg-gray-100 focus:outline-none"
+                    aria-label="Decrease"
+                    on:click={() => {
+                        // Decrease the threshold, ensuring it doesn't go below the minimum (0)
+                        let newValue = parseFloat(newSilenceThreshold) - 0.1;
+                        if (newValue >= 0) newSilenceThreshold = newValue.toFixed(2);
+                    }}
+                >
+                    <svg
+                        class="w-4 h-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M5 12h14"></path>
+                    </svg>
+                </button>
+
+                <!-- Increase Button -->
+                <button
+                    type="button"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600
+                    hover:bg-gray-100 focus:outline-none"
+                    aria-label="Increase"
+                    on:click={() => {
+                        // Increase the threshold, ensuring it doesn't exceed the maximum (1)
+                        let newValue = parseFloat(newSilenceThreshold) + 0.1;
+                        if (newValue <= 1) newSilenceThreshold = newValue.toFixed(2);
+                    }}
+                >
+                    <svg
+                        class="w-4 h-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M5 12h14"></path>
+                        <path d="M12 5v14"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Silence Length Threshold Input Section -->
+    <div slot="silenceLengthThreshold" class="grid gap-4 py-4">
+        <div class="grid grid-cols-4 items-center gap-4">
+            <Label class="text-right">Silence Length Threshold</Label>
+            <div class="col-span-3 flex items-center space-x-2">
+                <input
+                    class="st-input w-full p-2 bg-transparent border border-gray-300
+                    rounded-md text-gray-800 focus:ring-0"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="1"
+                    bind:value={newSilenceLengthThreshold}
+                />
+
+                <!-- Decrease Button -->
+                <button
+                    type="button"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600
+                     hover:bg-gray-100 focus:outline-none"
+                    aria-label="Decrease"
+                    on:click={() => {
+                        // Decrease the threshold, ensuring it doesn't go below the minimum (0)
+                        let newValue = parseFloat(newSilenceLengthThreshold) - 0.1;
+                        if (newValue >= 0) newSilenceLengthThreshold = newValue.toFixed(2);
+                    }}
+                >
+                    <svg
+                        class="w-4 h-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M5 12h14"></path>
+                    </svg>
+                </button>
+
+                <!-- Increase Button -->
+                <button
+                    type="button"
+                    class="p-1 rounded-full border border-gray-300 text-gray-600
+                    hover:bg-gray-100 focus:outline-none"
+                    aria-label="Increase"
+                    on:click={() => {
+                        // Increase the threshold, ensuring it doesn't exceed the maximum (1)
+                        let newValue = parseFloat(newSilenceLengthThreshold) + 0.1;
+                        if (newValue <= 1) newSilenceLengthThreshold = newValue.toFixed(2);
                     }}
                 >
                     <svg
