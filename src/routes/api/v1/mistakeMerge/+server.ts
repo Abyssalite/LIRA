@@ -1,7 +1,6 @@
 import type { RequestHandler } from "@sveltejs/kit";
 import { mistakeMerge } from "$lib/mistakeMerge";
 
-
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const { timeTolerance, json } = await request.json();
