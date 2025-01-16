@@ -27,16 +27,39 @@
 
     // Fetches the first audio file name for the given session on component mount
     onMount(async () => {
+        console.log("Session selection - Project Name:", projectName);
+        console.log("Session selection - Session Name:", sessionName);
+
         try {
             const result = await fm.listFiles(projectName);
             let files = result;
-            audioFileName = files[sessionName][0];
+
+            if (files[sessionName] && files[sessionName].length > 0) {
+                audioFileName = files[sessionName][0];
+            } else {
+                console.warn(`No audio file found for session: ${sessionName}`);
+                audioFileName = "No file found";
+            }
         } catch (error) {
             console.error("Error fetching audioFileName:", error);
+            audioFileName = "Error fetching file";
+        }
+
+        // Fetch session stats
+        if (!sessionName || !projectName) {
+            console.warn("Invalid session or project name:", { sessionName, projectName });
+            sessionErrors = 0;
+            recordingLength = 0;
+            return;
         }
 
         // API call to count errors and calculate recording length for the session
         try {
+            console.log("Sending API request with:", {
+                project: projectName,
+                session: sessionName
+            });
+
             const response = await fetch(`${SVELTE_URL}/api/v1/errorDurationCount`, {
                 method: "POST",
                 headers: {
@@ -50,8 +73,10 @@
 
             if (response.ok) {
                 const data = await response.json();
-                sessionErrors = data.totalErrorCount;
-                recordingLength = data.totalRecordingLength;
+                console.log("API response data:", data);
+
+                sessionErrors = data.totalErrorCount || 0;
+                recordingLength = data.totalRecordingLength || 0;
             } else {
                 console.error("Error fetching session data:", response.statusText);
             }
