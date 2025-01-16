@@ -1,9 +1,5 @@
 import { get } from "svelte/store";
-import { fWord, 
-    wordColors, 
-    updateColor, 
-    getColor, 
-    loadWordData } from "$lib/stores/dataStore";
+import { fWord, wordColors, updateColor, getColor, loadWordData } from "$lib/stores/dataStore";
 import { expect, vi, test, beforeEach } from "vitest";
 
 const mockStorage: Record<string, string> = {};
@@ -84,7 +80,7 @@ test("loadWordData should load and filter word data", async () => {
     const projectPath = "./lib/stores/datastore.ts";
     await loadWordData(projectPath);
     const filtered = get(fWord);
-    console.log(filtered.get("undefined"));
+    //console.log(filtered.get("undefined"));
     expect(filtered).toBe(4);
 
     expect(filtered.has("1")).toBe(true);
