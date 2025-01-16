@@ -6,15 +6,19 @@
     import { Scissors } from "lucide-svelte";
     import { addAction, clearQueue, removeAction, getQueue, type QueueAction } from "$lib/queueAPI";
     import { Button } from "./ui/button";
+    import { onMount } from "svelte";
+    import {page} from "$app/stores";
 
-    let project = "";
-    let session = "";
+    let project = $page.params.project_name;
+    let session = $page.params.audio_id;
     let wavPath = "";
     let action: QueueAction | null = null;
     let startTime = "";
     let endTime = "";
+    
 
-    async function handleAddAction() {
+
+    async function handleAddAction(startTime: number, endTime: number) {
         try {
             if (action !== null) {
                 const response = await addAction(project, session, wavPath, action);
