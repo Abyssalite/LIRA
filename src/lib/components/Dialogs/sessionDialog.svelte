@@ -19,7 +19,8 @@
     let newName: string = sessionName;
 
     //Similarity Threshold
-    let url = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=${projectName}/${sessionName}`;
+    let url = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=
+        ${projectName}/${sessionName}`;
     //let projectData: number | null = null;
     let similarityThreshold: number | null = null;
     //let error: string | null = null;
@@ -29,9 +30,9 @@
     console.log(url);
 
     //Silence Settings
-    let silenceThreshold: number | null = null;
+    //let silenceThreshold: number | null = null;
     let newSilenceThreshold: string = "";
-    let silenceLengthThreshold: number | null = null;
+    //let silenceLengthThreshold: number | null = null;
     let newSilenceLengthThreshold: string = "";
 
     // Construct the dynamic URL for audio download
