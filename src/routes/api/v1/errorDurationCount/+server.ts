@@ -101,19 +101,22 @@ export const POST: RequestHandler = async ({ request }) => {
         console.log("Session list:", sessionList);
         console.log("---------------------------------------------");*/
 
-        // Convert total recording length from seconds to minutes
-        totalRecordingLength = Math.round(totalRecordingLength / 60);
+                // Convert total recording length from seconds to minutes
+                totalRecordingLength = Math.round(totalRecordingLength / 60);
 
-        // Return the aggregated results
-        return json({
-            totalErrorCount,
-            totalRecordingLength,
-            errors,
-            type: session ? "single-session" : "multi-session"
-        });
-    } catch (error) {
-        // Log and return a general error
-        console.error("Failed to process project data:", error);
-        return json({ error: "Failed to process project data" }, { status: 500 });
+                // Return the aggregated results
+                return json({
+                    totalErrorCount,
+                    totalRecordingLength,
+                    errors,
+                    type: session ? "single-session" : "multi-session"
+                });
+            } catch (error) {
+                // Log and return a general error
+                console.error("Failed to process project data:", error);
+                return json({ error: "Failed to process project data" }, { status: 500 });
+            }
+        }
+    } finally {
     }
-}} finally {}};
+};
