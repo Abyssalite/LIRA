@@ -1,5 +1,5 @@
 import { SVELTE_URL } from "$lib/environment";
-import type { Comments } from "$lib/components/HoverErrorMarkers/types";
+import type { Comments } from "$lib/stores/errorHoverStore";
 
 /**
  * Get all comments .
@@ -140,14 +140,15 @@ export async function editCommentByID(
 export async function removeWordByID(
     project: string,
     session: string,
-    ID: string
+    ID: string,
+    location: string
 ): Promise<{ success: boolean }> {
     try {
         const url = `${SVELTE_URL}/api/v1/errorManager/removeWordByID`;
         const response = await fetch(url, {
-            method: "DELETE",
+            method: "POST",
             headers: { contentType: "application/json" },
-            body: JSON.stringify({ project: project + "/" + session, ID: ID })
+            body: JSON.stringify({ project: project + "/" + session, ID: ID, location: location })
         });
 
         if (!response.ok) {

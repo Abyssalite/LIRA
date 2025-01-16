@@ -8,7 +8,7 @@
     <p>Du befindest dich in keinem Projekt und keiner Sitzung.</p>
     <a href="/" class="btn-back">Zurück zur Startseite</a>
 {:else if $page.status === 500}
-    <h1>Alles passt.</h1>
+    <h1>Internal error: {JSON.stringify($page)}</h1>
 {/if}
 
 <style>
