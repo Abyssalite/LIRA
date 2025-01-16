@@ -2,7 +2,6 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
-import type { CompareResult } from "../comparator/helpers";
 
 /**
  * Aggregates error counts and recording lengths for a specific project,
@@ -39,8 +38,8 @@ export const POST: RequestHandler = async ({ request }) => {
         //console.log("Received Session List:", sessionList);
 
         // Initialize variables to aggregate error counts and total recording length
-        let totalErrorCount = 0;
-        let totalRecordingLength = 0;
+        const totalErrorCount = 0;
+        const totalRecordingLength = 0;
 
         // Collect errors for debugging purposes
         const errors = [];
@@ -61,8 +60,8 @@ export const POST: RequestHandler = async ({ request }) => {
                 //console.log("File exists:", filePath);
 
                 // Read and parse the JSON file content
-                const fileContent = await fs.readFile(filePath, "utf8");
-                const data = JSON.parse(fileContent);
+                // const fileContent = await fs.readFile(filePath, "utf8");
+                // const data = JSON.parse(fileContent);
 
                 // Validate that the data is in the expected format
                 /*if (
@@ -117,6 +116,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 return json({ error: "Failed to process project data" }, { status: 500 });
             }
         }
-    } finally {
+    } catch (error) {
+        console.log("errorDurationCount Error", error);
     }
 };
