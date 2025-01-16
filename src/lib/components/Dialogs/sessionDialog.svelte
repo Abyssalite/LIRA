@@ -31,9 +31,9 @@
 
     //Silence Settings
     //let silenceThreshold: number | null = null;
-    let newSilenceThreshold: string = "";
+    let newSilenceThreshold = "";
     //let silenceLengthThreshold: number | null = null;
-    let newSilenceLengthThreshold: string = "";
+    let newSilenceLengthThreshold = "";
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
