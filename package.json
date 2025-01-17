@@ -11,7 +11,7 @@
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "prettier --check . && eslint . --fix --quiet",
-        "lint:fix": "eslint  . --quiet --fix",
+        "lint:fix": "node --max_old_space_size=16384 node_modules/eslint/bin/eslint.js  . --quiet --fix",
         "format": "prettier --write .",
         "test:integration": "playwright test",
         "test:unit": "vitest",
