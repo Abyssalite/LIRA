@@ -80,8 +80,7 @@ export default [
 
             parserOptions: {
                 extraFileExtensions: [".svelte"],
-                tsconfigRootDir:
-                    __dirname,
+                tsconfigRootDir: __dirname,
                 project: true
             }
         },
