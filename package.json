@@ -11,7 +11,7 @@
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "prettier --check . && eslint . --fix --quiet",
-        "lint:fix": "eslint . --fix --debug",
+        "lint:fix": "eslint . --fix --quiet",
         "format": "prettier --write .",
         "test:integration": "playwright test",
         "test:unit": "vitest",
