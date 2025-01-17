@@ -151,6 +151,9 @@ export function getColor(status: string, context: "heatmap" | "textview" | "wave
         if (status === "audioErrors") {
             return applyTransparency(colors.audioErrors, "88");
         }
+        if (status === "ok") {
+            return applyTransparency(baseColor, "00");
+        }
         return applyTransparency(baseColor, "88");
     }
 

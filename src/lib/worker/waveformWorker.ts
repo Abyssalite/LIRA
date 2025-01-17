@@ -38,7 +38,7 @@ function drawRegion(
                 endTime: values.start ?? 0,
                 editable: false,
                 color: color,
-                borderColor: "#aaa0"
+                borderColor: "#0000"
             });
         } else {
             segments.push({
@@ -47,7 +47,7 @@ function drawRegion(
                 endTime: values.end ?? 0,
                 editable: false,
                 color: color,
-                borderColor: "#aaaa"
+                borderColor: "#fff4"
             });
         }
     });

@@ -146,7 +146,7 @@ export async function removeWordByID(
     try {
         const url = `${SVELTE_URL}/api/v1/errorManager/removeWordByID`;
         const response = await fetch(url, {
-            method: "DELETE",
+            method: "POST",
             headers: { contentType: "application/json" },
             body: JSON.stringify({ project: project + "/" + session, ID: ID, location: location })
         });
