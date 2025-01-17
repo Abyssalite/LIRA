@@ -13,7 +13,7 @@ import type { WordJson } from "../../../types";
 import { mistakeMerge } from "$lib/mistakeMerge";
 let voskAudioData: WordJson[] = [];
 let id = 1;
-const THRESHOLD_MISTAKE_MERGE = 1;
+const THRESHOLD_MISTAKE_MERGE = 0.5;
 
 /**
  * This endpoint compares two texts and returns a JSON of every word and its
