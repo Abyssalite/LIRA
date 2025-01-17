@@ -24,6 +24,7 @@ Projektsteckbrief.md
 Projektposter.pdf
 sprint3-erfasste-zeiten.csv
 demo/*
+tests/data/*
 
 # Ignore Shadcn Plugin
 src/lib/components/ui/shadcn-plugin/* 
