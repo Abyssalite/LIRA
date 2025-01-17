@@ -77,16 +77,15 @@
         }
     }
 
-    
     $: {
         // Trim spaces at the start and end of each input
         sessionName = sessionName.trim();
 
-    // Function to check if the input length is 100 or more
-     if (sessionName.length >= 100) {
-        showWarningToast("You have reached a limit of 100.");
+        // Function to check if the input length is 100 or more
+        if (sessionName.length >= 100) {
+            showWarningToast("You have reached a limit of 100.");
+        }
     }
-}
 </script>
 
 <div class="container">
