@@ -11,7 +11,7 @@
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "prettier --check . && eslint . --fix --quiet",
-        "lint:fix": " node --max_old_space_size=4096 node_modules/eslint/bin/eslint.js . --fix --debug",
+        "lint:fix": "free -h &&  eslint . --fix --quiet",
         "format": "prettier --write .",
         "test:integration": "playwright test",
         "test:unit": "vitest",
@@ -20,7 +20,7 @@
         "prepare": "husky",
         "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css",
         "build-docs": "mkdir -p docs; node genDocs/genDocs.js > docs/index.html",
-        "pipeline": "npm run lint && npm run test && npm run build" 
+        "pipeline": "npm run lint && npm run test && npm run build"
     },
     "devDependencies": {
         "@orangeopensource/hurl": "^5.0.1",
