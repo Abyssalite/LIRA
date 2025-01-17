@@ -45,7 +45,7 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
  *
  * This function merges items in an array that have the same status
  *  and are close to each other in time.
- * THe time treshold is given by the timeTolerance parameter.
+ * THe time treshold is given by the timeTolerance parameter
  */
 export function mistakeMerge(data: DataItem[], timeTolerance: number): DataItem[] {
     for (let i = 0; i < data.length - 1; i++) {
