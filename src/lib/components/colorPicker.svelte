@@ -6,6 +6,7 @@
     import { fade } from "svelte/transition";
     import { flyAndScale } from "$lib/utils";
     import Button from "./ui/button/button.svelte";
+    import { showWarningToast } from "$lib/toasts";
 
     // Entfernt den Alpha-Wert aus einer Hex-Farbe
     function stripAlpha(color: string): string {
@@ -25,7 +26,12 @@
 </script>
 
 <!-- Farbauswahl Dialog -->
-<div class="flex items-center">
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+    class="flex items-center"
+    on:click={() => showWarningToast("Obacht, beim Speichern wird die Seite neu geladen!")}
+>
     <Dialog.Root>
         <Dialog.Trigger><Palette /></Dialog.Trigger>
         <Dialog.Overlay
@@ -114,7 +120,7 @@
                     </div>
                 </div>
                 <Dialog.Footer>
-                    <Button type="submit" on:click={reloadPage}>Speichern</Button>
+                    <Button type="submit" on:Click={reloadPage}>Speichern</Button>
                 </Dialog.Footer>
             </Dialog.Header>
         </Dialog.Content>
