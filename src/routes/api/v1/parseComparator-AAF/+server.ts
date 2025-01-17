@@ -85,14 +85,12 @@ export const POST: RequestHandler = async ({ request }) => {
  * @param data The data to generate markers with positon and comment
  */
 function generateMarker(data: MarkerData[]) {
-    console.log("Input data for generateMarker:", data);
-
     // Filtere nur relevante Statuswerte
     const relevantData = data.filter((item) =>
         ["missing in audio", "extra in audio", "wrong in audio"].includes(item.status)
     );
 
-    let lastValidStart: number | null = null; // Speichert den letzten gültigen Startwert
+    let lastValidStart = 0; // Speichert den letzten gültigen Startwert
     let lastComputedStart: number | null = null; // Speichert den zuletzt berechneten Mittelwert
 
     // Finde den nächsten gültigen `start`-Wert für jeden Eintrag
@@ -117,14 +115,14 @@ function generateMarker(data: MarkerData[]) {
             lastValidStart !== null && nextValidStart !== null
                 ? (lastValidStart + nextValidStart) / 2 // Mittelwert
                 : lastValidStart !== null
-                  ? lastValidStart // Nur der letzte gültige Wert vorhanden
-                  : nextValidStart; // Nur der nächste gültige Wert vorhanden
+                    ? lastValidStart // Nur der letzte gültige Wert vorhanden
+                    : nextValidStart; // Nur der nächste gültige Wert vorhanden
 
         // Falls aufeinanderfolgende Einträge ohne `start`-Wert, nutze den zuletzt berechneten Startwert
         if (computedStart === undefined && lastComputedStart !== null) {
             item.start = lastComputedStart;
         } else {
-            item.start = computedStart ?? 0; // Fallback zu 0, falls keine Werte gefunden
+            item.start = (computedStart ?? 0); // Fallback zu 0, falls keine Werte gefunden
         }
 
         // Speichere den berechneten Startwert für den nächsten Eintrag
@@ -133,14 +131,30 @@ function generateMarker(data: MarkerData[]) {
         return item;
     });
 
+    // item.start in 25 Frames pro Sekunde umrechnen (*25)
+    filledData.forEach((item) => {
+        item.start = item.start * 25;
+    });
+
+    // Sicherstellen, dass Positionen einzigartig sind
+    for (let i = 1; i < filledData.length; i++) {
+        if (filledData[i].start <= filledData[i - 1].start) {
+            // Verschiebe den aktuellen Marker um 1 Frame nach hinten
+            filledData[i].start = filledData[i - 1].start + 1; // 1 Frame = 0.04 Sekunden bei 25 fps
+        }
+    }
+
     // Generiere die Marker-Liste
     listOfMarker = filledData.map((item) => ({
-        Position: { value: Math.floor(item.start ?? 0) },
+        Position: { value: Math.floor((item.start ?? 0)) },
         Comment: {
             value: `${item.status} (${item.word})`
         }
     }));
+
 }
+
+
 
 async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
     const scriptPath = path.resolve("./src/routes/api/v1/generateAAF-Python/generateAAF.py");

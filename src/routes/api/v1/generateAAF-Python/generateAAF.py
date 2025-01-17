@@ -25,6 +25,10 @@ def main():
             descriptive_marker['CommentMarkerUser'].value = "Lira"
             sequence.components.append(descriptive_marker)
 
+            # Ausgabe des Position-Wertes
+            print(f"Descriptive Marker Position: {descriptive_marker['Position'].value}")
+
+
         event_mob_slot.segment = sequence
 
         composition_mob = f.create.CompositionMob()
