@@ -37,6 +37,7 @@ module.exports = {
         }
     ],
     rules: {
+        "complex-rule": "off",
         "no-console": 1, // disables Console
         "no-var": 2, // disallows var
         "@stylistic/ts/indent": ["error", 4], // forces indent of 4 whitespaces

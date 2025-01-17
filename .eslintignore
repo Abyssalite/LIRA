@@ -1,8 +1,9 @@
 .DS_Store
-node_modules
-/build
-/.svelte-kit
-/package
+node_modules/
+build/
+dist/
+.svelte-kit/
+/package*
 .env
 .env.*
 !.env.example
@@ -10,7 +11,7 @@ node_modules
 *.config.js
 *.config.ts
 .gitlab/*
-server.mjs
+server/server.mjs
 vosk/*
 src/routes/api/v1/comparator/test.ts
 pnpm-lock.yaml
