@@ -11,7 +11,7 @@
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
         "lint": "prettier --check . && eslint . --fix --quiet",
-        "lint:fix": "eslint . --fix --debug --no-cache ",
+        "lint:fix": "cat /sys/fs/cgroup/memory/memory.limit_in_bytes && node --max_old_space_size=4096 node_modules/eslint/bin/eslint.js . --fix --debug",
         "format": "prettier --write .",
         "test:integration": "playwright test",
         "test:unit": "vitest",
