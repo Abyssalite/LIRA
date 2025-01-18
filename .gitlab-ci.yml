@@ -3,7 +3,6 @@ image: node:20.18
 stages:
     - checkout
     # - lint
-    - npm_init
     - lint_ts
     - lint_svelte
     - build
@@ -13,19 +12,19 @@ stages:
     - sonarqube-vulnerability-report
     - deploy
 
-npm_init:
-    stage: npm_init
-    script:
-        - npm i
-        - npm run format
-
 lint_ts:
     stage: lint_ts
+    before_script:
+        - npm i
+        - npm run format
     script:
         - npm run lint:ts
 
 lint_svelte:
     stage: lint_svelte
+    before_script:
+        - npm i
+        - npm run format
     script:
         - npm run lint:svelte
 
