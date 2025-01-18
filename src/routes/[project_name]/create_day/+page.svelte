@@ -24,6 +24,8 @@
 
     let isUploadComplete = writable(false);
 
+    let isTranscriptionInProgress = writable(false);
+
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
@@ -50,19 +52,13 @@
                 throw new Error("No file found for the session");
             }
 
-            const myHeaders = new Headers();
-            myHeaders.append("Content-Type", "application/json");
-
-            // JSON-Daten für die Transkription vorbereiten
-            const raw = JSON.stringify({
-                file: `${projectName}/${sessionName}/${file}`
-            });
-
             // Transkriptions-Request senden
-            const transcriptionResponse = await fetch(SVELTE_URL + "/api/v1/vosk", {
+            const transcriptionResponse = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
                 method: "POST",
-                headers: myHeaders,
-                body: raw
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    file: `${projectName}/${sessionName}/${file}`
+                })
             });
 
             if (!transcriptionResponse.ok) {
@@ -157,13 +153,21 @@
         <button
             class="btn-back"
             on:click={async () => {
-                try {
+                if ($isUploadComplete) {
+                    try {
+                        $isTranscriptionInProgress = true;
+                        await startTranscription();
+                        window.location.href = `/${projectName}`;
+                    } catch (error) {
+                        console.error("Error starting transcription:", error);
+                    } finally {
+                        $isTranscriptionInProgress = false;
+                    }
+                } else {
                     window.location.href = `/${projectName}`;
-                    await startTranscription();
-                } catch (error) {
-                    console.error("Error starting transcription:", error);
                 }
             }}
+            disabled={$isTranscriptionInProgress}
         >
             Zurück zur Aufnahmeübersicht
         </button>
@@ -173,13 +177,16 @@
             class="btn-start"
             on:click={async () => {
                 try {
-                    window.location.href = `/${projectName}/${sessionName}`;
+                    $isTranscriptionInProgress = true;
                     await startTranscription();
+                    window.location.href = `/${projectName}/${sessionName}`;
                 } catch (error) {
                     console.error("Error starting transcription:", error);
+                } finally {
+                    $isTranscriptionInProgress = false;
                 }
             }}
-            disabled={$isUploadComplete === false}
+            disabled={$isTranscriptionInProgress || $isUploadComplete === false}
         >
             Zur Visualisierung
         </button>
@@ -260,7 +267,8 @@
         padding: 0.5rem;
         border-radius: 4px;
     }
-    .btn-start:disabled {
+    .btn-start:disabled,
+    .btn-back:disabled {
         background-color: #ccc;
         cursor: not-allowed;
     }

@@ -2,7 +2,6 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
-import type { CompareResult } from "../comparator/helpers";
 
 /**
  * Aggregates error counts and recording lengths for a specific project,
@@ -39,8 +38,11 @@ export const POST: RequestHandler = async ({ request }) => {
         //console.log("Received Session List:", sessionList);
 
         // Initialize variables to aggregate error counts and total recording length
-        let totalErrorCount = 0;
-        let totalRecordingLength = 0;
+        const totalErrorCount = 0;
+        const totalRecordingLength = 0;
+
+        // Collect errors for debugging purposes
+        const errors = [];
 
         // Iterate over each provided session
         for (const sessionName of sessionList) {
@@ -58,8 +60,8 @@ export const POST: RequestHandler = async ({ request }) => {
                 //console.log("File exists:", filePath);
 
                 // Read and parse the JSON file content
-                const fileContent = await fs.readFile(filePath, "utf8");
-                const data = JSON.parse(fileContent);
+                // const fileContent = await fs.readFile(filePath, "utf8");
+                // const data = JSON.parse(fileContent);
 
                 // Validate that the data is in the expected format
                 /*if (
@@ -68,9 +70,8 @@ export const POST: RequestHandler = async ({ request }) => {
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
                     )
                 ) {
-                    console.warn(`Invalid data format in session ${session}`);
-                    continue; // Skip if the data format is invalid
-                }*/
+                    throw new Error("Invalid data format");
+                }
 
                 // Calculate error count and recording length for the current session
                 let sessionErrorCount = 0;
@@ -87,14 +88,9 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
                 totalRecordingLength += sessionRecordingLength;
-
-                /*console.log(
-                    `Session: ${sessionName}, Errors: ${sessionErrorCount}, 
-                    Length: ${sessionRecordingLength}`
-                );*/
-            } catch {
-                //console.warn(`Could not read or process file for session ${session}:`);
-                continue; // Skip if the file can't be read or processed
+            } catch (error) {
+                // Collect session-specific error
+                errors.push({ session: sessionName, error: error.message });
             }
         }
 
@@ -104,17 +100,23 @@ export const POST: RequestHandler = async ({ request }) => {
         console.log("Session list:", sessionList);
         console.log("---------------------------------------------");*/
 
-        // Convert total recording length from seconds to minutes
-        totalRecordingLength = Math.round(totalRecordingLength / 60);
+                // Convert total recording length from seconds to minutes
+                totalRecordingLength = Math.round(totalRecordingLength / 60);
 
-        // Return the aggregated results
-        return json({
-            totalErrorCount,
-            totalRecordingLength,
-            type: session ? "single-session" : "multi-session"
-        });
+                // Return the aggregated results
+                return json({
+                    totalErrorCount,
+                    totalRecordingLength,
+                    errors,
+                    type: session ? "single-session" : "multi-session"
+                });
+            } catch (error) {
+                // Log and return a general error
+                console.error("Failed to process project data:", error);
+                return json({ error: "Failed to process project data" }, { status: 500 });
+            }
+        }
     } catch (error) {
-        console.error("Failed to process project data:", error);
-        return json({ error: "Failed to process project data" }, { status: 500 });
+        console.log("errorDurationCount Error", error);
     }
 };
