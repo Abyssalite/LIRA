@@ -26,7 +26,9 @@ export default tsEslint.config(
             parserOptions: {
                 parser: tsParser,
                 project: "./tsconfig.json",
-                extraFileExtensions: [".svelte"]
+                extraFileExtensions: [".svelte"],
+                project: true,
+                tsconfigRootDir: "__dirname"
             }
         },
         plugins: {
