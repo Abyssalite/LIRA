@@ -2,10 +2,7 @@ image: node:20.18
 
 stages:
     - checkout
-    # - lint
-    - npm_init
-    - lint_ts
-    - lint_svelte
+    - lint
     - build
     - test
     - coverage
@@ -13,29 +10,13 @@ stages:
     - sonarqube-vulnerability-report
     - deploy
 
-npm_init:
-    stage: npm_init
-    script:
+lint: # need to move to pre_commit hook
+    stage: lint
+    before_script:
         - npm i
         - npm run format
-
-lint_ts:
-    stage: lint:ts
     script:
-        - npm run lint:ts
-
-lint_svelte:
-    stage: lint_svelte
-    script:
-        - npm run lint:svelte
-
-# lint: # need to move to pre_commit hook
-#     stage: lint
-#     before_script:
-#         - npm i
-#         - npm run format
-#     script:
-#         - npm run lint:fix
+        - npm run lint:fix
 
 start_server:
     stage: test
