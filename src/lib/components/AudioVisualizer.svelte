@@ -308,13 +308,30 @@
     }
 
     function removeRegion(ID: string) {
+        let updatedWord: WordData | undefined;
         fWord.update((map) => {
             const updatedMap = new Map(map);
-            updatedMap.delete(ID);
+
+            // Get the existing object, modify it, and update the map
+            const findWord = updatedMap.get(ID);
+            if (findWord) {
+                updatedWord = {
+                    ...findWord,
+                    status: "ok"
+                };
+                updatedMap.set(ID, updatedWord);
+            } else console.error("Fehler beim Löschen des Wortfehlers");
+
             return updatedMap;
         });
-        peaksInstance.segments.removeById(ID);
-        select(`#rect-${ID}`).remove();
+        if (updatedWord) {
+            peaksInstance.segments.getSegment(ID)?.update({
+                startTime: updatedWord.start ?? 0,
+                endTime: updatedWord.start ?? 0,
+                color: getColor(updatedWord.status, `wave`)
+            });
+            select(`#rect-${ID}`).remove();
+        }
         isDelete.set(false);
     }
 
