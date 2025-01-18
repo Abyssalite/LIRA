@@ -20,7 +20,7 @@ npm_init:
         - npm run format
 
 lint_ts:
-    stage: lint:ts
+    stage: lint_ts
     script:
         - npm run lint:ts
 
