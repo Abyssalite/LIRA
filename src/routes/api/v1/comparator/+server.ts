@@ -10,6 +10,8 @@ import {
     type MatchingSegment
 } from "./helpers";
 import type { WordJson } from "../../../types";
+import { mistakeMerge } from "$lib/mistakeMerge";
+const THRESHOLD_MISTAKE_MERGE = 1;
 let voskAudioData: WordJson[] = [];
 let id = 1;
 
@@ -37,7 +39,10 @@ export const POST: RequestHandler = async ({ request }) => {
 
     const result: CompareResult[] = cleanUpResult(compare(wordsA, wordsB, 0, 0, {}), false);
 
-    return new Response(JSON.stringify(result), {
+    //merge consecutive items with the same status
+    const merged_result = mistakeMerge(result, THRESHOLD_MISTAKE_MERGE);
+
+    return new Response(JSON.stringify(merged_result), {
         headers: { "Content-Type": "application/json" }
     });
 };
