@@ -3,8 +3,8 @@ image: node:20.18
 stages:
     - checkout
     # - lint
-    - lint_ts
     - lint_svelte
+    - lint_ts
     - build
     - test
     - coverage
