@@ -69,8 +69,6 @@ export const POST: RequestHandler = async ({ request }) => {
                     console.log("File does not exist:", filePath);
                 }
 
-
-
                 // Read and parse the JSON file content
                 const fileContent = await fs.readFile(filePath, "utf8");
                 const data = JSON.parse(fileContent);
