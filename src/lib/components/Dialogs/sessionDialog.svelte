@@ -29,54 +29,7 @@
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = `${SVELTE_URL}/api/v1/download?project=${projectName}&session=${sessionName}`;
-    //console.log("Audio URL:", audioUrl);
-    console.log(`SessionDialog 45 - Trying to fetch from ${audioUrl}`);
-    fetch(audioUrl)
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error("Failed to fetch audio file.");
-            }
-            return response.json();
-        })
-        .then((data) => {
-            console.log("Audio file data:", data);
-        })
-        .catch((err) => console.error("Error fetching audio file:", err));
-
-    //Similarity Threshold
-    onMount(async () => {
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-
-            if (response.ok) {
-                //projectData = data;
-                similarityThreshold = (data.similarityThreshold ?? 0) as number;
-                newSimilarityThreshold = similarityThreshold.toString();
-                //} else {
-                //    error = data.error || "An error occurred while fetching the data.";
-            }
-        } catch (err) {
-            console.log(err);
-            //    error = "Failed to fetch the project data.";
-        }
-
-        try {
-            const response = await fetch(
-                `${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`
-            );
-            const data = await response.json();
-            if (response.ok && data.audioFile) {
-                audioFileName = data.audioFile;
-                audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
-            } else {
-                console.error("Failed to fetch audio file name:", data.error || "Unknown error");
-            }
-        } catch (error) {
-            console.error("Error fetching audio file:", error);
-        }
-    });
+    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
 
     /**
      * Reactive statement: Observes `dialogOpen` to reset
@@ -111,24 +64,7 @@
      */
     async function saveChanges(): Promise<void> {
         await saveThreshold();
-        //SimilarityThreshold
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
 
-            if (response.ok) {
-                //projectData = data;
-                similarityThreshold = (data.similarityThreshold ?? 0) as number;
-                newSimilarityThreshold = similarityThreshold.toString();
-                //} else {
-                //   error = data.error || "An error occurred while fetching the data.";
-            }
-        } catch (err) {
-            console.log(err);
-            //error = "Failed to fetch the project data.";
-        }
-
-        //Name
         try {
             if (newName !== sessionName) {
                 console.log("Renaming session:", projectName, sessionName, newName);
@@ -141,6 +77,11 @@
         }
     }
 
+    /**
+     * Saves the similarity threshold value to the server.
+     * @async
+     * @returns {Promise<void>}
+     */
     async function saveThreshold() {
         if (newSimilarityThreshold === "" || isNaN(parseFloat(newSimilarityThreshold))) {
             //error = "Please enter a valid number between 0 and 1.";
@@ -174,6 +115,20 @@
             //error = "Failed to update similarityThreshold.";
         }
     }
+
+    // Similarity Threshold setup on component mount
+    onMount(async () => {
+        try {
+            const response = await fetch(url);
+            if (response.ok) {
+                const data = await response.json();
+                similarityThreshold = (data.similarityThreshold ?? 0) as number;
+                newSimilarityThreshold = similarityThreshold.toString();
+            }
+        } catch (err) {
+            console.error("Error fetching similarity threshold:", err);
+        }
+    });
 </script>
 
 <BaseDialog {title} bind:dialogOpen on:save={saveChanges} on:delete={deleteSession}>
