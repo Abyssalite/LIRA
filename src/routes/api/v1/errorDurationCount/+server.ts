@@ -77,7 +77,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 if (
                     !Array.isArray(data) ||
                     data.some(
-                        (item) => typeof item.end !== "number" || typeof item.status !== "string"
+                        (item) => typeof item.status !== "string"
                     )
                 ) {
                     console.error("Invalid data format:", sessionName);
