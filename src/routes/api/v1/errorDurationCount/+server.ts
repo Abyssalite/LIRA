@@ -38,8 +38,8 @@ export const POST: RequestHandler = async ({ request }) => {
         //console.log("Received Session List:", sessionList);
 
         // Initialize variables to aggregate error counts and total recording length
-        const totalErrorCount = 0;
-        const totalRecordingLength = 0;
+        let totalErrorCount = 0;
+        let totalRecordingLength = 0;
 
         // Collect errors for debugging purposes
         const errors = [];
