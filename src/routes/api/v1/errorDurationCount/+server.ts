@@ -23,7 +23,9 @@ export const POST: RequestHandler = async ({ request }) => {
         }
 
         // Determine if processing a single session or multiple sessions
-        const sessionList = session ? [session] : sessions.filter((s: string) => s !== "manuscript");
+        const sessionList = session
+            ? [session]
+            : sessions.filter((s: string) => s !== "manuscript");
         if (!sessionList || sessionList.length === 0) {
             return json({ error: "No sessions provided" }, { status: 400 });
         }
@@ -36,43 +38,50 @@ export const POST: RequestHandler = async ({ request }) => {
         const errors = [];
 
         // Process each session concurrently
-        await Promise.all(sessionList.map(async (sessionName) => {
-            const filePath = path.join("uploads", project, sessionName, "comparator.json");
+        await Promise.all(
+            sessionList.map(async (sessionName) => {
+                const filePath = path.join("uploads", project, sessionName, "comparator.json");
 
-            const startTime = Date.now(); 
+                const startTime = Date.now();
 
-            try {
-                // Check if the file exists and read its content
-                const fileContent = await fs.readFile(filePath, "utf8");
-                const data = JSON.parse(fileContent);
+                try {
+                    // Check if the file exists and read its content
+                    const fileContent = await fs.readFile(filePath, "utf8");
+                    const data = JSON.parse(fileContent);
 
-                // Validate that the data is in the expected format
-                if (!Array.isArray(data) || data.some((item) => typeof item.status !== "string")) {
-                    throw new Error("Invalid data format");
-                }
-
-                // Calculate error count and recording length for the current session
-                let sessionErrorCount = 0;
-                let sessionRecordingLength = 0;
-
-                data.forEach((item: CompareResult) => {
-                    if (item.status !== "ok") {
-                        sessionErrorCount++;
+                    // Validate that the data is in the expected format
+                    if (
+                        !Array.isArray(data) ||
+                        data.some((item) => typeof item.status !== "string")
+                    ) {
+                        throw new Error("Invalid data format");
                     }
-                    sessionRecordingLength = Math.max(sessionRecordingLength, item.end ?? 0);
-                });
 
-                // Add session results to the total
-                totalErrorCount += sessionErrorCount;
-                totalRecordingLength += sessionRecordingLength;
-            } catch (error) {
-                // Collect session-specific error
-                errors.push({ session: sessionName, error: String(error) });
-            } finally {
-                const endTime = Date.now(); 
-                console.log(`Session ${sessionName} took ${endTime - startTime} ms to process.`);
-            }
-        }));
+                    // Calculate error count and recording length for the current session
+                    let sessionErrorCount = 0;
+                    let sessionRecordingLength = 0;
+
+                    data.forEach((item: CompareResult) => {
+                        if (item.status !== "ok") {
+                            sessionErrorCount++;
+                        }
+                        sessionRecordingLength = Math.max(sessionRecordingLength, item.end ?? 0);
+                    });
+
+                    // Add session results to the total
+                    totalErrorCount += sessionErrorCount;
+                    totalRecordingLength += sessionRecordingLength;
+                } catch (error) {
+                    // Collect session-specific error
+                    errors.push({ session: sessionName, error: String(error) });
+                } finally {
+                    const endTime = Date.now();
+                    console.log(
+                        `Session ${sessionName} took ${endTime - startTime} ms to process.`
+                    );
+                }
+            })
+        );
 
         // Convert total recording length from seconds to minutes
         totalRecordingLength = Math.round(totalRecordingLength / 60);
