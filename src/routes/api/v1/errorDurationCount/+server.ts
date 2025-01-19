@@ -2,6 +2,7 @@ import type { RequestHandler } from "@sveltejs/kit";
 import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
+import type { CompareResult } from "../comparator/helpers";
 
 /**
  * Aggregates error counts and recording lengths for a specific project,
@@ -60,11 +61,11 @@ export const POST: RequestHandler = async ({ request }) => {
                 //console.log("File exists:", filePath);
 
                 // Read and parse the JSON file content
-                // const fileContent = await fs.readFile(filePath, "utf8");
-                // const data = JSON.parse(fileContent);
+                const fileContent = await fs.readFile(filePath, "utf8");
+                const data = JSON.parse(fileContent);
 
                 // Validate that the data is in the expected format
-                /*if (
+                if (
                     !Array.isArray(data) ||
                     data.some(
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
@@ -90,7 +91,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 totalRecordingLength += sessionRecordingLength;
             } catch (error) {
                 // Collect session-specific error
-                errors.push({ session: sessionName, error: error.message });
+                errors.push({ session: sessionName, error: String(error) });
             }
         }
 
@@ -100,23 +101,19 @@ export const POST: RequestHandler = async ({ request }) => {
         console.log("Session list:", sessionList);
         console.log("---------------------------------------------");*/
 
-                // Convert total recording length from seconds to minutes
-                totalRecordingLength = Math.round(totalRecordingLength / 60);
+        // Convert total recording length from seconds to minutes
+        totalRecordingLength = Math.round(totalRecordingLength / 60);
 
-                // Return the aggregated results
-                return json({
-                    totalErrorCount,
-                    totalRecordingLength,
-                    errors,
-                    type: session ? "single-session" : "multi-session"
-                });
-            } catch (error) {
-                // Log and return a general error
-                console.error("Failed to process project data:", error);
-                return json({ error: "Failed to process project data" }, { status: 500 });
-            }
-        }
+        // Return the aggregated results
+        return json({
+            totalErrorCount,
+            totalRecordingLength,
+            errors,
+            type: session ? "single-session" : "multi-session"
+        });
     } catch (error) {
-        console.log("errorDurationCount Error", error);
+        // Log and return a general error
+        console.error("Failed to process project data:", error);
+        return json({ error: "Failed to process project data" }, { status: 500 });
     }
 };
