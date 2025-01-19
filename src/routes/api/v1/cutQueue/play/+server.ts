@@ -17,20 +17,30 @@ export async function POST({ request }: RequestEvent) {
         const { project, session } = await request.json();
 
         if (!project || !session) {
-            return new Response(JSON.stringify({ error: "Missing project or session in request" }), { status: 400 });
+            return new Response(
+                JSON.stringify({ error: "Missing project or session in request" }),
+                { status: 400 }
+            );
         }
 
         const queue = await Queue.get(project, session);
 
         if (!queue.wavPath) {
-            return new Response(JSON.stringify({ error: "No wav file path found in the queue" }), { status: 404 });
+            return new Response(JSON.stringify({ error: "No wav file path found in the queue" }), {
+                status: 404
+            });
         }
 
         await cutAudio(queue);
 
-        return new Response(JSON.stringify({ message: "Queue executed successfully" }), { status: 200 });
+        return new Response(JSON.stringify({ message: "Queue executed successfully" }), {
+            status: 200
+        });
     } catch (error) {
         console.error("Error executing queue:", error);
-        return new Response(JSON.stringify({ error: `Failed to execute queue: ${String(error)}` }), { status: 500 });
+        return new Response(
+            JSON.stringify({ error: `Failed to execute queue: ${String(error)}` }),
+            { status: 500 }
+        );
     }
 }
