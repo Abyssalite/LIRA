@@ -74,8 +74,7 @@ export const POST: RequestHandler = async ({ request }) => {
         const isWavFile: boolean =
             buffer.subarray(0, 4).toString() === "RIFF" &&
             buffer.subarray(8, 12).toString() === "WAVE";
-        const isMp3File: boolean =
-            buffer.subarray(0, 3).toString("hex") === "494433"; // MP3 header 'ID3'
+        const isMp3File: boolean = buffer.subarray(0, 3).toString("hex") === "494433"; // MP3 header 'ID3'
 
         if (!isWavFile && !isMp3File) {
             return new Response("Datei muss eine WAV oder MP3 Datei sein", { status: 422 });
@@ -104,7 +103,7 @@ export const POST: RequestHandler = async ({ request }) => {
 
             // Save the original MP3 file
             await fs.writeFile(mp3FilePath, buffer);
-            
+
             // Convert MP3 to WAV using fluent-ffmpeg
             await convertMp3ToWav(mp3FilePath, filePath);
         } else {
@@ -140,5 +139,3 @@ export const fallback: RequestHandler = ({ request }) => {
         { status: 405 }
     );
 };
-
-
