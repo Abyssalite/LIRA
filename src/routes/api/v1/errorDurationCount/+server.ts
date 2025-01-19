@@ -45,14 +45,22 @@ export const POST: RequestHandler = async ({ request }) => {
         // Collect errors for debugging purposes
         const errors = [];
 
+        //remove manuscript from sessionList
+        const manuscriptIndex = sessionList.indexOf("manuscript");
+        if (manuscriptIndex > -1) {
+            sessionList.splice(manuscriptIndex, 1);
+        }
+
+
         // Iterate over each provided session
-        for (const sessionName of sessionList) {
+        sessionList.forEach(async (sessionName: string)  => {
             if (!sessionName) {
-                //console.warn(`Skipping invalid session name: ${sessionName}`);
-                continue;
+                console.warn(`Skipping invalid session name: ${sessionName}`);
+                return;
             }
 
             const filePath = path.join("uploads", project, sessionName, "comparator.json");
+            console.log("File Path:", filePath);
             //console.log("Processing session:", sessionName, "File Path:", filePath);
 
             try {
@@ -77,11 +85,11 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Calculate error count and recording length for the current session
                 let sessionErrorCount = 0;
                 let sessionRecordingLength = 0;
-
+                console.log("Hier bin ich");
                 data.forEach((item: CompareResult) => {
                     if (item.status !== "ok") {
                         sessionErrorCount++;
-                        //console.log("SessionErrorCount: " + sessionErrorCount);
+                        console.log("SessionErrorCount: " + sessionErrorCount);
                     }
                     sessionRecordingLength = Math.max(sessionRecordingLength, item.end ?? 0);
                 });
@@ -93,13 +101,13 @@ export const POST: RequestHandler = async ({ request }) => {
                 // Collect session-specific error
                 errors.push({ session: sessionName, error: String(error) });
             }
-        }
+        });
 
-        /*console.log(`Total Error Count: ${totalErrorCount}`);
+        console.log(`Total Error Count: ${totalErrorCount}`);
         console.log(`Total Recording Length (seconds): ${totalRecordingLength}`);
         console.log("Input data:", { project, session, sessions });
         console.log("Session list:", sessionList);
-        console.log("---------------------------------------------");*/
+        console.log("---------------------------------------------");
 
         // Convert total recording length from seconds to minutes
         totalRecordingLength = Math.round(totalRecordingLength / 60);
