@@ -1,6 +1,6 @@
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
-    import { Trash } from "lucide-svelte";
+    import { Scissors, Trash } from "lucide-svelte";
     import * as AlertDialog from "$lib/components/ui/shadcn-plugin/alert-dialog/index.js";
     import { createEventDispatcher } from "svelte";
 
@@ -25,6 +25,10 @@
     function handleCancelDelete() {
         dispatch("cancelDelete");
     }
+
+    function handleCut() {
+        dispatch("cancelDelete");
+    }
 </script>
 
 <AlertDialog.Root bind:open={isOpen}>
@@ -42,6 +46,14 @@
                 on:click={handleSave}
             >
                 Speichern
+            </AlertDialog.Action>
+
+            <AlertDialog.Action
+                class="text-gray-800 bg-gray-300 hover:bg-gray-400 flex-1"
+                on:click={handleCut}
+            >
+                <Scissors class="mr-2 h-4 w-4" />
+                Schneiden
             </AlertDialog.Action>
 
             <AlertDialog.Action

@@ -91,6 +91,11 @@
         isHover.set(false);
     }
 
+    function onCut() {
+        //TODO: get start and end time of timestamp
+        //TODO: add to cutting queue 
+    }
+
     function formatTime(time: number): string {
         const hours = Math.floor(time / 3600)
             .toString()
@@ -132,6 +137,7 @@
             on:delete={onDelete}
             on:save={onSave}
             on:cancel={onCancel}
+            on:cut={onCut}
         />
     </div>
 {/if}
