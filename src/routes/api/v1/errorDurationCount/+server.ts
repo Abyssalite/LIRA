@@ -59,13 +59,17 @@ export const POST: RequestHandler = async ({ request }) => {
             }
 
             const filePath = path.join("uploads", project, sessionName, "comparator.json");
-            console.log("File Path:", filePath);
             //console.log("Processing session:", sessionName, "File Path:", filePath);
 
             try {
                 // Check if the file exists
-                await fs.access(filePath);
-                //console.log("File exists:", filePath);
+                try {
+                    await fs.access(filePath, fs.constants.F_OK);
+                } catch {
+                    console.log("File does not exist:", filePath);
+                }
+
+
 
                 // Read and parse the JSON file content
                 const fileContent = await fs.readFile(filePath, "utf8");
@@ -78,6 +82,7 @@ export const POST: RequestHandler = async ({ request }) => {
                         (item) => typeof item.end !== "number" || typeof item.status !== "string"
                     )
                 ) {
+                    console.error("Invalid data format:", sessionName);
                     throw new Error("Invalid data format");
                 }
 
@@ -92,6 +97,8 @@ export const POST: RequestHandler = async ({ request }) => {
                     }
                     sessionRecordingLength = Math.max(sessionRecordingLength, item.end ?? 0);
                 });
+
+                console.log(`Session: ${sessionName}: Error Count: ${sessionErrorCount}`);
 
                 // Add session results to the total
                 totalErrorCount += sessionErrorCount;
