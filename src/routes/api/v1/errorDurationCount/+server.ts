@@ -74,12 +74,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 const data = JSON.parse(fileContent);
 
                 // Validate that the data is in the expected format
-                if (
-                    !Array.isArray(data) ||
-                    data.some(
-                        (item) => typeof item.status !== "string"
-                    )
-                ) {
+                if (!Array.isArray(data) || data.some((item) => typeof item.status !== "string")) {
                     console.error("Invalid data format:", sessionName);
                     throw new Error("Invalid data format");
                 }
