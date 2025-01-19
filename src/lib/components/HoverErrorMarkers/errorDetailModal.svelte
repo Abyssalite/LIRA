@@ -93,7 +93,7 @@
 
     function onCut() {
         //TODO: get start and end time of timestamp
-        //TODO: add to cutting queue 
+        //TODO: add to cutting queue
     }
 
     function formatTime(time: number): string {
