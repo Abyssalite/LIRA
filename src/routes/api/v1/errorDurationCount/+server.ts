@@ -51,9 +51,8 @@ export const POST: RequestHandler = async ({ request }) => {
             sessionList.splice(manuscriptIndex, 1);
         }
 
-
         // Iterate over each provided session
-        sessionList.forEach(async (sessionName: string)  => {
+        sessionList.forEach(async (sessionName: string) => {
             if (!sessionName) {
                 console.warn(`Skipping invalid session name: ${sessionName}`);
                 return;
