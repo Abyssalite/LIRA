@@ -62,7 +62,7 @@
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
 
-                silenceThreshold = (data.silenceThreshold  ?? 0) as number;
+                silenceThreshold = (data.silenceThreshold ?? 0) as number;
                 newSilenceThreshold = silenceThreshold.toString();
 
                 silenceLengthThreshold = (data.silenceLengthThreshold ?? 0) as number;
@@ -135,7 +135,7 @@
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
 
-                silenceThreshold = (data.silenceThreshold  ?? 0) as number;
+                silenceThreshold = (data.silenceThreshold ?? 0) as number;
                 newSilenceThreshold = silenceThreshold.toString();
 
                 silenceLengthThreshold = (data.silenceLengthThreshold ?? 0) as number;
