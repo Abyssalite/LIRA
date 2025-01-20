@@ -1,6 +1,6 @@
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
-    import { Scissors, Trash } from "lucide-svelte";
+    import { CircleX, Save, Scissors, Trash } from "lucide-svelte";
     import * as AlertDialog from "$lib/components/ui/shadcn-plugin/alert-dialog/index.js";
     import { createEventDispatcher } from "svelte";
 
@@ -45,6 +45,7 @@
                 class="text-green-600 bg-green-100 hover:bg-green-300 flex-1"
                 on:click={handleSave}
             >
+                <Save class="mr-2 h-4 w-4" />
                 Speichern
             </AlertDialog.Action>
 
@@ -60,6 +61,7 @@
                 class="text-gray-600 bg-gray-100 hover:bg-gray-300 flex-1"
                 on:click={handleCancel}
             >
+                <CircleX class="mr-2 h-4 w-4" />
                 Abbrechen
             </AlertDialog.Action>
         </div>
