@@ -33,38 +33,35 @@
 
 <AlertDialog.Root bind:open={isOpen}>
     <div class="grid grid-cols-2 gap-4">
-            <AlertDialog.Trigger let:builder>
-                <Button
-                    builders={[builder]}
-                    class="text-red-600 bg-red-100 hover:bg-red-300 w-full"
-                >
-                    <Trash class="mr-2 h-4 w-4" />
-                    Löschen
-                </Button>
-            </AlertDialog.Trigger>
+        <AlertDialog.Trigger let:builder>
+            <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 w-full">
+                <Trash class="mr-2 h-4 w-4" />
+                Löschen
+            </Button>
+        </AlertDialog.Trigger>
 
-            <AlertDialog.Action
-                class="text-green-600 bg-green-100 hover:bg-green-300 w-full"
-                on:click={handleSave}
-            >
-                <Save class="mr-2 h-4 w-4" />
-                Speichern
-            </AlertDialog.Action>
-            <AlertDialog.Action
-                class="text-gray-800 bg-gray-300 hover:bg-gray-400 w-full"
-                on:click={handleCut}
-            >
-                <Scissors class="mr-2 h-4 w-4" />
-                Schneiden
-            </AlertDialog.Action>
+        <AlertDialog.Action
+            class="text-green-600 bg-green-100 hover:bg-green-300 w-full"
+            on:click={handleSave}
+        >
+            <Save class="mr-2 h-4 w-4" />
+            Speichern
+        </AlertDialog.Action>
+        <AlertDialog.Action
+            class="text-gray-800 bg-gray-300 hover:bg-gray-400 w-full"
+            on:click={handleCut}
+        >
+            <Scissors class="mr-2 h-4 w-4" />
+            Schneiden
+        </AlertDialog.Action>
 
-            <AlertDialog.Action
-                class="text-gray-600 bg-gray-100 hover:bg-gray-300 w-full"
-                on:click={handleCancel}
-            >
-                <CircleX class="mr-2 h-4 w-4" />
-                Abbrechen
-            </AlertDialog.Action>
+        <AlertDialog.Action
+            class="text-gray-600 bg-gray-100 hover:bg-gray-300 w-full"
+            on:click={handleCancel}
+        >
+            <CircleX class="mr-2 h-4 w-4" />
+            Abbrechen
+        </AlertDialog.Action>
     </div>
 
     <AlertDialog.Content>
