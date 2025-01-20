@@ -32,11 +32,13 @@
 </script>
 
 <AlertDialog.Root bind:open={isOpen}>
-    <div class="flex flex-wrap justify-center" >
-
+    <div class="flex flex-wrap justify-center">
         <div class="flex space-x-4 my-2 grow">
             <AlertDialog.Trigger let:builder>
-                <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 flex-1">
+                <Button
+                    builders={[builder]}
+                    class="text-red-600 bg-red-100 hover:bg-red-300 flex-1"
+                >
                     <Trash class="mr-2 h-4 w-4" />
                     Löschen
                 </Button>
@@ -66,7 +68,7 @@
             >
                 <CircleX class="mr-2 h-4 w-4" />
                 Abbrechen
-        </AlertDialog.Action>
+            </AlertDialog.Action>
         </div>
     </div>
 
