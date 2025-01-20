@@ -1,10 +1,10 @@
 import { json } from "@sveltejs/kit";
-import { addCommentByID } from "$lib/errorManagerHelper";
+import { addCommentByID } from "$lib/errorManager";
 
 export async function POST({ request }) {
-    const { path, ID, comment } = await request.json();
+    const { file, ID, comment } = await request.json();
 
-    if (!path || !ID) {
+    if (!file || !ID) {
         return json({ success: false, message: "Missing file path or ID" }, { status: 400 });
     }
     if (typeof comment !== "string") {
@@ -12,12 +12,12 @@ export async function POST({ request }) {
     }
 
     try {
-        addCommentByID(path, ID, comment); // Add comment to the dictionary and update JSON
+        addCommentByID(file, ID, comment); // Add comment to the dictionary and update JSON
         return json({ success: true, message: "Comment added successfully" });
     } catch (error) {
         const errorString = error as string;
         return json(
-            { success: false, message: "add comment error" + errorString },
+            { success: false, message: "Error adding comment" + errorString },
             { status: 500 }
         );
     }

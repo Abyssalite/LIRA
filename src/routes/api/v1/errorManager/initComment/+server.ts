@@ -1,13 +1,13 @@
-import { initializeData } from "$lib/errorManagerHelper";
+import { initializeData } from "$lib/errorManager";
 import { json } from "@sveltejs/kit";
 
 export function GET({ url }) {
-    const filePath = url.searchParams.get("path"); // Extract the "path" query parameter
+    const path = url.searchParams.get("path"); // Extract the "path" query parameter
     try {
-        if (!filePath) {
+        if (!path) {
             return json({ success: false, message: "Missing file path" }, { status: 400 });
         }
-        initializeData(filePath);
+        initializeData(path);
         return json({ success: true, message: "Initialization completed successfully." });
     } catch (error) {
         const errorString = error as string;
