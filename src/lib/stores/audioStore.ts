@@ -14,7 +14,7 @@ export interface AudioRange {
 }
 
 // Audio errors data
-export const audioErrorsData = writable<AudioRange[]>([]);
+export const audioErrorsData = writable<Map<string, AudioRange>>(new Map());
 
 /**
  * Fetch audio error data.
@@ -56,10 +56,10 @@ export async function loadAudioErrors(filePath: string, fileName: string): Promi
             throw new Error(`Fehler: Unerwartetes Antwortformat: ${contentType}`);
         }
 
-        const data = await response.json();
+        const data: AudioRange[] = await response.json();
         console.log("Antwort-Text:", data);
 
-        audioErrorsData.set(data);
+        audioErrorsData.set(new Map(data.map((obj) => [obj.ID, obj])));
     } catch (error) {
         const errorString = error as string;
         throw new Error(`Fehler beim Laden der Fehlerdaten:: ${errorString}`);
