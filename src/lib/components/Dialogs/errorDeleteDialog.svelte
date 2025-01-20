@@ -32,15 +32,16 @@
 </script>
 
 <AlertDialog.Root bind:open={isOpen}>
-    <div class="flex justify-between items-center space-x-4">
-        <AlertDialog.Trigger let:builder>
-            <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 flex-1">
-                <Trash class="mr-2 h-4 w-4" />
-                Löschen
-            </Button>
-        </AlertDialog.Trigger>
+    <div class="flex flex-wrap justify-center" >
 
-        <div class="flex space-x-4">
+        <div class="flex space-x-4 my-2 grow">
+            <AlertDialog.Trigger let:builder>
+                <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 flex-1">
+                    <Trash class="mr-2 h-4 w-4" />
+                    Löschen
+                </Button>
+            </AlertDialog.Trigger>
+
             <AlertDialog.Action
                 class="text-green-600 bg-green-100 hover:bg-green-300 flex-1"
                 on:click={handleSave}
@@ -48,7 +49,9 @@
                 <Save class="mr-2 h-4 w-4" />
                 Speichern
             </AlertDialog.Action>
+        </div>
 
+        <div class="flex space-x-4 grow">
             <AlertDialog.Action
                 class="text-gray-800 bg-gray-300 hover:bg-gray-400 flex-1"
                 on:click={handleCut}
@@ -63,7 +66,7 @@
             >
                 <CircleX class="mr-2 h-4 w-4" />
                 Abbrechen
-            </AlertDialog.Action>
+        </AlertDialog.Action>
         </div>
     </div>
 
