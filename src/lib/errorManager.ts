@@ -71,19 +71,20 @@ export function removeWordByID(file: string, ID: string, location: string) {
         const filePath = path.join(process.cwd(), "uploads", file, location);
 
         // Read and parse the JSON file
-        const data = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+        let data = fs.readFileSync(filePath, "utf-8");
+        let modified = false;
 
-        // Find the object to edit
-        const objIndex = data.findIndex((obj: { ID: string }) => obj.ID === ID);
+        data = JSON.parse(data).map((obj: { ID: string }) => {
+            if (obj.ID === ID) {
+                modified = true;
+                return { ...obj, status: "ok" };
+            }
+            return obj;
+        });
 
-        if (objIndex === -1) {
-            throw new Error(`word ID ${ID} does not exist`);
+        if (!modified) {
+            throw new Error(`ID ${ID} does not exist`);
         }
-
-        data[objIndex] = {
-            ...data[objIndex],
-            status: "ok"
-        };
 
         // Write the updated data back to the file
         fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
