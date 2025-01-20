@@ -12,7 +12,11 @@ interface MarkerData {
     end?: number;
 }
 
-let listOfMarker: { Position: { value: number | undefined }; Comment: { value: string } }[] = [];
+let listOfMarker: {
+    Length: { value: number | undefined };
+    Position: { value: number | undefined };
+    Comment: { value: string };
+}[] = [];
 
 export const POST: RequestHandler = async ({ request }) => {
     try {
@@ -85,38 +89,33 @@ export const POST: RequestHandler = async ({ request }) => {
  * @param data The data to generate markers with positon and comment
  */
 function generateMarker(data: MarkerData[]) {
-    // Filtere nur relevante Statuswerte
-    const relevantData = data.filter((item) =>
-        ["missing in audio", "extra in audio", "wrong in audio"].includes(item.status)
-    );
-
-    let lastValidStart = 0; // Speichert den letzten gültigen Startwert
+    let lastValidEnd = 0; // Speichert den letzten gültigen `end`-Wert
     let lastComputedStart: number | null = null; // Speichert den zuletzt berechneten Mittelwert
 
     // Finde den nächsten gültigen `start`-Wert für jeden Eintrag
-    const filledData = relevantData.map((item, index) => {
+    const filledData = data.map((item, index) => {
         if (item.start !== undefined) {
-            lastValidStart = item.start; // Aktualisiere den letzten gültigen Startwert
+            lastValidEnd = item.end ?? item.start; // Aktualisiere den letzten gültigen Endwert (oder Startwert, wenn Endwert fehlt)
             lastComputedStart = null; // Zurücksetzen, da wir jetzt einen echten Startwert haben
             return item; // Wenn der `start`-Wert existiert, behalte ihn
         }
 
         // Suche den nächsten gültigen `start`-Wert
         let nextValidStart: number | null = null;
-        for (let i = index + 1; i < relevantData.length; i++) {
-            if (relevantData[i].start !== undefined) {
-                nextValidStart = relevantData[i].start ?? null;
+        for (let i = index + 1; i < data.length; i++) {
+            if (data[i].start !== undefined) {
+                nextValidStart = data[i].start ?? null;
                 break;
             }
         }
 
-        // Berechne den Mittelwert oder verwende den letzten gültigen Wert
+        // Berechne den Mittelwert basierend auf `lastValidEnd` und `nextValidStart`
         const computedStart =
-            lastValidStart !== null && nextValidStart !== null
-                ? (lastValidStart + nextValidStart) / 2 // Mittelwert
-                : lastValidStart !== null
-                  ? lastValidStart // Nur der letzte gültige Wert vorhanden
-                  : nextValidStart; // Nur der nächste gültige Wert vorhanden
+            lastValidEnd !== null && nextValidStart !== null
+                ? (lastValidEnd + nextValidStart) / 2 // Mittelwert berechnen
+                : lastValidEnd !== null
+                  ? lastValidEnd // Nur der letzte gültige Endwert vorhanden
+                  : nextValidStart; // Nur der nächste gültige Startwert vorhanden
 
         // Falls aufeinanderfolgende Einträge ohne `start`-Wert, nutze den zuletzt berechneten Startwert
         if (computedStart === undefined && lastComputedStart !== null) {
@@ -133,19 +132,33 @@ function generateMarker(data: MarkerData[]) {
 
     // item.start in 25 Frames pro Sekunde umrechnen (*25)
     filledData.forEach((item) => {
-        item.start = item.start * 25;
+        item.start = (item.start ?? 0) * 25;
+        if (item.end !== undefined) {
+            item.end = item.end * 25;
+        }
     });
 
-    // Sicherstellen, dass Positionen einzigartig sind
-    for (let i = 1; i < filledData.length; i++) {
-        if (filledData[i].start <= filledData[i - 1].start) {
+    // Sicherstellen, dass Positionen einzigartig sind und nur Fehler sind
+    const relevantData = filledData.filter((item) =>
+        ["missing in audio", "extra in audio", "wrong in audio"].includes(item.status)
+    );
+    for (let i = 1; i < relevantData.length; i++) {
+        if (relevantData[i].start <= relevantData[i - 1].start) {
             // Verschiebe den aktuellen Marker um 1 Frame nach hinten
-            filledData[i].start = filledData[i - 1].start + 1; // 1 Frame = 0.04 Sekunden bei 25 fps
+            relevantData[i].start = relevantData[i - 1].start + 1; // 1 Frame = 0.04 Sekunden bei 25 fps
         }
     }
 
     // Generiere die Marker-Liste
-    listOfMarker = filledData.map((item) => ({
+    listOfMarker = relevantData.map((item) => ({
+        Length: {
+            value:
+                item.status === "missing in audio"
+                    ? 0 // Keine Länge für "missing in audio"
+                    : item.end && item.start
+                      ? Math.floor((item.end ?? 0) - (item.start ?? 0))
+                      : 0
+        },
         Position: { value: Math.floor(item.start ?? 0) },
         Comment: {
             value: `${item.status} (${item.word})`
@@ -183,10 +196,14 @@ async function runPythonScript(markers: any[], outputPath: string): Promise<{ er
 }
 
 function generateTextContent(markers: any[]): string {
+    const frameRate = 25;
+
     return markers
-        .map(
-            (marker, index) =>
-                `${index + 1}. Position: ${marker.Position.value ?? "unknown"}, Comment: ${marker.Comment.value}`
-        )
+        .map((marker, index) => {
+            return (
+                `${index + 1}. Start: ${(marker.Position.value / frameRate).toFixed(2)}s, End: ${((marker.Position.value + marker.Length.value) / frameRate).toFixed(2)}s, ` +
+                `Comment: ${marker.Comment.value}`
+            );
+        })
         .join("\n");
 }

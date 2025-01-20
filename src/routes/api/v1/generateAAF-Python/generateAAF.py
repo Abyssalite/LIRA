@@ -2,6 +2,27 @@ import aaf2
 import sys
 import json
 
+# Hilfsfunktion zum Kürzen von Kommentaren
+def truncate_comment(comment, max_length=250):
+    if len(comment) <= max_length:
+        return comment  # Kein Kürzen erforderlich
+
+    # Teile den Kommentar in Wörter
+    words = comment.split()
+    truncated = ""
+    last_word = words[-1]  # Letztes Wort
+
+    for word in words:
+        if len(truncated) + len(word) + len(" ... ") + len(last_word) <= max_length:
+            truncated += (word + " ")
+        else:
+            break
+
+    # Füge "..." und das letzte Wort hinzu
+    truncated = truncated.strip() + " ... " + last_word
+    return truncated
+
+
 def main():
     # Lies die Eingabe von stdin
     input_data = json.loads(sys.stdin.read())
@@ -19,14 +40,17 @@ def main():
 
         for marker in markers:
             descriptive_marker = f.create.DescriptiveMarker()
+            descriptive_marker['Length'].value = marker['Length']['value']
             descriptive_marker['DescribedSlots'].value = {1}
             descriptive_marker['Position'].value = marker['Position']['value']
-            descriptive_marker['Comment'].value = marker['Comment']['value']
+            descriptive_marker['Comment'].value = truncate_comment(marker['Comment']['value'])
             descriptive_marker['CommentMarkerUser'].value = "Lira"
             sequence.components.append(descriptive_marker)
 
             # Ausgabe des Position-Wertes
-            print(f"Descriptive Marker Position: {descriptive_marker['Position'].value}")
+            # print(f"Descriptive Marker Length: {descriptive_marker['Length'].value}")
+            # print(f"Descriptive Marker Position: {descriptive_marker['Position'].value}")
+            # print(f"Descriptive Marker Comment: {descriptive_marker['Comment'].value}")
 
 
         event_mob_slot.segment = sequence
