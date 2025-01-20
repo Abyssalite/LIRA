@@ -24,7 +24,7 @@
      */
     async function fetchComment(id: string): Promise<void> {
         try {
-            const comment = await em.getCommentByID(filePath, id);
+            const comment = await em.getCommentByID(id);
             text = comment.comment;
 
             if (isWordData($wordObj)) message = $wordObj?.word;
