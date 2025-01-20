@@ -19,8 +19,7 @@
     let newName: string = sessionName;
 
     //Similarity Threshold
-    let url = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=
-        ${projectName}/${sessionName}`;
+    let url = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=${projectName}/${sessionName}`;
     //let projectData: number | null = null;
     let similarityThreshold: number | null = null;
     //let error: string | null = null;
@@ -30,9 +29,9 @@
     console.log(url);
 
     //Silence Settings
-    //let silenceThreshold: number | null = null;
+    let silenceThreshold: number | null = null;
     let newSilenceThreshold = "";
-    //let silenceLengthThreshold: number | null = null;
+    let silenceLengthThreshold: number | null = null;
     let newSilenceLengthThreshold = "";
 
     // Construct the dynamic URL for audio download
@@ -62,6 +61,13 @@
                 //projectData = data;
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
+
+                silenceThreshold = (data.silenceThreshold  ?? 0) as number;
+                newSilenceThreshold = silenceThreshold.toString();
+
+                silenceLengthThreshold = (data.silenceLengthThreshold ?? 0) as number;
+                newSilenceLengthThreshold = silenceLengthThreshold.toString();
+
                 //} else {
                 //    error = data.error || "An error occurred while fetching the data.";
             }
@@ -128,6 +134,13 @@
                 //projectData = data;
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
+
+                silenceThreshold = (data.silenceThreshold  ?? 0) as number;
+                newSilenceThreshold = silenceThreshold.toString();
+
+                silenceLengthThreshold = (data.silenceLengthThreshold ?? 0) as number;
+                newSilenceLengthThreshold = silenceLengthThreshold.toString();
+
                 //} else {
                 //   error = data.error || "An error occurred while fetching the data.";
             }
