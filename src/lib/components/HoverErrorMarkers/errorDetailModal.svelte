@@ -6,10 +6,8 @@
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
     import { showErrorToast } from "$lib/toasts";
 
-    export let projectName: string;
-    export let sessionName: string;
+    export let filePath: string;
     let text = "";
-    let isCommented = false;
     let isOpen = false;
     let message = "";
 
@@ -26,9 +24,8 @@
      */
     async function fetchComment(id: string): Promise<void> {
         try {
-            const comment = await em.getCommentByID(projectName, sessionName, id);
+            const comment = await em.getCommentByID(filePath, id);
             text = comment.comment;
-            isCommented = comment.isCommented;
 
             if (isWordData($wordObj)) message = $wordObj?.word;
             else message = "Audio error";
@@ -59,8 +56,7 @@
 
     async function onSave() {
         try {
-            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
-            else await em.addComment(projectName, sessionName, $wordObj.ID, text);
+            await em.addCommentByID(filePath, $wordObj.ID, text);
         } catch (error) {
             console.error(error);
             showErrorToast("Fehler beim Speichern des Wortfehlers");
@@ -77,11 +73,10 @@
     async function onDelete() {
         text = "";
         try {
-            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
+            await em.removeCommentByID(filePath, $wordObj.ID);
             if (isWordData($wordObj))
-                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "comparator.json");
-            else
-                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors.json");
+                await em.removeWordByID(filePath, $wordObj.ID, "comparator.json");
+            else await em.removeWordByID(filePath, $wordObj.ID, "audio-errors.json");
         } catch (error) {
             console.error(error);
             showErrorToast("Fehler beim Löschen des Wortfehlers");

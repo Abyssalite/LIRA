@@ -33,6 +33,6 @@ export async function POST({ request }) {
         return json({ success: true });
     } catch (error) {
         const errorString = error as string;
-        throw new Error(`Error editing JSON data: ` + errorString);
+        return json({ error: "delete word error" + errorString }, { status: 500 });
     }
 }

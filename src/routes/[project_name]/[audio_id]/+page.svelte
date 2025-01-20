@@ -159,7 +159,7 @@
             {/if}
         {/if}
     </div>
-    <ErrorDetailModal {projectName} {sessionName} />
+    <ErrorDetailModal {filePath} />
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>

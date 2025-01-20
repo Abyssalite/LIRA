@@ -63,7 +63,6 @@ function drawRegion(
             color: color,
             borderColor: "#aaaa"
         });
-        console.log("Audio-Fehler-Segment:", segments[segments.length - 1]);
     });
 
     // Segmente an die Hauptlogik übergeben

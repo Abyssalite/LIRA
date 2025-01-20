@@ -32,6 +32,7 @@
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import CuttingOption from "./CuttingOption.svelte";
+    import { initComments } from "./HoverErrorMarkers/browser";
 
     export let file: string;
     export let filePath: string;
@@ -82,10 +83,7 @@
     }
 
     onMount(async () => {
-        // Lade gespeicherte Farben
-        loadSavedColors();
-
-        // Initialisiere den Worker und sende Farben
+        // Initialisiere den Worker
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
@@ -95,6 +93,9 @@
             data: { filePath: filePath + file.split(".")[0] }
         });
 
+        // Lade gespeicherte Farben
+        loadSavedColors();
+        void initComments(filePath);
         const module = await import("peaks.js");
         Peaks = module.default;
 
@@ -358,7 +359,7 @@
                 editable: false,
                 overlayOpacity: 1,
                 overlayBorderWidth: 1,
-                overlayCornerRadius: 3
+                overlayCornerRadius: 5
             },
 
             axisLabelColor: "#000c",

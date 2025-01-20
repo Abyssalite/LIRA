@@ -8,7 +8,7 @@ export interface MousePosition {
 }
 
 export interface Comments {
-    ID: number;
+    ID: string;
     Comment: string;
 }
 
