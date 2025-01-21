@@ -87,14 +87,3 @@ export const POST: RequestHandler = async ({ request }) => {
     }
 };
 
-/**
- * Handles everything but POST as a fallback
- * @param {Request} the request sent to the server
- * @returns {Response} the response message
- */
-export const fallback: RequestHandler = ({ request }) => {
-    return new Response(
-        `Your ${request.method} request won't be handled. This is an API Endpoint for POST`,
-        { status: 405 }
-    );
-};
