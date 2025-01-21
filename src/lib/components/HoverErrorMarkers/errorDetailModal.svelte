@@ -19,6 +19,7 @@
 
     onMount(async () => {
         console.log("ON MOUNT");
+        console.log("Fetching wavPath for:", { projectName, sessionName });
         try {
             const response = await fetch("/api/v1/getwavpath", {
                 method: "POST",
@@ -27,10 +28,14 @@
                 },
                 body: JSON.stringify({ projectName, sessionName })
             });
+
+            const data = await response.json();
+            console.log("API Response:", data);
+
             if (response.ok) {
                 const data = await response.json();
                 wavPath = data.wavPath;
-                console.log("WavPath: " + wavPath);
+                console.log("WavPath successfully fetched:", wavPath);
             } else {
                 console.error("Failed to get wav path");
             }
@@ -125,6 +130,11 @@
             endTime: $wordObj?.end
         });
 
+        if (!wavPath) {
+            console.error("wavPath wurde noch nicht geladen.");
+            showErrorToast("wavPath ist nicht verfügbar.");
+            return;
+        }
         if (!$wordObj?.start || !$wordObj?.end || !wavPath) {
             console.error("Fehlende Felder: startTime, endTime oder wavPath");
             showErrorToast("Fehlende Felder: startTime, endTime oder wavPath");
@@ -139,6 +149,7 @@
             };
             console.log("QueueAction: " + action);
             console.log("Timestamp: " + $wordObj?.start + $wordObj?.end);
+
             const response = await addAction(projectName, sessionName, wavPath, action);
             queue = response.queue;
             console.log("Aktion hinzugefügt:", response);
