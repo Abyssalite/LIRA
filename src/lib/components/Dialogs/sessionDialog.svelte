@@ -38,7 +38,7 @@
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = `${SVELTE_URL}/api/v1/download?project=${projectName}&session=${sessionName}`;
+    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
     //console.log("Audio URL:", audioUrl);
     console.log(`SessionDialog 45 - Trying to fetch from ${audioUrl}`);
     fetch(audioUrl)
@@ -192,6 +192,11 @@
         }
     }
 
+    /**
+     * Saves the similarity threshold value to the server.
+     * @async
+     * @returns {Promise<void>}
+     */
     async function saveThreshold() {
         if (newSimilarityThreshold === "" || isNaN(parseFloat(newSimilarityThreshold))) {
             //error = "Please enter a valid number between 0 and 1.";
