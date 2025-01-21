@@ -11,6 +11,7 @@ ffmpeg.setFfmpegPath(ffmpegPath.path);
  * @param queue - The Queue object containing the project, session, and actions.
  */
 export async function cutAudio(queue: Queue) {
+    checkForFFMPEG();
     const { queue: queueActions, wavPath: projectFile } = queue;
     const tempDir = path.join(path.dirname(projectFile), "temp");
     await fs.mkdir(tempDir, { recursive: true });
@@ -100,5 +101,19 @@ export async function cutAudio(queue: Queue) {
         await fs.rmdir(tempDir);
     } catch (err) {
         console.error(`Error concatenating files: ${String(err)}`);
+    }
+}
+
+function checkForFFMPEG() {
+    // check if ffmpeg is installed
+    try {
+        ffmpeg.getAvailableEncoders((err) => {
+            if (err) {
+                console.error("FFMPEG not found:", err);
+            }
+            console.log("FFMPEG found");
+        });
+    } catch (err) {
+        console.error("FFMPEG not found:", err);
     }
 }
