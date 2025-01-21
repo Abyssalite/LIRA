@@ -64,6 +64,19 @@
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
 
+                //} else {
+                //    error = data.error || "An error occurred while fetching the data.";
+            }
+        } catch (err) {
+            console.log(err);
+            //    error = "Failed to fetch the project data.";
+        }
+
+        try {
+            const response = await fetch(silenceUrl);
+            const data = await response.json();
+
+            if (response.ok) {
                 silenceThreshold = (data.silenceThreshold ?? 0) as number;
                 newSilenceThreshold = silenceThreshold.toString();
 
@@ -138,6 +151,20 @@
                 similarityThreshold = (data.similarityThreshold ?? 0) as number;
                 newSimilarityThreshold = similarityThreshold.toString();
 
+                //} else {
+                //   error = data.error || "An error occurred while fetching the data.";
+            }
+        } catch (err) {
+            console.log(err);
+            //error = "Failed to fetch the project data.";
+        }
+
+        //Silence Settings
+        try {
+            const response = await fetch(silenceUrl);
+            const data = await response.json();
+
+            if (response.ok) {
                 silenceThreshold = (data.silenceThreshold ?? 0) as number;
                 newSilenceThreshold = silenceThreshold.toString();
 
