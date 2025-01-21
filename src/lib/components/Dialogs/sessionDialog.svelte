@@ -26,13 +26,15 @@
     let newSimilarityThreshold = "";
     //let showSettings = false;
 
-    console.log(url);
-
     //Silence Settings
+    let silenceUrl = `${SVELTE_URL}/api/v1/fileManager/getProjectSettings?name=${projectName}`;
     let silenceThreshold: number | null = null;
     let newSilenceThreshold = "";
     let silenceLengthThreshold: number | null = null;
     let newSilenceLengthThreshold = "";
+
+    console.log(url);
+    console.log(silenceUrl);
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
@@ -125,6 +127,7 @@
      */
     async function saveChanges(): Promise<void> {
         await saveThreshold();
+        await saveSilence();
         //SimilarityThreshold
         try {
             const response = await fetch(url);
@@ -194,6 +197,40 @@
             console.log(err);
             //error = "Failed to update similarityThreshold.";
         }
+    }
+
+    async function saveSilence() {
+        /*if (newSimilarityThreshold === "" || isNaN(parseFloat(newSimilarityThreshold))) {
+            //error = "Please enter a valid number between 0 and 1.";
+            return;
+        }
+
+        const thresholdValue = parseFloat(newSimilarityThreshold);
+        if (thresholdValue < 0 || thresholdValue > 1) {
+            //error = "The similarityThreshold must be a value between 0 and 1.";
+            return;
+        }
+
+        const postUrl =
+            `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=` +
+            `${projectName + "/" + sessionName}`;
+        try {
+            const response = await fetch(postUrl, {
+                method: "POST",
+                body: JSON.stringify({ similarityThreshold: thresholdValue })
+            });
+
+            //const result = await response.json();
+            if (response.ok) {
+                similarityThreshold = thresholdValue;
+                //error = null;
+            } //else {
+            //error = result.error || "Failed to update similarityThreshold.";
+            //}
+        } catch (err) {
+            console.log(err);
+            //error = "Failed to update similarityThreshold.";
+        }*/
     }
 </script>
 
@@ -355,7 +392,7 @@
     <!-- Silence Length Threshold Input Section -->
     <div slot="silenceLengthThreshold" class="grid gap-4 py-4">
         <div class="grid grid-cols-4 items-center gap-4">
-            <Label class="text-right">Silence Length Threshold</Label>
+            <Label class="text-right">Länge der Stille in Sekunden</Label>
             <div class="col-span-3 flex items-center space-x-2">
                 <input
                     class="st-input w-full p-2 bg-transparent border border-gray-300
