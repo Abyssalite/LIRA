@@ -18,6 +18,7 @@
     let wavPath = "";
 
     onMount(async () => {
+        console.log("ON MOUNT");
         try {
             const response = await fetch("/api/v1/getwavpath", {
                 method: "POST",
@@ -29,6 +30,7 @@
             if (response.ok) {
                 const data = await response.json();
                 wavPath = data.wavPath;
+                console.log("WavPath: " + wavPath);
             } else {
                 console.error("Failed to get wav path");
             }
@@ -115,13 +117,28 @@
         isHover.set(false);
     }
 
+    // Adds timestamp to CuttingQueue
     async function onCut() {
+        console.log("Aktuelle Werte:", {
+            wavPath,
+            startTime: $wordObj?.start,
+            endTime: $wordObj?.end,
+        });
+
+        if (!$wordObj?.start || !$wordObj?.end || !wavPath) {
+            console.error("Fehlende Felder: startTime, endTime oder wavPath");
+            showErrorToast("Fehlende Felder: startTime, endTime oder wavPath");
+            return;
+        }
+
         try {
             const action: QueueAction = {
                 action: "cut",
                 startTime: $wordObj?.start,
                 endTime: $wordObj?.end
             };
+            console.log("QueueAction: " + action);
+            console.log("Timestamp: " + $wordObj?.start + $wordObj?.end);
             const response = await addAction(projectName, sessionName, wavPath, action);
             queue = response.queue;
             console.log("Aktion hinzugefügt:", response);
@@ -163,7 +180,7 @@
         </div>
         <div class="comment">
             <h1>Kommentar</h1>
-            <textarea bind:value={text} placeholder="Geben Sie hier Ihren Kommentar ein ..."
+            <textarea bind:value={text} placeholder=" Geben Sie hier Ihren Kommentar ein ..."
             ></textarea>
         </div>
         <ErrorDeleteDialog
