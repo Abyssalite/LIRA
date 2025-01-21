@@ -5,7 +5,7 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/stores/errorHoverStore.js";
+    import { hoverTuple } from "$lib/stores/errorHoverStore.js";
     import { isReady } from "$lib/stores/dataStore.js";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
@@ -78,9 +78,7 @@
     });
 
     function handleClick() {
-        if ($isHover) {
-            isHover.set(false); // Close the dropdown if the click is outside
-        }
+        hoverTuple.update(([, modalPosition, wordObj]) => [false, modalPosition, wordObj]);
     }
 </script>
 

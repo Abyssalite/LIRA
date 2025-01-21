@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { isDelete, isHover, modalPosition, wordObj } from "$lib/stores/errorHoverStore";
+    import { deleteTuple, hoverTuple, type MousePosition } from "$lib/stores/errorHoverStore";
     import { getColor, type WordData } from "$lib/stores/dataStore";
     import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
@@ -10,10 +10,16 @@
     let text = "";
     let isOpen = false;
     let message = "";
+    let isHover: boolean;
+    let modalPosition: MousePosition;
+    let wordObj: WordData | AudioRange;
 
-    $: if ($wordObj?.ID) {
+    $: if ($hoverTuple) {
         message = "";
-        void fetchComment($wordObj.ID);
+        isHover = $hoverTuple[0];
+        modalPosition = $hoverTuple[1];
+        wordObj = $hoverTuple[2];
+        void fetchComment(wordObj.ID);
     }
 
     function isWordData(data: WordData | AudioRange): data is WordData {
@@ -28,7 +34,7 @@
             const comment = await em.getCommentByID(id);
             text = comment.comment;
 
-            if (isWordData($wordObj)) message = $wordObj?.word;
+            if (isWordData(wordObj)) message = wordObj?.word;
             else message = "Audio error";
         } catch (error) {
             console.error(error);
@@ -40,9 +46,9 @@
      * @returns position in px.
      */
     function calPositionX(): number {
-        if ($modalPosition.x < 200) return $modalPosition.x - 50;
-        else if (window.innerWidth < $modalPosition.x + 200) return $modalPosition.x - 350;
-        else return $modalPosition.x - 200;
+        if (modalPosition.x < 200) return modalPosition.x - 50;
+        else if (window.innerWidth < modalPosition.x + 200) return modalPosition.x - 350;
+        else return modalPosition.x - 200;
     }
 
     /**
@@ -50,41 +56,41 @@
      * @returns position in px.
      */
     function calPositionY(): number {
-        if ($modalPosition.y < window.innerHeight / 3 || $modalPosition.y > window.innerHeight / 2)
+        if (modalPosition.y < window.innerHeight / 3 || modalPosition.y > window.innerHeight / 2)
             return window.innerHeight / 3;
-        else return $modalPosition.y;
+        else return modalPosition.y;
     }
 
     async function onSave() {
         try {
-            await em.addCommentByID(filePath, $wordObj.ID, text);
+            await em.addCommentByID(filePath, wordObj.ID, text);
         } catch (error) {
             console.error(error);
             showErrorToast("Fehler beim Speichern des Wortfehlers");
         }
         text = "";
-        isHover.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     }
 
     function onCancel() {
         text = "";
-        isHover.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     }
 
     async function onDelete() {
         try {
-            await em.removeCommentByID(filePath, $wordObj.ID);
-            if (isWordData($wordObj))
-                await em.removeWordByID(filePath, $wordObj.ID, "comparator.json");
-            else await em.removeWordByID(filePath, $wordObj.ID, "audio-errors.json");
+            await em.removeCommentByID(filePath, wordObj.ID);
+            if (isWordData(wordObj))
+                await em.removeWordByID(filePath, wordObj.ID, "comparator.json");
+            else await em.removeWordByID(filePath, wordObj.ID, "audio-errors.json");
         } catch (error) {
             console.error(error);
             showErrorToast("Fehler beim Löschen des Wortfehlers");
         }
 
         text = "";
-        isHover.set(false);
-        isDelete.set(true);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
+        deleteTuple.set([true, wordObj.ID]);
     }
 
     function formatTime(time: number): string {
@@ -101,21 +107,21 @@
     }
 </script>
 
-{#if $isHover}
+{#if isHover}
     <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
         <div class="property">
-            {#if isWordData($wordObj)}
+            {#if isWordData(wordObj)}
                 <h1>Transkriptwort:</h1>
                 <p>{message}</p>
             {/if}
         </div>
         <div class="property">
             <h1>Fehlertyp:</h1>
-            <p style="color: {getColor($wordObj?.status, `textview`)}">{$wordObj?.status}</p>
+            <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
         </div>
         <div class="property">
             <h1>Zeitstempel:</h1>
-            <p>{formatTime($wordObj?.start ?? 0)} - {formatTime($wordObj?.end ?? 0)}</p>
+            <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
         </div>
         <div class="comment">
             <h1>Kommentar</h1>
