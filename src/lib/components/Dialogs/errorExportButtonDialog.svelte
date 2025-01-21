@@ -1,0 +1,41 @@
+<script lang="ts">
+    import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
+    import * as Dialog from "$lib/components/ui/shadcn-plugin/dialog/index.js";
+
+    /**
+     * The selected export type, either "AAF" or "Text".
+     * Initially set to null to indicate no selection.
+     */
+    export let exportType: "AAF" | "Text" | null;
+
+    /**
+     * Indicates whether the dialog is currently open.
+     */
+    export let dialogOpen: boolean;
+
+    /**
+     * Function to handle the selection of an export type.
+     *
+     * @param type - The selected export type ("AAF" or "Text").
+     */
+    function selectType(type: "AAF" | "Text") {
+        exportType = type; // Sets the user’s selection.
+        dialogOpen = false; // Closes the dialog.
+    }
+</script>
+
+<!-- Dialog component to let the user choose an export format -->
+<Dialog.Root bind:open={dialogOpen}>
+    <Dialog.Content class="flex flex-col justify-center items-center text-center">
+        <Dialog.Header>
+            <Dialog.Title>Advanced Authoring Format (.AAF) or Text (.txt)?</Dialog.Title>
+            <Dialog.Description>Please select the desired export format.</Dialog.Description>
+        </Dialog.Header>
+        <div class="flex justify-center items-center space-x-4">
+            <!-- Button to select .AAF format -->
+            <Button class="w-32" on:click={() => selectType("AAF")}>.AAF</Button>
+            <!-- Button to select .txt format -->
+            <Button class="w-32" on:click={() => selectType("Text")}>.txt</Button>
+        </div>
+    </Dialog.Content>
+</Dialog.Root>

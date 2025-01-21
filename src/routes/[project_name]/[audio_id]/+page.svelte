@@ -10,6 +10,7 @@
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
+    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     let projectName = $page.params.project_name;
@@ -155,6 +156,7 @@
             {#if $isReady}
                 <TextView />
             {/if}
+            <ErrorExportButton {projectName} {sessionName} />
         {/if}
     </div>
     <ErrorDetailModal {filePath} />
