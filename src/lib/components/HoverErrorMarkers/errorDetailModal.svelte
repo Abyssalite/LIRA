@@ -7,9 +7,10 @@
     import { showErrorToast } from "$lib/toasts";
     import { addAction, type QueueAction } from "$lib/queueAPI";
     import { onMount } from "svelte";
+    import { page } from "$app/stores";
 
-    export let projectName: string;
-    export let sessionName: string;
+    let project = $page.params.project_name;
+    let session = $page.params.audio_id;
     export let filePath: string;
     let text = "";
     let isOpen = false;
@@ -19,33 +20,31 @@
     let wordObj: WordData | AudioRange;
     let commentModal: HTMLDivElement;
     let queue: QueueAction[] = [];
-    let wavPath = "";
+    let wavPath: string | null = null;
 
     onMount(async () => {
         console.log("ON MOUNT");
-        console.log("Fetching wavPath for:", { projectName, sessionName });
+        console.log("(BEFORE FETCH - Fetching wavPath for:", { project, session });
+
         try {
             const response = await fetch("/api/v1/getwavpath", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ projectName, sessionName })
+                body: JSON.stringify({ project, session })
             });
 
             const data = await response.json();
             console.log("API Response:", data);
-
-            if (response.ok) {
-                const data = await response.json();
-                wavPath = data.wavPath;
-                console.log("WavPath successfully fetched:", wavPath);
-            } else {
-                console.error("Failed to get wav path");
-            }
+            wavPath = data.wavPath;
+            console.log("Wav Path: ", data.wavPath);
+            
         } catch (error) {
             console.error("Error getting wav path:", error);
         }
+
+        console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
     });
 
     $: if ($hoverTuple) {
@@ -155,7 +154,7 @@
             console.log("QueueAction: " + action);
             console.log("Timestamp: " + wordObj?.start + wordObj?.end);
 
-            const response = await addAction(projectName, sessionName, wavPath, action);
+            const response = await addAction(project, session, wavPath, action);
             queue = response.queue;
             console.log("Aktion hinzugefügt:", response);
         } catch (error) {
