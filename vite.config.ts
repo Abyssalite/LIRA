@@ -29,7 +29,7 @@ export default defineConfig({
         fs: {
             allow: [path.resolve(__dirname, "uploads")]
         },
-        port: 5173
+        port: 4173
     },
     worker: {
         format: "es"
