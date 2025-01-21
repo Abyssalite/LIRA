@@ -73,6 +73,7 @@ test_playwright:
         - apt-get install -y libasound2
         - npm i
     script:
+        - npm run build
         - npm run test:playwright:ci
     allow_failure: true
 
