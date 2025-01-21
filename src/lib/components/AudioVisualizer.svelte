@@ -62,7 +62,7 @@
         drawHeatmap();
     }
 
-    $: if ($deleteTuple && peaksInstance) {
+    $: if ($deleteTuple[0] && peaksInstance) {
         void removeRegion($deleteTuple[1]);
     }
 
