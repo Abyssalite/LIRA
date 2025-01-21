@@ -2,23 +2,20 @@ import { convertAudio } from "./audioConversion";
 import * as fs from "fs";
 import * as path from "path";
 
-export function updateComparator(
-    exportAudioPath: string
-) {
-    const frequency: number= 8000;
-    const exportAudioName: string = path.basename(exportAudioPath, path.extname(exportAudioPath))+ ".wav";
+export function updateComparator(exportAudioPath: string) {
+    const frequency: number = 8000;
+    const exportAudioName: string =
+        path.basename(exportAudioPath, path.extname(exportAudioPath)) + ".wav";
 
     if (!exportAudioName) {
         throw new Error("Error cant find the name of the export.wav file");
     }
 
-
-
     const AudioName: string = exportAudioName.replace(/\_export.wav$/, ".wav");
     const cleanedExportAudioName = exportAudioName.replace(/\.wav$/, "");
-    const compressedExportAudioName: string = cleanedExportAudioName + "compressed" + "_" + frequency + ".wav";
-    
-    
+    const compressedExportAudioName: string =
+        cleanedExportAudioName + "compressed" + "_" + frequency + ".wav";
+
     try {
         convertAudio(exportAudioPath, frequency);
         console.log(compressedExportAudioName);
@@ -31,15 +28,12 @@ export function updateComparator(
     const filesToMove: string[] = [AudioName];
     const newFolderName: string = "original";
 
-
     moveFilesAndDeleteRest(sessionDirectory, filesToKeep, filesToMove, newFolderName);
 
-    const directory: string  = sessionDirectory.replace(/^uploads\//,"");
-    const vosk: string= directory+"/"+exportAudioName;
+    const directory: string = sessionDirectory.replace(/^uploads\//, "");
+    const vosk: string = directory + "/" + exportAudioName;
     callVoskApi(vosk);
-
-
-};
+}
 
 async function moveFilesAndDeleteRest(
     sourceDir: string,
@@ -47,26 +41,25 @@ async function moveFilesAndDeleteRest(
     filesToMove: string[],
     newSubFolder: string
 ) {
-    try{
+    try {
         const targetDir = path.join(sourceDir, newSubFolder);
 
         if (!fs.existsSync(targetDir)) {
             fs.mkdirSync(targetDir);
         }
-    
+
         const files = fs.readdirSync(sourceDir);
 
-    
         for (const file of files) {
             const filePath: string = path.join(sourceDir, file);
-    
+
             if (filesToKeep.includes(file)) {
                 continue;
             }
-    
-            if(filesToMove.includes(file)) {
+
+            if (filesToMove.includes(file)) {
                 const targetPath = path.join(targetDir, file);
-                fs.renameSync(filePath,targetPath);
+                fs.renameSync(filePath, targetPath);
             } else {
                 if (fs.statSync(filePath).isFile()) {
                     fs.unlinkSync(filePath);
@@ -100,4 +93,3 @@ async function callVoskApi(wavFile: string) {
         console.error("APi call error: ", error);
     }
 }
-
