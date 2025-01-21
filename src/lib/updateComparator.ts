@@ -11,7 +11,7 @@ export function updateComparator(exportAudioPath: string) {
         throw new Error("Error cant find the name of the export.wav file");
     }
 
-    const AudioName: string = exportAudioName.replace(/\_export.wav$/, ".wav");
+    const AudioName: string = exportAudioName.replace(/_export.wav$/, ".wav");
     const cleanedExportAudioName = exportAudioName.replace(/\.wav$/, "");
     const compressedExportAudioName: string =
         cleanedExportAudioName + "_" + "compressed" + "_" + frequency + ".wav";

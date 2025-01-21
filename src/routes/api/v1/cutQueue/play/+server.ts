@@ -30,7 +30,6 @@ export async function POST({ request }: RequestEvent) {
 
         return new Response("queue executed successfuly", { status: 200 });
     } catch (error) {
-        const errorString = error as string;
         return new Response("failed to execute queue: $(errorString", { status: 500 });
     }
 }

@@ -17,6 +17,7 @@ export const POST: RequestHandler = async ({ request }) => {
             status: 400
         });
     } catch (error) {
+        console.error(error);
         return new Response("Error processing the request", {
             status: 500
         });
