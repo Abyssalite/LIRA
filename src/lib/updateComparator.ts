@@ -14,7 +14,7 @@ export function updateComparator(exportAudioPath: string) {
     const AudioName: string = exportAudioName.replace(/\_export.wav$/, ".wav");
     const cleanedExportAudioName = exportAudioName.replace(/\.wav$/, "");
     const compressedExportAudioName: string =
-        cleanedExportAudioName +"_"+ "compressed" + "_" + frequency + ".wav";
+        cleanedExportAudioName + "_" + "compressed" + "_" + frequency + ".wav";
 
     try {
         convertAudio(exportAudioPath, frequency);

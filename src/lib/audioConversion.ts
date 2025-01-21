@@ -14,7 +14,12 @@ export async function convertAudio(inputPath: string, frequency: number): Promis
     return new Promise((resolve, reject) => {
         const command = Ffmpeg(inputPath).setFfmpegPath(ffmpegPath.path);
         const outputPath =
-            inputPath.split(".").slice(0, -1).join(".") +"_"+ "compressed" + "_"+frequency + ".wav";
+            inputPath.split(".").slice(0, -1).join(".") +
+            "_" +
+            "compressed" +
+            "_" +
+            frequency +
+            ".wav";
         //outputPath is input with _compressed_frequeny.wav appende
         command.on("error", function (err: Error) {
             console.log("An error occurred: " + err.message);
