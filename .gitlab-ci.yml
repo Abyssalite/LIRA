@@ -11,10 +11,10 @@ stages:
     - deploy
 
 default:
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules/
+    cache:
+        key: ${CI_COMMIT_REF_SLUG}
+        paths:
+            - node_modules/
 
 lint: # need to move to pre_commit hook
     stage: lint
