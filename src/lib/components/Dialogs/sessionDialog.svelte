@@ -227,29 +227,22 @@
     }
 
     async function saveSilence() {
-        /*if (newSimilarityThreshold === "" || isNaN(parseFloat(newSimilarityThreshold))) {
-            //error = "Please enter a valid number between 0 and 1.";
-            return;
-        }
+        const silenceValue = parseFloat(newSilenceThreshold);
+        const lengthValue = parseFloat(newSilenceLengthThreshold);
 
-        const thresholdValue = parseFloat(newSimilarityThreshold);
-        if (thresholdValue < 0 || thresholdValue > 1) {
-            //error = "The similarityThreshold must be a value between 0 and 1.";
-            return;
-        }
-
+        //SilenceThreshold
         const postUrl =
             `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=` +
-            `${projectName + "/" + sessionName}`;
+            `${projectName}`;
         try {
             const response = await fetch(postUrl, {
                 method: "POST",
-                body: JSON.stringify({ similarityThreshold: thresholdValue })
+                body: JSON.stringify({ silenceThreshold: silenceValue })
             });
 
             //const result = await response.json();
             if (response.ok) {
-                similarityThreshold = thresholdValue;
+                silenceThreshold = silenceValue;
                 //error = null;
             } //else {
             //error = result.error || "Failed to update similarityThreshold.";
@@ -257,7 +250,26 @@
         } catch (err) {
             console.log(err);
             //error = "Failed to update similarityThreshold.";
-        }*/
+        }
+        
+        //SilenceLengthThreshold
+        try {
+            const response = await fetch(postUrl, {
+                method: "POST",
+                body: JSON.stringify({ silenceLengthThreshold: lengthValue })
+            });
+
+            //const result = await response.json();
+            if (response.ok) {
+                silenceLengthThreshold = lengthValue;
+                //error = null;
+            } //else {
+            //error = result.error || "Failed to update similarityThreshold.";
+            //}
+        } catch (err) {
+            console.log(err);
+            //error = "Failed to update similarityThreshold.";
+        }
     }
 </script>
 
