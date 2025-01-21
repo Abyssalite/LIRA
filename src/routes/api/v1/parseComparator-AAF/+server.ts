@@ -110,6 +110,7 @@ export const POST: RequestHandler = async ({ request }) => {
  * @param data - Array of MarkerData to process
  */
 function generateMarker(data: MarkerData[]) {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     let lastValidEnd = 0; // Stores the last valid `end` value
 
     /* Für Mittelwertberechnung, welche eventuell obsolet geworden ist. Kann benutzt werden für zukünmftige Anpassungen
@@ -235,7 +236,10 @@ function generateMarker(data: MarkerData[]) {
  * @param outputPath - Path to save the generated AAF file
  * @returns Result of the Python script execution
  */
-async function runPythonScript(markers: any[], outputPath: string): Promise<{ error?: string }> {
+async function runPythonScript(
+    markers: typeof listOfMarker,
+    outputPath: string
+): Promise<{ error?: string }> {
     const scriptPath = path.resolve("./src/routes/api/v1/generateAAF-Python/generateAAF.py");
 
     const inputData = JSON.stringify({ markers, outputPath });
@@ -270,13 +274,13 @@ async function runPythonScript(markers: any[], outputPath: string): Promise<{ er
  * @param markers - Array of markers to convert into text format
  * @returns Generated text content
  */
-function generateTextContent(markers: any[]): string {
+function generateTextContent(markers: typeof listOfMarker): string {
     const frameRate = 25; // Frames per second
 
     return markers
         .map((marker, index) => {
             return (
-                `${index + 1}. Start: ${(marker.Position.value / frameRate).toFixed(2)}s, End: ${((marker.Position.value + marker.Length.value) / frameRate).toFixed(2)}s, ` +
+                `${index + 1}. Start: ${((marker.Position.value ?? 0) / frameRate).toFixed(2)}s, End: ${(((marker.Position.value ?? 0) + (marker.Length.value ?? 0)) / frameRate).toFixed(2)}s, ` +
                 `Comment: ${marker.Comment.value}`
             );
         })

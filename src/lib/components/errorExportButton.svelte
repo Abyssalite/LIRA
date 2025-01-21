@@ -28,7 +28,8 @@
                 throw new Error("Kein Exportformat ausgewählt!");
             }
 
-            const suggestedName = `${projectName}_${sessionName}.${exportType === "AAF" ? "AAF" : "txt"}`;
+            const fileExtension = exportType === "AAF" ? "AAF" : "txt";
+            const suggestedName = `${projectName}_${sessionName}.${fileExtension}`;
 
             if (window.showSaveFilePicker) {
                 // Standard: File Picker nutzen
@@ -58,7 +59,8 @@
                 // Fallback: Download-Mechanismus
                 console.warn("showSaveFilePicker wird nicht unterstützt. Fallback wird verwendet.");
                 const blob = await fetchExportData(exportType as "AAF" | "Text");
-                const fallbackFileName = `${projectName}_${sessionName}.${exportType === "AAF" ? "AAF" : "txt"}`;
+                const fileExtension = exportType === "AAF" ? "AAF" : "txt";
+                const fallbackFileName = `${projectName}_${sessionName}.${fileExtension}`;
                 downloadFallback(blob, fallbackFileName);
                 showSuccessToast("Die Datei wurde heruntergeladen!");
             }
