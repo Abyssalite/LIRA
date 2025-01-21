@@ -92,7 +92,7 @@ export async function cutAudio(queue: Queue) {
                 })
                 .mergeToFile(finalOutputFile, tempDir);
         });
-
+        console.log("Audio cutting completed successfully");
         // Clean up temporary files and folder
         for (const file of tempFiles) {
             await fs.unlink(file);
