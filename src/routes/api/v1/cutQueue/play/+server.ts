@@ -1,6 +1,6 @@
 import { Queue } from "$lib/cutQueue";
 import { cutAudio } from "$lib/cutAudio";
-import type { RequestEvent } from "@sveltejs/kit";
+import type { RequestHandler } from "@sveltejs/kit";
 
 /**
  * Post handler to process audio cutting request.
@@ -12,7 +12,7 @@ import type { RequestEvent } from "@sveltejs/kit";
  * @param request- the request event containing the json body
  * @returns Response - indicationg the success or failure of the operation
  */
-export async function POST({ request }: RequestEvent) {
+export const POST: RequestHandler = async ({ request }) => {
     try {
         const { project, session } = await request.json();
 
@@ -43,4 +43,4 @@ export async function POST({ request }: RequestEvent) {
             { status: 500 }
         );
     }
-}
+};
