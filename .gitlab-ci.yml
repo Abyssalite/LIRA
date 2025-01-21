@@ -86,10 +86,6 @@ test_unit:
         - apt-get install -y libasound2
         - npm i
     script:
-        - npm run build
-        - npm run preview &
-        - cd server
-        - node server.mjs &
         - npm run test:unit:ci
     allow_failure: true
 
