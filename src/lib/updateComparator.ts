@@ -14,7 +14,7 @@ export function updateComparator(exportAudioPath: string) {
     const AudioName: string = exportAudioName.replace(/\_export.wav$/, ".wav");
     const cleanedExportAudioName = exportAudioName.replace(/\.wav$/, "");
     const compressedExportAudioName: string =
-        cleanedExportAudioName + "compressed" + "_" + frequency + ".wav";
+        cleanedExportAudioName +"_"+ "compressed" + "_" + frequency + ".wav";
 
     try {
         convertAudio(exportAudioPath, frequency);
@@ -87,8 +87,15 @@ async function callVoskApi(wavFile: string) {
             throw new Error(response.statusText);
         }
 
-        const data = await response.json();
-        console.log("API response: ", data);
+        const textResponse = await response.text();
+
+        try {
+            const data = JSON.parse(textResponse);
+            console.log("API response: ", data);
+        } catch (jsonError) {
+            console.error("Error parsing JSON response: ", jsonError);
+            console.log("Received response: ", textResponse);
+        }
     } catch (error) {
         console.error("APi call error: ", error);
     }
