@@ -370,7 +370,7 @@
                     class="st-input w-full p-2 bg-transparent border border-gray-300
                     rounded-md text-gray-800 focus:ring-0"
                     type="number"
-                    step="0.1"
+                    step="1"
                     min="500"
                     max="1500"
                     bind:value={newSilenceThreshold}
@@ -411,7 +411,7 @@
                     on:click={() => {
                         // Increase the threshold, ensuring it doesn't exceed the maximum (1)
                         let newValue = parseFloat(newSilenceThreshold) + 1;
-                        if (newValue <= 1) newSilenceThreshold = newValue.toFixed(2);
+                        if (newValue <= 2000) newSilenceThreshold = newValue.toFixed(2);
                     }}
                 >
                     <svg
@@ -482,7 +482,7 @@
                     on:click={() => {
                         // Increase the threshold, ensuring it doesn't exceed the maximum (1)
                         let newValue = parseFloat(newSilenceLengthThreshold) + 0.1;
-                        if (newValue <= 1) newSilenceLengthThreshold = newValue.toFixed(2);
+                        if (newValue <= 30) newSilenceLengthThreshold = newValue.toFixed(2);
                     }}
                 >
                     <svg
