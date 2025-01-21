@@ -19,19 +19,19 @@
         wordColors,
         type WordData
     } from "$lib/stores/dataStore";
-    import { audioErrorsData, duration, loadAudioErrors } from "$lib/stores/audioStore";
     import {
-        isHover,
-        modalPosition,
-        wordObj,
-        isDelete,
-        type MousePosition
-    } from "$lib/stores/errorHoverStore";
+        audioErrorsData,
+        duration,
+        loadAudioErrors,
+        type AudioRange
+    } from "$lib/stores/audioStore";
+    import { hoverTuple, deleteTuple, type MousePosition } from "$lib/stores/errorHoverStore";
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import CuttingOption from "./CuttingOption.svelte";
+    import { initComments } from "./HoverErrorMarkers/browser";
 
     export let file: string;
     export let filePath: string;
@@ -58,9 +58,12 @@
     let volume = 1.0;
     let isPlaying = false;
 
-    $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
-        if ($isReady && ($fWord || $audioErrorsData || $duration)) drawHeatmap();
-        if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
+    $: if ($isReady && ($fWord || $duration || $audioErrorsData)) {
+        drawHeatmap();
+    }
+
+    $: if ($deleteTuple[0] && peaksInstance) {
+        void removeRegion($deleteTuple[1]);
     }
 
     async function fetchJson() {
@@ -82,10 +85,7 @@
     }
 
     onMount(async () => {
-        // Lade gespeicherte Farben
-        loadSavedColors();
-
-        // Initialisiere den Worker und sende Farben
+        // Initialisiere den Worker
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
@@ -95,6 +95,9 @@
             data: { filePath: filePath + file.split(".")[0] }
         });
 
+        // Lade gespeicherte Farben
+        loadSavedColors();
+        void initComments(filePath);
         const module = await import("peaks.js");
         Peaks = module.default;
 
@@ -179,30 +182,20 @@
             audioElement = null;
         }
         duration.set(0);
-        isHover.set(false);
         isReady.set(false);
     });
 
-    const regionHover = _.debounce(
-        (segmentId: string | undefined, mousePosition: MousePosition) => {
-            if (segmentId) {
-                const find = $fWord.get(segmentId);
-                if (find && find.status !== "ok") {
-                    wordObj.set(find);
-                    modalPosition.set(mousePosition);
-                    isHover.set(true);
-                } else {
-                    const find = $audioErrorsData.get(segmentId);
-                    if (find) {
-                        wordObj.set(find);
-                        modalPosition.set(mousePosition);
-                        isHover.set(true);
-                    }
-                }
+    const regionHover = _.debounce((segmentId: string, mousePosition: MousePosition) => {
+        const find = $fWord.get(segmentId);
+        if (find && find.status !== "ok") {
+            hoverTuple.set([true, mousePosition, find as WordData]);
+        } else {
+            const find = $audioErrorsData.get(segmentId);
+            if (find) {
+                hoverTuple.set([true, mousePosition, find as AudioRange]);
             }
-        },
-        200
-    );
+        }
+    }, 200);
 
     const resizeObserver = new ResizeObserver(() => {
         if (peaksInstance) {
@@ -341,7 +334,7 @@
                 select(`#rect-${ID}`).remove();
             } else console.error("Fehler beim Löschen des Wortfehlers");
         }
-        isDelete.set(false);
+        deleteTuple.set([false, ""]);
     }
 
     // Initialize Peaks.js
@@ -405,7 +398,8 @@
 
                 peaks.on("segments.mouseenter", function (event) {
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
-                    regionHover(event.segment.id, mousePosition);
+                    const segment = event.segment.id;
+                    if (segment) regionHover(segment, mousePosition);
                 });
 
                 peaks.on("segments.enter", function (event) {
@@ -463,7 +457,7 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if (!$isHover) {
+        if (!$hoverTuple[0]) {
             if (event.key === "ArrowRight") {
                 event.preventDefault();
                 skipTime(5);

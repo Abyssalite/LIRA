@@ -1,20 +1,26 @@
 <script lang="ts">
-    import { isDelete, isHover, modalPosition, wordObj } from "$lib/stores/errorHoverStore";
+    import { deleteTuple, hoverTuple, type MousePosition } from "$lib/stores/errorHoverStore";
     import { getColor, type WordData } from "$lib/stores/dataStore";
     import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
     import { showErrorToast } from "$lib/toasts";
 
-    export let projectName: string;
-    export let sessionName: string;
+    export let filePath: string;
     let text = "";
-    let isCommented = false;
     let isOpen = false;
     let message = "";
+    let isHover: boolean;
+    let modalPosition: MousePosition;
+    let wordObj: WordData | AudioRange;
+    let commentModal: HTMLDivElement;
 
-    $: if ($wordObj?.ID) {
-        void fetchComment($wordObj.ID);
+    $: if ($hoverTuple) {
+        message = "";
+        isHover = $hoverTuple[0];
+        modalPosition = $hoverTuple[1];
+        wordObj = $hoverTuple[2];
+        void fetchComment(wordObj.ID);
     }
 
     function isWordData(data: WordData | AudioRange): data is WordData {
@@ -26,11 +32,10 @@
      */
     async function fetchComment(id: string): Promise<void> {
         try {
-            const comment = await em.getCommentByID(projectName, sessionName, id);
+            const comment = await em.getCommentByID(id);
             text = comment.comment;
-            isCommented = comment.isCommented;
 
-            if (isWordData($wordObj)) message = $wordObj?.word;
+            if (isWordData(wordObj)) message = wordObj?.word;
             else message = "Audio error";
         } catch (error) {
             console.error(error);
@@ -42,9 +47,9 @@
      * @returns position in px.
      */
     function calPositionX(): number {
-        if ($modalPosition.x < 200) return $modalPosition.x - 50;
-        else if (window.innerWidth < $modalPosition.x + 200) return $modalPosition.x - 350;
-        else return $modalPosition.x - 200;
+        if (modalPosition.x < 200) return modalPosition.x - 50;
+        else if (window.innerWidth < modalPosition.x + 200) return modalPosition.x - 350;
+        else return modalPosition.x - 200;
     }
 
     /**
@@ -52,43 +57,41 @@
      * @returns position in px.
      */
     function calPositionY(): number {
-        if ($modalPosition.y < window.innerHeight / 3 || $modalPosition.y > window.innerHeight / 2)
+        if (modalPosition.y < window.innerHeight / 3 || modalPosition.y > window.innerHeight / 2)
             return window.innerHeight / 3;
-        else return $modalPosition.y;
+        else return modalPosition.y;
     }
 
     async function onSave() {
         try {
-            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
-            else await em.addComment(projectName, sessionName, $wordObj.ID, text);
+            await em.addCommentByID(filePath, wordObj.ID, text);
         } catch (error) {
             console.error(error);
             showErrorToast("Fehler beim Speichern des Wortfehlers");
         }
         text = "";
-        isHover.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     }
 
     function onCancel() {
         text = "";
-        isHover.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     }
 
     async function onDelete() {
-        text = "";
         try {
-            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
-            if (isWordData($wordObj))
-                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "comparator.json");
-            else
-                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors.json");
+            await em.removeCommentByID(filePath, wordObj.ID);
+            if (isWordData(wordObj))
+                await em.removeWordByID(filePath, wordObj.ID, "comparator.json");
+            else await em.removeWordByID(filePath, wordObj.ID, "audio-errors.json");
         } catch (error) {
             console.error(error);
             showErrorToast("Fehler beim Löschen des Wortfehlers");
         }
 
-        isDelete.set(true);
-        isHover.set(false);
+        text = "";
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
+        deleteTuple.set([true, wordObj.ID]);
     }
 
     function formatTime(time: number): string {
@@ -105,36 +108,37 @@
     }
 </script>
 
-{#if $isHover}
-    <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
-        <div class="property">
-            {#if isWordData($wordObj)}
-                <h1>Transkriptwort:</h1>
-                <p>{message}</p>
-            {/if}
-        </div>
-        <div class="property">
-            <h1>Fehlertyp:</h1>
-            <p style="color: {getColor($wordObj?.status, `textview`)}">{$wordObj?.status}</p>
-        </div>
-        <div class="property">
-            <h1>Zeitstempel:</h1>
-            <p>{formatTime($wordObj?.start ?? 0)} - {formatTime($wordObj?.end ?? 0)}</p>
-        </div>
-        <div class="comment">
-            <h1>Kommentar</h1>
-            <textarea bind:value={text} placeholder="Geben Sie hier Ihren Kommentar ein ..."
-            ></textarea>
-        </div>
-        <ErrorDeleteDialog
-            bind:message
-            bind:isOpen
-            on:delete={onDelete}
-            on:save={onSave}
-            on:cancel={onCancel}
-        />
+<div
+    class="modal {isHover ? 'open' : ''}"
+    style="top: {calPositionY()}px; left: {calPositionX()}px;"
+    bind:this={commentModal}
+>
+    <div class="property">
+        {#if isWordData(wordObj)}
+            <h1>Transkriptwort:</h1>
+            <p>{message}</p>
+        {/if}
     </div>
-{/if}
+    <div class="property">
+        <h1>Fehlertyp:</h1>
+        <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
+    </div>
+    <div class="property">
+        <h1>Zeitstempel:</h1>
+        <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
+    </div>
+    <div class="comment">
+        <h1>Kommentar</h1>
+        <textarea bind:value={text} placeholder="Geben Sie hier Ihren Kommentar ein ..."></textarea>
+    </div>
+    <ErrorDeleteDialog
+        bind:message
+        bind:isOpen
+        on:delete={onDelete}
+        on:save={onSave}
+        on:cancel={onCancel}
+    />
+</div>
 
 <style>
     .property {
@@ -172,7 +176,7 @@
         height: 50px;
     }
 
-    .modal {
+    .modal.open {
         position: absolute;
         display: block;
         background: white;
@@ -184,5 +188,9 @@
         transform: translateY(1.3em);
         width: 400px;
         max-height: auto;
+    }
+
+    .modal {
+        display: none;
     }
 </style>

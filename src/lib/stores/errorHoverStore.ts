@@ -8,11 +8,14 @@ export interface MousePosition {
 }
 
 export interface Comments {
-    ID: number;
+    ID: string;
     Comment: string;
 }
 
-export const isHover = writable(false);
-export const modalPosition: Writable<MousePosition> = writable({ x: 0, y: 0 });
-export const wordObj: Writable<WordData | AudioRange> = writable();
-export const isDelete = writable(false);
+export const hoverTuple: Writable<[boolean, MousePosition, WordData | AudioRange]> = writable([
+    false,
+    { x: 0, y: 0 },
+    {} as WordData | AudioRange
+]);
+
+export const deleteTuple: Writable<[boolean, string]> = writable([false, ""]);
