@@ -24,7 +24,7 @@
         "build-docs": "mkdir -p docs; node genDocs/genDocs.js > docs/index.html",
         "pipeline": "npm run lint && npm run test && npm run build",
         "test:hurl:ci": "npm run build && npm run preview & SERVER_PID=$! && sleep 5 && npm run test:hurl && kill $SERVER_PID",
-        "test:playwright:ci": "npm run test:playwright && kill $SERVER_PID",
+        "test:playwright:ci": "npm run build && npm run preview & && npm run test:playwright && kill $SERVER_PID",
         "test:unit:ci": "npm run build && npm run preview & SERVER_PID=$! && sleep 5 && npm run test:unit && kill $SERVER_PID"
     },
     "devDependencies": {
