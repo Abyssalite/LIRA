@@ -183,6 +183,7 @@
         }
         duration.set(0);
         isReady.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     });
 
     const regionHover = _.debounce((segmentId: string, mousePosition: MousePosition) => {

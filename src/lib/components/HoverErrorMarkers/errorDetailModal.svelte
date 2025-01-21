@@ -10,7 +10,7 @@
     let text = "";
     let isOpen = false;
     let message = "";
-    let isHover: boolean;
+    let isHover = false;
     let modalPosition: MousePosition;
     let wordObj: WordData | AudioRange;
     let commentModal: HTMLDivElement;
@@ -110,7 +110,7 @@
 
 <div
     class="modal {isHover ? 'open' : ''}"
-    style="top: {calPositionY()}px; left: {calPositionX()}px;"
+    style={isHover ? `top: ${calPositionY()}px; left: ${calPositionX()}px;` : ""}
     bind:this={commentModal}
 >
     <div class="property">
