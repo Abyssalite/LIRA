@@ -13,7 +13,7 @@ stages:
     - sonarcube-check
     - sonarqube-vulnerability-report
     - deploy
-    
+
 lint: # need to move to pre_commit hook
     stage: lint
     before_script:
@@ -60,7 +60,7 @@ test_hurl:
 test_playwright:
     stage: test
     needs:
-        - ["test_hurl"]
+        - ["start_server_test"]
     before_script:
         - apt-get update && apt-get upgrade -y
         - apt-get install -y libasound2
@@ -72,7 +72,7 @@ test_playwright:
 test_unit:
     stage: test
     needs:
-        - ["test_playwright"]
+        - ["start_server_test"]
     before_script:
         - apt-get update && apt-get upgrade -y
         - apt-get install -y libasound2
