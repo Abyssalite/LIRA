@@ -31,7 +31,6 @@ export function initializeData(file: string) {
         console.log("errorComment.json does not exist. Creating it...");
         saveData(file);
     } else {
-        console.log("errorComment.json already exists. Loading data...");
         loadData(filePath);
     }
 }

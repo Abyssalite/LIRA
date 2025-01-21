@@ -12,6 +12,7 @@
     let message = "";
 
     $: if ($wordObj?.ID) {
+        message = "";
         void fetchComment($wordObj.ID);
     }
 
@@ -71,7 +72,6 @@
     }
 
     async function onDelete() {
-        text = "";
         try {
             await em.removeCommentByID(filePath, $wordObj.ID);
             if (isWordData($wordObj))
@@ -82,8 +82,9 @@
             showErrorToast("Fehler beim Löschen des Wortfehlers");
         }
 
-        isDelete.set(true);
+        text = "";
         isHover.set(false);
+        isDelete.set(true);
     }
 
     function formatTime(time: number): string {
@@ -141,6 +142,11 @@
         font-weight: bold;
         font-size: 1em;
         width: 10em;
+        margin-right: 1em;
+    }
+
+    .property p {
+        text-align: left;
     }
 
     .comment {
@@ -149,13 +155,17 @@
         margin: 1em 0 0.8em 0;
     }
 
+    .comment h1 {
+        margin: 0 0 0.5em 0;
+    }
+
     .comment textarea {
         border: 1px solid lightgray;
         border-radius: 10px;
         width: 100%;
         min-height: 50px;
         max-height: 160px;
-        height: 160px;
+        height: 50px;
     }
 
     .modal {
@@ -169,6 +179,6 @@
         z-index: 10;
         transform: translateY(1.3em);
         width: 400px;
-        max-height: 400px;
+        max-height: auto;
     }
 </style>

@@ -187,19 +187,17 @@
     const regionHover = _.debounce(
         (segmentId: string | undefined, mousePosition: MousePosition) => {
             if (segmentId) {
-                const word = $fWord.get(segmentId);
-                if (word && word.status !== "ok") {
-                    isHover.set(true);
+                const find = $fWord.get(segmentId);
+                if (find && find.status !== "ok") {
+                    wordObj.set(find);
                     modalPosition.set(mousePosition);
-                    wordObj.set(word);
+                    isHover.set(true);
                 } else {
-                    const word = $audioErrorsData.find(
-                        (obj: { ID: string }) => obj.ID === segmentId
-                    );
-                    if (word) {
-                        isHover.set(true);
+                    const find = $audioErrorsData.get(segmentId);
+                    if (find) {
+                        wordObj.set(find);
                         modalPosition.set(mousePosition);
-                        wordObj.set(word);
+                        isHover.set(true);
                     }
                 }
             }
@@ -309,29 +307,40 @@
     }
 
     function removeRegion(ID: string) {
-        let updatedWord: WordData | undefined;
-        fWord.update((map) => {
-            const updatedMap = new Map(map);
+        const find = $fWord.get(ID);
+        if (find) {
+            const updatedWord = {
+                ...find,
+                status: "ok"
+            };
 
-            // Get the existing object, modify it, and update the map
-            const findWord = updatedMap.get(ID);
-            if (findWord) {
-                updatedWord = {
-                    ...findWord,
-                    status: "ok"
-                };
+            fWord.update((map) => {
+                const updatedMap = new Map(map);
                 updatedMap.set(ID, updatedWord);
-            } else console.error("Fehler beim Löschen des Wortfehlers");
-
-            return updatedMap;
-        });
-        if (updatedWord) {
+                return updatedMap;
+            });
             peaksInstance.segments.getSegment(ID)?.update({
                 startTime: updatedWord.start ?? 0,
                 endTime: updatedWord.start ?? 0,
                 color: getColor(updatedWord.status, `wave`)
             });
             select(`#rect-${ID}`).remove();
+        } else {
+            const find = $audioErrorsData.get(ID);
+            if (find) {
+                const updatedWord = {
+                    ...find,
+                    status: "ok"
+                };
+
+                audioErrorsData.update((map) => {
+                    const updatedMap = new Map(map);
+                    updatedMap.set(ID, updatedWord);
+                    return updatedMap;
+                });
+                peaksInstance.segments.removeById(ID);
+                select(`#rect-${ID}`).remove();
+            } else console.error("Fehler beim Löschen des Wortfehlers");
         }
         isDelete.set(false);
     }
@@ -359,7 +368,7 @@
                 editable: false,
                 overlayOpacity: 1,
                 overlayBorderWidth: 1,
-                overlayCornerRadius: 5
+                overlayCornerRadius: 3
             },
 
             axisLabelColor: "#000c",
@@ -410,6 +419,7 @@
     //New home for heatmap
     function drawHeatmap() {
         const wordData = Array.from($fWord.values());
+        const audioError = Array.from($audioErrorsData.values());
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
@@ -419,11 +429,11 @@
         svg.selectAll("*").remove();
 
         // Filter out words with status "ok"
-        const filteredData = wordData.filter((d) => d.status !== "ok");
+        const filteredWordData = wordData.filter((d) => d.status !== "ok");
 
         // Draw rectangles representing word data
         svg.selectAll("rect.word")
-            .data(filteredData)
+            .data(filteredWordData)
             .enter()
             .append("rect")
             .attr("class", "word")
@@ -434,9 +444,11 @@
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
+        const filteredAudioError = audioError.filter((d) => d.status !== "ok");
+
         // Draw rectangles representing audio error data
         svg.selectAll("rect.error")
-            .data($audioErrorsData)
+            .data(filteredAudioError)
             .enter()
             .append("rect")
             .attr("class", "error")
