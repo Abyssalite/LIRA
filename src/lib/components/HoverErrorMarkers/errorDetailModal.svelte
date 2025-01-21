@@ -131,8 +131,8 @@
     async function onCut() {
         console.log("Aktuelle Werte:", {
             wavPath,
-            startTime: $wordObj?.start,
-            endTime: $wordObj?.end
+            startTime: wordObj?.start,
+            endTime: wordObj?.end
         });
 
         if (!wavPath) {
@@ -140,7 +140,7 @@
             showErrorToast("wavPath ist nicht verfügbar.");
             return;
         }
-        if (!$wordObj?.start || !$wordObj?.end || !wavPath) {
+        if (!wordObj?.start || !wordObj?.end || !wavPath) {
             console.error("Fehlende Felder: startTime, endTime oder wavPath");
             showErrorToast("Fehlende Felder: startTime, endTime oder wavPath");
             return;
@@ -149,11 +149,11 @@
         try {
             const action: QueueAction = {
                 action: "cut",
-                startTime: $wordObj?.start,
-                endTime: $wordObj?.end
+                startTime: wordObj?.start,
+                endTime: wordObj?.end
             };
             console.log("QueueAction: " + action);
-            console.log("Timestamp: " + $wordObj?.start + $wordObj?.end);
+            console.log("Timestamp: " + wordObj?.start + wordObj?.end);
 
             const response = await addAction(projectName, sessionName, wavPath, action);
             queue = response.queue;
@@ -184,18 +184,18 @@
     bind:this={commentModal}
 >
     <div class="property">
-        {#if isWordData($wordObj)}
+        {#if isWordData(wordObj)}
             <h1>Transkriptwort:</h1>
             <p>{message}</p>
         {/if}
     </div>
     <div class="property">
         <h1>Fehlertyp:</h1>
-        <p style="color: {getColor($wordObj?.status, `textview`)}">{$wordObj?.status}</p>
+        <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
     </div>
     <div class="property">
         <h1>Zeitstempel:</h1>
-        <p>{formatTime($wordObj?.start ?? 0)} - {formatTime($wordObj?.end ?? 0)}</p>
+        <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
     </div>
     <div class="comment">
         <h1>Kommentar</h1>
