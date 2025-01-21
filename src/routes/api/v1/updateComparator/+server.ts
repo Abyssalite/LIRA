@@ -1,6 +1,15 @@
 import { updateComparator } from "$lib/updateComparator";
 import type { RequestHandler } from "@sveltejs/kit";
 
+/**
+ * POST request handler to start audio processing.
+ * 
+ * THis handler expect a JSON request body containing "exportAudioPath".
+ * Then it calls the "updateComparator" function with the provided path to start the audio processing.
+ * 
+ * @param param0
+ * @returns - HTTP response indicating success or failure of the request.
+ */
 export const POST: RequestHandler = async ({ request }) => {
     try {
         const { exportAudioPath } = await request.json();
