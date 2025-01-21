@@ -371,8 +371,8 @@
                     rounded-md text-gray-800 focus:ring-0"
                     type="number"
                     step="0.1"
-                    min="0"
-                    max="1"
+                    min="500"
+                    max="1500"
                     bind:value={newSilenceThreshold}
                 />
 
@@ -384,7 +384,7 @@
                     aria-label="Decrease"
                     on:click={() => {
                         // Decrease the threshold, ensuring it doesn't go below the minimum (0)
-                        let newValue = parseFloat(newSilenceThreshold) - 0.1;
+                        let newValue = parseFloat(newSilenceThreshold) - 1;
                         if (newValue >= 0) newSilenceThreshold = newValue.toFixed(2);
                     }}
                 >
@@ -410,7 +410,7 @@
                     aria-label="Increase"
                     on:click={() => {
                         // Increase the threshold, ensuring it doesn't exceed the maximum (1)
-                        let newValue = parseFloat(newSilenceThreshold) + 0.1;
+                        let newValue = parseFloat(newSilenceThreshold) + 1;
                         if (newValue <= 1) newSilenceThreshold = newValue.toFixed(2);
                     }}
                 >
@@ -443,7 +443,7 @@
                     type="number"
                     step="0.1"
                     min="0"
-                    max="1"
+                    max="30"
                     bind:value={newSilenceLengthThreshold}
                 />
 
