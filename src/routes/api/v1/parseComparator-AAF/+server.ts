@@ -90,42 +90,81 @@ export const POST: RequestHandler = async ({ request }) => {
  */
 function generateMarker(data: MarkerData[]) {
     let lastValidEnd = 0; // Speichert den letzten gültigen `end`-Wert
-    let lastComputedStart: number | null = null; // Speichert den zuletzt berechneten Mittelwert
 
-    // Finde den nächsten gültigen `start`-Wert für jeden Eintrag
+    /* Für Mittelwertberechnung, welche eventuell obsolet geworden ist
+        let lastComputedStart: number | null = null; // Speichert den zuletzt berechneten Mittelwert
+    
+        // Finde den nächsten gültigen `start`-Wert für jeden Eintrag
+        const filledData = data.map((item, index) => {
+            if (item.start !== undefined) {
+                lastValidEnd = item.end ?? item.start; // Aktualisiere den letzten gültigen Endwert (oder Startwert, wenn Endwert fehlt)
+                lastComputedStart = null; // Zurücksetzen, da wir jetzt einen echten Startwert haben
+                return item; // Wenn der `start`-Wert existiert, behalte ihn
+            }
+    
+            // Suche den nächsten gültigen `start`-Wert
+            let nextValidStart: number | null = null;
+            for (let i = index + 1; i < data.length; i++) {
+                if (data[i].start !== undefined) {
+                    nextValidStart = data[i].start ?? null;
+                    break;
+                }
+            }
+    
+            // Berechne den Mittelwert basierend auf `lastValidEnd` und `nextValidStart`
+            const computedStart =
+                lastValidEnd !== null && nextValidStart !== null
+                    ? (lastValidEnd + nextValidStart) / 2 // Mittelwert berechnen
+                    : lastValidEnd !== null
+                      ? lastValidEnd // Nur der letzte gültige Endwert vorhanden
+                      : nextValidStart; // Nur der nächste gültige Startwert vorhanden
+    
+            // Falls aufeinanderfolgende Einträge ohne `start`-Wert, nutze den zuletzt berechneten Startwert
+            if (computedStart === undefined && lastComputedStart !== null) {
+                item.start = lastComputedStart;
+            } else {
+                item.start = computedStart ?? 0; // Fallback zu 0, falls keine Werte gefunden
+            }
+    
+            // Speichere den berechneten Startwert für den nächsten Eintrag
+            lastComputedStart = item.start;
+    
+            return item;
+        });
+    */
     const filledData = data.map((item, index) => {
         if (item.start !== undefined) {
             lastValidEnd = item.end ?? item.start; // Aktualisiere den letzten gültigen Endwert (oder Startwert, wenn Endwert fehlt)
-            lastComputedStart = null; // Zurücksetzen, da wir jetzt einen echten Startwert haben
             return item; // Wenn der `start`-Wert existiert, behalte ihn
         }
 
-        // Suche den nächsten gültigen `start`-Wert
-        let nextValidStart: number | null = null;
-        for (let i = index + 1; i < data.length; i++) {
-            if (data[i].start !== undefined) {
-                nextValidStart = data[i].start ?? null;
-                break;
+        if (item.status === "missing in audio") {
+            // Finde den letzten gültigen Endwert
+            let lastEnd = 0;
+            for (let i = index - 1; i >= 0; i--) {
+                if (data[i].end !== undefined) {
+                    lastEnd = data[i].end;
+                    break;
+                }
             }
-        }
 
-        // Berechne den Mittelwert basierend auf `lastValidEnd` und `nextValidStart`
-        const computedStart =
-            lastValidEnd !== null && nextValidStart !== null
-                ? (lastValidEnd + nextValidStart) / 2 // Mittelwert berechnen
-                : lastValidEnd !== null
-                  ? lastValidEnd // Nur der letzte gültige Endwert vorhanden
-                  : nextValidStart; // Nur der nächste gültige Startwert vorhanden
+            // Finde den nächsten gültigen Startwert
+            let nextStart = 0;
+            for (let i = index + 1; i < data.length; i++) {
+                if (data[i].start !== undefined) {
+                    nextStart = data[i].start;
+                    break;
+                }
+            }
 
-        // Falls aufeinanderfolgende Einträge ohne `start`-Wert, nutze den zuletzt berechneten Startwert
-        if (computedStart === undefined && lastComputedStart !== null) {
-            item.start = lastComputedStart;
+            // Setze Start- und Endzeit für "missing in audio"
+            item.start = lastEnd;
+            item.end = nextStart;
         } else {
-            item.start = computedStart ?? 0; // Fallback zu 0, falls keine Werte gefunden
+            // Standardmäßig keine Änderung, falls `start` fehlt und kein "missing in audio"
+            item.start = item.start ?? 0;
+            item.end = item.end ?? item.start;
         }
-
-        // Speichere den berechneten Startwert für den nächsten Eintrag
-        lastComputedStart = item.start;
 
         return item;
     });
@@ -138,7 +177,7 @@ function generateMarker(data: MarkerData[]) {
         }
     });
 
-    // Sicherstellen, dass Positionen einzigartig sind und nur Fehler sind
+    // Sicherstellen, dass Positionen einzigartig sind und nur Fehler mit "missing in audio", "extra in audio" oder "wrong in audio" berücksichtigt werden
     const relevantData = filledData.filter((item) =>
         ["missing in audio", "extra in audio", "wrong in audio"].includes(item.status)
     );
