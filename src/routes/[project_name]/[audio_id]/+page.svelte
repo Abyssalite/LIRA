@@ -5,12 +5,13 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/stores/errorHoverStore.js";
+    import { hoverTuple } from "$lib/stores/errorHoverStore.js";
     import { isReady } from "$lib/stores/dataStore.js";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
     import ErrorExportButton from "$lib/components/errorExportButton.svelte";
+    import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -78,9 +79,7 @@
     });
 
     function handleClick() {
-        if ($isHover) {
-            isHover.set(false); // Close the dropdown if the click is outside
-        }
+        hoverTuple.update(([, modalPosition, wordObj]) => [false, modalPosition, wordObj]);
     }
 </script>
 
@@ -160,6 +159,7 @@
             <ErrorExportButton {projectName} {sessionName} />
         {/if}
     </div>
+    <ErrorDetailModal {filePath} />
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>
