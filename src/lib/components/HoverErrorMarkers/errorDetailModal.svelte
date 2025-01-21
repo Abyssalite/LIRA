@@ -5,6 +5,8 @@
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
     import { showErrorToast } from "$lib/toasts";
+    import { addAction, type QueueAction } from "$lib/queueAPI";
+    import { onMount } from "svelte";
 
     export let projectName: string;
     export let sessionName: string;
@@ -12,6 +14,28 @@
     let isCommented = false;
     let isOpen = false;
     let message = "";
+    let queue: QueueAction[] = [];
+    let wavPath = "";
+
+    onMount(async () => {
+        try {
+            const response = await fetch("/api/v1/getwavpath", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ projectName, sessionName })
+            });
+            if (response.ok) {
+                const data = await response.json();
+                wavPath = data.wavPath;
+            } else {
+                console.error("Failed to get wav path");
+            }
+        } catch (error) {
+            console.error("Error getting wav path:", error);
+        }
+    });
 
     $: if ($wordObj?.ID) {
         void fetchComment($wordObj.ID);
@@ -91,9 +115,20 @@
         isHover.set(false);
     }
 
-    function onCut() {
-        //TODO: get start and end time of timestamp
-        //TODO: add to cutting queue
+    async function onCut() {
+        try {
+            const action: QueueAction = {
+                action: "cut",
+                startTime: $wordObj?.start,
+                endTime: $wordObj?.end
+            };
+            const response = await addAction(projectName, sessionName, wavPath, action);
+            queue = response.queue;
+            console.log("Aktion hinzugefügt:", response);
+        } catch (error) {
+            console.error("Fehler beim Hinzufügen der Aktion:", error);
+            showErrorToast("Fehler beim Ausschneiden des Fehlers");
+        }
     }
 
     function formatTime(time: number): string {
