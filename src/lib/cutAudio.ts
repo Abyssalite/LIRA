@@ -3,7 +3,7 @@ import ffmpeg from "fluent-ffmpeg";
 import fs from "fs/promises";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import path from "path";
-import { exec } from 'child_process';
+import { exec } from "child_process";
 
 ffmpeg.setFfmpegPath(ffmpegPath.path);
 
@@ -106,7 +106,7 @@ export async function cutAudio(queue: Queue) {
 }
 
 function checkForFFMPEG() {
-    exec('ffmpeg -version', (error, stdout, stderr) => {
+    exec("ffmpeg -version", (error, stdout, stderr) => {
         if (error) {
             console.error("FFMPEG not found:", error);
             return;
