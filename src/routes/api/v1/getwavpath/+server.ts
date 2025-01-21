@@ -21,8 +21,6 @@ export const POST: RequestHandler = async ({ request }) => {
 
         const wavPath = path.join(process.cwd(), "uploads", project, session, wavFile);
 
-        
-
         return new Response(JSON.stringify({ wavPath }), { status: 200 });
     } catch (error) {
         console.error("Error getting wav path:", error);
