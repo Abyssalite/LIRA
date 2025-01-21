@@ -164,7 +164,6 @@
         }
     }
 
-   
     function formatTime(time: number): string {
         const hours = Math.floor(time / 3600)
             .toString()
