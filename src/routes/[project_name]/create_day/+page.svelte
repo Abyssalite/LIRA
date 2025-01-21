@@ -154,41 +154,45 @@
             class="btn-back"
             on:click={async () => {
                 if ($isUploadComplete) {
+                    $isTranscriptionInProgress = true;
                     try {
-                        $isTranscriptionInProgress = true;
                         await startTranscription();
-                        window.location.href = `/${projectName}`;
                     } catch (error) {
-                        console.error("Error starting transcription:", error);
-                    } finally {
-                        $isTranscriptionInProgress = false;
+                        console.log(error);
                     }
+                    window.location.href = `/${projectName}`;
                 } else {
                     window.location.href = `/${projectName}`;
                 }
             }}
             disabled={$isTranscriptionInProgress}
         >
-            Zurück zur Aufnahmeübersicht
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zurück zur Aufnahmeübersicht
+            {/if}
         </button>
 
         <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
+                $isTranscriptionInProgress = true;
                 try {
-                    $isTranscriptionInProgress = true;
                     await startTranscription();
-                    window.location.href = `/${projectName}/${sessionName}`;
                 } catch (error) {
-                    console.error("Error starting transcription:", error);
-                } finally {
-                    $isTranscriptionInProgress = false;
+                    console.log(error);
                 }
+                window.location.href = `/${projectName}/${sessionName}`;
             }}
             disabled={$isTranscriptionInProgress || $isUploadComplete === false}
         >
-            Zur Visualisierung
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zur Visualisierung
+            {/if}
         </button>
     </div>
 </div>
