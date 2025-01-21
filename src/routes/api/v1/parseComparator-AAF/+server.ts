@@ -215,12 +215,7 @@ function generateMarker(data: MarkerData[]) {
     // Generate the marker list
     listOfMarker = relevantData.map((item) => ({
         Length: {
-            value:
-                item.status === "missing in audio"
-                    ? 0
-                    : item.end && item.start
-                      ? Math.floor((item.end ?? 0) - (item.start ?? 0))
-                      : 0
+            value: item.end && item.start ? Math.floor((item.end ?? 0) - (item.start ?? 0)) : 0
         },
         Position: { value: Math.floor(item.start ?? 0) },
         Comment: {
