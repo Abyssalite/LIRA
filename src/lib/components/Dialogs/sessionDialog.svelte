@@ -232,8 +232,7 @@
 
         //SilenceThreshold
         const postUrl =
-            `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=` +
-            `${projectName}`;
+            `${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=` + `${projectName}`;
         try {
             const response = await fetch(postUrl, {
                 method: "POST",
@@ -251,7 +250,7 @@
             console.log(err);
             //error = "Failed to update similarityThreshold.";
         }
-        
+
         //SilenceLengthThreshold
         try {
             const response = await fetch(postUrl, {
