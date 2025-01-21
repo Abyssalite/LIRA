@@ -16,7 +16,9 @@ function compStatus(item1: DataItem, item2: DataItem): boolean {
 
 // internal function for comparing two items start and end time within a tolerance
 function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boolean {
-    const item1End = Array.isArray(item1.word_end) ? item1.word_end[item1.word_end.length - 1] : item1.word_end;
+    const item1End = Array.isArray(item1.word_end)
+        ? item1.word_end[item1.word_end.length - 1]
+        : item1.word_end;
     const item2Start = Array.isArray(item2.word_start) ? item2.word_start[0] : item2.word_start;
     return (
         item1End !== undefined &&
