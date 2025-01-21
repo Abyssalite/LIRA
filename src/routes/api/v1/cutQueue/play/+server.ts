@@ -14,6 +14,7 @@ import type { RequestHandler } from "@sveltejs/kit";
  */
 export const POST: RequestHandler = async ({ request }) => {
     try {
+        console.log(request.json());
         const { project, session } = await request.json();
 
         if (!project || !session) {

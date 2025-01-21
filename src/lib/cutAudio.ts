@@ -16,7 +16,7 @@ export async function cutAudio(queue: Queue) {
     await fs.mkdir(tempDir, { recursive: true });
 
     let lastEndTime = 0;
-    const tempFiles: string[] = [];
+    const tempFiles: string[] = [];  
 
     for (const queueAction of queueActions) {
         const startTime = queueAction.startTime;
@@ -25,6 +25,7 @@ export async function cutAudio(queue: Queue) {
         // Create a temp file for the section to keep before the current queue action
         const tempOutputFile = path.join(tempDir, `temp_${lastEndTime}_${startTime}.wav`);
         tempFiles.push(tempOutputFile);
+
 
         try {
             await new Promise<void>((resolve, reject) => {

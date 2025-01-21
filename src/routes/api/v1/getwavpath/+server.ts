@@ -19,7 +19,9 @@ export const POST: RequestHandler = async ({ request }) => {
             return new Response("No valid wav file found", { status: 404 });
         }
 
-        const wavPath = `/uploads/${project}/${session}/${wavFile}`;
+        const wavPath = path.join(process.cwd(), "uploads", project, session, wavFile);
+
+        
 
         return new Response(JSON.stringify({ wavPath }), { status: 200 });
     } catch (error) {
