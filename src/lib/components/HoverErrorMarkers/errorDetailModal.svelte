@@ -23,8 +23,8 @@
     let wavPath: string | null = null;
 
     onMount(async () => {
-        console.log("ON MOUNT");
-        console.log("(BEFORE FETCH - Fetching wavPath for:", { project, session });
+        //console.log("ON MOUNT");
+        //console.log("(BEFORE FETCH - Fetching wavPath for:", { project, session });
 
         try {
             const response = await fetch("/api/v1/getwavpath", {
@@ -36,14 +36,14 @@
             });
 
             const data = await response.json();
-            console.log("API Response:", data);
+            //console.log("API Response:", data);
             wavPath = data.wavPath;
-            console.log("Wav Path: ", data.wavPath);
+            //console.log("Wav Path: ", data.wavPath);
         } catch (error) {
             console.error("Error getting wav path:", error);
         }
 
-        console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
+        //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
     });
 
     $: if ($hoverTuple) {
@@ -150,12 +150,12 @@
                 startTime: wordObj?.start,
                 endTime: wordObj?.end
             };
-            console.log("QueueAction: " + action);
-            console.log("Timestamp: " + wordObj?.start + wordObj?.end);
+            //console.log("QueueAction: " + action);
+            //console.log("Timestamp: " + wordObj?.start + wordObj?.end);
 
             const response = await addAction(project, session, wavPath, action);
             queue = response.queue;
-            console.log("Aktion hinzugefügt:", response);
+            //console.log("Aktion hinzugefügt:", response);
         } catch (error) {
             console.error("Fehler beim Hinzufügen der Aktion:", error);
             showErrorToast("Fehler beim Ausschneiden des Fehlers");
