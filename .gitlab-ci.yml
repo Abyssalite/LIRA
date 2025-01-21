@@ -10,6 +10,12 @@ stages:
     - sonarqube-vulnerability-report
     - deploy
 
+default:
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+
 lint: # need to move to pre_commit hook
     stage: lint
     before_script:
