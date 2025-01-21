@@ -13,7 +13,7 @@ stages:
     - sonarcube-check
     - sonarqube-vulnerability-report
     - deploy
-
+    
 lint: # need to move to pre_commit hook
     stage: lint
     before_script:
@@ -66,10 +66,6 @@ test_playwright:
         - apt-get install -y libasound2
         - npm i
     script:
-        - npm run build
-        - npm run preview &
-        - cd server
-        - node server.mjs &
         - npm run test:playwright:ci
     allow_failure: true
 
