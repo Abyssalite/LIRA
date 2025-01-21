@@ -3,6 +3,7 @@ import ffmpeg from "fluent-ffmpeg";
 import fs from "fs/promises";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import path from "path";
+import { exec } from 'child_process';
 
 ffmpeg.setFfmpegPath(ffmpegPath.path);
 
@@ -105,15 +106,15 @@ export async function cutAudio(queue: Queue) {
 }
 
 function checkForFFMPEG() {
-    // check if ffmpeg is installed
-    try {
-        ffmpeg.getAvailableEncoders((err) => {
-            if (err) {
-                console.error("FFMPEG not found:", err);
-            }
-            console.log("FFMPEG found");
-        });
-    } catch (err) {
-        console.error("FFMPEG not found:", err);
-    }
+    exec('ffmpeg -version', (error, stdout, stderr) => {
+        if (error) {
+            console.error("FFMPEG not found:", error);
+            return;
+        }
+        if (stderr) {
+            console.error("FFMPEG error:", stderr);
+            return;
+        }
+        console.log("FFMPEG found:", stdout);
+    });
 }
