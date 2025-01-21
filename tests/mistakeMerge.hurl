@@ -1,5 +1,5 @@
 
-POST http://localhost:5173/api/v1/mistakeMerge
+POST http://localhost:3000/api/v1/mistakeMerge
 Content-Type: application/json
 
 {
@@ -11,7 +11,7 @@ Content-Type: application/json
 HTTP 200
 
 
-POST http://localhost:5173/api/v1/mistakeMerge
+POST http://localhost:3000/api/v1/mistakeMerge
 Content-Type: application/json
 
 {
@@ -23,7 +23,7 @@ HTTP 500
 
 
 
-POST http://localhost:5173/api/v1/mistakeMerge
+POST http://localhost:3000/api/v1/mistakeMerge
 Content-Type: application/json
 {
   "timeTolerance": "istEinStringSondernKeineZahl",

@@ -14,7 +14,20 @@ stages:
     - sonarqube-vulnerability-report
     - deploy
 
-start_server:
+default:
+    cache:
+        paths:
+            - node_modules/
+
+lint: # need to move to pre_commit hook
+    stage: lint
+    before_script:
+        - npm i
+        - npm run format
+    script:
+        - npm run lint:fix
+
+start_server_test:
     stage: test
     before_script:
         - apt-get update && apt-get upgrade -y
@@ -36,31 +49,49 @@ test_lint:
 test_hurl:
     stage: test
     needs:
-        - ["start_server"]
+        - ["start_server_test"]
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
-        - npm run test:hurl
+        - npm run build
+        - npm run preview &
+        - cd server
+        - node server.mjs &
+        - npm run test:hurl:ci
     allow_failure: true
 
 test_playwright:
     stage: test
     needs:
-        - ["start_server"]
+        - ["test_hurl"]
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
-        - npm run test:playwright
+        - npm run build
+        - npm run preview &
+        - cd server
+        - node server.mjs &
+        - npm run test:playwright:ci
     allow_failure: true
 
 test_unit:
     stage: test
     needs:
-        - ["start_server"]
+        - ["test_playwright"]
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
-        - npm run test:unit
+        - npm run build
+        - npm run preview &
+        - cd server
+        - node server.mjs &
+        - npm run test:unit:ci
     allow_failure: true
 
 build:
