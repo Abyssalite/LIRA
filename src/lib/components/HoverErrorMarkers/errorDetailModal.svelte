@@ -39,7 +39,6 @@
             console.log("API Response:", data);
             wavPath = data.wavPath;
             console.log("Wav Path: ", data.wavPath);
-            
         } catch (error) {
             console.error("Error getting wav path:", error);
         }
