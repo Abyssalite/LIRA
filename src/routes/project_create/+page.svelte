@@ -12,18 +12,8 @@
     /**
      * Handles the button click for the method selection
      */
-    async function methodHandleButton(method: string) {
+    function methodHandleButton(method: string) {
         selectedMethod = method;
-
-        await fetch(`${SVELTE_URL}/api/v1/fileManager/setProjectSettings?name=${projectName}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                selectedMethod
-            })
-        });
     }
 
     // Store if the project is uploaded and complete
@@ -46,9 +36,16 @@
         });
     }
 
-    // Function to check if the input length is 100 or more
-    $: if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
-        showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
+    $: {
+        // Trim spaces at the start and end of each input
+        projectName = projectName.trim();
+        speaker = speaker.trim();
+        publisher = publisher.trim();
+
+        // Function to check if the input length is 100 or more
+        if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
+            showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
+        }
     }
 </script>
 
@@ -207,15 +204,21 @@
         color: white;
         font-weight: bold;
         padding: 0.5rem;
-        margin: 1rem 0;
+        margin: 1rem 0.6013979436%;
         border-radius: 4px;
         border-color: #f97316;
-        width: 49.5%;
+        width: 48.5%;
+        text-align: center;
+        transition:
+            transform 0.3s ease,
+            background-color 0.3s ease;
     }
+
     .btn-method.selected {
         background-color: #f97316;
     }
+
     .btn-method:hover {
-        border: solid 1px #f97316;
+        transform: scale(1.05); /* Visuelle Vergrößerung */
     }
 </style>

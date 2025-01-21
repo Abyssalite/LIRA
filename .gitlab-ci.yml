@@ -17,8 +17,11 @@ stages:
 lint: # need to move to pre_commit hook
     stage: lint
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
         - npm run format
+        - npm run build
     script:
         - npm run lint:fix
 
@@ -37,7 +40,11 @@ start_server_test:
 test_lint:
     stage: test
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
+        - npm run format
+        - npm run build
     script:
         - npm run lint
 

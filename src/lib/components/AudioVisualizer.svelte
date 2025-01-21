@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
-    import { setProgressToast, showInfoToast, showProgressToast } from "$lib/toasts";
+    import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
     import _ from "lodash";
     import type {
         PeaksInitCallback,
@@ -16,14 +16,17 @@
         isReady,
         loadWordData,
         loadSavedColors,
-        type WordData,
         wordColors,
-        loadAudioErrors,
-        audioErrorsData
-    } from "$lib/dataStore";
-    import { duration } from "$lib/audioStore";
-    import { isHover, modalPosition, wordObj, isDelete } from "$lib/errorHoverStore";
-    import type { MousePosition } from "./HoverErrorMarkers/types";
+        type WordData
+    } from "$lib/stores/dataStore";
+    import { audioErrorsData, duration, loadAudioErrors } from "$lib/stores/audioStore";
+    import {
+        isHover,
+        modalPosition,
+        wordObj,
+        isDelete,
+        type MousePosition
+    } from "$lib/stores/errorHoverStore";
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
@@ -48,15 +51,15 @@
     let inputHours = 0,
         inputMinutes = 0,
         inputSeconds = 0;
-    let zoomValues = [300, 240, 180, 120, 60, 10]; // in second
-    let currentZoom = 2;
+    let zoomValues = [300, 240, 180, 120, 60, 30, 20, 10]; // in second
+    let currentZoom = 6;
     let autoScroll = true;
     let currentTime = 0;
     let volume = 1.0;
     let isPlaying = false;
 
     $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
-        if (($fWord || $audioErrorsData || $duration) && $isReady) drawHeatmap();
+        if ($isReady && ($fWord || $audioErrorsData || $duration)) drawHeatmap();
         if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
     }
 
@@ -86,8 +89,6 @@
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
-        worker.postMessage({ action: "initializeColors", data: $wordColors });
-
         // Lade Audio-Daten im Worker
         worker.postMessage({
             action: "loadAudio",
@@ -107,7 +108,7 @@
             });
 
         // Lade Audio-Fehlerdaten
-        const fileName = file.split(".")[0] + "_audio-errors.json";
+        const fileName = "audio-errors.json";
         // Erzeuge den JSON-Dateinamen aus der MP3-Datei
 
         await loadAudioErrors(filePath, fileName).catch((error) => {
@@ -119,7 +120,7 @@
             .then(() => {
                 worker.postMessage({
                     action: "prepareSegments",
-                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData }
+                    data: { wordDatas: $fWord, audioErrors: $audioErrorsData, colors: $wordColors }
                 });
             })
             .catch((error) => {
@@ -146,7 +147,8 @@
                 audioElement.currentTime = data.start;
             }
             if (action === "noMistake") {
-                showInfoToast("Can't find mistake");
+                removeToast(0);
+                showInfoToast("Kein Fehler gefunden");
             }
         };
 
@@ -155,9 +157,16 @@
             audioElement.oncanplaythrough = () => {
                 duration.set(audioElement?.duration ?? 0);
             };
-            resizeObserver.observe(zoomviewContainer);
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
+            });
+
+            resizeObserver.observe(zoomviewContainer);
+            overviewContainer.addEventListener("mousedown", () => {
+                audioElement?.pause();
+            });
+            overviewContainer.addEventListener("mouseup", () => {
+                if (isPlaying) void audioElement?.play();
             });
         }
     });
@@ -177,11 +186,18 @@
     const regionHover = _.debounce(
         (segmentId: string | undefined, mousePosition: MousePosition) => {
             if (segmentId) {
-                const word = $fWord.get(segmentId);
-                if (word && word.status !== "ok") {
-                    isHover.set(true);
+                const find = $fWord.get(segmentId);
+                if (find && find.status !== "ok") {
+                    wordObj.set(find);
                     modalPosition.set(mousePosition);
-                    wordObj.set(word);
+                    isHover.set(true);
+                } else {
+                    const find = $audioErrorsData.get(segmentId);
+                    if (find) {
+                        wordObj.set(find);
+                        modalPosition.set(mousePosition);
+                        isHover.set(true);
+                    }
                 }
             }
         },
@@ -202,43 +218,26 @@
     });
 
     const findMistake = (forward: boolean) => {
-        if (audioElement) {
-            const currentTime = audioElement.currentTime;
-
-            // Fehlerliste sortieren und nur Wörter mit Status ungleich "ok" berücksichtigen
-            const filteredErrors = Array.from($fWord.values())
-                .filter((word) => word.status !== "ok") // Nur Wörter mit Fehlerstatus
-                .sort((a, b) => (a.start ?? 0) - (b.start ?? 0));
-
-            if (!forward) {
-                // Rückwärtssuche: Finde den letzten Fehler vor der aktuellen Zeit
-                const targetError = filteredErrors
-                    .slice()
-                    .reverse() // Umgekehrte Reihenfolge für einfache Rückwärtssuche
-                    .find((error) => currentTime > (error.end ?? 0) + 0.5);
-                // Überspringe aktuelle Fehler
-
-                if (targetError) {
-                    currentWord.set(targetError.ID);
-                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
-                } else {
-                    showInfoToast("Kein vorheriger Fehler gefunden.");
+        if (forward && audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    audioErrors: $audioErrorsData,
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
                 }
-            } else {
-                // Vorwärtssuche: Finde den nächsten Fehler nach der aktuellen Zeit
-                const targetError = filteredErrors.find(
-                    (error) => currentTime < (error.start ?? 0)
-                    // Nächster Fehler beginnt nach aktueller Zeit
-                );
-
-                if (targetError) {
-                    currentWord.set(targetError.ID);
-                    audioElement.currentTime = Math.max(targetError.start ?? 0, 0.01);
-                } else {
-                    showInfoToast("Kein nächster Fehler gefunden.");
+            });
+        else if (audioElement)
+            worker.postMessage({
+                action: "findMistake",
+                data: {
+                    audioErrors: $audioErrorsData,
+                    wordDatas: $fWord,
+                    currentWord: audioElement.currentTime,
+                    forward: forward
                 }
-            }
-        }
+            });
     };
 
     // Update zoom level based on slider input
@@ -307,13 +306,41 @@
     }
 
     function removeRegion(ID: string) {
-        fWord.update((map) => {
-            const updatedMap = new Map(map);
-            updatedMap.delete(ID);
-            return updatedMap;
-        });
-        peaksInstance.segments.removeById(ID);
-        select(`#rect-${ID}`).remove();
+        const find = $fWord.get(ID);
+        if (find) {
+            const updatedWord = {
+                ...find,
+                status: "ok"
+            };
+
+            fWord.update((map) => {
+                const updatedMap = new Map(map);
+                updatedMap.set(ID, updatedWord);
+                return updatedMap;
+            });
+            peaksInstance.segments.getSegment(ID)?.update({
+                startTime: updatedWord.start ?? 0,
+                endTime: updatedWord.start ?? 0,
+                color: getColor(updatedWord.status, `wave`)
+            });
+            select(`#rect-${ID}`).remove();
+        } else {
+            const find = $audioErrorsData.get(ID);
+            if (find) {
+                const updatedWord = {
+                    ...find,
+                    status: "ok"
+                };
+
+                audioErrorsData.update((map) => {
+                    const updatedMap = new Map(map);
+                    updatedMap.set(ID, updatedWord);
+                    return updatedMap;
+                });
+                peaksInstance.segments.removeById(ID);
+                select(`#rect-${ID}`).remove();
+            } else console.error("Fehler beim Löschen des Wortfehlers");
+        }
         isDelete.set(false);
     }
 
@@ -340,7 +367,7 @@
                 editable: false,
                 overlayOpacity: 1,
                 overlayBorderWidth: 1,
-                overlayCornerRadius: 5
+                overlayCornerRadius: 3
             },
 
             axisLabelColor: "#000c",
@@ -367,6 +394,7 @@
 
                     peaksInstance = peaks;
                     peaks.segments.add(data);
+                    updateZoom();
                 });
                 peaks.on("overview.contextmenu", function (event) {
                     event.evt.preventDefault();
@@ -390,6 +418,7 @@
     //New home for heatmap
     function drawHeatmap() {
         const wordData = Array.from($fWord.values());
+        const audioError = Array.from($audioErrorsData.values());
         const containerWidth = overviewContainer.clientWidth;
         const height = 45;
         const barHeight = 45;
@@ -399,11 +428,11 @@
         svg.selectAll("*").remove();
 
         // Filter out words with status "ok"
-        const filteredData = wordData.filter((d) => d.status !== "ok");
+        const filteredWordData = wordData.filter((d) => d.status !== "ok");
 
         // Draw rectangles representing word data
         svg.selectAll("rect.word")
-            .data(filteredData)
+            .data(filteredWordData)
             .enter()
             .append("rect")
             .attr("class", "word")
@@ -414,16 +443,18 @@
             .attr("height", barHeight - 30)
             .attr("fill", (d: WordData) => getColor(d.status, "heatmap"));
 
+        const filteredAudioError = audioError.filter((d) => d.status !== "ok");
+
         // Draw rectangles representing audio error data
         svg.selectAll("rect.error")
-            .data($audioErrorsData)
+            .data(filteredAudioError)
             .enter()
             .append("rect")
             .attr("class", "error")
             .attr("id", (d) => `rect-${d.ID}`)
-            .attr("x", (d) => xScale(d.startTime / 1000))
+            .attr("x", (d) => xScale(d.start))
             .attr("y", 30)
-            .attr("width", (d) => xScale((d.endTime - d.startTime) / 1000))
+            .attr("width", (d) => xScale(d.end - d.start))
             .attr("height", barHeight - 30)
             .attr("fill", getColor("audioErrors", "heatmap"));
     }
@@ -473,7 +504,7 @@
                         class="mx-2"
                         type="range"
                         min="0"
-                        max="5"
+                        max="7"
                         bind:value={currentZoom}
                         on:input={updateZoom}
                         step="1"
@@ -576,7 +607,7 @@
     {/if}
 
     <!-- Overview container -->
-    <svg bind:this={svgElement}></svg>
+    <svg style="width: 100%;" bind:this={svgElement}></svg>
     <div id="overview-container" role="presentation" bind:this={overviewContainer}></div>
 </div>
 
@@ -620,7 +651,7 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transform: translateY(-8em);
+        transform: translateY(-6em);
     }
     .loader {
         border: 4px solid #f3f3f3;

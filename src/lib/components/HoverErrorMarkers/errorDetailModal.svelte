@@ -1,8 +1,10 @@
 <script lang="ts">
-    import { isDelete, isHover, modalPosition, wordObj } from "$lib/errorHoverStore";
-    import { getColor } from "$lib/dataStore";
+    import { isDelete, isHover, modalPosition, wordObj } from "$lib/stores/errorHoverStore";
+    import { getColor, type WordData } from "$lib/stores/dataStore";
+    import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
+    import { showErrorToast } from "$lib/toasts";
 
     export let projectName: string;
     export let sessionName: string;
@@ -15,6 +17,10 @@
         void fetchComment($wordObj.ID);
     }
 
+    function isWordData(data: WordData | AudioRange): data is WordData {
+        return (data as WordData).word !== undefined;
+    }
+
     /**
      * Fetch comment when hovered on different word.
      */
@@ -23,7 +29,9 @@
             const comment = await em.getCommentByID(projectName, sessionName, id);
             text = comment.comment;
             isCommented = comment.isCommented;
-            message = $wordObj?.word ?? "";
+
+            if (isWordData($wordObj)) message = $wordObj?.word;
+            else message = "Audio error";
         } catch (error) {
             console.error(error);
         }
@@ -55,6 +63,7 @@
             else await em.addComment(projectName, sessionName, $wordObj.ID, text);
         } catch (error) {
             console.error(error);
+            showErrorToast("Fehler beim Speichern des Wortfehlers");
         }
         text = "";
         isHover.set(false);
@@ -69,9 +78,13 @@
         text = "";
         try {
             if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
-            await em.removeWordByID(projectName, sessionName, $wordObj.ID);
+            if (isWordData($wordObj))
+                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "comparator.json");
+            else
+                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors.json");
         } catch (error) {
             console.error(error);
+            showErrorToast("Fehler beim Löschen des Wortfehlers");
         }
 
         isDelete.set(true);
@@ -95,8 +108,10 @@
 {#if $isHover}
     <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
         <div class="property">
-            <h1>Transkriptwort:</h1>
-            <p>{$wordObj?.word}</p>
+            {#if isWordData($wordObj)}
+                <h1>Transkriptwort:</h1>
+                <p>{message}</p>
+            {/if}
         </div>
         <div class="property">
             <h1>Fehlertyp:</h1>
@@ -131,6 +146,11 @@
         font-weight: bold;
         font-size: 1em;
         width: 10em;
+        margin-right: 1em;
+    }
+
+    .property p {
+        text-align: left;
     }
 
     .comment {
@@ -139,13 +159,17 @@
         margin: 1em 0 0.8em 0;
     }
 
+    .comment h1 {
+        margin: 0 0 0.5em 0;
+    }
+
     .comment textarea {
         border: 1px solid lightgray;
         border-radius: 10px;
         width: 100%;
         min-height: 50px;
         max-height: 160px;
-        height: 160px;
+        height: 50px;
     }
 
     .modal {
@@ -159,6 +183,6 @@
         z-index: 10;
         transform: translateY(1.3em);
         width: 400px;
-        max-height: 400px;
+        max-height: auto;
     }
 </style>

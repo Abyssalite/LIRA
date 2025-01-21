@@ -55,7 +55,9 @@
 
     <AlertDialog.Content>
         <AlertDialog.Header>
-            <AlertDialog.Title>{"Do you want to delete '" + message + "'?"}</AlertDialog.Title>
+            <AlertDialog.Title>
+                {"Wollen Sie den Fehler '" + message + "' wirklich löschen?"}
+            </AlertDialog.Title>
         </AlertDialog.Header>
         <AlertDialog.Footer class="flex justify-between space-x-4">
             <AlertDialog.Cancel
