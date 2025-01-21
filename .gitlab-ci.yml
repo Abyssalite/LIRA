@@ -13,12 +13,7 @@ stages:
     - sonarcube-check
     - sonarqube-vulnerability-report
     - deploy
-
-default:
-    cache:
-        paths:
-            - node_modules/
-
+    
 lint: # need to move to pre_commit hook
     stage: lint
     before_script:
