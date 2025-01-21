@@ -2,8 +2,8 @@ type DataItem = {
     ID: number;
     word: string;
     status: string;
-    start: number | number[];
-    end: number | number[];
+    word_start: number | number[];
+    word_end: number | number[];
     similarity?: number;
     comparedTo?: string;
     vosk_confidence?: number;
@@ -16,8 +16,8 @@ function compStatus(item1: DataItem, item2: DataItem): boolean {
 
 // internal function for comparing two items start and end time within a tolerance
 function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boolean {
-    const item1End = Array.isArray(item1.end) ? item1.end[item1.end.length - 1] : item1.end;
-    const item2Start = Array.isArray(item2.start) ? item2.start[0] : item2.start;
+    const item1End = Array.isArray(item1.word_end) ? item1.word_end[item1.word_end.length - 1] : item1.word_end;
+    const item2Start = Array.isArray(item2.word_start) ? item2.word_start[0] : item2.word_start;
     return (
         item1End !== undefined &&
         item2Start !== undefined &&
@@ -36,13 +36,13 @@ function mergeItems(item1: DataItem, item2: DataItem): DataItem {
         ID: item2.ID, // always the last item's id
         word: item1.word + " " + item2.word,
         status: item1.status,
-        start: [
-            ...(Array.isArray(item1.start) ? item1.start : [item1.start]),
-            ...(Array.isArray(item2.start) ? item2.start : [item2.start])
+        word_start: [
+            ...(Array.isArray(item1.word_start) ? item1.word_start : [item1.word_start]),
+            ...(Array.isArray(item2.word_start) ? item2.word_start : [item2.word_start])
         ].flat(),
-        end: [
-            ...(Array.isArray(item1.end) ? item1.end : [item1.end]),
-            ...(Array.isArray(item2.end) ? item2.end : [item2.end])
+        word_end: [
+            ...(Array.isArray(item1.word_end) ? item1.word_end : [item1.word_end]),
+            ...(Array.isArray(item2.word_end) ? item2.word_end : [item2.word_end])
         ].flat()
     };
     if (item1.similarity !== undefined && item2.similarity !== undefined) {
