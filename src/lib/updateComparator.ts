@@ -5,8 +5,8 @@ import * as path from "path";
 /**
  * Converts the audio file to a specififc frequency and organizes files.
  * Updates the audio comparator by processing the given audio file.
- * 
- * @param exportAudioPath string - the path to the exportes audio file. 
+ *
+ * @param exportAudioPath string - the path to the exportes audio file.
  */
 export function updateComparator(exportAudioPath: string) {
     // frequency for audio conversion
@@ -46,10 +46,9 @@ export function updateComparator(exportAudioPath: string) {
     callVoskApi(vosk);
 }
 
-
 /**
  * Moves specifed files to a new sub folder and deletes other files in the source directory.
- * 
+ *
  * @param sourceDir string - the source directory containing files to organize.
  * @param filesToKeep string[] - list of files to retain in the source directory.
  * @param filesToMove  string[] - list of files to move into the new subfolder.
@@ -96,11 +95,10 @@ async function moveFilesAndDeleteRest(
     }
 }
 
-
 /**
  * Sends a POST request to the vosk api to process the given .wav file.
- * 
- * @param wavFile string- the path to the .wav file to be processed. 
+ *
+ * @param wavFile string- the path to the .wav file to be processed.
  */
 async function callVoskApi(wavFile: string) {
     try {
