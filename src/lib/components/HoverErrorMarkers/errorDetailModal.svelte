@@ -122,7 +122,7 @@
         console.log("Aktuelle Werte:", {
             wavPath,
             startTime: $wordObj?.start,
-            endTime: $wordObj?.end,
+            endTime: $wordObj?.end
         });
 
         if (!$wordObj?.start || !$wordObj?.end || !wavPath) {
