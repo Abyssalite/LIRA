@@ -62,7 +62,7 @@ test_hurl:
 test_playwright:
     stage: test
     needs:
-        - ["start_server_test"]
+        - ["test_hurl"]
     before_script:
         - apt-get update && apt-get upgrade -y
         - apt-get install -y libasound2
@@ -78,7 +78,7 @@ test_playwright:
 test_unit:
     stage: test
     needs:
-        - ["start_server_test"]
+        - ["test_playwright"]
     before_script:
         - apt-get update && apt-get upgrade -y
         - apt-get install -y libasound2
