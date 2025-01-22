@@ -23,8 +23,6 @@ async function convertMp3ToWav(inputPath: string, outputPath: string): Promise<v
         console.log(`Start converting ${inputPath} to ${outputPath}`);
         Ffmpeg(inputPath)
             .setFfmpegPath(ffmpegPath.path)
-            .audioFrequency(8000)
-            .audioChannels(1)
             .output(outputPath)
             .on("end", () => {
                 console.log(`Finished converting: ${inputPath} -> ${outputPath}`);
