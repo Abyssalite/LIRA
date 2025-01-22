@@ -76,3 +76,5 @@ export const setProgressToast = (id: number, percent: number) => {
 export const removeToast = (id: number) => {
     toast.pop(id);
 };
+
+    export { toast };
