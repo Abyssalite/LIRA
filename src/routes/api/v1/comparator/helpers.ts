@@ -20,7 +20,7 @@ export interface CompareResult {
     wordAtA?: string;
     wordAtB?: string;
     word_start?: number[];
-    word_end?: number[];  
+    word_end?: number[];
 }
 
 export interface MatchingSegment {
