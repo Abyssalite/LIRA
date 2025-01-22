@@ -4,7 +4,7 @@
     import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
-    import { showErrorToast } from "$lib/toasts";
+    import { showErrorToast, showInfoToast } from "$lib/toasts";
     import { addAction, type QueueAction } from "$lib/queueAPI";
     import { onMount } from "svelte";
     import { page } from "$app/stores";
@@ -156,6 +156,7 @@
 
             const response = await addAction(project, session, wavPath, action);
             queue = response.queue;
+            showInfoToast(`${queue[queue.length - 1].action} hinzugefügt`);
             //console.log("Aktion hinzugefügt:", response);
         } catch (error) {
             console.error("Fehler beim Hinzufügen der Aktion:", error);
