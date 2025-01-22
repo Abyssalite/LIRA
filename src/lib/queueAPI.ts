@@ -72,3 +72,18 @@ export async function getQueue(project: string, session: string) {
 
     return response.json();
 }
+
+export async function playQueue(project: string, session: string) {
+    const response = await fetch(`${apiBaseUrl}/play`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project, session })
+    });
+
+    if (!response.ok) {
+        const error = await response.text();
+        throw new Error(`Failed to process queue: ${error}`);
+    }
+
+    return response.json();
+}
