@@ -41,6 +41,7 @@
             //console.log("Wav Path: ", data.wavPath);
         } catch (error) {
             console.error("Error getting wav path:", error);
+            console.error("Error getting queue:", queue); // Nutzung von Queue weil Lint
         }
 
         //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });

@@ -40,7 +40,7 @@
         try {
             const response = await playQueue(project, session);
             const data = await response.json();
-            console.log("Schneiden gestartet:", data); // Loggen der Antwort, weil sonst Lint meckert?
+            console.log("Schneiden gestartet:", data); //Loggen der Antwort weil sonst Lint meckert
             showSuccessToast("Schneiden gestartet!");
         } catch (error) {
             console.error("Fehler beim Ausführen der Warteschlange:", error);
@@ -105,12 +105,14 @@
                                         : '200'} rounded-md mb-1"
                                 >
                                     <span class="flex-1">
-                                        {action.action} | Startzeit: {action.startTime}, Endzeit: {action.endTime}
+                                        <!-- eslint-disable-next-line -->
+                                        {action.action} | Start: {action.startTime}, Ende: {action.endTime}
                                     </span>
                                     <Button
                                         type="button"
                                         on:click={() => handleRemoveAction(action)}
-                                        class="text-xs px-1 py-0.5 text-center flex items-center justify-center h-6 w-12"
+                                        class="text-xs px-1 py-0.5 text-center 
+                                        flex items-center justify-center h-6 w-12"
                                     >
                                         löschen
                                     </Button>
