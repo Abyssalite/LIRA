@@ -5,7 +5,12 @@
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
     import { showErrorToast } from "$lib/toasts";
+    import { addAction, type QueueAction } from "$lib/queueAPI";
+    import { onMount } from "svelte";
+    import { page } from "$app/stores";
 
+    let project = $page.params.project_name;
+    let session = $page.params.audio_id;
     export let filePath: string;
     let text = "";
     let isOpen = false;
@@ -14,6 +19,33 @@
     let modalPosition: MousePosition;
     let wordObj: WordData | AudioRange;
     let commentModal: HTMLDivElement;
+    let queue: QueueAction[] = [];
+    let wavPath: string | null = null;
+
+    onMount(async () => {
+        //console.log("ON MOUNT");
+        //console.log("(BEFORE FETCH - Fetching wavPath for:", { project, session });
+
+        try {
+            const response = await fetch("/api/v1/getwavpath", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ project, session })
+            });
+
+            const data = await response.json();
+            //console.log("API Response:", data);
+            wavPath = data.wavPath;
+            //console.log("Wav Path: ", data.wavPath);
+        } catch (error) {
+            console.error("Error getting wav path:", error);
+            console.error("Error getting queue:", queue); // Nutzung von Queue weil Lint
+        }
+
+        //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
+    });
 
     $: if ($hoverTuple) {
         message = "";
@@ -94,6 +126,43 @@
         deleteTuple.set([true, wordObj.ID]);
     }
 
+    // Adds timestamp to CuttingQueue
+    async function onCut() {
+        console.log("Aktuelle Werte:", {
+            wavPath,
+            startTime: wordObj?.start,
+            endTime: wordObj?.end
+        });
+
+        if (!wavPath) {
+            console.error("wavPath wurde noch nicht geladen.");
+            showErrorToast("wavPath ist nicht verfügbar.");
+            return;
+        }
+        if (!wordObj?.start || !wordObj?.end || !wavPath) {
+            console.error("Fehlende Felder: startTime, endTime oder wavPath");
+            showErrorToast("Fehlende Felder: startTime, endTime oder wavPath");
+            return;
+        }
+
+        try {
+            const action: QueueAction = {
+                action: "cut",
+                startTime: wordObj?.start,
+                endTime: wordObj?.end
+            };
+            //console.log("QueueAction: " + action);
+            //console.log("Timestamp: " + wordObj?.start + wordObj?.end);
+
+            const response = await addAction(project, session, wavPath, action);
+            queue = response.queue;
+            //console.log("Aktion hinzugefügt:", response);
+        } catch (error) {
+            console.error("Fehler beim Hinzufügen der Aktion:", error);
+            showErrorToast("Fehler beim Ausschneiden des Fehlers");
+        }
+    }
+
     function formatTime(time: number): string {
         const hours = Math.floor(time / 3600)
             .toString()
@@ -129,7 +198,8 @@
     </div>
     <div class="comment">
         <h1>Kommentar</h1>
-        <textarea bind:value={text} placeholder="Geben Sie hier Ihren Kommentar ein ..."></textarea>
+        <textarea bind:value={text} placeholder=" Geben Sie hier Ihren Kommentar ein ..."
+        ></textarea>
     </div>
     <ErrorDeleteDialog
         bind:message
@@ -137,6 +207,7 @@
         on:delete={onDelete}
         on:save={onSave}
         on:cancel={onCancel}
+        on:cut={onCut}
     />
 </div>
 
