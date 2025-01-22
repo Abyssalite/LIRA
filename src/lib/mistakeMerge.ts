@@ -20,24 +20,45 @@ function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boo
  */
 function mergeItems(item1: DataItem, item2: DataItem): DataItem {
     const mergedItem: DataItem = {
-        ID: item2.ID, //always the last items id
+        ID: item2.ID, // always the last item's ID
         word: item1.word + " " + item2.word,
         status: item1.status,
         start: item1.start,
-        end: item2.end
+        end: item2.end,
+        word_start: [],
+        word_end: []
     };
+
+    // Merge word_start
+    mergedItem.word_start = [
+        ...(Array.isArray(item1.word_start) ? item1.word_start : [item1.start]),
+        ...(Array.isArray(item2.word_start) ? item2.word_start : [item2.start])
+    ].filter((time): time is number => time !== undefined);
+
+    // Merge word_end
+    mergedItem.word_end = [
+        ...(Array.isArray(item1.word_end) ? item1.word_end : [item1.end]),
+        ...(Array.isArray(item2.word_end) ? item2.word_end : [item2.end])
+    ].filter((time): time is number => time !== undefined);
+
+    // Handle similarity
     if (item1.similarity !== undefined && item2.similarity !== undefined) {
         mergedItem.similarity = (item1.similarity + item2.similarity) / 2;
     }
+
+    // Handle comparedTo
     if (item1.comparedTo !== undefined && item2.comparedTo !== undefined) {
         mergedItem.comparedTo = item1.comparedTo + " " + item2.comparedTo;
     }
+
+    // Handle vosk_confidence
     if (item1.vosk_confidence !== undefined && item2.vosk_confidence !== undefined) {
         mergedItem.vosk_confidence = (item1.vosk_confidence + item2.vosk_confidence) / 2;
     }
 
     return mergedItem;
 }
+
 /**
  *
  * @param data array of items to be merged
