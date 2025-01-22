@@ -77,4 +77,4 @@ export const removeToast = (id: number) => {
     toast.pop(id);
 };
 
-    export { toast };
+export { toast };

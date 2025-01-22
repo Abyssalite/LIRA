@@ -12,8 +12,7 @@
     let project = $page.params.project_name;
     let session = $page.params.audio_id;
     let queue: QueueAction[] = [];
-    let isDialogOpen = false;  // Zustand für das Dialogfenster
-
+    let isDialogOpen = false; // Zustand für das Dialogfenster
 
     async function handleRemoveAction(action: QueueAction) {
         try {
@@ -64,7 +63,6 @@
     $: if (isDialogOpen) {
         loadQueue();
     }
-
 </script>
 
 <div class="flex items-center">
@@ -90,12 +88,8 @@
                 </Dialog.Title>
                 <Separator.Root class="-mx-5 mb-6 mt-5 block h-px bg-muted" />
                 <div class="mt-6 flex flex-col space-y-4">
-                    <Button type="button" on:click={handlePlayQueue}>
-                        Fehler rausschneiden
-                    </Button>
-                    <Button type="button" on:click={handleClearQueue}>
-                        Warteschlange löschen
-                    </Button>
+                    <Button type="button" on:click={handlePlayQueue}>Fehler rausschneiden</Button>
+                    <Button type="button" on:click={handleClearQueue}>Warteschlange löschen</Button>
                 </div>
                 <Separator.Root class="-mx-5 my-6 block h-px bg-muted" />
                 <div>
@@ -103,10 +97,21 @@
                     <div class="max-h-60 overflow-y-auto border border-gray-300 rounded-md p-2">
                         <ul>
                             {#each queue as action, index}
-                                <li class="flex justify-between items-center p-2 bg-gray-{index % 2 === 0 ? '100' : '200'} rounded-md mb-1">
-                                    <span class="flex-1"> {action.action} | Startzeit: {action.startTime}, Endzeit: {action.endTime} </span>
-                                    <Button type="button" on:click={() => handleRemoveAction(action)} 
-                                        class="text-xs px-1 py-0.5 text-center flex items-center justify-center h-6 w-12">
+                                <li
+                                    class="flex justify-between items-center p-2 bg-gray-{index %
+                                        2 ===
+                                    0
+                                        ? '100'
+                                        : '200'} rounded-md mb-1"
+                                >
+                                    <span class="flex-1">
+                                        {action.action} | Startzeit: {action.startTime}, Endzeit: {action.endTime}
+                                    </span>
+                                    <Button
+                                        type="button"
+                                        on:click={() => handleRemoveAction(action)}
+                                        class="text-xs px-1 py-0.5 text-center flex items-center justify-center h-6 w-12"
+                                    >
                                         löschen
                                     </Button>
                                 </li>
