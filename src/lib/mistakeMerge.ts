@@ -19,17 +19,13 @@ function compStart(item1: DataItem, item2: DataItem, timeTolerance: number): boo
  * the comparedTo field will be the concatenation of the two comparedTo fields
  */
 function mergeItems(item1: DataItem, item2: DataItem): DataItem {
-    console.log("Merging items", item1, item2);
     const mergedItem: DataItem = {
-        ID: item2.ID, // always the last item's id
+        ID: item2.ID, //always the last items id
         word: item1.word + " " + item2.word,
         status: item1.status,
         start: item1.start,
-        end: item2.end,
-        word_start: [...(item1.word_start || []), item1.start],
-        word_end: [...(item1.word_end || []), item1.end]
+        end: item2.end
     };
-    console.log("Merged item", mergedItem);
     if (item1.similarity !== undefined && item2.similarity !== undefined) {
         mergedItem.similarity = (item1.similarity + item2.similarity) / 2;
     }
