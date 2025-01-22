@@ -10,7 +10,6 @@
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
-    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -153,11 +152,10 @@
             </div>
         {:else}
             <!-- Waiting all data to load before show page -->
-            <AudioVisualizer {filePath} {file} />
+            <AudioVisualizer {filePath} {file} {projectName} {sessionName} />
             {#if $isReady}
                 <TextView />
             {/if}
-            <ErrorExportButton {projectName} {sessionName} />
         {/if}
     </div>
 

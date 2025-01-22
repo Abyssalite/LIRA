@@ -32,9 +32,12 @@
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import CuttingOption from "./CuttingOption.svelte";
+    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
 
     export let file: string;
     export let filePath: string;
+    export let projectName: string;
+    export let sessionName: string;
 
     let Peaks: {
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
@@ -555,7 +558,7 @@
                 <ColorPicker></ColorPicker>
                 <CuttingOption></CuttingOption>
             </div>
-            <div class="audio-control">
+            <div class="audio-control justify-between">
                 <span class=" flex items-center mx-2"
                     >{formatTime(currentTime)}/{formatTime($duration)}</span
                 >
@@ -572,7 +575,7 @@
                     />
                 </div>
 
-                <div class="flex items-center">
+                <div class="flex justify-between items-center">
                     <input
                         type="number"
                         bind:value={inputHours}
@@ -597,10 +600,15 @@
                         class="w-10 mx-1"
                     />
                     <button
-                        class="rounded-full text-white mx-2"
+                        class="rounded-full text-white mx-2 whitespace-nowrap"
                         on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
                         >Von Zeitpunkt abspielen</button
                     >
+                </div>
+                <div>
+                    <button class="rounded-full text-white mx-2 whitespace-nowrap">
+                        <ErrorExportButton {projectName} {sessionName}></ErrorExportButton>
+                    </button>
                 </div>
             </div>
         </div>
