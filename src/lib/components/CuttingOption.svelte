@@ -44,6 +44,7 @@
         }
     }
 
+    // Fehlertoast behandeln
     async function handlePlayQueue() {
         try {
             const response = await playQueue(project, session);
