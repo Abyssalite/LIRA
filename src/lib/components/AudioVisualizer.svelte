@@ -174,9 +174,9 @@
             overviewContainer.addEventListener("mouseup", () => {
                 if (isPlaying) void audioElement?.play();
             });
-            svgElement.addEventListener("mouseenter" , () => {
-                hoverTuple.set([false, {x:0, y:0 }, {} as WordData | AudioRange]);
-            })
+            svgElement.addEventListener("mouseenter", () => {
+                hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
+            });
         }
     });
 

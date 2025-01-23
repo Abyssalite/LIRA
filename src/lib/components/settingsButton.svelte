@@ -63,7 +63,6 @@
 
 <!-- 
 @component
-settingsButton Component
 This component displays a settings icon that, when clicked, 
 shows a menu with the current similarityThreshold value.
 The Filemanager API is used to fetch and update the similarityThreshold value.

@@ -207,7 +207,6 @@ And a upload Button that triggers the uploadFile function.
         {:else}
             <p>Ziehen Sie die Aufnahme hierher oder wählen Sie eine Datei aus.</p>
         {/if}
-
     </div>
 
     <!-- File Input -->

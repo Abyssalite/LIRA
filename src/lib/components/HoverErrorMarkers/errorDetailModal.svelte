@@ -45,9 +45,9 @@
         }
 
         //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
-        commentModal.addEventListener("mouseleave",() => {
-            hoverTuple.set([false, {x:0, y:0},{}as WordData | AudioRange]);
-        })
+        commentModal.addEventListener("mouseleave", () => {
+            hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
+        });
     });
 
     $: if ($hoverTuple) {
