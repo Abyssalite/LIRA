@@ -35,7 +35,7 @@
             })
         });
     }
-/*
+    /*
     $: {
         // Trim spaces at the start and end of each input
         projectName = projectName.trim();
@@ -43,13 +43,10 @@
         publisher = publisher.trim();
 */
 
-
-
-        // Function to check if the input length is 100 or more
-        if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
-            showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
-        }
-    
+    // Function to check if the input length is 100 or more
+    if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
+        showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
+    }
 </script>
 
 <div class="container">
