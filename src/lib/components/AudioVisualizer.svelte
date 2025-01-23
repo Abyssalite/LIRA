@@ -19,22 +19,25 @@
         wordColors,
         type WordData
     } from "$lib/stores/dataStore";
-    import { audioErrorsData, duration, loadAudioErrors } from "$lib/stores/audioStore";
     import {
-        isHover,
-        modalPosition,
-        wordObj,
-        isDelete,
-        type MousePosition
-    } from "$lib/stores/errorHoverStore";
+        audioErrorsData,
+        duration,
+        loadAudioErrors,
+        type AudioRange
+    } from "$lib/stores/audioStore";
+    import { hoverTuple, deleteTuple, type MousePosition } from "$lib/stores/errorHoverStore";
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import CuttingOption from "./CuttingOption.svelte";
+    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
+    import { initComments } from "./HoverErrorMarkers/browser";
 
     export let file: string;
     export let filePath: string;
+    export let projectName: string;
+    export let sessionName: string;
 
     let Peaks: {
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
@@ -58,9 +61,12 @@
     let volume = 1.0;
     let isPlaying = false;
 
-    $: if ($fWord || $duration || $isDelete || $audioErrorsData) {
-        if ($isReady && ($fWord || $audioErrorsData || $duration)) drawHeatmap();
-        if ($isDelete && peaksInstance) void removeRegion($wordObj.ID);
+    $: if ($isReady && ($fWord || $duration || $audioErrorsData)) {
+        drawHeatmap();
+    }
+
+    $: if ($deleteTuple[0] && peaksInstance) {
+        void removeRegion($deleteTuple[1]);
     }
 
     async function fetchJson() {
@@ -82,10 +88,7 @@
     }
 
     onMount(async () => {
-        // Lade gespeicherte Farben
-        loadSavedColors();
-
-        // Initialisiere den Worker und sende Farben
+        // Initialisiere den Worker
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
             type: "module"
         });
@@ -95,6 +98,9 @@
             data: { filePath: filePath + file.split(".")[0] }
         });
 
+        // Lade gespeicherte Farben
+        loadSavedColors();
+        void initComments(filePath);
         const module = await import("peaks.js");
         Peaks = module.default;
 
@@ -168,6 +174,9 @@
             overviewContainer.addEventListener("mouseup", () => {
                 if (isPlaying) void audioElement?.play();
             });
+            svgElement.addEventListener("mouseenter", () => {
+                hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
+            });
         }
     });
 
@@ -179,30 +188,21 @@
             audioElement = null;
         }
         duration.set(0);
-        isHover.set(false);
         isReady.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     });
 
-    const regionHover = _.debounce(
-        (segmentId: string | undefined, mousePosition: MousePosition) => {
-            if (segmentId) {
-                const find = $fWord.get(segmentId);
-                if (find && find.status !== "ok") {
-                    wordObj.set(find);
-                    modalPosition.set(mousePosition);
-                    isHover.set(true);
-                } else {
-                    const find = $audioErrorsData.get(segmentId);
-                    if (find) {
-                        wordObj.set(find);
-                        modalPosition.set(mousePosition);
-                        isHover.set(true);
-                    }
-                }
+    const regionHover = _.debounce((segmentId: string, mousePosition: MousePosition) => {
+        const find = $fWord.get(segmentId);
+        if (find && find.status !== "ok") {
+            hoverTuple.set([true, mousePosition, find as WordData]);
+        } else {
+            const find = $audioErrorsData.get(segmentId);
+            if (find) {
+                hoverTuple.set([true, mousePosition, find as AudioRange]);
             }
-        },
-        200
-    );
+        }
+    }, 200);
 
     const resizeObserver = new ResizeObserver(() => {
         if (peaksInstance) {
@@ -341,7 +341,7 @@
                 select(`#rect-${ID}`).remove();
             } else console.error("Fehler beim Löschen des Wortfehlers");
         }
-        isDelete.set(false);
+        deleteTuple.set([false, ""]);
     }
 
     // Initialize Peaks.js
@@ -405,7 +405,8 @@
 
                 peaks.on("segments.mouseenter", function (event) {
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
-                    regionHover(event.segment.id, mousePosition);
+                    const segment = event.segment.id;
+                    if (segment) regionHover(segment, mousePosition);
                 });
 
                 peaks.on("segments.enter", function (event) {
@@ -463,7 +464,7 @@
      * Keyboard shortcuts for specific functions.s
      */
     document.addEventListener("keydown", function (event) {
-        if (!$isHover) {
+        if (!$hoverTuple[0]) {
             if (event.key === "ArrowRight") {
                 event.preventDefault();
                 skipTime(5);
@@ -486,6 +487,18 @@
         }
     });
 </script>
+
+<!-- 
+@component
+This component initializes WaveSurfer and manages audio streaming via socket.io.
+Provides controls for playing, pausing, seeking, and zooming the audio waveform.
+Streamed audio chunks are coming from server.js via socket.io. The waveform is 
+displayed using the WaveSurfer library. The audio is streamed in chunks and 
+played back in real-time. The user can play, pause, seek, and zoom the waveform. 
+The current time and duration are displayed in HH:MM:SS format. 
+The waveform is displayed in a canvas element. The user can click on the waveform to seek
+to a specific position. The user can also use the keyboard to seek to the center of the waveform.
+-->
 
 <div>
     <!-- Waveform container -->
@@ -555,7 +568,7 @@
                 <ColorPicker></ColorPicker>
                 <CuttingOption></CuttingOption>
             </div>
-            <div class="audio-control">
+            <div class="audio-control justify-between">
                 <span class=" flex items-center mx-2"
                     >{formatTime(currentTime)}/{formatTime($duration)}</span
                 >
@@ -572,7 +585,7 @@
                     />
                 </div>
 
-                <div class="flex items-center">
+                <div class="flex justify-between items-center">
                     <input
                         type="number"
                         bind:value={inputHours}
@@ -597,10 +610,15 @@
                         class="w-10 mx-1"
                     />
                     <button
-                        class="rounded-full text-white mx-2"
+                        class="rounded-full text-white mx-2 whitespace-nowrap"
                         on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
                         >Von Zeitpunkt abspielen</button
                     >
+                </div>
+                <div>
+                    <button class="rounded-full text-white mx-2 whitespace-nowrap">
+                        <ErrorExportButton {projectName} {sessionName}></ErrorExportButton>
+                    </button>
                 </div>
             </div>
         </div>

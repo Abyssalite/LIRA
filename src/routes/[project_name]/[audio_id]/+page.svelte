@@ -5,12 +5,12 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/stores/errorHoverStore.js";
+    import { hoverTuple } from "$lib/stores/errorHoverStore.js";
     import { isReady } from "$lib/stores/dataStore.js";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
-    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
+    import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -72,15 +72,13 @@
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 event.preventDefault();
-                handleClick();
+                closeModal();
             }
         });
     });
 
-    function handleClick() {
-        if ($isHover) {
-            isHover.set(false); // Close the dropdown if the click is outside
-        }
+    function closeModal() {
+        hoverTuple.update(([, modalPosition, wordObj]) => [false, modalPosition, wordObj]);
     }
 </script>
 
@@ -98,12 +96,12 @@
     </div>
 {:else}
     <!-- Header -->
-    <div class="header">
+    <div class="header" on:mouseenter={closeModal} role="presentation">
         <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Aufnahme: {sessionName}</h1>
     </div>
 
     <!-- Sections -->
-    <div class="section" on:click={handleClick} role="presentation">
+    <div class="section">
         <!-- If file is converting -->
         {#if progress.transcription == 0}
             <div class="loader-container">
@@ -153,13 +151,13 @@
             </div>
         {:else}
             <!-- Waiting all data to load before show page -->
-            <AudioVisualizer {filePath} {file} />
+            <AudioVisualizer {filePath} {file} {projectName} {sessionName} />
             {#if $isReady}
                 <TextView />
             {/if}
-            <ErrorExportButton {projectName} {sessionName} />
         {/if}
     </div>
+    <ErrorDetailModal {filePath} />
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>

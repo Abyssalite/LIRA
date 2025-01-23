@@ -66,6 +66,11 @@
     }
 </script>
 
+<!-- 
+@component
+This component displays a list of files for a given project.
+The currently selected file is highlighted.
+-->
 <ul>
     {#if file}
         <li>{file}</li>

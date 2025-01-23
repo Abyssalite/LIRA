@@ -25,6 +25,14 @@
     });
 </script>
 
+<!-- 
+@component
+This component displays a button that opens a project's audio file page when clicked.
+Also, it allows for the button to have an orange background.
+Decides whether the button should have an orange background or not, then makes it visible.
+Calls the coloring function after the buttonElement is defined.
+-->
+
 <!-- button that opens a project's audio file page -->
 <button
     bind:this={buttonElement}

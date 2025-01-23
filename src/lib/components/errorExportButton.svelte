@@ -1,38 +1,54 @@
 <script lang="ts">
     import { SVELTE_URL } from "$lib/environment";
-    import Button from "./ui/button/button.svelte";
     import { showErrorToast, showSuccessToast } from "$lib/toasts";
     import ErrorExportButtonDialog from "$lib/components/Dialogs/errorExportButtonDialog.svelte";
 
     export let projectName: string;
     export let sessionName: string;
 
-    let dialogOpen = false; // Zustand für Dialog-Steuerung
-    let exportType: "AAF" | "Text" | null = null; // Speichert die Benutzerwahl
+    /**
+     * State to control the visibility of the export dialog.
+     */
+    let dialogOpen = false;
 
+    /**
+     * Stores the user's selected export type: "AAF" or "Text".
+     */
+    let exportType: "AAF" | "Text" | null = null;
+
+    /**
+     * Handles the export process by opening the dialog, waiting for user input,
+     * and exporting the data in the chosen format.
+     */
     async function handleExport() {
-        try {
-            dialogOpen = true; // Dialog öffnen
+        if (dialogOpen) {
+            return; // Prevents reopening the dialog while it is already open
+        }
 
-            // Warte, bis der Benutzer eine Auswahl trifft
+        dialogOpen = true; // Open the dialog
+
+        try {
+            // Wait for the user to select an export type
             await new Promise<void>((resolve) => {
                 const interval = setInterval(() => {
                     if (exportType) {
                         clearInterval(interval);
-                        resolve(); // Auflösen, sobald der Benutzer eine Auswahl trifft
+                        resolve(); // Resolve once the user makes a selection
+                    } else if (!dialogOpen) {
+                        clearInterval(interval); // Exit if the dialog is closed
                     }
                 }, 50);
             });
 
             if (!exportType) {
-                throw new Error("Kein Exportformat ausgewählt!");
+                throw new Error("No export format selected!");
             }
 
             const fileExtension = exportType === "AAF" ? "AAF" : "txt";
             const suggestedName = `${projectName}_${sessionName}.${fileExtension}`;
 
             if (window.showSaveFilePicker) {
-                // Standard: File Picker nutzen
+                // Use the File Picker API
                 const fileHandle = await window.showSaveFilePicker({
                     suggestedName,
                     types: [
@@ -41,37 +57,44 @@
                             accept: { "application/octet-stream": [".AAF"] }
                         },
                         {
-                            description: "Textdatei",
+                            description: "Text file",
                             accept: { "text/plain": [".txt"] }
                         }
                     ]
                 });
 
-                // API-Aufruf, um die Exportdaten zu erhalten
+                // Fetch export data from the API
                 const blob = await fetchExportData(exportType as "AAF" | "Text");
 
-                // Datei schreiben
+                // Write the file using the File System API
                 const writableStream = await fileHandle.createWritable();
                 await writableStream.write(blob);
                 await writableStream.close();
-                showSuccessToast("Die Datei wurde erfolgreich gespeichert!");
+                showSuccessToast("File saved successfully!");
             } else {
-                // Fallback: Download-Mechanismus
-                console.warn("showSaveFilePicker wird nicht unterstützt. Fallback wird verwendet.");
+                // Fallback mechanism for unsupported browsers
+                console.warn("showSaveFilePicker is not supported. Using fallback.");
                 const blob = await fetchExportData(exportType as "AAF" | "Text");
-                const fileExtension = exportType === "AAF" ? "AAF" : "txt";
                 const fallbackFileName = `${projectName}_${sessionName}.${fileExtension}`;
                 downloadFallback(blob, fallbackFileName);
-                showSuccessToast("Die Datei wurde heruntergeladen!");
+                showSuccessToast("File downloaded successfully!");
             }
         } catch (error) {
-            console.error("Export fehlgeschlagen:", error);
-            showErrorToast("Export fehlgeschlagen. Bitte versuchen Sie es erneut.");
+            console.error("Export failed:", error);
+            showErrorToast("Export failed. Please try again.");
         } finally {
-            exportType = null; // Zurücksetzen für den nächsten Export
+            dialogOpen = false; // Reset dialog state
+            exportType = null; // Reset user selection
         }
     }
 
+    /**
+     * Fetches the export data from the server in the specified format.
+     *
+     * @param exportType - The type of export ("AAF" or "Text").
+     * @returns A Blob containing the exported data.
+     * @throws An error if the server request fails or the file cannot be fetched.
+     */
     async function fetchExportData(exportType: "AAF" | "Text"): Promise<Blob> {
         const response = await fetch(`${SVELTE_URL}/api/v1/parseComparator-AAF`, {
             method: "POST",
@@ -105,6 +128,13 @@
         return await fileResponse.blob();
     }
 
+    /**
+     * Provides a fallback mechanism for downloading files by creating a temporary
+     * anchor element and triggering a download.
+     *
+     * @param blob - The data blob to be downloaded.
+     * @param fileName - The name of the file to be downloaded.
+     */
     function downloadFallback(blob: Blob, fileName: string) {
         const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -117,5 +147,8 @@
     }
 </script>
 
-<Button on:click={handleExport}>Exportieren</Button>
+<!-- Button to trigger the export dialog -->
+<button on:click={handleExport}>Marker exportieren</button>
+
+<!-- Dialog for export format selection -->
 <ErrorExportButtonDialog bind:dialogOpen bind:exportType />

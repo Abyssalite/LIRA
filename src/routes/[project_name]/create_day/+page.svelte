@@ -73,15 +73,13 @@
         }
     }
 
-    $: {
-        // Trim spaces at the start and end of each input
-        sessionName = sessionName.trim();
+
 
         // Function to check if the input length is 100 or more
         if (sessionName.length >= 100) {
             showWarningToast("You have reached a limit of 100.");
         }
-    }
+    
 </script>
 
 <div class="container">
@@ -100,6 +98,7 @@
                     bind:value={sessionName}
                     placeholder="Aufnahmetag"
                     maxlength="100"
+                    on:blur={() => (sessionName = sessionName.trim())}
                 />
             </div>
         </div>
@@ -154,41 +153,45 @@
             class="btn-back"
             on:click={async () => {
                 if ($isUploadComplete) {
+                    $isTranscriptionInProgress = true;
                     try {
-                        $isTranscriptionInProgress = true;
                         await startTranscription();
-                        window.location.href = `/${projectName}`;
                     } catch (error) {
-                        console.error("Error starting transcription:", error);
-                    } finally {
-                        $isTranscriptionInProgress = false;
+                        console.log(error);
                     }
+                    window.location.href = `/${projectName}`;
                 } else {
                     window.location.href = `/${projectName}`;
                 }
             }}
             disabled={$isTranscriptionInProgress}
         >
-            Zurück zur Aufnahmeübersicht
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zurück zur Aufnahmeübersicht
+            {/if}
         </button>
 
         <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
+                $isTranscriptionInProgress = true;
                 try {
-                    $isTranscriptionInProgress = true;
                     await startTranscription();
-                    window.location.href = `/${projectName}/${sessionName}`;
                 } catch (error) {
-                    console.error("Error starting transcription:", error);
-                } finally {
-                    $isTranscriptionInProgress = false;
+                    console.log(error);
                 }
+                window.location.href = `/${projectName}/${sessionName}`;
             }}
             disabled={$isTranscriptionInProgress || $isUploadComplete === false}
         >
-            Zur Visualisierung
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zur Visualisierung
+            {/if}
         </button>
     </div>
 </div>

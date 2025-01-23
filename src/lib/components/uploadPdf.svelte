@@ -169,6 +169,14 @@
     }
 </script>
 
+<!-- 
+@component
+This component allows users to upload a PDF file to create a new project.
+The file is checked for size, type, and if a manuscript file is already uploaded.
+The filemanager is used to upload the file to the server.
+Drop area is displayed with the selected file name.
+-->
+
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 {#if $selectedFileName}
     <!-- Displays drop area with selected file -->

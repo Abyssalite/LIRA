@@ -244,11 +244,11 @@ async function runPythonScript(
             "python3",
             [scriptPath],
             { maxBuffer: 1024 * 1024 * 10 },
-            (error, stdout, stderr) => {
+            (error, _, stderr) => {
+                // ignore stdout
                 if (error) {
                     resolve({ error: `Execution failed: ${stderr || error.message}` });
                 } else {
-                    console.log("Python output:", stdout);
                     resolve({});
                 }
             }
