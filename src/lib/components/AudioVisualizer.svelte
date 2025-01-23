@@ -31,10 +31,13 @@
     import ColorPicker from "./colorPicker.svelte";
     import { WEBSOCKET_URL } from "$lib/environment";
     import CuttingOption from "./CuttingOption.svelte";
+    import ErrorExportButton from "$lib/components/errorExportButton.svelte";
     import { initComments } from "./HoverErrorMarkers/browser";
 
     export let file: string;
     export let filePath: string;
+    export let projectName: string;
+    export let sessionName: string;
 
     let Peaks: {
         init: (options: PeaksOptions, callback?: PeaksInitCallback) => void;
@@ -170,6 +173,9 @@
             });
             overviewContainer.addEventListener("mouseup", () => {
                 if (isPlaying) void audioElement?.play();
+            });
+            svgElement.addEventListener("mouseenter", () => {
+                hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
             });
         }
     });
@@ -482,6 +488,18 @@
     });
 </script>
 
+<!-- 
+@component
+This component initializes WaveSurfer and manages audio streaming via socket.io.
+Provides controls for playing, pausing, seeking, and zooming the audio waveform.
+Streamed audio chunks are coming from server.js via socket.io. The waveform is 
+displayed using the WaveSurfer library. The audio is streamed in chunks and 
+played back in real-time. The user can play, pause, seek, and zoom the waveform. 
+The current time and duration are displayed in HH:MM:SS format. 
+The waveform is displayed in a canvas element. The user can click on the waveform to seek
+to a specific position. The user can also use the keyboard to seek to the center of the waveform.
+-->
+
 <div>
     <!-- Waveform container -->
     <div id="waveform-container" role="presentation" bind:this={zoomviewContainer}></div>
@@ -550,7 +568,7 @@
                 <ColorPicker></ColorPicker>
                 <CuttingOption></CuttingOption>
             </div>
-            <div class="audio-control">
+            <div class="audio-control justify-between">
                 <span class=" flex items-center mx-2"
                     >{formatTime(currentTime)}/{formatTime($duration)}</span
                 >
@@ -567,7 +585,7 @@
                     />
                 </div>
 
-                <div class="flex items-center">
+                <div class="flex justify-between items-center">
                     <input
                         type="number"
                         bind:value={inputHours}
@@ -592,10 +610,15 @@
                         class="w-10 mx-1"
                     />
                     <button
-                        class="rounded-full text-white mx-2"
+                        class="rounded-full text-white mx-2 whitespace-nowrap"
                         on:click={() => playFromTimestamp(inputHours, inputMinutes, inputSeconds)}
                         >Von Zeitpunkt abspielen</button
                     >
+                </div>
+                <div>
+                    <button class="rounded-full text-white mx-2 whitespace-nowrap">
+                        <ErrorExportButton {projectName} {sessionName}></ErrorExportButton>
+                    </button>
                 </div>
             </div>
         </div>

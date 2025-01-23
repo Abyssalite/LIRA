@@ -22,14 +22,25 @@
         exportType = type; // Sets the user’s selection.
         dialogOpen = false; // Closes the dialog.
     }
+
+    /**
+     * Closes the dialog without setting an export type.
+     * This is triggered when the user manually closes the dialog.
+     */
+    function closeDialog() {
+        dialogOpen = false; // Ensures the dialog is closed.
+        exportType = null; // Resets the export type selection.
+    }
 </script>
 
 <!-- Dialog component to let the user choose an export format -->
-<Dialog.Root bind:open={dialogOpen}>
+<Dialog.Root bind:open={dialogOpen} on:close={closeDialog}>
     <Dialog.Content class="flex flex-col justify-center items-center text-center">
         <Dialog.Header>
-            <Dialog.Title>Advanced Authoring Format (.AAF) or Text (.txt)?</Dialog.Title>
-            <Dialog.Description>Please select the desired export format.</Dialog.Description>
+            <Dialog.Title>Advanced Authoring Format (.AAF) und Text (.txt)</Dialog.Title>
+            <Dialog.Description
+                >In welchem Format sollen die Marker exportiert werden?</Dialog.Description
+            >
         </Dialog.Header>
         <div class="flex justify-center items-center space-x-4">
             <!-- Button to select .AAF format -->

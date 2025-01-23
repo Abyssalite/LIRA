@@ -184,6 +184,14 @@
     }
 </script>
 
+<!-- 
+@component
+This component allows users to upload a .wav file for a specific project and session.
+Interaction with the file system is handled by the file manager.
+There is also a loader animation that displays while the file is being uploaded.
+And a upload Button that triggers the uploadFile function.
+-->
+
 <!-- Template -->
 <div>
     <!-- Drop Area -->

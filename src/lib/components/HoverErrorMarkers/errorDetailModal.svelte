@@ -4,7 +4,7 @@
     import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
-    import { showErrorToast } from "$lib/toasts";
+    import { showErrorToast, showInfoToast } from "$lib/toasts";
     import { addAction, type QueueAction } from "$lib/queueAPI";
     import { onMount } from "svelte";
     import { page } from "$app/stores";
@@ -45,6 +45,9 @@
         }
 
         //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
+        commentModal.addEventListener("mouseleave", () => {
+            hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
+        });
     });
 
     $: if ($hoverTuple) {
@@ -52,7 +55,7 @@
         isHover = $hoverTuple[0];
         modalPosition = $hoverTuple[1];
         wordObj = $hoverTuple[2];
-        void fetchComment(wordObj.ID);
+        if (isHover) void fetchComment(wordObj.ID);
     }
 
     function isWordData(data: WordData | AudioRange): data is WordData {
@@ -89,9 +92,7 @@
      * @returns position in px.
      */
     function calPositionY(): number {
-        if (modalPosition.y < window.innerHeight / 3 || modalPosition.y > window.innerHeight / 2)
-            return window.innerHeight / 3;
-        else return modalPosition.y;
+        return window.innerHeight / 2.8;
     }
 
     async function onSave() {
@@ -156,6 +157,7 @@
 
             const response = await addAction(project, session, wavPath, action);
             queue = response.queue;
+            showInfoToast(`${queue[queue.length - 1].action} hinzugefügt`);
             //console.log("Aktion hinzugefügt:", response);
         } catch (error) {
             console.error("Fehler beim Hinzufügen der Aktion:", error);
