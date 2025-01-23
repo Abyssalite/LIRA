@@ -1,3 +1,42 @@
+<!--
+    sessionDialog.svelte
+
+    This component represents a dialog for managing session settings, including renaming the session,
+    adjusting the similarity threshold, and downloading the processed WAV file. It also provides
+    functionality to delete the session.
+
+    Props:
+    - sessionName (string): The name of the current session.
+    - projectName (string): The name of the current project.
+    - audioFileName (string): The name of the audio file associated with the session.
+    - dialogOpen (boolean): A boolean indicating whether the dialog is open or closed.
+
+    Local State:
+    - title (string): The title of the dialog, initialized with the session name.
+    - newName (string): The new name for the session, initialized with the session name.
+    - similarityThreshold (number | null): The similarity threshold value fetched from the server.
+    - newSimilarityThreshold (string): The new similarity threshold value to be saved.
+    - url (string): The URL for fetching project settings.
+    - projectPath (string): The path of the project.
+    - audioUrl (string): The URL for downloading the audio file.
+
+    Reactive Statements:
+    - Resets `newName` to the current session name when the dialog opens.
+
+    Functions:
+    - deleteSession(): Deletes the session and reloads the page.
+    - saveChanges(): Saves changes to the session name and similarity threshold, then closes the dialog.
+    - saveThreshold(): Saves the similarity threshold value to the server.
+
+    Lifecycle:
+    - onMount: Fetches the similarity threshold value when the component mounts.
+
+    Slots:
+    - content: Contains the input field for renaming the session.
+    - similarityThreshold: Contains the input field and buttons for adjusting the similarity threshold.
+    - wavDownload: Contains the download link for the processed WAV file.
+    - deleteQuestion: Contains the confirmation message for deleting the session.
+-->
 <!-- sessionDialog.svelte -->
 <script lang="ts">
     import BaseDialog from "$lib/components/Dialogs/BaseDialog.svelte";

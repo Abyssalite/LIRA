@@ -1,4 +1,43 @@
-<!-- BaseDialog.svelte -->
+<!--
+    `BaseDialog.svelte`
+
+    This `Svelte @component` provides a `modal dialog` with configurable content, 
+    featuring `save` and `delete` confirmation dialogs.
+
+- **Props:**
+    - `title` (`string`): The `title` displayed at the top of the `dialog`.
+    - `dialogOpen` (`boolean`): Indicates whether the `dialog` is currently open.
+
+    **Event Dispatchers:**
+    - `save`: Dispatched when the `save` action is confirmed.
+    - `delete`: Dispatched when the `delete` action is confirmed.
+
+    **Functions:**
+    - `handleSave()`: Dispatches the `save` event.
+    - `handleDelete()`: Dispatches the `delete` event.
+
+    **UI Components:**
+    - `Dialog.Root`: The `root component` of the `dialog`, controlling its visibility.
+    - `Dialog.Content`: The `main content` of the `dialog`, wrapped inside a `responsive container`.
+    - `Dialog.Header`: The `header section` of the `dialog`, displaying the `title`.
+    - `Dialog.Title`: The `title` of the `dialog`, with `max-width` constraints to prevent overflow.
+    - `Dialog.Footer`: The `footer section`, containing buttons for `delete` and `save`.
+
+    **Slots:**
+    - `<slot name="content" />`: Allows custom `content` to be inserted in the `dialog`.
+    - `<slot name="similarityThreshold" />`: Allows a `similarity threshold` input field.
+    - `<slot name="wavDownload" />`: Allows a `WAV file download` option.
+    - `<slot name="deleteQuestion" />`: Custom `delete confirmation message`.
+
+    **Buttons:**
+    - `Trash` (`icon`): Used for the `delete button`.
+    - `"Speichern"` (`button`): Confirms the `save action`.
+
+    **Event Handling:**
+    - `on:click={handleSave}`: Triggers the `save action`.
+    - `on:click={handleDelete}`: Confirms and executes the `delete action`.
+-->
+
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import { Trash } from "lucide-svelte";

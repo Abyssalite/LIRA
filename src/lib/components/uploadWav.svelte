@@ -1,3 +1,35 @@
+<!--
+ * This Svelte @component handles the upload of WAV files to a server.
+ * 
+ * Props:
+ * - `projectName` (string): The name of the project.
+ * - `sessionName` (string): The name of the session.
+ * 
+ * Reactive Stores:
+ * - `isLoading (writable<boolean>)`: Indicates if a file is being uploaded.
+ * - `progress (writable<number>)`: The upload progress percentage.
+ * - `selectedFileName (writable<string | null>)`: The name of the selected file.
+ * 
+ * Events:
+ * - `progress`: Dispatched during file upload to indicate progress.
+ * - `uploadComplete`: Dispatched when the file upload is complete.
+ * 
+ * Functions:
+ * - `handleDrop(event: DragEvent)`: Handles file drop into the drop area.
+ * - `handleDragOver(event: DragEvent)`: Prevents the default behavior for drag over event.
+ * - `handleFileChange(event: Event)`: Handles file selection via the file input.
+ * - `uploadFile()`: Uploads the selected file to the server.
+ * 
+ * Lifecycle:
+ * - `onMount`: Fetches method data on component mount.
+ * 
+ * Styles:
+ * - `.drop-area`: Styles for the file drop area.
+ * - `.progress-bar`: Styles for the progress bar container.
+ * - `.progress`: Styles for the progress bar.
+ * - `.upload-button`: Styles for the upload button.
+
+-->
 <script lang="ts">
     import * as fm from "$lib/fileManagerBrowser";
     import { onMount } from "svelte";

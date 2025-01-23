@@ -1,5 +1,6 @@
 <script lang="ts">
     import * as Card from "$lib/components/ui/shadcn-plugin/card/index.js";
+    const { Root: CardRoot } = Card;
 
     // CSS class for the root element
     export let rootClass = "";
@@ -8,7 +9,7 @@
     export let link = "";
 </script>
 
-<Card.Root
+<CardRoot
     class={`hover:border-orange-500 hover:shadow-lg transition-all duration-300 
     ease-in-out ${rootClass}`}
 >
@@ -23,4 +24,4 @@
     <Card.Footer class="flex justify-end">
         <slot name="footer" />
     </Card.Footer>
-</Card.Root>
+</CardRoot>

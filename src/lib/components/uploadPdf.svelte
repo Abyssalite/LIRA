@@ -1,3 +1,40 @@
+<!--
+ * This Svelte @component allows users to upload a PDF file for a specific project.
+ * It includes drag-and-drop functionality, file input, and various checks before uploading the file.
+ * The component also displays a loading animation during the upload process.
+ *
+ * Props:
+ * - `projectName` (string): The name of the project.
+ * - `publisher` (string): The publisher of the project.
+ * - `speaker` (string): The speaker associated with the project.
+ *
+ * Stores:
+ * - `isLoading` (writable<boolean>): Indicates whether the file is being uploaded.
+ * - `selectedFileName` (writable<string | null>): Stores the name of the selected file.
+ *
+ * Events:
+ * - `projectUploadComplete`: Dispatched when the file upload is complete.
+ *
+ * Functions:
+ * - `handleDrop(event: DragEvent)`: Handles the drop event to upload a file.
+ * - `handleDragOver(event: DragEvent)`: Prevents the default behavior for drag over event.
+ * - `handleFileChange(event: Event)`: Handles the change event for file input.
+ * - `uploadFile(): Promise<void>`: Uploads the selected file to the server.
+ *
+ * Lifecycle:
+ * - `onMount`: Initializes the file manager on component mount.
+ *
+ * Styles:
+ * - `.drop-area`: Styles for the drop area.
+ * - `.button-container`: Styles for the button container.
+ * - `.upload-button-container`: Styles for the upload button container.
+ * - `.upload-button`: Styles for the upload button.
+ * - `.loading`: Styles for the loading text.
+ * - `.loader-container`: Styles for the loader container.
+ * - `.loader`: Styles for the loader animation.
+ * - `@keyframes spin`: Keyframes for the loader animation.
+-->
+
 <script lang="ts">
     import { SVELTE_URL } from "$lib/environment";
     import * as fm from "$lib/fileManagerBrowser";
