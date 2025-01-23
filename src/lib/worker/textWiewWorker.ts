@@ -12,6 +12,7 @@ self.onmessage = function (event) {
 function mapWord(wordDatas: Map<string, WordData>) {
     let manuscriptWords: WordData[] = [];
     wordDatas.forEach((item) => {
+        console.log(item.word);
         if (item.status === "ok" || item.status === "wrong in audio") {
             manuscriptWords.push({ ...item, word: item.comparedTo ?? item.word });
         } else if (item.status === "missing in audio") {

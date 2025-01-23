@@ -32,6 +32,7 @@
             previousWordID = word;
         });
 
+        // Send filtered words to the worker
         fWord.subscribe((wordDatas: Map<string, WordData>) => {
             worker.postMessage({
                 action: "mapWord",
@@ -39,6 +40,7 @@
             });
         });
 
+        // Handle worker responses
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "wordMapped") {
