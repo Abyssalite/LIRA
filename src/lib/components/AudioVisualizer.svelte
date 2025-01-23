@@ -1,6 +1,12 @@
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
-    import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
+    import {
+        setProgressToast,
+        showInfoToast,
+        showProgressToast,
+        removeToast,
+        showWarningToast
+    } from "$lib/toasts";
     import _ from "lodash";
     import type {
         PeaksInitCallback,
@@ -82,6 +88,8 @@
     }
 
     onMount(async () => {
+        showWarningToast("Mounting AudioVisualizer.");
+
         // Lade gespeicherte Farben
         loadSavedColors();
 
@@ -133,20 +141,25 @@
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "segmentsPrepared" && isReady) {
+                showWarningToast("M: Segments prepared.");
                 initPeaks(data);
                 isReady.set(true);
             }
             if (action === "audioPrepared" && isReady && audioElement) {
+                showWarningToast("M: Audio prepared.");
                 audioElement.src = data;
             }
             if (action === "updateToast") {
+                showWarningToast("M: Updating toast:" + data);
                 setProgressToast(toastID, data);
             }
             if (action === "foundMistake" && audioElement) {
+                showWarningToast("M: Found error:" + data.ID);
                 currentWord.set(data.ID);
                 audioElement.currentTime = data.start;
             }
             if (action === "noMistake") {
+                showWarningToast("Kein Fehler gefunden, lösche alle Toasts.");
                 removeToast(0);
                 showInfoToast("Kein Fehler gefunden");
             }
