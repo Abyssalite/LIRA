@@ -46,7 +46,6 @@
     - `Styles` für `waveform container`, `overview container`, `control section`, `loader` und `buttons`.
 -->
 
-
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
     import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
