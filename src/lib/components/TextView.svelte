@@ -5,7 +5,7 @@
 
     let worker: Worker;
     let manuscriptWords: WordData[] = []; // Separate manuscript words
-    let previous = "";
+    let previousWordID = "";
 
     /**
      * Lifecycle method that runs when the component is mounted.
@@ -29,7 +29,7 @@
             if (manuscriptElement) {
                 highlightWord(manuscriptElement, word, "manuscript");
             }
-            previous = word;
+            previousWordID = word;
         });
 
         fWord.subscribe((wordDatas: Map<string, WordData>) => {
@@ -75,7 +75,7 @@
                 left: element.scrollLeft + offsetX,
                 top: element.scrollTop + offsetY
             });
-            resetWordColor(element, previous);
+            resetWordColor(element, previousWordID);
         } else {
             console.log(`Word element not found: ${view}-${index}`);
         }
