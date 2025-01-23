@@ -248,12 +248,9 @@
             if (response.ok) {
                 silenceThreshold = silenceValue;
                 //error = null;
-            } //else {
-            //error = result.error || "Failed to update similarityThreshold.";
-            //}
+            } 
         } catch (err) {
             console.log(err);
-            //error = "Failed to update similarityThreshold.";
         }
 
         //SilenceLengthThreshold
@@ -267,12 +264,9 @@
             if (response.ok) {
                 silenceLengthThreshold = lengthValue;
                 //error = null;
-            } //else {
-            //error = result.error || "Failed to update similarityThreshold.";
-            //}
+            } 
         } catch (err) {
             console.log(err);
-            //error = "Failed to update similarityThreshold.";
         }
     }
 </script>
