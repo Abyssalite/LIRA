@@ -1,49 +1,9 @@
 <!--
-    `AudioVisualizer.svelte`
-
-    Diese `@component` ist verantwortlich für die `visualization` von `audio data` mit `Peaks.js` und `D3.js`. 
-    Sie bietet `controls` zum `playing`, `pausing`, `skipping` und `zooming` in die `audio waveform`.
-    Die `audio waveform` wird mit dem `bbc/audiowaveform tool` erstellt und mit `Peaks.js` angezeigt.
-    Zudem wird eine `heatmap` von `word data` und `audio errors` dargestellt.
-
--   **Props:**
-    - `file`: `string` - Der `name` der `audio file`.
-    - `filePath`: `string` - Der `path` zur `audio file`.
-
-    **Reactive Statements:**
-    - `$: if ($isReady && ($fWord || $duration || $audioErrorsData))` - Zeichnet die `heatmap`, wenn die `data` bereit ist.
-    - `$: if ($deleteTuple[0] && peaksInstance)` - Entfernt eine `region`, wenn ein `delete tuple` gesetzt ist.
-
-    **Functions:**
-    - `fetchJson`: Ruft `JSON data` vom `server` ab.
-    - `onMount`: Initialisiert den `worker`, lädt `audio data`, `word data` und `audio error data` und setzt `Peaks.js` auf.
-    - `onDestroy`: Bereinigt den `worker`, die `Peaks.js instance` und setzt `stores` zurück.
-    - `regionHover`: Verarbeitet `hover events` auf `regions` mit einem `debounce`.
-    - `resizeObserver`: Beobachtet `container resize events` und passt die `Peaks.js views` an.
-    - `findMistake`: Findet den nächsten oder vorherigen `mistake` im `audio`.
-    - `updateZoom`: Aktualisiert den `zoom level` basierend auf dem `slider input`.
-    - `setVolume`: Setzt die `audio volume`.
-    - `autoCenter`: Schaltet das `auto-centering` der `waveform` um.
-    - `formatTime`: Formatiert `time` im `HH:MM:SS format`.
-    - `playFromTimestamp`: Spielt das `audio` von einem bestimmten `timestamp`.
-    - `skipTime`: Springt im `audio` um einen bestimmten `offset`.
-    - `togglePlay`: Schaltet zwischen `play` und `pause` des `audio`.
-    - `removeRegion`: Entfernt eine `region` aus der `waveform` und aktualisiert die `data stores`.
-    - `initPeaks`: Initialisiert `Peaks.js` mit den bereitgestellten `segment data`.
-    - `drawHeatmap`: Zeichnet eine `heatmap` von `word data` und `audio errors` mit `D3.js`.
-
-    **Event Listeners:**
-    - `document.addEventListener("keydown")`: Verarbeitet `keyboard shortcuts` für bestimmte `functions`.
-
-    **HTML Structure:**
-    - `Waveform container` für `Peaks.js zoom view`.
-    - `Loader container`, der angezeigt wird, während `data` geladen wird.
-    - `Control section` mit `zoom`, `play`, `skip` und `volume controls`.
-    - `Overview container` für `Peaks.js overview view`.
-    - `SVG element` zum Zeichnen der `heatmap`.
-
-    **Styles:**
-    - `Styles` für `waveform container`, `overview container`, `control section`, `loader` und `buttons`.
+"This Svelte @component is responsible for visualizing audio data using Peaks.js and D3.js. 
+It provides controls for playing, pausing, skipping and zooming into the audio waveform. 
+The audio waveform is created with the bbc/audiowaveform tool and displayed with Peaks.js. 
+Additionally, a heatmap of word data and audio errors is displayed. 
+The component also handles keyboard shortcuts and updates the data stores accordingly."
 -->
 
 <script lang="ts">

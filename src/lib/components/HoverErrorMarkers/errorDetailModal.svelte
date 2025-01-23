@@ -1,43 +1,8 @@
 <!--
-    `This Svelte @component` displays a `modal` with `error details` when `hovered` over an `error marker`.
-
-- **Props:**
-    - `filePath` (`string`): The `path` of the `file` associated with the `error`.
-
-    **Reactive Variables:**
-    - `project` (`string`): The `project name` from the `page store`.
-    - `session` (`string`): The `audio session ID` from the `page store`.
-    - `text` (`string`): The `comment text` for the `error`.
-    - `isOpen` (`boolean`): Indicates if the `delete dialog` is open.
-    - `message` (`string`): The `message` displayed in the `modal`.
-    - `isHover` (`boolean`): Indicates if the `modal` should be displayed.
-    - `modalPosition` (`MousePosition`): The `position` of the `modal` on the `screen`.
-    - `wordObj` (`WordData | AudioRange`): The `data object` for the `word` or `audio range`.
-    - `commentModal` (`HTMLDivElement`): The `HTML element` for the `comment modal`.
-    - `queue` (`QueueAction[]`): The `queue` of `actions`.
-    - `wavPath` (`string | null`): The `path` to the `WAV file`.
-
-    **Functions:**
-    - `onMount`: Fetches the `WAV path` when the `component` is mounted.
-    - `isWordData(data)`: `Type guard` to check if the `data` is of `type WordData`.
-    - `fetchComment(id)`: Retrieves the `comment` for the given `word ID`.
-    - `calPositionX()`: Calculates the `X position` of the `modal`.
-    - `calPositionY()`: Calculates the `Y position` of the `modal`.
-    - `onSave()`: Saves the `comment` for the `word`.
-    - `onCancel()`: Cancels `comment editing`.
-    - `onDelete()`: Deletes the `comment` and the `word`.
-    - `onCut()`: Adds a `cut action` to the `queue`.
-    - `formatTime(time)`: Formats `time` in `HH:MM:SS format`.
-
-    **Styles:**
-    - `.property`: `Styles` for the `property rows`.
-    - `.property h1`: `Styles` for the `property headers`.
-    - `.property p`: `Styles` for the `property paragraphs`.
-    - `.comment`: `Styles` for the `comment section`.
-    - `.comment h1`: `Styles` for the `comment header`.
-    - `.comment textarea`: `Styles` for the `comment textarea`.
-    - `.modal.open`: `Styles` for the `open modal`.
-    - `.modal`: `Styles` for the `modal` when it is `closed`.
+    "This Svelte @component displays a modal with error details when hovered over an error marker. 
+    The modal includes a comment section where users can edit or delete comments. 
+    The component also provides functions to save, cancel, delete, and cut comments. 
+    The modal's position is calculated based on the screen position of the error marker."
 -->
 
 <script lang="ts">

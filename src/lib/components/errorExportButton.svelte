@@ -1,24 +1,9 @@
 <!--
-    This Svelte @component provides a button to export project data in either AAF or Text format.
-    
-   - Props:
-    - `projectName` (string): The name of the project to be exported.
-    - `sessionName` (string): The name of the session to be exported.
-
-    State:
-    - `dialogOpen` (boolean): Controls the visibility of the export dialog.
-    - `exportType` ("AAF" | "Text" | null): Stores the user's export format choice.
-
-    Functions:
-    - `handleExport`: Handles the export process, including opening the dialog, waiting for user input, fetching export data, and saving the file.
-    - `fetchExportData`: Fetches the export data from the server based on the selected export type.
-    - `downloadFallback`: Provides a fallback mechanism for downloading the file if the `showSaveFilePicker` API is not supported.
-
-    Dependencies:
-    - `SVELTE_URL`: The base URL for API requests.
-    - `Button`: A reusable button component.
-    - `showErrorToast`, `showSuccessToast`: Functions to display toast notifications.
-    - `ErrorExportButtonDialog`: A dialog component for selecting the export format.
+    "This Svelte @component provides a button to export project data in either AAF or Text format. 
+    It handles the export process, including opening a dialog, 
+    fetching export data, and saving the file. 
+    The component also provides a fallback mechanism for downloading the file 
+    if the showSaveFilePicker API is not supported."
 -->
 <script lang="ts">
     import { SVELTE_URL } from "$lib/environment";

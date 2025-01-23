@@ -1,30 +1,9 @@
-<!--
-    `This Svelte @component` provides a `dialog` allowing users to choose between exporting data as `.AAF` or `.txt`.
-
-- **Props:**
-    - `exportType` (`"AAF" | "Text" | null`): The selected `export type`, either `"AAF"` or `"Text"`. Initially `null`, indicating no selection.
-    - `dialogOpen` (`boolean`): Indicates whether the `dialog` is currently open.
-
-    **Functions:**
-    - `selectType(type: "AAF" | "Text")`: Handles the selection of an `export type`.
-        - `type`: The selected `export type` (`"AAF"` or `"Text"`).
-        - Sets `exportType` to the selected value.
-        - Closes the `dialog` by setting `dialogOpen` to `false`.
-
-    **UI Components:**
-    - `Dialog.Root`: The `root component` of the `dialog`, controlling its visibility.
-    - `Dialog.Content`: The `content container` of the `dialog`, centered on the page.
-    - `Dialog.Header`: The `header section` of the `dialog`, containing the `title` and `description`.
-    - `Dialog.Title`: The `title` of the `dialog`, instructing the user on the available export formats.
-    - `Dialog.Description`: A brief explanation prompting the user to choose an `export format`.
-    - `Button`: A `button component` for selecting either the `.AAF` or `.txt` format.
-
-    **Event Handling:**
-    - `on:click={() => selectType("AAF")}`: Sets the `export type` to `"AAF"` and closes the `dialog`.
-    - `on:click={() => selectType("Text")}`: Sets the `export type` to `"Text"` and closes the `dialog`.
-
+<!-- 
+ "This Svelte @component provides a dialog that allows users to choose 
+ between exporting data as .AAF or .txt. 
+ The component has two buttons for selecting the export type, and when a button is clicked, 
+ the selected export type is set and the dialog is closed."
 -->
-
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import * as Dialog from "$lib/components/ui/shadcn-plugin/dialog/index.js";

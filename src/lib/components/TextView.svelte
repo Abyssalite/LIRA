@@ -1,34 +1,8 @@
 <!--
-  `TextView.svelte`
- 
-  Diese Svelte `@component` zeigt zwei synchronisierte Textansichten: ein `transcript` und ein `manuscript`.
-  Es hebt das aktuelle `word` in beiden Ansichten hervor und scrollt zu ihm basierend auf der aktuellen `time`.
- 
-  **Imports:**
-  - `onMount`: Svelte `lifecycle`-Methode, um Code auszuführen, wenn die `component` gemountet wird.
-  - `getColor`, `fWord`, `currentWord`: `Stores` und `functions` aus dem `dataStore`-Modul.
-  - `WordData`: `Type`-Definition für `word data` aus dem `dataStore`-Modul.
- 
-  **Variablen:**
-  - `worker`: `Web Worker`-Instanz zur Verarbeitung von `word data`.
-  - `manuscriptWords`: `Array`, um `manuscript words` zu speichern.
-  - `previous`: `String`, um das vorherige `word` zu speichern, damit dessen `color` zurückgesetzt werden kann.
- 
-  **Lifecycle-Methoden:**
-  - `onMount`: Initialisiert den `Web Worker`, abonniert `stores` und richtet die `message handling` ein.
- 
-  **Funktionen:**
-  - `highlightWord`: Hebt das aktuelle `word` hervor und scrollt zu ihm in dem angegebenen `element`.
-  - `resetWordColor`: Setzt die `color` des `word` auf seine ursprüngliche `color` basierend auf seinem `status` zurück.
- 
-  **HTML-Struktur:**
-  - `transcript-container`: Container für die `transcript`-Ansicht.
-  - `manuscript-container`: Container für die `manuscript`-Ansicht.
-  - `scroll-area`: Scrollbarer Bereich für die `text views`.
-  - `content`: `Content area` für die `text views`.
- 
-  **Styles:**
-  - `Styles` für die `transcript`- und `manuscript`-Container, `titles`, `scroll areas`, `content` und `spans`.
+"This Svelte @component displays two synchronized text views: a transcript and a manuscript. 
+It highlights the current word in both views and scrolls to it based on the current time. 
+The component utilizes Web Workers to process word data and 
+provides functions to highlight and reset word colors."
 -->
 
 <script lang="ts">

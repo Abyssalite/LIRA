@@ -1,30 +1,9 @@
-<!-- projectDialog.svelte
-
- * This Svelte @component represents a dialog for managing project metadata.
- * It allows users to view and edit the project's title, publisher, and speaker information.
- * Users can also delete the project through this dialog.
- *
- * Props:
- * - `title` (string): The title of the project.
- * - `dialogOpen` (boolean): The state of the dialog (open or closed).
- *
- * Local State:
- * - `newTitle` (string): The new title for the project, initialized with the current title.
- * - `metadata` (object|null): The metadata associated with the project.
- * - `publisher` (string): The publisher of the project.
- * - `speaker` (string): The speaker of the project.
- *
- * Functions:
- * - `loadMetadata` (async): Loads metadata associated with the project title.
- * - `deleteProject` (async): Deletes the project by the current title and reloads the page.
- * - `saveChanges` (async): Saves changes to the project metadata and optionally renames the project.
- *
- * Reactive Statements:
- * - Observes `dialogOpen` to load metadata when the dialog opens and reset fields when it closes.
- *
- * Slots:
- * - `content`: Contains input fields for editing the project's title, publisher, and speaker.
- * - `deleteQuestion`: Contains the confirmation message for deleting the project.
+<!-- 
+ "This Svelte @component represents a dialog for managing project metadata. 
+ It allows users to view and edit the project's title, publisher, 
+ and speaker information, as well as delete the project. 
+ The component loads metadata associated with the project title when the dialog opens and 
+ saves changes to the project metadata when the user clicks the save button."
 -->
 <script lang="ts">
     import BaseDialog from "$lib/components/Dialogs/BaseDialog.svelte";

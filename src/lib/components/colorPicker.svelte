@@ -1,33 +1,10 @@
 <!--
-    This `Svelte @component` renders a `color picker dialog` for selecting `colors` 
-    associated with different `statuses` in an `audio track`. It uses various `imported components` 
-    and `utilities` to create a user-friendly `interface`.
-
-   -  **Imports:**
-    - `Palette`: An `icon component` from `"lucide-svelte/icons/palette"`.
-    - `Dialog`: A collection of `dialog components` from `"$lib/components/ui/dialog"`.
-    - `Label, Separator`: `UI components` from `"bits-ui"`.
-    - `wordColors, updateColor`: `State management functions` from `"$lib/stores/dataStore"`.
-    - `fade`: A `transition function` from `"svelte/transition"`.
-    - `flyAndScale`: A `custom transition function` from `"$lib/utils"`.
-    - `Button`: A `button component` from `"./ui/button/button.svelte"`.
-
-    **Functions:**
-    - `stripAlpha(color: string)`: Removes the `alpha value` from a `hex color string`.
-    - `handleColorChange(e: Event, status: string)`: Handles the `color change event` 
-      and updates the `color` in the `store`.
-    - `reloadPage()`: Reloads the current `page`.
-
-    **Structure:**
-    - A `flex container` that holds the `dialog`.
-    - `Dialog.Root`: The `root component` for the `dialog`.
-    - `Dialog.Trigger`: The `trigger button` for opening the `dialog`, displaying the `Palette icon`.
-    - `Dialog.Overlay`: The `overlay background` for the `dialog` with a `fade transition`.
-    - `Dialog.Content`: The main content of the `dialog` with a `flyAndScale transition`.
-    - `Dialog.Header`: The `header section` of the `dialog` containing the `title` and a `separator`.
-    - A series of `color input fields` for different `statuses` (`wrong`, `extra`, `missing`, `errors`, `silence`) 
-      with corresponding `labels`.
-    - `Dialog.Footer`: The `footer section` of the `dialog`, containing a `save button` that reloads the `page`.
+   "This Svelte @component renders a color picker dialog for selecting 
+   colors associated with different statuses in an audio track. 
+   It uses various imported components and utilities to create a user-friendly interface. 
+   The component allows users to select colors for different statuses 
+   and updates the color in the store when a color is changed. 
+   The dialog also includes a save button that reloads the page when clicked."
 -->
 
 <script lang="ts">

@@ -1,25 +1,9 @@
 <!--
-  Svelte @component that displays a list of files for a given project and session.
-  
-  Props:
-  - `projectName` (string): The name of the project.
-  - `sessionName` (string): The name of the session.
-  - `update` (boolean): A flag to trigger the update of the file list.
-  
-  State:
-  - `allProjectFiles` (Record<string, string[]>): A record of all files in the project.
-  - `file` (string[]): The currently selected file for the session.
-  
-  Functions:
-  - `updateFileList`: Initializes the file manager and retrieves the list of files for the given project.
-  - `onMount`: Lifecycle function that runs after the component is mounted. Initializes the file manager and updates the file list.
-  
-  Reactive Statements:
-  - Updates the file list when the `update` flag is set to true and resets the flag to avoid an infinite loop.
-  
-  Template:
-  - Displays the list of files for the session or a message if no files are uploaded.
- /
+"This Svelte @component displays a list of files for a specific project and session. 
+It retrieves the list of files from the file manager and 
+updates the list when the update flag is triggered. 
+The component also handles the initialization of the file manager 
+and the lifecycle of the component."
 -->
 <script lang="ts">
     import { onMount } from "svelte";

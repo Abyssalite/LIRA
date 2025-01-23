@@ -1,30 +1,8 @@
 <!--
-    `settingsButton.svelte`
-
-    Diese Svelte @component rendert einen `settings button`, mit dem Benutzer die similarity threshold für ein project anzeigen und aktualisieren können.
-
-    **Props:**
-    - `title (`string`): Der `title` des `project`, für das die `settings` verwaltet werden.
-
-    **Reaktive Variablen:**
-    - `url` (`string`): Der `API endpoint`, um die `project settings` abzurufen.
-    - `projectData` (`number | null`): Die Daten, die von der `API` abgerufen wurden.
-    - `similarityThreshold` (`number | null`): Der aktuelle `similarity threshold`-Wert.
-    - `error` (`string | null`): `Error message`, falls eine `operation` fehlschlägt.
-    - `newSimilarityThreshold` (`string`): Der neue `similarity threshold`-Wert, der vom Benutzer eingegeben wurde.
-    - `showSettings` (`boolean`): `Flag`, um die Sichtbarkeit des `settings menu` umzuschalten.
-
-    **Funktionen:**
-    - `onMount`: Ruft die `project settings` von der `API` ab, wenn die `component` gemountet wird.
-    - `saveThreshold`: Validiert und speichert den neuen `similarity threshold`-Wert in der `API`.
-
-    **HTML-Struktur:**
-    - Ein `settings icon`, das die Sichtbarkeit des `settings menu` umschaltet.
-    - Ein `settings menu`, das den aktuellen `similarity threshold` anzeigt und dem Benutzer erlaubt, ihn zu aktualisieren.
-    - `Error messages` werden angezeigt, falls eine `operation` fehlschlägt.
-
-    **Styles:**
-    - `Styles` für den `save button`, das `input field`, den `separator`, die `box`, die `error message`, den `settings container`, das `settings icon` und das `settings menu`.
+"This Svelte @component renders a settings button that allows users to 
+view and update the similarity threshold for a specific project. 
+The component fetches project settings from an API endpoint 
+when mounted and provides a settings menu to input and save a new similarity threshold value."
 -->
 
 <script lang="ts">

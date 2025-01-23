@@ -1,44 +1,9 @@
 <!--
-    `CuttingOption.svelte`
-
-    This `@component` provides a `user interface` for managing `cutting options` in a `project`. 
-    It includes `functionalities` to `load`, `play`, and `clear` a `queue of actions`, as well as remove individual `actions` from the `queue`.
-
-- **Props:**
-    - `None`
-
-- **Reactive Variables:**
-    - `project`: The `name` of the `project`, derived from the `page parameters`.
-    - `session`: The `audio session ID`, derived from the `page parameters`.
-    - `queue`: An `array` of `QueueAction objects`, representing the current `queue of actions`.
-    - `isDialogOpen`: A `boolean` indicating whether the `dialog` is open.
-
-    **Functions:**
-    - `handleRemoveAction(action: QueueAction)`: Removes a specific `action` from the `queue`.
-    - `handleClearQueue()`: Clears the entire `queue`.
-    - `handlePlayQueue()`: Starts `playing` the `queue`.
-    - `loadQueue()`: Loads the current `queue of actions`.
-
-    **Reactive Statements:**
-    - `$: if (isDialogOpen)`: Loads the `queue` when the `dialog` is opened.
-
-    **UI Components:**
-    - `Dialog.Root`: The `root component` for the `dialog`.
-    - `Dialog.Trigger`: The `trigger button` for opening the `dialog`.
-    - `Dialog.Overlay`: The `overlay background` for the `dialog`.
-    - `Dialog.Content`: The `content container` for the `dialog`.
-    - `Dialog.Header`: The `header section` of the `dialog`.
-    - `Dialog.Title`: The `title` of the `dialog`.
-    - `Separator.Root`: A `separator line`.
-    - `Button`: A `button component` for various `actions`.
-    - `Scissors`: An `icon` representing `scissors`.
-
-    **Transitions:**
-    - `fade`: A `fade transition` for the `dialog overlay`.
-    - `flyAndScale`: A `custom transition` for the `dialog content`.
-
-    **CSS Classes:**
-    - `Various utility classes` for `styling` the `dialog`, `buttons`, and `queue items`.
+   "This Svelte @component provides a user interface for managing cutting options in a project. 
+   It includes functionalities to load, play, and clear a queue of actions, 
+   as well as remove individual actions from the queue. 
+   The component also handles the loading of the queue when the dialog is opened 
+   and provides various UI components and transitions for a seamless user experience."
 -->
 
 <script lang="ts">
