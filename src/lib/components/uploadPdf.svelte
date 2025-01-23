@@ -1,3 +1,10 @@
+<!--
+"This Svelte @component allows users to upload a PDF file for a specific project, 
+featuring drag-and-drop functionality, file input and various checks before uploading. 
+It displays a loading animation during the upload process and provides
+a customizable user interface through props, stores and events."
+-->
+
 <script lang="ts">
     import { SVELTE_URL } from "$lib/environment";
     import * as fm from "$lib/fileManagerBrowser";

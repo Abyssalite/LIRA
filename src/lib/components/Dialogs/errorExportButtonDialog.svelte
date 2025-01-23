@@ -1,3 +1,9 @@
+<!-- 
+ "This Svelte @component provides a dialog that allows users to choose 
+ between exporting data as .AAF or .txt. 
+ The component has two buttons for selecting the export type, and when a button is clicked, 
+ the selected export type is set and the dialog is closed."
+-->
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import * as Dialog from "$lib/components/ui/shadcn-plugin/dialog/index.js";
@@ -16,7 +22,7 @@
     /**
      * Function to handle the selection of an export type.
      *
-     * @param type - The selected export type ("AAF" or "Text").
+     * @param { "AAF" | "Text" } type - The selected export type ("AAF" or "Text").
      */
     function selectType(type: "AAF" | "Text") {
         exportType = type; // Sets the user’s selection.

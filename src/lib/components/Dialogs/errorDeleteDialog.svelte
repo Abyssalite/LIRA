@@ -9,7 +9,13 @@
     export let isOpen: boolean;
 
     // Dispatch events
-    const dispatch = createEventDispatcher();
+    const dispatch = createEventDispatcher<{
+        delete: void;
+        save: void;
+        cancel: void;
+        cancelDelete: void;
+        cut: void;
+    }>();
 
     function handleDelete() {
         dispatch("delete");

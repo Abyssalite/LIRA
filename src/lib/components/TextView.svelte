@@ -1,3 +1,10 @@
+<!--
+"This Svelte @component displays two synchronized text views: a transcript and a manuscript. 
+It highlights the current word in both views and scrolls to it based on the current time. 
+The component utilizes Web Workers to process word data and 
+provides functions to highlight and reset word colors."
+-->
+
 <script lang="ts">
     import { onMount } from "svelte";
     import { getColor, fWord, currentWord } from "$lib/stores/dataStore";

@@ -23,7 +23,7 @@ export class Queue {
         const queueJson = JSON.stringify(this);
         const file = new File([queueJson], "queue.json", { type: "application/json" });
         try {
-            await addFileToProject(file, this.project, this.session, true);
+            await addFileToProject(file, this.project, this.session, false);
         } catch {
             return;
             //probably file already exists so its fine

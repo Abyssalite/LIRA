@@ -1,3 +1,11 @@
+<!--
+"This Svelte @component is responsible for visualizing audio data using Peaks.js and D3.js. 
+It provides controls for playing, pausing, skipping and zooming into the audio waveform. 
+The audio waveform is created with the bbc/audiowaveform tool and displayed with Peaks.js. 
+Additionally, a heatmap of word data and audio errors is displayed. 
+The component also handles keyboard shortcuts and updates the data stores accordingly."
+-->
+
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
     import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";

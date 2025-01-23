@@ -1,3 +1,11 @@
+<!--
+   "This Svelte @component provides a user interface for managing cutting options in a project. 
+   It includes functionalities to load, play, and clear a queue of actions, 
+   as well as remove individual actions from the queue. 
+   The component also handles the loading of the queue when the dialog is opened 
+   and provides various UI components and transitions for a seamless user experience."
+-->
+
 <script lang="ts">
     import * as Dialog from "$lib/components/ui/dialog";
     import { Separator } from "bits-ui";

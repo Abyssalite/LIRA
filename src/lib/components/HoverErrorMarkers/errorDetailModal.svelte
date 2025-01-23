@@ -1,3 +1,10 @@
+<!--
+    "This Svelte @component displays a modal with error details when hovered over an error marker. 
+    The modal includes a comment section where users can edit or delete comments. 
+    The component also provides functions to save, cancel, delete, and cut comments. 
+    The modal's position is calculated based on the screen position of the error marker."
+-->
+
 <script lang="ts">
     import { deleteTuple, hoverTuple, type MousePosition } from "$lib/stores/errorHoverStore";
     import { getColor, type WordData } from "$lib/stores/dataStore";
