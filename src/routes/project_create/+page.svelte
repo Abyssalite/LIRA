@@ -35,18 +35,21 @@
             })
         });
     }
-
+/*
     $: {
         // Trim spaces at the start and end of each input
         projectName = projectName.trim();
         speaker = speaker.trim();
         publisher = publisher.trim();
+*/
+
+
 
         // Function to check if the input length is 100 or more
         if (projectName.length >= 100 || publisher.length >= 100 || speaker.length >= 100) {
             showWarningToast("Maximales Zeichenlimit von 100 überschritten!");
         }
-    }
+    
 </script>
 
 <div class="container">
@@ -64,6 +67,7 @@
                 bind:value={projectName}
                 placeholder="Projektname"
                 maxlength="100"
+                on:blur={() => (projectName = projectName.trim())}
             />
         </div>
 
@@ -76,6 +80,7 @@
                 bind:value={publisher}
                 placeholder="(optional)"
                 maxlength="100"
+                on:blur={() => (publisher = publisher.trim())}
             />
         </div>
 
@@ -88,6 +93,7 @@
                 bind:value={speaker}
                 placeholder="(optional)"
                 maxlength="100"
+                on:blur={() => (speaker = speaker.trim())}
             />
         </div>
 
