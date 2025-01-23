@@ -10,6 +10,8 @@ export interface WordData {
     comparedTo?: string;
     start: number;
     end: number;
+    word_start: number[];
+    word_end: number[];
 }
 
 export interface WordColor {
