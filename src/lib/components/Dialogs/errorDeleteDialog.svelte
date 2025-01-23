@@ -1,5 +1,3 @@
-
-
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import { CircleX, Save, Scissors, Trash } from "lucide-svelte";
