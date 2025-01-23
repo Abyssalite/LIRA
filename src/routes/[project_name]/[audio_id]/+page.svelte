@@ -33,7 +33,7 @@
             console.error("Session nicht gefunden");
             return;
         } else {
-            file = files[sessionName] + "";
+            file = files[sessionName][0] + "";
             filePath = `${projectName}/${sessionName}/`;
         }
 
