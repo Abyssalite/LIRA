@@ -182,7 +182,7 @@ The component also handles keyboard shortcuts and updates the data stores accord
             overviewContainer.addEventListener("mouseup", () => {
                 if (isPlaying) void audioElement?.play();
             });
-            svgElement.addEventListener("mouseenter", () => {
+            overviewContainer.addEventListener("mouseenter", () => {
                 hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
             });
         }

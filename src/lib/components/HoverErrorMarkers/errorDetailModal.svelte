@@ -25,7 +25,6 @@
     let isHover = false;
     let modalPosition: MousePosition;
     let wordObj: WordData | AudioRange;
-    let commentModal: HTMLDivElement;
     let queue: QueueAction[] = [];
     let wavPath: string | null = null;
 
@@ -50,11 +49,7 @@
             console.error("Error getting wav path:", error);
             console.error("Error getting queue:", queue); // Nutzung von Queue weil Lint
         }
-
         //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
-        commentModal.addEventListener("mouseleave", () => {
-            hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
-        });
     });
 
     $: if ($hoverTuple) {
@@ -186,39 +181,40 @@
     }
 </script>
 
-<div
-    class="modal {isHover ? 'open' : ''}"
-    style={isHover ? `top: ${calPositionY()}px; left: ${calPositionX()}px;` : ""}
-    bind:this={commentModal}
->
-    <div class="property">
-        {#if isWordData(wordObj)}
-            <h1>Transkriptwort:</h1>
-            <p>{message}</p>
-        {/if}
+{#if isHover}
+    <div
+        class="modal"
+        style={isHover ? `top: ${calPositionY()}px; left: ${calPositionX()}px;` : ""}
+    >
+        <div class="property">
+            {#if isWordData(wordObj)}
+                <h1>Transkriptwort:</h1>
+                <p>{message}</p>
+            {/if}
+        </div>
+        <div class="property">
+            <h1>Fehlertyp:</h1>
+            <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
+        </div>
+        <div class="property">
+            <h1>Zeitstempel:</h1>
+            <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
+        </div>
+        <div class="comment">
+            <h1>Kommentar</h1>
+            <textarea bind:value={text} placeholder=" Geben Sie hier Ihren Kommentar ein ..."
+            ></textarea>
+        </div>
+        <ErrorDeleteDialog
+            bind:message
+            bind:isOpen
+            on:delete={onDelete}
+            on:save={onSave}
+            on:cancel={onCancel}
+            on:cut={onCut}
+        />
     </div>
-    <div class="property">
-        <h1>Fehlertyp:</h1>
-        <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
-    </div>
-    <div class="property">
-        <h1>Zeitstempel:</h1>
-        <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
-    </div>
-    <div class="comment">
-        <h1>Kommentar</h1>
-        <textarea bind:value={text} placeholder=" Geben Sie hier Ihren Kommentar ein ..."
-        ></textarea>
-    </div>
-    <ErrorDeleteDialog
-        bind:message
-        bind:isOpen
-        on:delete={onDelete}
-        on:save={onSave}
-        on:cancel={onCancel}
-        on:cut={onCut}
-    />
-</div>
+{/if}
 
 <style>
     .property {
@@ -256,7 +252,7 @@
         height: 50px;
     }
 
-    .modal.open {
+    .modal {
         position: absolute;
         display: block;
         background: white;
@@ -268,9 +264,5 @@
         transform: translateY(1.3em);
         width: 400px;
         max-height: auto;
-    }
-
-    .modal {
-        display: none;
     }
 </style>

@@ -155,7 +155,7 @@ export function textToWords(text: string): string {
     return replaceNumbersWithWords(
         // zusammensetzen von getrennten tausender zahlen etc (40 000 -> 40000)
         //  und alle ß durch ss ersetzen
-        text.replace(/\b(\d+) (0{3,})\b/g, (match, group1, group2) => {
+        text.replace(/\b(\d+) (0{3,})\b/g, (group1, group2) => {
             return group1 + group2;
         })
     )

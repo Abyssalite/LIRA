@@ -78,7 +78,7 @@
     });
 
     function closeModal() {
-        hoverTuple.update(([, modalPosition, wordObj]) => [false, modalPosition, wordObj]);
+        hoverTuple.update(([, , wordObj]) => [false, { x: 0, y: 0 }, wordObj]);
     }
 </script>
 
@@ -101,7 +101,7 @@
     </div>
 
     <!-- Sections -->
-    <div class="section">
+    <div class="section" on:mouseenter={closeModal} role="presentation">
         <!-- If file is converting -->
         {#if progress.transcription == 0}
             <div class="loader-container">
