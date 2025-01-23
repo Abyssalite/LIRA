@@ -72,12 +72,12 @@
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 event.preventDefault();
-                handleClick();
+                closeModal();
             }
         });
     });
 
-    function handleClick() {
+    function closeModal() {
         hoverTuple.update(([, modalPosition, wordObj]) => [false, modalPosition, wordObj]);
     }
 </script>
@@ -96,12 +96,12 @@
     </div>
 {:else}
     <!-- Header -->
-    <div class="header">
+    <div class="header" on:mouseenter={closeModal} role="presentation">
         <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Aufnahme: {sessionName}</h1>
     </div>
 
     <!-- Sections -->
-    <div class="section" on:click={handleClick} role="presentation">
+    <div class="section">
         <!-- If file is converting -->
         {#if progress.transcription == 0}
             <div class="loader-container">

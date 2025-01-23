@@ -45,6 +45,9 @@
         }
 
         //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
+        commentModal.addEventListener("mouseleave",() => {
+            hoverTuple.set([false, {x:0, y:0},{}as WordData | AudioRange]);
+        })
     });
 
     $: if ($hoverTuple) {
@@ -52,7 +55,7 @@
         isHover = $hoverTuple[0];
         modalPosition = $hoverTuple[1];
         wordObj = $hoverTuple[2];
-        void fetchComment(wordObj.ID);
+        if (isHover) void fetchComment(wordObj.ID);
     }
 
     function isWordData(data: WordData | AudioRange): data is WordData {
@@ -89,9 +92,7 @@
      * @returns position in px.
      */
     function calPositionY(): number {
-        if (modalPosition.y < window.innerHeight / 3 || modalPosition.y > window.innerHeight / 2)
-            return window.innerHeight / 3;
-        else return modalPosition.y;
+        return window.innerHeight / 2.8;
     }
 
     async function onSave() {
