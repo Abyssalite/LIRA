@@ -426,8 +426,7 @@ export async function checkFile(projectName: string, session: string, fileName: 
             body: JSON.stringify({ projectName, session, fileName })
         });
         return result.json();
-
     } catch (error) {
-        throw new Error("An error occurred while deleting the project." + error as string);
+        throw new Error(("An error occurred while deleting the project." + error) as string);
     }
 }
