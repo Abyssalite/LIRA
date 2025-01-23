@@ -248,7 +248,7 @@
             if (response.ok) {
                 silenceThreshold = silenceValue;
                 //error = null;
-            } 
+            }
         } catch (err) {
             console.log(err);
         }
@@ -264,7 +264,7 @@
             if (response.ok) {
                 silenceLengthThreshold = lengthValue;
                 //error = null;
-            } 
+            }
         } catch (err) {
             console.log(err);
         }
