@@ -17,7 +17,7 @@ function mapWord(wordDatas: Map<string, WordData>) {
         } else if (item.status === "missing in audio") {
             manuscriptWords.push({ ...item });
         } else {
-            manuscriptWords.push({ word: "", status: "", similarity: 0, ID: "", start: 0, end: 0 });
+            manuscriptWords.push({ word: "", status: "", similarity: 0, ID: "", start: 0, end: 0, word_start: [], word_end : []});
         }
     });
     // Filter out words with an empty "word" field
