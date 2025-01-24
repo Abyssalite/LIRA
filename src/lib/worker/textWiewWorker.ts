@@ -35,7 +35,7 @@ function mapWord(wordDatas: Map<string, WordData>) {
                 start: item.start,
                 end: item.end
             });
-            console.log(item.word);
+            console.log("AAA!! " + item.word);
             return;
         } else
             words.forEach((word, index) => {
@@ -46,8 +46,9 @@ function mapWord(wordDatas: Map<string, WordData>) {
                     start: item.word_start[index],
                     end: item.word_end[index]
                 });
-                console.log(item.word);
+                console.log("BBB!! " + word);
             });
     });
     self.postMessage({ action: "wordMapped", data: manuscriptWords });
+    console.warn("SETTING MANUSCRIPT WORDS");
 }

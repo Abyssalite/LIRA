@@ -1,10 +1,9 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { getColor, fWord, currentWord } from "$lib/stores/dataStore";
+    import { getColor, fWord, currentWord, manuscriptWords } from "$lib/stores/dataStore";
     import type { WordData } from "$lib/stores/dataStore";
 
     let worker: Worker;
-    let manuscriptWords: WordData[] = []; // Separate manuscript words
     let previousWordID = "";
 
     /**
@@ -17,13 +16,15 @@
 
         worker.onerror = (error) => {
             console.error("Worker error:", error);
-            manuscriptWords = [];
+            manuscriptWords.set([]);
         };
 
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
             const transcriptElement = document.getElementById("transcript");
             const manuscriptElement = document.getElementById("manuscript");
+
+            console.warn("WORD: " + word);
 
             // Scroll transcript based on current time
             if (transcriptElement) {
@@ -49,7 +50,7 @@
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "wordMapped") {
-                manuscriptWords = data;
+                manuscriptWords.set(data);
             }
         };
 
@@ -70,10 +71,18 @@
         const targetID = wordID.includes("-") ? wordID : `${wordID}-0`;
 
         // Find all words with matching base ID
+        console.log("NOW AT " + `word-${element.id}-${targetID}`);
         const wordElement = document.getElementById(`word-${element.id}-${targetID}`);
 
         if (wordElement) {
+            document.querySelectorAll("#" + element.id + " .highlight").forEach((element) => {
+                element.classList.remove("highlight");
+                (element as HTMLElement).style.fontWeight = "normal";
+            });
+
+            console.log("SETTING " + wordElement.id);
             wordElement.style.fontWeight = "bold";
+            wordElement.classList.add("highlight");
 
             const parentRect = element.getBoundingClientRect();
             const wordRect = wordElement.getBoundingClientRect();
@@ -88,22 +97,8 @@
                 top: element.scrollTop + offsetY,
                 behavior: "smooth"
             });
-            resetWordColor(element, previousWordID);
         } else {
             console.log(`Word element not found: ${view}-${wordID}`);
-        }
-    }
-
-    /**
-     * Resets the color of the word to its original color based on its status.
-     *
-     * @param element - The HTML element to scroll.
-     * @param index - The index of the word to reset.
-     */
-    function resetWordColor(element: HTMLElement, index: string) {
-        const wordElement = document.getElementById(`word-${element.id}-${index}`);
-        if (wordElement) {
-            wordElement.style.fontWeight = "normal";
         }
     }
 </script>
@@ -115,11 +110,14 @@
             {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
                 {#each word.word.split(" ") as part, index (index)}
                     <span
-                        id={"word-transcript-${word.ID}-${index}"}
+                        id={`word-transcript-${word.ID}-${index}`}
                         style="color: {getColor(word.status, `textview`)}"
                     >
                         {part}
                     </span>
+                    {#if index < word.word.split(" ").length - 1 && part !== ""}
+                        {" "}
+                    {/if}
                 {/each}
             {/each}
         </div>
@@ -130,14 +128,14 @@
     <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
-            {#each manuscriptWords as word, index (word.ID)}
+            {#each $manuscriptWords as word, index (word.ID)}
                 <span
                     id={"word-manuscript-" + word.ID}
                     style="color: {getColor(word.status, `textview`)}"
                 >
                     {word.word}
                 </span>
-                {#if index < manuscriptWords.length - 1 && word.word !== ""}
+                {#if index < $manuscriptWords.length - 1 && word.word !== ""}
                     {" "}
                 {/if}
             {/each}
@@ -174,6 +172,6 @@
     span {
         display: inline-block;
         white-space: nowrap;
-        padding: 0.2rem;
+        /*padding: 0.2rem;*/
     }
 </style>

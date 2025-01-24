@@ -26,6 +26,7 @@ export interface WordColor {
 export const fWord = writable<Map<string, WordData>>(new Map());
 export const currentWord = writable<string>("");
 export const isReady = writable(false);
+export const manuscriptWords = writable<WordData[]>([]);
 
 export const wordColors = writable<WordColor>({
     audioWrong: "#CB070088",

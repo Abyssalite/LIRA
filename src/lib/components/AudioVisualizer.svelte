@@ -12,6 +12,7 @@
     import {
         currentWord,
         fWord,
+        manuscriptWords,
         getColor,
         isReady,
         loadWordData,
@@ -165,6 +166,13 @@
             };
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
+                console.warn("Current Time: " + currentTime);
+                console.dir($manuscriptWords);
+                currentWord.set(
+                    $manuscriptWords.find(
+                        (word) => word.start <= currentTime && word.end >= currentTime
+                    )?.ID ?? ""
+                );
             });
 
             resizeObserver.observe(zoomviewContainer);
