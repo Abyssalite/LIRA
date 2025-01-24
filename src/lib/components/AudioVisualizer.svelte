@@ -25,7 +25,8 @@ The component also handles keyboard shortcuts and updates the data stores accord
         loadWordData,
         loadSavedColors,
         wordColors,
-        type WordData
+        type WordData,
+        allWords
     } from "$lib/stores/dataStore";
     import {
         audioErrorsData,
@@ -173,6 +174,11 @@ The component also handles keyboard shortcuts and updates the data stores accord
             };
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
+                console.warn("Current Time: " + currentTime);
+                currentWord.set(
+                    $allWords.find((word) => word.start <= currentTime && word.end >= currentTime)
+                        ?.ID ?? ""
+                );
             });
 
             resizeObserver.observe(zoomviewContainer);

@@ -28,6 +28,10 @@
     let queue: QueueAction[] = [];
     let wavPath: string | null = null;
 
+    /**
+     * Executes on component mount to fetch the wav path from the server.
+     * Uses the project and session data for the request payload.
+     */
     onMount(async () => {
         //console.log("ON MOUNT");
         //console.log("(BEFORE FETCH - Fetching wavPath for:", { project, session });
@@ -129,7 +133,10 @@
         deleteTuple.set([true, wordObj.ID]);
     }
 
-    // Adds timestamp to CuttingQueue
+    /**
+     * Adds a timestamp to the CuttingQueue when the "cut" action is triggered.
+     * Validates required fields before performing the action.
+     */
     async function onCut() {
         console.log("Aktuelle Werte:", {
             wavPath,
