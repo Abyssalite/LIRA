@@ -13,7 +13,9 @@ function mapWord(wordDatas: Map<string, WordData>) {
     const manuscriptWords: WordData[] = [];
     const allWords: WordData[] = [];
     wordDatas.forEach((item) => {
-        console.log(item.word);
+        if (!item.word) {
+            return;
+        }
         const words = item.word.split(" ");
 
         // Validate timing arrays before processing
