@@ -22,8 +22,7 @@
     let queue: QueueAction[] = [];
     let isDialogOpen = false; // Zustand für das Dialogfenster
 
- 
-        /* Handles the removal of a specific action from the queue.
+    /* Handles the removal of a specific action from the queue.
          @param {QueueAction} action - The action to be removed from the queue.
 */
     async function handleRemoveAction(action: QueueAction) {
@@ -37,7 +36,7 @@
         }
     }
     /* Handles the clearing of the queue.
-*/
+     */
     async function handleClearQueue() {
         try {
             await clearQueue(project, session);
@@ -61,7 +60,7 @@
             showErrorToast("Fehler beim Starten des Schneidens.");
         }
     }
- /* Loads the queue from the server. */
+    /* Loads the queue from the server. */
     async function loadQueue() {
         try {
             const response = await getQueue(project, session);
