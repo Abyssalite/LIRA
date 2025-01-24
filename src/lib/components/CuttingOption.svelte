@@ -46,18 +46,16 @@
 
     // Fehlertoast behandeln
     async function handlePlayQueue() {
-    try {
-        const data = await playQueue(project, session); // Direkt JSON entgegennehmen
-        queue = data.queue;
-        showSuccessToast("Schnitt erfolgreich! Warteschlange gelöscht.");
-        await clearQueue(project, session);
-
-    } catch (error) {
-        console.error("Fehler beim Ausführen der Warteschlange:", error);
-        showErrorToast("Fehler beim Starten des Schneidens.");
+        try {
+            const data = await playQueue(project, session); // Direkt JSON entgegennehmen
+            queue = data.queue;
+            showSuccessToast("Schnitt erfolgreich! Warteschlange gelöscht.");
+            await clearQueue(project, session);
+        } catch (error) {
+            console.error("Fehler beim Ausführen der Warteschlange:", error);
+            showErrorToast("Fehler beim Starten des Schneidens.");
+        }
     }
-}
-
 
     async function loadQueue() {
         try {

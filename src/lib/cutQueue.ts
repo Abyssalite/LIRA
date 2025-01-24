@@ -1,4 +1,8 @@
-import { addFileToProject, deleteFileFromProject, getProjectFileFromSession } from "$lib/fileManager";
+import {
+    addFileToProject,
+    deleteFileFromProject,
+    getProjectFileFromSession
+} from "$lib/fileManager";
 
 export interface QueueAction {
     action: string;
@@ -24,7 +28,7 @@ export class Queue {
         const file = new File([queueJson], "queue.json", { type: "application/json" });
         try {
             // Check if the file exists and delete it if it does
-            await deleteFileFromProject(this.project, this.session,"queue.json");
+            await deleteFileFromProject(this.project, this.session, "queue.json");
             // Add the new file
             await addFileToProject(file, this.project, this.session, true);
         } catch (error) {
