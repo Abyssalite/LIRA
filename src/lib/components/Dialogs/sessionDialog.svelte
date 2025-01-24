@@ -270,14 +270,13 @@
         }
 
         //Delete Files after Save
-        deleteSessionItems();
+        await deleteSessionItems();
     }
 
     async function deleteSessionItems() {
         const url = `${SVELTE_URL}/api/v1/deleteSessionItems`;
-        const body = {
-            projectName: { projectName }
-        };
+        //const body = {projectName: projectName};
+        const name = projectName;
 
         try {
             const response = await fetch(url, {
@@ -285,7 +284,7 @@
                 headers: {
                     "Content-Type": "application/json" // Content-Type für JSON
                 },
-                body: JSON.stringify(body) // Body als JSON-String
+                body: JSON.stringify({projectName: name}) // Body als JSON-String
             });
 
             if (!response.ok) {

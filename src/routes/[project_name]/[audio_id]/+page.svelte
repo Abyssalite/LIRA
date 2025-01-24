@@ -25,8 +25,14 @@
         "comparator.json"
     );
 
-    console.log("comparator da?:" + comparatorExists);
-    */
+    console.log("comparator da?:" + comparatorExists);*/
+
+    async function checkComparator() {
+        let comparatorExists = await fm.checkFile(projectName, sessionName, "comparator.json");
+        console.log("Comparator da?: " + comparatorExists.success);
+    }
+
+    checkComparator();
 
     let progress = {
         conversion: 0,
