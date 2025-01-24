@@ -1,3 +1,12 @@
+<!--
+   "This Svelte @component renders a color picker dialog for selecting 
+   colors associated with different statuses in an audio track. 
+   It uses various imported components and utilities to create a user-friendly interface. 
+   The component allows users to select colors for different statuses 
+   and updates the color in the store when a color is changed. 
+   The dialog also includes a save button that reloads the page when clicked."
+-->
+
 <script lang="ts">
     import Palette from "lucide-svelte/icons/palette";
     import * as Dialog from "$lib/components/ui/dialog";

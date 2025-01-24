@@ -32,7 +32,7 @@
             console.error("Session nicht gefunden");
             return;
         } else {
-            file = files[sessionName] + "";
+            file = files[sessionName][0] + "";
             filePath = `${projectName}/${sessionName}/`;
         }
 
@@ -72,13 +72,13 @@
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 event.preventDefault();
-                handleClick();
+                closeModal();
             }
         });
     });
 
-    function handleClick() {
-        hoverTuple.update(([, modalPosition, wordObj]) => [false, modalPosition, wordObj]);
+    function closeModal() {
+        hoverTuple.update(([, , wordObj]) => [false, { x: 0, y: 0 }, wordObj]);
     }
 </script>
 
@@ -96,12 +96,12 @@
     </div>
 {:else}
     <!-- Header -->
-    <div class="header">
+    <div class="header" on:mouseenter={closeModal} role="presentation">
         <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Aufnahme: {sessionName}</h1>
     </div>
 
     <!-- Sections -->
-    <div class="section" on:click={handleClick} role="presentation">
+    <div class="section" on:mouseenter={closeModal} role="presentation">
         <!-- If file is converting -->
         {#if progress.transcription == 0}
             <div class="loader-container">

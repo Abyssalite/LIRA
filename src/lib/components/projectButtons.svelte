@@ -1,3 +1,8 @@
+<!--
+ "This Svelte @component renders a customizable button with a title, link and background color. 
+ The button's visibility and background color are controlled by internal state and props, 
+ and it opens a specified URL in the same tab when clicked."
+-->
 <script lang="ts">
     import { onMount } from "svelte";
     /** allows for a function to run only once the DOM is ready */
@@ -24,6 +29,14 @@
         coloring();
     });
 </script>
+
+<!-- 
+@component
+This component displays a button that opens a project's audio file page when clicked.
+Also, it allows for the button to have an orange background.
+Decides whether the button should have an orange background or not, then makes it visible.
+Calls the coloring function after the buttonElement is defined.
+-->
 
 <!-- button that opens a project's audio file page -->
 <button

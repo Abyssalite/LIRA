@@ -1,4 +1,12 @@
-<!-- sessionDialog.svelte -->
+<!--
+    "This Svelte component represents a dialog for managing session settings. 
+    It allows users to rename the session, adjust the similarity threshold, 
+    download the processed WAV file, and delete the session. 
+    The component fetches the similarity threshold value from the server when 
+    it mounts and provides functions to save changes, delete the session, 
+    and download the WAV file."
+-->
+
 <script lang="ts">
     import BaseDialog from "$lib/components/Dialogs/BaseDialog.svelte";
     import * as fmb from "$lib/fileManagerBrowser";

@@ -1,3 +1,11 @@
+<!--
+"This Svelte @component is responsible for visualizing audio data using Peaks.js and D3.js. 
+It provides controls for playing, pausing, skipping and zooming into the audio waveform. 
+The audio waveform is created with the bbc/audiowaveform tool and displayed with Peaks.js. 
+Additionally, a heatmap of word data and audio errors is displayed. 
+The component also handles keyboard shortcuts and updates the data stores accordingly."
+-->
+
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
     import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
@@ -180,6 +188,9 @@
             });
             overviewContainer.addEventListener("mouseup", () => {
                 if (isPlaying) void audioElement?.play();
+            });
+            overviewContainer.addEventListener("mouseenter", () => {
+                hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
             });
         }
     });
@@ -491,6 +502,18 @@
         }
     });
 </script>
+
+<!-- 
+@component
+This component initializes WaveSurfer and manages audio streaming via socket.io.
+Provides controls for playing, pausing, seeking, and zooming the audio waveform.
+Streamed audio chunks are coming from server.js via socket.io. The waveform is 
+displayed using the WaveSurfer library. The audio is streamed in chunks and 
+played back in real-time. The user can play, pause, seek, and zoom the waveform. 
+The current time and duration are displayed in HH:MM:SS format. 
+The waveform is displayed in a canvas element. The user can click on the waveform to seek
+to a specific position. The user can also use the keyboard to seek to the center of the waveform.
+-->
 
 <div>
     <!-- Waveform container -->

@@ -1,3 +1,10 @@
+<!--
+    "This Svelte @component displays a modal with error details when hovered over an error marker. 
+    The modal includes a comment section where users can edit or delete comments. 
+    The component also provides functions to save, cancel, delete, and cut comments. 
+    The modal's position is calculated based on the screen position of the error marker."
+-->
+
 <script lang="ts">
     import { deleteTuple, hoverTuple, type MousePosition } from "$lib/stores/errorHoverStore";
     import { getColor, type WordData } from "$lib/stores/dataStore";
@@ -18,7 +25,6 @@
     let isHover = false;
     let modalPosition: MousePosition;
     let wordObj: WordData | AudioRange;
-    let commentModal: HTMLDivElement;
     let queue: QueueAction[] = [];
     let wavPath: string | null = null;
 
@@ -47,7 +53,6 @@
             console.error("Error getting wav path:", error);
             console.error("Error getting queue:", queue); // Nutzung von Queue weil Lint
         }
-
         //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
     });
 
@@ -56,7 +61,7 @@
         isHover = $hoverTuple[0];
         modalPosition = $hoverTuple[1];
         wordObj = $hoverTuple[2];
-        void fetchComment(wordObj.ID);
+        if (isHover) void fetchComment(wordObj.ID);
     }
 
     function isWordData(data: WordData | AudioRange): data is WordData {
@@ -93,9 +98,7 @@
      * @returns position in px.
      */
     function calPositionY(): number {
-        if (modalPosition.y < window.innerHeight / 3 || modalPosition.y > window.innerHeight / 2)
-            return window.innerHeight / 3;
-        else return modalPosition.y;
+        return window.innerHeight / 2.8;
     }
 
     async function onSave() {
@@ -185,39 +188,40 @@
     }
 </script>
 
-<div
-    class="modal {isHover ? 'open' : ''}"
-    style={isHover ? `top: ${calPositionY()}px; left: ${calPositionX()}px;` : ""}
-    bind:this={commentModal}
->
-    <div class="property">
-        {#if isWordData(wordObj)}
-            <h1>Transkriptwort:</h1>
-            <p>{message}</p>
-        {/if}
+{#if isHover}
+    <div
+        class="modal"
+        style={isHover ? `top: ${calPositionY()}px; left: ${calPositionX()}px;` : ""}
+    >
+        <div class="property">
+            {#if isWordData(wordObj)}
+                <h1>Transkriptwort:</h1>
+                <p>{message}</p>
+            {/if}
+        </div>
+        <div class="property">
+            <h1>Fehlertyp:</h1>
+            <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
+        </div>
+        <div class="property">
+            <h1>Zeitstempel:</h1>
+            <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
+        </div>
+        <div class="comment">
+            <h1>Kommentar</h1>
+            <textarea bind:value={text} placeholder=" Geben Sie hier Ihren Kommentar ein ..."
+            ></textarea>
+        </div>
+        <ErrorDeleteDialog
+            bind:message
+            bind:isOpen
+            on:delete={onDelete}
+            on:save={onSave}
+            on:cancel={onCancel}
+            on:cut={onCut}
+        />
     </div>
-    <div class="property">
-        <h1>Fehlertyp:</h1>
-        <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
-    </div>
-    <div class="property">
-        <h1>Zeitstempel:</h1>
-        <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
-    </div>
-    <div class="comment">
-        <h1>Kommentar</h1>
-        <textarea bind:value={text} placeholder=" Geben Sie hier Ihren Kommentar ein ..."
-        ></textarea>
-    </div>
-    <ErrorDeleteDialog
-        bind:message
-        bind:isOpen
-        on:delete={onDelete}
-        on:save={onSave}
-        on:cancel={onCancel}
-        on:cut={onCut}
-    />
-</div>
+{/if}
 
 <style>
     .property {
@@ -255,7 +259,7 @@
         height: 50px;
     }
 
-    .modal.open {
+    .modal {
         position: absolute;
         display: block;
         background: white;
@@ -267,9 +271,5 @@
         transform: translateY(1.3em);
         width: 400px;
         max-height: auto;
-    }
-
-    .modal {
-        display: none;
     }
 </style>

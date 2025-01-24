@@ -1,3 +1,10 @@
+<!--
+    "This Svelte @component provides a button to export project data in either AAF or Text format. 
+    It handles the export process, including opening a dialog, 
+    fetching export data, and saving the file. 
+    The component also provides a fallback mechanism for downloading the file 
+    if the showSaveFilePicker API is not supported."
+-->
 <script lang="ts">
     import { SVELTE_URL } from "$lib/environment";
     import { showErrorToast, showSuccessToast } from "$lib/toasts";

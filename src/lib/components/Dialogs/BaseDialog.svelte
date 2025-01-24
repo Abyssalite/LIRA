@@ -1,4 +1,11 @@
-<!-- BaseDialog.svelte -->
+<!--
+"This Svelte @component provides a modal dialog with configurable content, 
+featuring save and delete confirmation dialogs. 
+The component allows users to customize the content, similarity threshold input field, 
+WAV file download option, and delete confirmation message. 
+It also provides buttons for save and delete actions, which can be triggered by clicking on them."
+-->
+
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
     import { Trash } from "lucide-svelte";

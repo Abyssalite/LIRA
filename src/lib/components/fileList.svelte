@@ -1,3 +1,10 @@
+<!--
+"This Svelte @component displays a list of files for a specific project and session. 
+It retrieves the list of files from the file manager and 
+updates the list when the update flag is triggered. 
+The component also handles the initialization of the file manager 
+and the lifecycle of the component."
+-->
 <script lang="ts">
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
@@ -66,6 +73,11 @@
     }
 </script>
 
+<!-- 
+@component
+This component displays a list of files for a given project.
+The currently selected file is highlighted.
+-->
 <ul>
     {#if file}
         <li>{file}</li>
