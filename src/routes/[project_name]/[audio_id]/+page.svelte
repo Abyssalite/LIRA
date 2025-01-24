@@ -3,7 +3,6 @@
     export let data;
     import { onMount } from "svelte";
     import * as fm from "$lib/fileManagerBrowser";
-    import { checkForFileInProjectDir } from "$lib/fileManagerHelpers";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
     import { hoverTuple } from "$lib/stores/errorHoverStore.js";
@@ -20,13 +19,14 @@
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
 
-    let comparatorExists: boolean = checkForFileInProjectDir(
+    /*let comparatorExists = fm.checkFile(
         projectName,
         sessionName,
         "comparator.json"
     );
 
     console.log("comparator da?:" + comparatorExists);
+    */
 
     let progress = {
         conversion: 0,
@@ -103,8 +103,9 @@
             </button>
         </div>
     </div>
-{:else if !comparatorExists}
+<!--{:else if !comparatorExists}-->
     <!-- Neustart der Transkription-->
+
 {:else}
     <!-- Header -->
     <div class="header" on:mouseenter={closeModal} role="presentation">

@@ -268,6 +268,35 @@
         } catch (err) {
             console.log(err);
         }
+
+        //Delete Files after Save
+        deleteSessionItems();
+    }
+
+    async function deleteSessionItems() {
+        const url = `${SVELTE_URL}/api/v1/deleteSessionItems`;
+        const body = {
+            projectName: {projectName}
+        };
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST', // HTTP-Methode
+                headers: {
+                    'Content-Type': 'application/json', // Content-Type für JSON
+                },
+                body: JSON.stringify(body), // Body als JSON-String
+            });
+
+            if (!response.ok) {
+                console.log("Fehler beim Löschen der Dateien.");
+            }
+
+            const data = await response.json(); // Antwort als JSON verarbeiten
+            console.log('Response:', data);
+        } catch (error) {
+            console.error('Error:', error);
+        }
     }
 </script>
 
