@@ -133,17 +133,7 @@
         deleteTuple.set([true, wordObj.ID]);
     }
 
-    /**
-     * Adds a timestamp to the CuttingQueue when the "cut" action is triggered.
-     * Validates required fields before performing the action.
-     */
     async function onCut() {
-        console.log("Aktuelle Werte:", {
-            wavPath,
-            startTime: wordObj?.start,
-            endTime: wordObj?.end
-        });
-
         if (!wavPath) {
             console.error("wavPath wurde noch nicht geladen.");
             showErrorToast("wavPath ist nicht verfügbar.");
@@ -161,13 +151,14 @@
                 startTime: wordObj?.start,
                 endTime: wordObj?.end
             };
-            //console.log("QueueAction: " + action);
-            //console.log("Timestamp: " + wordObj?.start + wordObj?.end);
 
             const response = await addAction(project, session, wavPath, action);
-            queue = response.queue;
-            showInfoToast(`${queue[queue.length - 1].action} hinzugefügt`);
-            //console.log("Aktion hinzugefügt:", response);
+            if (response.actionExists) {
+                showInfoToast("Aktion bereits in der Warteschlange vorhanden"); // Not working
+            } else {
+                queue = response.queue;
+                showInfoToast(`${queue[queue.length - 1].action} hinzugefügt`);
+            }
         } catch (error) {
             console.error("Fehler beim Hinzufügen der Aktion:", error);
             showErrorToast("Fehler beim Ausschneiden des Fehlers");
