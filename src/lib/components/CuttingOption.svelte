@@ -47,10 +47,10 @@
     // Fehlertoast behandeln
     async function handlePlayQueue() {
         try {
-            const response = await playQueue(project, session);
-            const data = await response.json();
-            console.log("Schneiden gestartet:", data); //Loggen der Antwort weil sonst Lint meckert
-            showSuccessToast("Schneiden gestartet!");
+            const data = await playQueue(project, session); // Direkt JSON entgegennehmen
+            queue = data.queue;
+            showSuccessToast("Schnitt erfolgreich! Warteschlange gelöscht.");
+            await clearQueue(project, session);
         } catch (error) {
             console.error("Fehler beim Ausführen der Warteschlange:", error);
             showErrorToast("Fehler beim Starten des Schneidens.");
