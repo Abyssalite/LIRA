@@ -15,6 +15,11 @@
             type: "module"
         });
 
+        worker.onerror = (error) => {
+            console.error('Worker error:', error);
+            manuscriptWords = [];
+        };
+
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
             const transcriptElement = document.getElementById("transcript");
@@ -58,10 +63,12 @@
      *
      * @param element - The HTML element to scroll.
      * @param view - The id of current text view.
-     * @param index - The index of the current word.
+     * @param wordID - The index of the current word.
      */
-    function highlightWord(element: HTMLElement, index: string, view: string) {
-        const wordElement = document.getElementById(`word-${element.id}-${index}`);
+    function highlightWord(element: HTMLElement, wordID: string, view: string) {
+        // Find all words with matching base ID
+        const wordElement = document.getElementById(`word-${element.id}-${wordID}`);
+
         if (wordElement) {
             wordElement.style.fontWeight = "bold";
 
@@ -75,11 +82,12 @@
 
             element.scrollTo({
                 left: element.scrollLeft + offsetX,
-                top: element.scrollTop + offsetY
+                top: element.scrollTop + offsetY,
+                behavior: "smooth"
             });
             resetWordColor(element, previousWordID);
         } else {
-            console.log(`Word element not found: ${view}-${index}`);
+            console.log(`Word element not found: ${view}-${wordID}`);
         }
     }
 
@@ -101,17 +109,16 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each Array.from($fWord.values()).filter((word) => 
-                word.status !== "silence") as word}
-                {#each word.word.split(' ') as part, index (index)}
-                    <span
-                        style="color: {getColor(word.status, `textview`)}"
-                        id={"word-transcript-" + word.ID + "-" + index}
-                    >
-                        {part}
-                    </span>
-                    {#if index < word.word.split(' ').length - 1}
-                        {' '}
+            {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
+                {#each word.word.split(" ") as part, index (index)}
+                <span
+                    id={"word-transcript-" + word.ID + "-" + index}
+                    style="color: {getColor(word.status, `textview`)}"
+                >
+                    {part}
+                </span>
+                    {#if index < word.word.split(" ").length - 1}
+                        {" "}
                     {/if}
                 {/each}
             {/each}
@@ -125,14 +132,14 @@
         <div class="content">
             {#each manuscriptWords as word, index (word.ID)}
                 <span
-                    style="color: {getColor(word.status, `textview`)}"
                     id={"word-manuscript-" + word.ID}
+                    style="color: {getColor(word.status, `textview`)}"
                 >
                     {word.word}
                 </span>
-                {#if index < manuscriptWords.length - 1 
-                    && manuscriptWords[index + 1]?.word !== ""}
-                    {' '}
+                {#if index < manuscriptWords.length - 1 && 
+                    word.word !== ""}
+                    {" "}
                 {/if}
             {/each}
         </div>

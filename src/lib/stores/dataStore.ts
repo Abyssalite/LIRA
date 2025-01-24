@@ -177,7 +177,11 @@ export async function loadWordData(projectPath: string): Promise<void> {
         if (!response.ok) throw new Error("Network response was not ok");
 
         const data: WordData[] = (await response.json()) as WordData[];
-        const filtered = data.filter(
+        const filtered = data.map(item => ({
+            ...item,
+            word_start: item.word_start || [item.start],
+            word_end: item.word_end || [item.end]
+        })).filter(
             (item) =>
                 item.status === "ok" ||
                 item.status === "extra in audio" ||
