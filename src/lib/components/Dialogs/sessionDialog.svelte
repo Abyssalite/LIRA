@@ -284,7 +284,7 @@
                 headers: {
                     "Content-Type": "application/json" // Content-Type für JSON
                 },
-                body: JSON.stringify({projectName: name}) // Body als JSON-String
+                body: JSON.stringify({ projectName: name }) // Body als JSON-String
             });
 
             if (!response.ok) {
