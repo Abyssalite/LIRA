@@ -26,7 +26,11 @@ function mapWord(wordDatas: Map<string, WordData>) {
             return;
         }
 
-        if (item.status === "ok" || item.status === "wrong in audio" || (item.status === "missing in audio")) {
+        if (
+            item.status === "ok" ||
+            item.status === "wrong in audio" ||
+            item.status === "missing in audio"
+        ) {
             if (words.length === 1) {
                 manuscriptWords.push({
                     ...item,
@@ -50,14 +54,18 @@ function mapWord(wordDatas: Map<string, WordData>) {
                 });
         } else {
             manuscriptWords.push({
-                word: "", status: "", similarity: 0, ID: "", start: 0, end: 0,
+                word: "",
+                status: "",
+                similarity: 0,
+                ID: "",
+                start: 0,
+                end: 0,
                 word_start: [],
                 word_end: []
             });
         }
 
         // Handle single-word items differently
-       
     });
     manuscriptWords = manuscriptWords.filter((word) => word.word !== "");
     self.postMessage({ action: "wordMapped", data: manuscriptWords });
