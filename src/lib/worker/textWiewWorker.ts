@@ -11,6 +11,7 @@ self.onmessage = function (event) {
  */
 function mapWord(wordDatas: Map<string, WordData>) {
     let manuscriptWords: WordData[] = [];
+    let allWords: WordData[] = [];
     wordDatas.forEach((item) => {
         console.log(item.word);
         const words = item.word.split(" ");
@@ -31,6 +32,7 @@ function mapWord(wordDatas: Map<string, WordData>) {
             item.status === "wrong in audio" ||
             item.status === "missing in audio"
         ) {
+            // Handle single-word items differently
             if (words.length === 1) {
                 manuscriptWords.push({
                     ...item,
@@ -39,7 +41,6 @@ function mapWord(wordDatas: Map<string, WordData>) {
                     start: item.start,
                     end: item.end
                 });
-                console.log(words);
                 return;
             } else
                 words.forEach((word, index) => {
@@ -50,23 +51,29 @@ function mapWord(wordDatas: Map<string, WordData>) {
                         start: item.word_start[index],
                         end: item.word_end[index]
                     });
-                    console.log(word);
                 });
-        } else {
-            manuscriptWords.push({
-                word: "",
-                status: "",
-                similarity: 0,
-                ID: "",
-                start: 0,
-                end: 0,
-                word_start: [],
-                word_end: []
-            });
         }
 
         // Handle single-word items differently
+        if (words.length === 1) {
+            allWords.push({
+                ...item,
+                word: item.word,
+                ID: `${item.ID}-0`,
+                start: item.start,
+                end: item.end
+            });
+            return;
+        } else
+            words.forEach((word, index) => {
+                allWords.push({
+                    ...item,
+                    word: word,
+                    ID: `${item.ID}-${index}`,
+                    start: item.word_start[index],
+                    end: item.word_end[index]
+                });
+            });
     });
-    manuscriptWords = manuscriptWords.filter((word) => word.word !== "");
-    self.postMessage({ action: "wordMapped", data: manuscriptWords });
+    self.postMessage({ action: "wordMapped", data: { manuscriptWords, allWords } });
 }

@@ -18,7 +18,8 @@
         loadWordData,
         loadSavedColors,
         wordColors,
-        type WordData
+        type WordData,
+        allWords
     } from "$lib/stores/dataStore";
     import {
         audioErrorsData,
@@ -167,11 +168,9 @@
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
                 console.warn("Current Time: " + currentTime);
-                console.dir($manuscriptWords);
                 currentWord.set(
-                    $manuscriptWords.find(
-                        (word) => word.start <= currentTime && word.end >= currentTime
-                    )?.ID ?? ""
+                    $allWords.find((word) => word.start <= currentTime && word.end >= currentTime)
+                        ?.ID ?? ""
                 );
             });
 

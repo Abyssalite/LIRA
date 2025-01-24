@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { getColor, fWord, currentWord, manuscriptWords } from "$lib/stores/dataStore";
+    import { getColor, fWord, currentWord, manuscriptWords, allWords } from "$lib/stores/dataStore";
     import type { WordData } from "$lib/stores/dataStore";
 
     let worker: Worker;
@@ -48,7 +48,8 @@
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "wordMapped") {
-                manuscriptWords.set(data);
+                manuscriptWords.set(data.manuscriptWords);
+                allWords.set(data.allWords);
             }
         };
 
