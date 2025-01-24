@@ -105,7 +105,7 @@ provides functions to highlight and reset word colors."
             });
         } else {
             // Debug output
-            // console.log(`Word element not found: ${view}-${wordID}`);
+            console.log(`Word element not found: ${view}-${wordID}`);
         }
     }
 </script>
