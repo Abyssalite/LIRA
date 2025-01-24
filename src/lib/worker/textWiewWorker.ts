@@ -10,8 +10,8 @@ self.onmessage = function (event) {
  * Load word data and filter for manuscript-specific words
  */
 function mapWord(wordDatas: Map<string, WordData>) {
-    let manuscriptWords: WordData[] = [];
-    let allWords: WordData[] = [];
+    const manuscriptWords: WordData[] = [];
+    const allWords: WordData[] = [];
     wordDatas.forEach((item) => {
         console.log(item.word);
         const words = item.word.split(" ");

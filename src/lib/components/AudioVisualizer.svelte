@@ -174,7 +174,7 @@ The component also handles keyboard shortcuts and updates the data stores accord
             };
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
-                console.warn("Current Time: " + currentTime);
+                //console.warn("Current Time: " + currentTime);
                 currentWord.set(
                     $allWords.find((word) => word.start <= currentTime && word.end >= currentTime)
                         ?.ID ?? ""
@@ -332,11 +332,7 @@ The component also handles keyboard shortcuts and updates the data stores accord
                 updatedMap.set(ID, updatedWord);
                 return updatedMap;
             });
-            peaksInstance.segments.getSegment(ID)?.update({
-                startTime: updatedWord.start ?? 0,
-                endTime: updatedWord.start ?? 0,
-                color: getColor(updatedWord.status, `wave`)
-            });
+            peaksInstance.segments.removeById(ID);
             select(`#rect-${ID}`).remove();
         } else {
             const find = $audioErrorsData.get(ID);
@@ -421,10 +417,6 @@ The component also handles keyboard shortcuts and updates the data stores accord
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
                     const segment = event.segment.id;
                     if (segment) regionHover(segment, mousePosition);
-                });
-
-                peaks.on("segments.enter", function (event) {
-                    currentWord.set(event.segment.id ?? "");
                 });
             }
         });

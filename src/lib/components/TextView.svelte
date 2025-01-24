@@ -30,7 +30,7 @@ provides functions to highlight and reset word colors."
             const transcriptElement = document.getElementById("transcript");
             const manuscriptElement = document.getElementById("manuscript");
 
-            console.warn("WORD: " + word);
+            //console.warn("WORD: " + word);
 
             // Scroll transcript based on current time
             if (transcriptElement) {
@@ -77,7 +77,7 @@ provides functions to highlight and reset word colors."
         const targetID = wordID.includes("-") ? wordID : `${wordID}-0`;
 
         // Find all words with matching base ID
-        console.log("NOW AT " + `word-${element.id}-${targetID}`);
+        //console.log("NOW AT " + `word-${element.id}-${targetID}`);
         const wordElement = document.getElementById(`word-${element.id}-${targetID}`);
 
         if (wordElement) {
@@ -86,7 +86,7 @@ provides functions to highlight and reset word colors."
                 (element as HTMLElement).style.fontWeight = "normal";
             });
 
-            console.log("SETTING " + wordElement.id);
+            //console.log("SETTING " + wordElement.id);
             wordElement.style.fontWeight = "bold";
             wordElement.classList.add("highlight");
 

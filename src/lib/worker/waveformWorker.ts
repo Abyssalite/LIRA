@@ -30,17 +30,7 @@ function drawRegion(
     wordDatas.forEach((values) => {
         const color = getColorFromStatus(values.status, colors); // Verwende gespeicherte Farben
 
-        if (values.status === "ok") {
-            //ok is need to sync bettween waveform and textView
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.start ?? 0,
-                editable: false,
-                color: color,
-                borderColor: "#0000"
-            });
-        } else {
+        if (values.status !== "ok") {
             segments.push({
                 id: values.ID,
                 startTime: values.start ?? 0,
