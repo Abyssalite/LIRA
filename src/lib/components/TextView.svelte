@@ -67,11 +67,10 @@
      */
     function highlightWord(element: HTMLElement, wordID: string, view: string) {
         // Handle both original and split word IDs
-        const targetID = wordID.includes('-word-') ? wordID : `${wordID}-word-0`;
-    
+        const targetID = wordID.includes("-word-") ? wordID : `${wordID}-word-0`;
+
         // Find all words with matching base ID
         const wordElement = document.getElementById(`word-${element.id}-${targetID}`);
-        
 
         if (wordElement) {
             wordElement.style.fontWeight = "bold";

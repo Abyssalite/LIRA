@@ -35,15 +35,16 @@ function mapWord(wordDatas: Map<string, WordData>) {
                 end: item.end
             });
             return;
-        } else words.forEach((word, index) => {
-            manuscriptWords.push({
-                ...item,
-                word: word,
-                ID: `${item.ID}-word-${index}`,
-                start: item.word_start[index],
-                end: item.word_end[index]
+        } else
+            words.forEach((word, index) => {
+                manuscriptWords.push({
+                    ...item,
+                    word: word,
+                    ID: `${item.ID}-word-${index}`,
+                    start: item.word_start[index],
+                    end: item.word_end[index]
+                });
             });
-        });
     });
     self.postMessage({ action: "wordMapped", data: manuscriptWords });
 }
