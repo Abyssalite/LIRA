@@ -26,29 +26,39 @@ function mapWord(wordDatas: Map<string, WordData>) {
             return;
         }
 
-        // Handle single-word items differently
-        if (words.length === 1) {
-            manuscriptWords.push({
-                ...item,
-                word: item.word,
-                ID: `${item.ID}-0`,
-                start: item.start,
-                end: item.end
-            });
-            console.log("AAA!! " + item.word);
-            return;
-        } else
-            words.forEach((word, index) => {
+        if (item.status === "ok" || item.status === "wrong in audio" || (item.status === "missing in audio")) {
+            if (words.length === 1) {
                 manuscriptWords.push({
                     ...item,
-                    word: word,
-                    ID: `${item.ID}-${index}`,
-                    start: item.word_start[index],
-                    end: item.word_end[index]
+                    word: item.word,
+                    ID: `${item.ID}-0`,
+                    start: item.start,
+                    end: item.end
                 });
-                console.log("BBB!! " + word);
+                console.log(words);
+                return;
+            } else
+                words.forEach((word, index) => {
+                    manuscriptWords.push({
+                        ...item,
+                        word: word,
+                        ID: `${item.ID}-${index}`,
+                        start: item.word_start[index],
+                        end: item.word_end[index]
+                    });
+                    console.log(word);
+                });
+        } else {
+            manuscriptWords.push({
+                word: "", status: "", similarity: 0, ID: "", start: 0, end: 0,
+                word_start: [],
+                word_end: []
             });
+        }
+
+        // Handle single-word items differently
+       
     });
+    manuscriptWords = manuscriptWords.filter((word) => word.word !== "");
     self.postMessage({ action: "wordMapped", data: manuscriptWords });
-    console.warn("SETTING MANUSCRIPT WORDS");
 }

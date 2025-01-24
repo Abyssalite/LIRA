@@ -4,7 +4,6 @@
     import type { WordData } from "$lib/stores/dataStore";
 
     let worker: Worker;
-    let previousWordID = "";
 
     /**
      * Lifecycle method that runs when the component is mounted.
@@ -35,7 +34,6 @@
             if (manuscriptElement) {
                 highlightWord(manuscriptElement, word, "manuscript");
             }
-            previousWordID = word;
         });
 
         // Send filtered words to the worker
