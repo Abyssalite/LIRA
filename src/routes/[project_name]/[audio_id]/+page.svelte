@@ -103,9 +103,8 @@
             </button>
         </div>
     </div>
-<!--{:else if !comparatorExists}-->
+    <!--{:else if !comparatorExists}-->
     <!-- Neustart der Transkription-->
-
 {:else}
     <!-- Header -->
     <div class="header" on:mouseenter={closeModal} role="presentation">
