@@ -20,7 +20,6 @@ The component also handles keyboard shortcuts and updates the data stores accord
     import {
         currentWord,
         fWord,
-        manuscriptWords,
         getColor,
         isReady,
         loadWordData,
