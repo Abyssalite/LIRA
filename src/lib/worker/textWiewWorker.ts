@@ -12,11 +12,38 @@ self.onmessage = function (event) {
 function mapWord(wordDatas: Map<string, WordData>) {
     let manuscriptWords: WordData[] = [];
     wordDatas.forEach((item) => {
+
         console.log(item.word);
+
         if (item.status === "ok" || item.status === "wrong in audio") {
-            manuscriptWords.push({ ...item, word: item.comparedTo ?? item.word });
+            const phrase = item.comparedTo || item.word;
+            const words = phrase.split(' ');
+
+            if (item.word_start?.length !== words.length || item.word_end?.length !== words.length) {
+                console.error(`Mismatch in word timing arrays for ID ${item.ID}`);
+                return;
+            }
+
+            words.forEach((word, index) => {
+             manuscriptWords.push({ 
+                ...item, 
+                word: word,
+                start: item.word_start[index],
+                end: item.word_end[index],
+                ID: `${item.ID}-${index}`,
+                word_start: [],
+                word_end: []
+                });
+            })
+
         } else if (item.status === "missing in audio") {
-            manuscriptWords.push({ ...item });
+            if (item.word_start?.length > 0) {
+                manuscriptWords.push({ 
+                    ...item,
+                    start: item.word_start[0],
+                    end: item.word_end[0]
+                    });
+            }
         } else {
             manuscriptWords.push({
                 word: "",

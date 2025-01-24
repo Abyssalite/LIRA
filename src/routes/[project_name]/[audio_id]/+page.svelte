@@ -6,7 +6,7 @@
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
     import { hoverTuple } from "$lib/stores/errorHoverStore.js";
-    import { isReady } from "$lib/stores/dataStore.js";
+    import { isReady, loadWordData } from "$lib/stores/dataStore.js";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
@@ -61,6 +61,7 @@
 
     onMount(async () => {
         if (projectExists && fileExists) {
+            await loadWordData(`${projectName}/${sessionName}/`);
             if (!fetchingProgressFinished) {
                 try {
                     await fetchProgress();

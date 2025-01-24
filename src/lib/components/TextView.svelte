@@ -101,13 +101,19 @@
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
-            {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
-                <span
-                    style="color: {getColor(word.status, `textview`)}"
-                    id={"word-transcript-" + word.ID}
-                >
-                    {word.word}
-                </span>
+            {#each Array.from($fWord.values()).filter((word) => 
+                word.status !== "silence") as word}
+                {#each word.word.split(' ') as part, index (index)}
+                    <span
+                        style="color: {getColor(word.status, `textview`)}"
+                        id={"word-transcript-" + word.ID + "-" + index}
+                    >
+                        {part}
+                    </span>
+                    {#if index < word.word.split(' ').length - 1}
+                        {' '}
+                    {/if}
+                {/each}
             {/each}
         </div>
     </div>
@@ -117,13 +123,17 @@
     <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
-            {#each manuscriptWords as word}
+            {#each manuscriptWords as word, index (word.ID)}
                 <span
                     style="color: {getColor(word.status, `textview`)}"
                     id={"word-manuscript-" + word.ID}
                 >
                     {word.word}
                 </span>
+                {#if index < manuscriptWords.length - 1 
+                    && manuscriptWords[index + 1]?.word !== ""}
+                    {' '}
+                {/if}
             {/each}
         </div>
     </div>
