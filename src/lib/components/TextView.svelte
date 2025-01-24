@@ -16,7 +16,7 @@
         });
 
         worker.onerror = (error) => {
-            console.error('Worker error:', error);
+            console.error("Worker error:", error);
             manuscriptWords = [];
         };
 
@@ -66,8 +66,12 @@
      * @param wordID - The index of the current word.
      */
     function highlightWord(element: HTMLElement, wordID: string, view: string) {
+        // Handle both original and split word IDs
+        const targetID = wordID.includes('-word-') ? wordID : `${wordID}-word-0`;
+    
         // Find all words with matching base ID
-        const wordElement = document.getElementById(`word-${element.id}-${wordID}`);
+        const wordElement = document.getElementById(`word-${element.id}-${targetID}`);
+        
 
         if (wordElement) {
             wordElement.style.fontWeight = "bold";
@@ -111,15 +115,12 @@
         <div class="content">
             {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
                 {#each word.word.split(" ") as part, index (index)}
-                <span
-                    id={"word-transcript-" + word.ID + "-" + index}
-                    style="color: {getColor(word.status, `textview`)}"
-                >
-                    {part}
-                </span>
-                    {#if index < word.word.split(" ").length - 1}
-                        {" "}
-                    {/if}
+                    <span
+                        id={"word-transcript-${word.ID}-word-${index}"}
+                        style="color: {getColor(word.status, `textview`)}"
+                    >
+                        {part}
+                    </span>
                 {/each}
             {/each}
         </div>
@@ -137,8 +138,7 @@
                 >
                     {word.word}
                 </span>
-                {#if index < manuscriptWords.length - 1 && 
-                    word.word !== ""}
+                {#if index < manuscriptWords.length - 1 && word.word !== ""}
                     {" "}
                 {/if}
             {/each}
