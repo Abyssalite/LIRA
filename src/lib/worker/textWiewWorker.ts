@@ -30,20 +30,23 @@ function mapWord(wordDatas: Map<string, WordData>) {
         if (words.length === 1) {
             manuscriptWords.push({
                 ...item,
-                ID: item.ID,
+                word: item.word,
+                ID: `${item.ID}-0`,
                 start: item.start,
                 end: item.end
             });
+            console.log(item.word);
             return;
         } else
             words.forEach((word, index) => {
                 manuscriptWords.push({
                     ...item,
                     word: word,
-                    ID: `${item.ID}-word-${index}`,
+                    ID: `${item.ID}-${index}`,
                     start: item.word_start[index],
                     end: item.word_end[index]
                 });
+                console.log(item.word);
             });
     });
     self.postMessage({ action: "wordMapped", data: manuscriptWords });

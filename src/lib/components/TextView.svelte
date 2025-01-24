@@ -67,7 +67,7 @@
      */
     function highlightWord(element: HTMLElement, wordID: string, view: string) {
         // Handle both original and split word IDs
-        const targetID = wordID.includes("-word-") ? wordID : `${wordID}-word-0`;
+        const targetID = wordID.includes("-") ? wordID : `${wordID}-0`;
 
         // Find all words with matching base ID
         const wordElement = document.getElementById(`word-${element.id}-${targetID}`);
@@ -115,7 +115,7 @@
             {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
                 {#each word.word.split(" ") as part, index (index)}
                     <span
-                        id={"word-transcript-${word.ID}-word-${index}"}
+                        id={"word-transcript-${word.ID}-${index}"}
                         style="color: {getColor(word.status, `textview`)}"
                     >
                         {part}
