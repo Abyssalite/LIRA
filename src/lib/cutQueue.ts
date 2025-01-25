@@ -24,6 +24,7 @@ export class Queue {
     }
 
     private async saveToFile() {
+        this.queue.sort((a, b) => a.startTime - b.startTime);
         const queueJson = JSON.stringify(this);
         const file = new File([queueJson], "queue.json", { type: "application/json" });
         try {

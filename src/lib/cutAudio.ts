@@ -9,6 +9,7 @@ ffmpeg.setFfmpegPath(ffmpegPath.path);
 
 /**
  * Processes the queue to remove specified sections from the audio file.
+ * HAS ISSUES CUTTING "STACKED" SECTIONS / TODO: Fix this
  * @param queue - The Queue object containing the project, session, and actions.
  */
 export async function cutAudio(queue: Queue) {
