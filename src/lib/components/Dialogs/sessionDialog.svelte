@@ -48,7 +48,7 @@
         newName = sessionName;
         let projectPath = `${projectName}/${sessionName}`;
         let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
-        console.log("AudioFileName: " + audioFileName + audioUrl);
+        console.log("AudioFileName: " + audioFileName + " " + audioUrl);
     }
 
     /**
