@@ -8,7 +8,6 @@
     import { hoverTuple } from "$lib/stores/errorHoverStore.js";
     import { isReady } from "$lib/stores/dataStore.js";
     import { loadAudioErrors } from "$lib/stores/audioStore";
-    import { writable } from "svelte/store";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
@@ -21,7 +20,6 @@
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
     let comparatorExists = { success: false };
-    let isTranscriptionInProgress = writable(false);
 
     async function checkComparator() {
         const result = await fm.checkFile(projectName, sessionName, "comparator.json");
@@ -153,10 +151,6 @@
             </button>
         </div>
     </div>
-{:else if !comparatorExists}
-    <!-- Neustart der Transkription-->
-    <!-- Buttons -->
-    <!--  -->
 {:else}
     <!-- Header -->
     <div class="header" on:mouseenter={closeModal} role="presentation">
