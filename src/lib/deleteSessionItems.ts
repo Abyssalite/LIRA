@@ -24,16 +24,22 @@ interface ProjectsJson {
     };
 }
 
+/**
+ * Deletes unnecessary session items, such as files and folders, within the
+ * folder of the given project.
+ * Exceptions ar made for specific files and the manuscript folder.
+ * 
+ * @param projectName string - the name of the project to clean up.
+ * @returns 
+ */
 export function deleteSessionItems(projectName: string) {
     const projectsFilePath: string = path.join(process.cwd(), "uploads", "projects.json");
     const jsonData: ProjectsJson = JSON.parse(fs.readFileSync(projectsFilePath, "utf-8"));
 
     const sessions = getSessionNameAndFiles(jsonData, projectName);
 
-    // Projektordner ermitteln
     const projectFolderPath = path.join(process.cwd(), "uploads", projectName);
 
-    // Prüfen, ob der Projektordner existiert
     if (!fs.existsSync(projectFolderPath)) {
         console.error("Project folder not found:", projectFolderPath);
         return;
@@ -42,32 +48,26 @@ export function deleteSessionItems(projectName: string) {
     for (const session of sessions) {
         const sessionFolderPath = path.join(projectFolderPath, session.session);
 
-        // Prüfen, ob der Session-Ordner existiert
         if (!fs.existsSync(sessionFolderPath)) {
             console.log("Session folder not found:", sessionFolderPath);
             continue;
         }
 
-        // Lese alle Dateien im Session-Ordner
         const filesInSession = fs.readdirSync(sessionFolderPath);
 
         for (const file of filesInSession) {
             const filePath = path.join(sessionFolderPath, file);
 
-            // Überspringe die .wav-Datei und den manuscript-Ordner
             if (file === session.files[0] || file === "manuscript") {
                 console.log("Skipping:", filePath);
                 continue;
             }
 
-            // Lösche die Datei oder den Ordner
             try {
                 if (fs.lstatSync(filePath).isDirectory()) {
-                    // Verzeichnis rekursiv löschen
                     fs.rmSync(filePath, { recursive: true, force: true });
                     console.log("Deleted folder:", filePath);
                 } else {
-                    // Datei löschen
                     fs.unlinkSync(filePath);
                     console.log("Deleted file:", filePath);
                 }
@@ -78,6 +78,14 @@ export function deleteSessionItems(projectName: string) {
     }
 }
 
+
+/**
+ * Retrieves the session names and their associated files for a given project.
+ * 
+ * @param data ProjectsJson - the data from the projects.json.
+ * @param projectName string - the name of the given project-
+ * @returns an array of objects, each containing a session name and a list of files in the project.
+ */
 function getSessionNameAndFiles(
     data: ProjectsJson,
     projectName: string
