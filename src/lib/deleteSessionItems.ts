@@ -28,9 +28,9 @@ interface ProjectsJson {
  * Deletes unnecessary session items, such as files and folders, within the
  * folder of the given project.
  * Exceptions ar made for specific files and the manuscript folder.
- * 
+ *
  * @param projectName string - the name of the project to clean up.
- * @returns 
+ * @returns
  */
 export function deleteSessionItems(projectName: string) {
     const projectsFilePath: string = path.join(process.cwd(), "uploads", "projects.json");
@@ -78,10 +78,9 @@ export function deleteSessionItems(projectName: string) {
     }
 }
 
-
 /**
  * Retrieves the session names and their associated files for a given project.
- * 
+ *
  * @param data ProjectsJson - the data from the projects.json.
  * @param projectName string - the name of the given project-
  * @returns an array of objects, each containing a session name and a list of files in the project.
