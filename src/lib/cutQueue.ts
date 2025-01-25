@@ -58,7 +58,6 @@ export class Queue {
             await this.saveToFile();
             return { queue: this.queue, actionExists: false };
         } else {
-            console.log("Action already exists in the queue:", action);
             return { queue: this.queue, actionExists: true };
         }
     }
