@@ -152,10 +152,9 @@
                 endTime: wordObj?.end
             };
             const response = await addAction(project, session, wavPath, action);
-console.log("Final Response von addAction:", response);
-console.log("actionExists im Response:", response.actionExists);
-console.log("Typ von actionExists:", typeof response.actionExists);
-
+            console.log("Final Response von addAction:", response);
+            console.log("actionExists im Response:", response.actionExists);
+            console.log("Typ von actionExists:", typeof response.actionExists);
 
             if (response.actionExists === true) {
                 console.log("TOASTAction already exists in the queue:", action);

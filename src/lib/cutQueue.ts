@@ -56,7 +56,6 @@ export class Queue {
         console.log("actionExists:", actionExists); // Debugging
         console.log("Aktuelle Queue:", this.queue);
 
-
         if (!actionExists) {
             this.queue.push(action);
             await this.saveToFile();
