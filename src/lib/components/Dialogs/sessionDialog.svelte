@@ -15,6 +15,7 @@
     import { onMount } from "svelte";
     import { SVELTE_URL } from "$lib/environment";
     import { Download } from "lucide-svelte";
+    import { showSuccessToast } from "$lib/toasts";
 
     // Session properties
     export let sessionName: string;
@@ -237,6 +238,7 @@
                     href={audioUrl}
                     class="flex items-center gap-2"
                     aria-label="Download WAV file"
+                    on:click={() => showSuccessToast(`${audioFileName} heruntergeladen`)}
                 >
                     <Download />
                 </a>
