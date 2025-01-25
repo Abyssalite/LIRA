@@ -7,6 +7,7 @@
     import { SVELTE_URL } from "$lib/environment.js";
     import { hoverTuple } from "$lib/stores/errorHoverStore.js";
     import { isReady } from "$lib/stores/dataStore.js";
+    import { loadAudioErrors } from "$lib/stores/audioStore";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
@@ -18,6 +19,55 @@
     let file: string;
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
+    let comparatorExists = { success: false };
+
+    async function checkComparator() {
+        const result = await fm.checkFile(projectName, sessionName, "comparator.json");
+        comparatorExists = { success: result.success };
+
+        console.log("Comparator da?: " + comparatorExists.success);
+    }
+
+    checkComparator();
+
+    /**
+     * Starts the Vosk server for transcription.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error starting transcription
+     */
+    async function startTranscription(): Promise<void> {
+        console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
+        if (!projectName || !sessionName) {
+            throw new Error("Project name or session name is missing");
+        }
+
+        try {
+            const files = await fm.listFiles(projectName);
+            const file = files[sessionName];
+            if (!file) {
+                throw new Error("No file found for the session");
+            }
+
+            // Transkriptions-Request senden
+            const transcriptionResponse = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    file: `${projectName}/${sessionName}/${file}`
+                })
+            });
+
+            if (!transcriptionResponse.ok) {
+                throw new Error("Failed to start transcription");
+            }
+
+            console.log("Transcription started successfully.");
+            await loadAudioErrors(`${projectName}/${sessionName}`, file);
+        } catch (error) {
+            console.error("Error during transcription process:", error);
+            throw error; // Fehler weiterwerfen für die Button-Fehlerbehandlung
+        }
+    }
 
     let progress = {
         conversion: 0,
@@ -69,6 +119,13 @@
                 }
             }
         }
+
+        // Automatische Transkription starten, wenn comparatorExists nicht existiert oder false ist
+        if (!comparatorExists?.success) {
+            startTranscription();
+        }
+
+        // Escape-Taste überwachen, um das Modal zu schließen
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 event.preventDefault();
