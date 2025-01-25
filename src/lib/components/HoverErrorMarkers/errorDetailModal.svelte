@@ -151,9 +151,14 @@
                 startTime: wordObj?.start,
                 endTime: wordObj?.end
             };
-
             const response = await addAction(project, session, wavPath, action);
-            if ((response.actionExists, true)) {
+console.log("Final Response von addAction:", response);
+console.log("actionExists im Response:", response.actionExists);
+console.log("Typ von actionExists:", typeof response.actionExists);
+
+
+            if (response.actionExists === true) {
+                console.log("TOASTAction already exists in the queue:", action);
                 showInfoToast("Aktion bereits in der Warteschlange vorhanden"); // Not working
             } else {
                 queue = response.queue;

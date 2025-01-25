@@ -11,9 +11,9 @@ export const POST: RequestHandler = async ({ request }) => {
 
         const queue = Queue.get(project, session);
         queue.wavPath = wavPath; // Update wavPath if provided
-        await queue.addAction(action);
+        const result = await queue.addAction(action); // Enthält { queue, actionExists }
+        return new Response(JSON.stringify({ queue: result.queue, actionExists: result.actionExists }), { status: 200 });
 
-        return new Response(JSON.stringify(queue), { status: 200 });
     } catch (error) {
         console.error("Error adding action:", error);
         return new Response("Error adding action", { status: 500 });
