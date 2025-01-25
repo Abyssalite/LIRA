@@ -1,4 +1,10 @@
-<!-- projectDialog.svelte -->
+<!-- 
+ "This Svelte @component represents a dialog for managing project metadata. 
+ It allows users to view and edit the project's title, publisher, 
+ and speaker information, as well as delete the project. 
+ The component loads metadata associated with the project title when the dialog opens and 
+ saves changes to the project metadata when the user clicks the save button."
+-->
 <script lang="ts">
     import BaseDialog from "$lib/components/Dialogs/BaseDialog.svelte";
     import * as fmb from "$lib/fileManagerBrowser";

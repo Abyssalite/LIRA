@@ -16,8 +16,8 @@
     export let link: string;
 
     // Counting fields
-    let sessionErrors = 0;
-    let recordingLength = 0;
+    let sessionErrors: number = 0;
+    let recordingLength: number = 0;
 
     // State for dialog visibility
     let dialogOpen = false;

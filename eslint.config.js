@@ -32,7 +32,6 @@ export default tsEslint.config(
             }
         },
         plugins: {
-            "@typescript-eslint": tsPlugin,
             svelte: sveltePlugin,
             "@stylistic": stylisticPlugin
         },

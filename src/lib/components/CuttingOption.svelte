@@ -1,3 +1,11 @@
+<!--
+   "This Svelte @component provides a user interface for managing cutting options in a project. 
+   It includes functionalities to load, play, and clear a queue of actions, 
+   as well as remove individual actions from the queue. 
+   The component also handles the loading of the queue when the dialog is opened 
+   and provides various UI components and transitions for a seamless user experience."
+-->
+
 <script lang="ts">
     import * as Dialog from "$lib/components/ui/dialog";
     import { Separator } from "bits-ui";
@@ -14,6 +22,9 @@
     let queue: QueueAction[] = [];
     let isDialogOpen = false; // Zustand für das Dialogfenster
 
+    /* Handles the removal of a specific action from the queue.
+         @param {QueueAction} action - The action to be removed from the queue.
+*/
     async function handleRemoveAction(action: QueueAction) {
         try {
             const response = await removeAction(project, session, action);
@@ -24,7 +35,8 @@
             showErrorToast("Fehler beim Entfernen der Aktion.");
         }
     }
-
+    /* Handles the clearing of the queue.
+     */
     async function handleClearQueue() {
         try {
             await clearQueue(project, session);
@@ -36,18 +48,19 @@
         }
     }
 
+    /* Handles the playing of the queue. */
     async function handlePlayQueue() {
         try {
-            const response = await playQueue(project, session);
-            const data = await response.json();
-            console.log("Schneiden gestartet:", data); //Loggen der Antwort weil sonst Lint meckert
-            showSuccessToast("Schneiden gestartet!");
+            const data = await playQueue(project, session);
+            queue = data.queue;
+            showSuccessToast("Schnitt erfolgreich! Warteschlange gelöscht.");
+            await clearQueue(project, session);
         } catch (error) {
             console.error("Fehler beim Ausführen der Warteschlange:", error);
             showErrorToast("Fehler beim Starten des Schneidens.");
         }
     }
-
+    /* Loads the queue from the server. */
     async function loadQueue() {
         try {
             const response = await getQueue(project, session);
@@ -59,7 +72,6 @@
         }
     }
 
-    // Reaktion auf das Öffnen des Dialogs
     $: if (isDialogOpen) {
         loadQueue();
     }
