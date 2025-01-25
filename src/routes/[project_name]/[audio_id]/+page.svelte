@@ -14,7 +14,6 @@
     import TextView from "$lib/components/TextView.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
 
-
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
     let filePath: string;
