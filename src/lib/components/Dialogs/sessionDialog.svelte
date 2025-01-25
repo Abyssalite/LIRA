@@ -1,4 +1,12 @@
-<!-- sessionDialog.svelte -->
+<!--
+    "This Svelte component represents a dialog for managing session settings. 
+    It allows users to rename the session, adjust the similarity threshold, 
+    download the processed WAV file, and delete the session. 
+    The component fetches the similarity threshold value from the server when 
+    it mounts and provides functions to save changes, delete the session, 
+    and download the WAV file."
+-->
+
 <script lang="ts">
     import BaseDialog from "$lib/components/Dialogs/BaseDialog.svelte";
     import * as fmb from "$lib/fileManagerBrowser";
@@ -7,6 +15,7 @@
     import { onMount } from "svelte";
     import { SVELTE_URL } from "$lib/environment";
     import { Download } from "lucide-svelte";
+    import { showSuccessToast } from "$lib/toasts";
 
     // Session properties
     export let sessionName: string;
@@ -37,21 +46,14 @@
     console.log(silenceUrl);
 
     // Construct the dynamic URL for audio download
-    let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
-    //console.log("Audio URL:", audioUrl);
-    console.log(`SessionDialog 45 - Trying to fetch from ${audioUrl}`);
-    fetch(audioUrl)
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error("Failed to fetch audio file.");
-            }
-            return response.json();
-        })
-        .then((data) => {
-            console.log("Audio file data:", data);
-        })
-        .catch((err) => console.error("Error fetching audio file:", err));
+    //let projectPath = `${projectName}/${sessionName}`;
+    let audioUrl = "";
+    $: audioUrl =
+        dialogOpen && audioFileName
+            ? `${SVELTE_URL}/uploads/${projectName}/${sessionName}/${audioFileName}`
+            : "";
+
+    // console.log("AudioFileName: " + audioFileName);
 
     //Similarity Threshold
     onMount(async () => {
@@ -90,21 +92,6 @@
             console.log(err);
             //    error = "Failed to fetch the project data.";
         }
-
-        try {
-            const response = await fetch(
-                `${SVELTE_URL}/api/get-audio-file?project=${projectName}&session=${sessionName}`
-            );
-            const data = await response.json();
-            if (response.ok && data.audioFile) {
-                audioFileName = data.audioFile;
-                audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
-            } else {
-                console.error("Failed to fetch audio file name:", data.error || "Unknown error");
-            }
-        } catch (error) {
-            console.error("Error fetching audio file:", error);
-        }
     });
 
     /**
@@ -113,6 +100,8 @@
      */
     $: if (dialogOpen) {
         newName = sessionName;
+        // let projectPath = `${projectName}/${sessionName}`;
+        // let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
     }
 
     /**
@@ -531,6 +520,9 @@
             <Label class="text-right">Download WAV</Label>
             {#if audioFileName}
                 <a
+                    on:click={() => {
+                        showSuccessToast(`${audioFileName} heruntergeladen`);
+                    }}
                     download={audioFileName}
                     href={audioUrl}
                     class="flex items-center gap-2"

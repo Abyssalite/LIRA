@@ -1,3 +1,11 @@
+<!--
+"This Svelte @component is responsible for visualizing audio data using Peaks.js and D3.js. 
+It provides controls for playing, pausing, skipping and zooming into the audio waveform. 
+The audio waveform is created with the bbc/audiowaveform tool and displayed with Peaks.js. 
+Additionally, a heatmap of word data and audio errors is displayed. 
+The component also handles keyboard shortcuts and updates the data stores accordingly."
+-->
+
 <script lang="ts">
     import { onMount, onDestroy } from "svelte";
     import { setProgressToast, showInfoToast, showProgressToast, removeToast } from "$lib/toasts";
@@ -17,7 +25,8 @@
         loadWordData,
         loadSavedColors,
         wordColors,
-        type WordData
+        type WordData,
+        allWords
     } from "$lib/stores/dataStore";
     import {
         audioErrorsData,
@@ -68,7 +77,9 @@
     $: if ($deleteTuple[0] && peaksInstance) {
         void removeRegion($deleteTuple[1]);
     }
-
+    /**
+     * Fetches the JSON data from the server.
+     */
     async function fetchJson() {
         try {
             const response = await fetch(WEBSOCKET_URL + "/fetch-json", {
@@ -86,7 +97,27 @@
             console.error("Error fetching JSON file:", err);
         }
     }
-
+    /**
+This Svelte component initializes an audio visualizer using a web worker
+and various audio processing libraries. 
+When the component is mounted, it sets up the web worker to handle audio
+processing tasks and loads the necessary audio data. 
+It also retrieves saved visualizer colors and initializes comments related to the audio file. 
+For waveform visualization, the component dynamically imports the Peaks.js
+library and loads word data, setting the current word accordingly. 
+Additionally, it processes audio error data from a JSON file and fetches extra JSON data,
+sending it to the worker for segment preparation.
+A progress toast is displayed while the audio data loads,
+and event listeners are established to handle messages from the worker. 
+These messages manage segment preparation, set the audio source once the file is ready,
+update the progress toast, 
+and track mistakes, adjusting the current word and playback position if errors are found.
+If no mistakes are detected, the component handles this case appropriately.
+The audio element itself is initialized with event listeners to update its duration and
+track playback time. 
+It also ensures that the current word updates correctly during playback.
+Additionally, mouse interactions within the overview container control pausing and
+resuming playback,while hover states are reset when the mouse enters the container.    */
     onMount(async () => {
         // Initialisiere den Worker
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
@@ -165,6 +196,11 @@
             };
             audioElement.addEventListener("timeupdate", () => {
                 currentTime = audioElement?.currentTime ?? 0;
+                //console.warn("Current Time: " + currentTime);
+                currentWord.set(
+                    $allWords.find((word) => word.start <= currentTime && word.end >= currentTime)
+                        ?.ID ?? ""
+                );
             });
 
             resizeObserver.observe(zoomviewContainer);
@@ -174,7 +210,7 @@
             overviewContainer.addEventListener("mouseup", () => {
                 if (isPlaying) void audioElement?.play();
             });
-            svgElement.addEventListener("mouseenter", () => {
+            overviewContainer.addEventListener("mouseenter", () => {
                 hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
             });
         }
@@ -318,11 +354,7 @@
                 updatedMap.set(ID, updatedWord);
                 return updatedMap;
             });
-            peaksInstance.segments.getSegment(ID)?.update({
-                startTime: updatedWord.start ?? 0,
-                endTime: updatedWord.start ?? 0,
-                color: getColor(updatedWord.status, `wave`)
-            });
+            peaksInstance.segments.removeById(ID);
             select(`#rect-${ID}`).remove();
         } else {
             const find = $audioErrorsData.get(ID);
@@ -407,10 +439,6 @@
                     const mousePosition = { x: event.evt.pageX, y: event.evt.pageY };
                     const segment = event.segment.id;
                     if (segment) regionHover(segment, mousePosition);
-                });
-
-                peaks.on("segments.enter", function (event) {
-                    currentWord.set(event.segment.id ?? "");
                 });
             }
         });

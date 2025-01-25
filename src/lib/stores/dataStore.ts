@@ -10,6 +10,8 @@ export interface WordData {
     comparedTo?: string;
     start: number;
     end: number;
+    word_start: number[];
+    word_end: number[];
 }
 
 export interface WordColor {
@@ -24,6 +26,8 @@ export interface WordColor {
 export const fWord = writable<Map<string, WordData>>(new Map());
 export const currentWord = writable<string>("");
 export const isReady = writable(false);
+export const manuscriptWords = writable<WordData[]>([]);
+export const allWords = writable<WordData[]>([]);
 
 export const wordColors = writable<WordColor>({
     audioWrong: "#CB070088",
@@ -175,14 +179,20 @@ export async function loadWordData(projectPath: string): Promise<void> {
         if (!response.ok) throw new Error("Network response was not ok");
 
         const data: WordData[] = (await response.json()) as WordData[];
-        const filtered = data.filter(
-            (item) =>
-                item.status === "ok" ||
-                item.status === "extra in audio" ||
-                item.status === "wrong in audio" ||
-                item.status === "missing in audio" ||
-                item.status === "silence"
-        );
+        const filtered = data
+            .map((item) => ({
+                ...item,
+                word_start: item.word_start || [item.start],
+                word_end: item.word_end || [item.end]
+            }))
+            .filter(
+                (item) =>
+                    item.status === "ok" ||
+                    item.status === "extra in audio" ||
+                    item.status === "wrong in audio" ||
+                    item.status === "missing in audio" ||
+                    item.status === "silence"
+            );
         fWord.set(new Map(filtered.map((obj) => [obj.ID, obj])));
     } catch (error) {
         if (error instanceof Error) {
