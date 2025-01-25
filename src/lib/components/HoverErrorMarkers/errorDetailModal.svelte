@@ -10,7 +10,7 @@
     import { getColor, type WordData } from "$lib/stores/dataStore";
     import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
-    import  ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
+    import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
     import { showErrorToast, showInfoToast } from "$lib/toasts";
     import { addAction, type QueueAction } from "$lib/queueAPI";
     import { onMount } from "svelte";
@@ -152,7 +152,7 @@
                 endTime: wordObj?.end
             };
             const response = await addAction(project, session, wavPath, action);
-            
+
             if (response.actionExists === true) {
                 showInfoToast("Aktion bereits in der Warteschlange vorhanden"); // Not working
             } else {
