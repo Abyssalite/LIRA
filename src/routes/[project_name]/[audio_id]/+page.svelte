@@ -13,7 +13,7 @@
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
-    import { log } from "console";
+
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -122,6 +122,13 @@
                 }
             }
         }
+
+        // Automatische Transkription starten, wenn comparatorExists nicht existiert oder false ist
+        if (!comparatorExists?.success) {
+            startTranscription();
+        }
+
+        // Escape-Taste überwachen, um das Modal zu schließen
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 event.preventDefault();
@@ -150,49 +157,7 @@
 {:else if !comparatorExists}
     <!-- Neustart der Transkription-->
     <!-- Buttons -->
-    <div class="button-container">
-        <!-- Back to audios button -->
-        <button
-            class="btn-back"
-            on:click={async () => {
-                $isTranscriptionInProgress = true;
-                try {
-                    await startTranscription();
-                } catch (error) {
-                    console.log(error);
-                }
-                window.location.href = `/${projectName}`;
-            }}
-            disabled={$isTranscriptionInProgress}
-        >
-            {#if $isTranscriptionInProgress}
-                Transkription startet..
-            {:else}
-                Zurück zur Aufnahmeübersicht
-            {/if}
-        </button>
-
-        <!-- Start transcription button -->
-        <button
-            class="btn-start"
-            on:click={async () => {
-                $isTranscriptionInProgress = true;
-                try {
-                    await startTranscription();
-                } catch (error) {
-                    console.log(error);
-                }
-                window.location.href = `/${projectName}/${sessionName}`;
-            }}
-            disabled={$isTranscriptionInProgress === false}
-        >
-            {#if $isTranscriptionInProgress}
-                Transkription startet..
-            {:else}
-                Zur Visualisierung
-            {/if}
-        </button>
-    </div>
+    <!--  -->
 {:else}
     <!-- Header -->
     <div class="header" on:mouseenter={closeModal} role="presentation">
