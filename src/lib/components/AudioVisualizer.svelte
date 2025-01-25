@@ -98,17 +98,26 @@ The component also handles keyboard shortcuts and updates the data stores accord
         }
     }
     /**
-This Svelte component initializes an audio visualizer using a web worker and various audio processing libraries. 
-When the component is mounted, it sets up the web worker to handle audio processing tasks and loads the necessary audio data. 
+This Svelte component initializes an audio visualizer using a web worker
+and various audio processing libraries. 
+When the component is mounted, it sets up the web worker to handle audio
+processing tasks and loads the necessary audio data. 
 It also retrieves saved visualizer colors and initializes comments related to the audio file. 
-For waveform visualization, the component dynamically imports the Peaks.js library and loads word data, setting the current word accordingly. 
-Additionally, it processes audio error data from a JSON file and fetches extra JSON data, sending it to the worker for segment preparation.
-A progress toast is displayed while the audio data loads, and event listeners are established to handle messages from the worker. 
-These messages manage segment preparation, set the audio source once the file is ready, update the progress toast, 
-and track mistakes, adjusting the current word and playback position if errors are found. If no mistakes are detected, the component handles this case appropriately.
-The audio element itself is initialized with event listeners to update its duration and track playback time. 
-It also ensures that the current word updates correctly during playback. Additionally, mouse interactions within the overview container control pausing and resuming playback, while hover states are reset when the mouse enters the container.
-    */
+For waveform visualization, the component dynamically imports the Peaks.js
+library and loads word data, setting the current word accordingly. 
+Additionally, it processes audio error data from a JSON file and fetches extra JSON data,
+sending it to the worker for segment preparation.
+A progress toast is displayed while the audio data loads,
+and event listeners are established to handle messages from the worker. 
+These messages manage segment preparation, set the audio source once the file is ready,
+update the progress toast, 
+and track mistakes, adjusting the current word and playback position if errors are found.
+If no mistakes are detected, the component handles this case appropriately.
+The audio element itself is initialized with event listeners to update its duration and
+track playback time. 
+It also ensures that the current word updates correctly during playback.
+Additionally, mouse interactions within the overview container control pausing and
+resuming playback,while hover states are reset when the mouse enters the container.    */
     onMount(async () => {
         // Initialisiere den Worker
         worker = new Worker(new URL("$lib/worker/waveformWorker.ts", import.meta.url), {
