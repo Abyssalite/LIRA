@@ -153,7 +153,7 @@
             };
 
             const response = await addAction(project, session, wavPath, action);
-            if (response.actionExists, true) {
+            if ((response.actionExists, true)) {
                 showInfoToast("Aktion bereits in der Warteschlange vorhanden"); // Not working
             } else {
                 queue = response.queue;
