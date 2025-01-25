@@ -37,8 +37,13 @@
     //let showSettings = false;
 
     // Construct the dynamic URL for audio download
-    // let projectPath = `${projectName}/${sessionName}`;
+    //let projectPath = `${projectName}/${sessionName}`;
     let audioUrl = "";
+    $: audioUrl =
+        dialogOpen && audioFileName
+            ? `${SVELTE_URL}/uploads/${projectName}/${sessionName}/${audioFileName}`
+            : "";
+
     // console.log("AudioFileName: " + audioFileName);
 
     /**
@@ -47,9 +52,8 @@
      */
     $: if (dialogOpen) {
         newName = sessionName;
-        let projectPath = `${projectName}/${sessionName}`;
-        let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
-        console.log("AudioFileName: " + audioFileName + " " + audioUrl);
+        // let projectPath = `${projectName}/${sessionName}`;
+        // let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
     }
 
     /**
@@ -234,11 +238,13 @@
             <Label class="text-right">Download WAV</Label>
             {#if audioFileName}
                 <a
+                    on:click={() => {
+                        showSuccessToast(`${audioFileName} heruntergeladen`);
+                    }}
                     download={audioFileName}
                     href={audioUrl}
                     class="flex items-center gap-2"
                     aria-label="Download WAV file"
-                    on:click={() => showSuccessToast(`${audioFileName} heruntergeladen`)}
                 >
                     <Download />
                 </a>
