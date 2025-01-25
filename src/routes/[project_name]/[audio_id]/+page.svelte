@@ -43,7 +43,7 @@
 
         try {
             const files = await fm.listFiles(projectName);
-            const file = files[sessionName];
+            const file = files[sessionName][0];
             if (!file) {
                 throw new Error("No file found for the session");
             }

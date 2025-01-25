@@ -175,10 +175,10 @@
                 await fmb.renameSession(projectName, sessionName, newName);
             }
             dialogOpen = false;
-            //location.reload();
         } catch (error) {
             console.error("Error saving changes:", error);
         }
+        location.reload();
     }
 
     /**
