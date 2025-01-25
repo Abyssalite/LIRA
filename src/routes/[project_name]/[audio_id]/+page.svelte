@@ -18,9 +18,12 @@
     let file: string;
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
+    let comparatorExists = { success: false };
 
     async function checkComparator() {
-        let comparatorExists = await fm.checkFile(projectName, sessionName, "comparator.json");
+        const result = await fm.checkFile(projectName, sessionName, "comparator.json");
+        comparatorExists = { success: result.success };
+
         console.log("Comparator da?: " + comparatorExists.success);
     }
 
