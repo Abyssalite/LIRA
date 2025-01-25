@@ -53,15 +53,11 @@ export class Queue {
                 queueAction.endTime === action.endTime
         );
 
-        console.log("actionExists:", actionExists); // Debugging
-        console.log("Aktuelle Queue:", this.queue);
-
         if (!actionExists) {
             this.queue.push(action);
             await this.saveToFile();
             return { queue: this.queue, actionExists: false };
         } else {
-            console.log("Action already exists in the queue:", action);
             return { queue: this.queue, actionExists: true };
         }
     }
