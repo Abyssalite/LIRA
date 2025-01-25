@@ -7,10 +7,13 @@
     import { SVELTE_URL } from "$lib/environment.js";
     import { hoverTuple } from "$lib/stores/errorHoverStore.js";
     import { isReady } from "$lib/stores/dataStore.js";
+    import { loadAudioErrors } from "$lib/stores/audioStore";
+    import { writable } from "svelte/store";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
     import ErrorDetailModal from "$lib/components/HoverErrorMarkers/errorDetailModal.svelte";
+    import { log } from "console";
 
     let projectName = $page.params.project_name;
     let sessionName = $page.params.audio_id;
@@ -19,6 +22,8 @@
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
     let comparatorExists = { success: false };
+    let isTranscriptionInProgress = writable(false);
+
 
     async function checkComparator() {
         const result = await fm.checkFile(projectName, sessionName, "comparator.json");
@@ -28,6 +33,45 @@
     }
 
     checkComparator();
+
+        /**
+     * Starts the Vosk server for transcription.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error starting transcription
+     */
+     async function startTranscription(): Promise<void> {
+        console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
+        if (!projectName || !sessionName) {
+            throw new Error("Project name or session name is missing");
+        }
+
+        try {
+            const files = await fm.listFiles(projectName);
+            const file = files[sessionName];
+            if (!file) {
+                throw new Error("No file found for the session");
+            }
+
+            // Transkriptions-Request senden
+            const transcriptionResponse = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    file: `${projectName}/${sessionName}/${file}`
+                })
+            });
+
+            if (!transcriptionResponse.ok) {
+                throw new Error("Failed to start transcription");
+            }
+
+            console.log("Transcription started successfully.");
+            await loadAudioErrors(`${projectName}/${sessionName}`, file);
+        } catch (error) {
+            console.error("Error during transcription process:", error);
+            throw error; // Fehler weiterwerfen für die Button-Fehlerbehandlung
+        }
+    }
 
     let progress = {
         conversion: 0,
@@ -104,8 +148,53 @@
             </button>
         </div>
     </div>
-    <!--{:else if !comparatorExists}-->
+{:else if !comparatorExists}
     <!-- Neustart der Transkription-->
+    <!-- Buttons -->
+    <div class="button-container">
+        <!-- Back to audios button -->
+        <button
+            class="btn-back"
+            on:click={async () => {
+                $isTranscriptionInProgress = true;
+                try {
+                    await startTranscription();
+                } catch (error) {
+                    console.log(error);
+                }
+                window.location.href = `/${projectName}`;
+            }}
+            disabled={$isTranscriptionInProgress}
+        >
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zurück zur Aufnahmeübersicht
+            {/if}
+        </button>
+
+        <!-- Start transcription button -->
+        <button
+            class="btn-start"
+            on:click={async () => {
+                $isTranscriptionInProgress = true;
+                try {
+                    await startTranscription();
+                } catch (error) {
+                    console.log(error);
+                }
+                window.location.href = `/${projectName}/${sessionName}`;
+            }}
+            disabled={$isTranscriptionInProgress === false}
+        >
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zur Visualisierung
+            {/if}
+        </button>
+    </div>
+
 {:else}
     <!-- Header -->
     <div class="header" on:mouseenter={closeModal} role="presentation">
