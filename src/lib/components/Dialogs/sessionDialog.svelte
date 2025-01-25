@@ -36,9 +36,9 @@
     //let showSettings = false;
 
     // Construct the dynamic URL for audio download
-    let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName} `;
-    console.log("AudioFileName: " + audioFileName);
+    // let projectPath = `${projectName}/${sessionName}`;
+    let audioUrl = '';
+    // console.log("AudioFileName: " + audioFileName);
 
     /**
      * Reactive statement: Observes `dialogOpen` to reset
@@ -46,6 +46,9 @@
      */
     $: if (dialogOpen) {
         newName = sessionName;
+        let projectPath = `${projectName}/${sessionName}`;
+        let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
+        console.log("AudioFileName: " + audioFileName + audioUrl);
     }
 
     /**
