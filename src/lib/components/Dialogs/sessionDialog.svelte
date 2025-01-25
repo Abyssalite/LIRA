@@ -37,7 +37,8 @@
 
     // Construct the dynamic URL for audio download
     let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName}`;
+    let audioUrl = `${SVELTE_URL}/uploads/${projectPath}/${audioFileName} `;
+    console.log("AudioFileName: " + audioFileName);
 
     /**
      * Reactive statement: Observes `dialogOpen` to reset
