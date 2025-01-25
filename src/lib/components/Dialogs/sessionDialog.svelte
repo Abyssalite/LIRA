@@ -37,7 +37,7 @@
 
     // Construct the dynamic URL for audio download
     // let projectPath = `${projectName}/${sessionName}`;
-    let audioUrl = '';
+    let audioUrl = "";
     // console.log("AudioFileName: " + audioFileName);
 
     /**
