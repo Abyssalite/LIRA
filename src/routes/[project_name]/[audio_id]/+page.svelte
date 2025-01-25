@@ -24,7 +24,6 @@
     let comparatorExists = { success: false };
     let isTranscriptionInProgress = writable(false);
 
-
     async function checkComparator() {
         const result = await fm.checkFile(projectName, sessionName, "comparator.json");
         comparatorExists = { success: result.success };
@@ -34,12 +33,12 @@
 
     checkComparator();
 
-        /**
+    /**
      * Starts the Vosk server for transcription.
      * @returns {Promise<void>}
      * @throws {Error} - Error starting transcription
      */
-     async function startTranscription(): Promise<void> {
+    async function startTranscription(): Promise<void> {
         console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
         if (!projectName || !sessionName) {
             throw new Error("Project name or session name is missing");
@@ -194,7 +193,6 @@
             {/if}
         </button>
     </div>
-
 {:else}
     <!-- Header -->
     <div class="header" on:mouseenter={closeModal} role="presentation">
