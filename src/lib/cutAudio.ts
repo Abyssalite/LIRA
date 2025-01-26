@@ -4,6 +4,7 @@ import fs from "fs/promises";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import path from "path";
 import { exec } from "child_process";
+import { updateComparator } from "./updateComparator";
 
 ffmpeg.setFfmpegPath(ffmpegPath.path);
 
@@ -82,6 +83,7 @@ export async function cutAudio(queue: Queue) {
         )}_export${path.extname(projectFile)}`
     );
 
+
     try {
         await new Promise<void>((resolve, reject) => {
             const ffmpegCommand = ffmpeg();
@@ -104,6 +106,11 @@ export async function cutAudio(queue: Queue) {
     } catch (err) {
         console.error(`Error concatenating files: ${String(err)}`);
     }
+
+    const updateComparatorPath: string = finalOutputFile.substring(finalOutputFile.indexOf("uploads"));
+    console.log(updateComparatorPath);
+    updateComparator(updateComparatorPath);
+
 }
 
 function checkForFFMPEG() {
