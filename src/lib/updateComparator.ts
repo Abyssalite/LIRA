@@ -27,10 +27,14 @@ export function updateComparator(exportAudioPath: string) {
     moveFilesAndDeleteRest(sessionDirectory, filesToKeep, filesToMove, newFolderName);
 
     //rename .wav
-    const renameAudioPath: string = path.join(sessionDirectory,AudioName);
+    const renameAudioPath: string = path.join(sessionDirectory, AudioName);
     const renameOriginialAudioPath: string = path.join(sessionDirectory, newFolderName, AudioName);
     const newOriginalAaudioName: string = "originalAudio.wav";
-    const OriginalAudioPath: string = path.join(sessionDirectory,newFolderName,newOriginalAaudioName);
+    const OriginalAudioPath: string = path.join(
+        sessionDirectory,
+        newFolderName,
+        newOriginalAaudioName
+    );
 
     fs.rename(exportAudioPath, renameAudioPath, (err) => {
         if (err) {
