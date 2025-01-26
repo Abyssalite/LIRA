@@ -55,6 +55,7 @@
             queue = data.queue;
             showSuccessToast("Schnitt erfolgreich! Warteschlange gelöscht.");
             await clearQueue(project, session);
+            location.reload();
         } catch (error) {
             console.error("Fehler beim Ausführen der Warteschlange:", error);
             showErrorToast("Fehler beim Starten des Schneidens.");
