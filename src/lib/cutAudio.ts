@@ -83,7 +83,6 @@ export async function cutAudio(queue: Queue) {
         )}_export${path.extname(projectFile)}`
     );
 
-
     try {
         await new Promise<void>((resolve, reject) => {
             const ffmpegCommand = ffmpeg();
@@ -107,10 +106,11 @@ export async function cutAudio(queue: Queue) {
         console.error(`Error concatenating files: ${String(err)}`);
     }
 
-    const updateComparatorPath: string = finalOutputFile.substring(finalOutputFile.indexOf("uploads"));
+    const updateComparatorPath: string = finalOutputFile.substring(
+        finalOutputFile.indexOf("uploads")
+    );
     console.log(updateComparatorPath);
     updateComparator(updateComparatorPath);
-
 }
 
 function checkForFFMPEG() {
