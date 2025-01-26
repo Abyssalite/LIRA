@@ -139,7 +139,7 @@
             showErrorToast("wavPath ist nicht verfügbar.");
             return;
         }
-        if (!wordObj?.start || !wordObj?.end || !wavPath) {
+        if (wordObj?.start == undefined || wordObj?.end == undefined || wavPath == undefined) {
             console.error("Fehlende Felder: startTime, endTime oder wavPath");
             showErrorToast("Fehlende Felder: startTime, endTime oder wavPath");
             return;
