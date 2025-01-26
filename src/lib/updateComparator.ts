@@ -2,8 +2,8 @@ import * as fs from "fs";
 import * as path from "path";
 
 /**
- * Converts the audio file to a specififc frequency and organizes files.
- * Updates the audio comparator by processing the given audio file.
+ * Organizes the Files in a session, by moving the original .wav to a new subfolder,
+ * deleting the files in the session and renaming the the new .wav.
  *
  * @param exportAudioPath string - the path to the exportes audio file.
  */
@@ -25,6 +25,28 @@ export function updateComparator(exportAudioPath: string) {
 
     //move and delete specific files
     moveFilesAndDeleteRest(sessionDirectory, filesToKeep, filesToMove, newFolderName);
+
+    //rename .wav
+    const renameAudioPath: string = path.join(sessionDirectory,AudioName);
+    const renameOriginialAudioPath: string = path.join(sessionDirectory, newFolderName, AudioName);
+    const newOriginalAaudioName: string = "originalAudio.wav";
+    const OriginalAudioPath: string = path.join(sessionDirectory,newFolderName,newOriginalAaudioName);
+
+    fs.rename(exportAudioPath, renameAudioPath, (err) => {
+        if (err) {
+            console.error("Error renaming the _export.wav", err);
+        } else {
+            console.log("data succesfully renamed");
+        }
+    });
+
+    fs.rename(renameOriginialAudioPath, OriginalAudioPath, (err) => {
+        if (err) {
+            console.error("Error renaming the original .wav", err);
+        } else {
+            console.log("data succesfully renamed");
+        }
+    });
 }
 
 /**
