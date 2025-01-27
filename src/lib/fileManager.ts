@@ -300,8 +300,11 @@ export async function addFileToProject(
             projectsObject.projects[projectName].files[session] = [];
         }
 
-        // Now push the file name
-        projectsObject.projects[projectName].files[session].push(file.name);
+        // Check if the file name already exists in the session array
+        if (!projectsObject.projects[projectName].files[session].includes(file.name)) {
+            // Now push the file name
+            projectsObject.projects[projectName].files[session].push(file.name);
+        }
 
         writeFileSync(projectsFilePath, JSON.stringify(projectsObject, null, 2));
         log(`file ${file.name} added to project ${projectName} in projects.json`);

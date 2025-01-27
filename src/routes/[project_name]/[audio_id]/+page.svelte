@@ -5,8 +5,9 @@
     import * as fm from "$lib/fileManagerBrowser";
     import { page } from "$app/stores";
     import { SVELTE_URL } from "$lib/environment.js";
-    import { isHover } from "$lib/stores/errorHoverStore.js";
+    import { hoverTuple } from "$lib/stores/errorHoverStore.js";
     import { isReady } from "$lib/stores/dataStore.js";
+    import { loadAudioErrors } from "$lib/stores/audioStore";
 
     import AudioVisualizer from "$lib/components/AudioVisualizer.svelte";
     import TextView from "$lib/components/TextView.svelte";
@@ -18,6 +19,55 @@
     let file: string;
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
+    let comparatorExists = { success: false };
+
+    async function checkComparator() {
+        const result = await fm.checkFile(projectName, sessionName, "comparator.json");
+        comparatorExists = { success: result.success };
+
+        console.log("Comparator da?: " + comparatorExists.success);
+    }
+
+    checkComparator();
+
+    /**
+     * Starts the Vosk server for transcription.
+     * @returns {Promise<void>}
+     * @throws {Error} - Error starting transcription
+     */
+    async function startTranscription(): Promise<void> {
+        console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
+        if (!projectName || !sessionName) {
+            throw new Error("Project name or session name is missing");
+        }
+
+        try {
+            const files = await fm.listFiles(projectName);
+            const file = files[sessionName][0];
+            if (!file) {
+                throw new Error("No file found for the session");
+            }
+
+            // Transkriptions-Request senden
+            const transcriptionResponse = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    file: `${projectName}/${sessionName}/${file}`
+                })
+            });
+
+            if (!transcriptionResponse.ok) {
+                throw new Error("Failed to start transcription");
+            }
+
+            console.log("Transcription started successfully.");
+            await loadAudioErrors(`${projectName}/${sessionName}`, file);
+        } catch (error) {
+            console.error("Error during transcription process:", error);
+            throw error; // Fehler weiterwerfen für die Button-Fehlerbehandlung
+        }
+    }
 
     let progress = {
         conversion: 0,
@@ -32,7 +82,7 @@
             console.error("Session nicht gefunden");
             return;
         } else {
-            file = files[sessionName] + "";
+            file = files[sessionName][0] + "";
             filePath = `${projectName}/${sessionName}/`;
         }
 
@@ -69,18 +119,23 @@
                 }
             }
         }
+
+        // Automatische Transkription starten, wenn comparatorExists nicht existiert oder false ist
+        if (!comparatorExists?.success) {
+            startTranscription();
+        }
+
+        // Escape-Taste überwachen, um das Modal zu schließen
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape") {
                 event.preventDefault();
-                handleClick();
+                closeModal();
             }
         });
     });
 
-    function handleClick() {
-        if ($isHover) {
-            isHover.set(false); // Close the dropdown if the click is outside
-        }
+    function closeModal() {
+        hoverTuple.update(([, , wordObj]) => [false, { x: 0, y: 0 }, wordObj]);
     }
 </script>
 
@@ -98,12 +153,12 @@
     </div>
 {:else}
     <!-- Header -->
-    <div class="header">
+    <div class="header" on:mouseenter={closeModal} role="presentation">
         <h1 class="text-2xl font-bold mb-4">Projekt: {projectName} - Aufnahme: {sessionName}</h1>
     </div>
 
     <!-- Sections -->
-    <div class="section" on:click={handleClick} role="presentation">
+    <div class="section" on:mouseenter={closeModal} role="presentation">
         <!-- If file is converting -->
         {#if progress.transcription == 0}
             <div class="loader-container">
@@ -153,13 +208,13 @@
             </div>
         {:else}
             <!-- Waiting all data to load before show page -->
-            <AudioVisualizer {filePath} {file} />
+            <AudioVisualizer {filePath} {file} {projectName} {sessionName} />
             {#if $isReady}
                 <TextView />
             {/if}
         {/if}
     </div>
-    <ErrorDetailModal {projectName} {sessionName} />
+    <ErrorDetailModal {filePath} />
 
     <!-- Back button -->
     <button class="btn-back" on:click={() => (window.location.href = `/${projectName}`)}>

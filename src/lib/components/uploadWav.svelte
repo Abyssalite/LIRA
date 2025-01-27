@@ -1,3 +1,9 @@
+<!--
+"This Svelte @component enables the upload of WAV files to a server. It features a file drop area, 
+a progress bar, and an upload button. The component is customizable through props, reactive stores,
+ and events. It also includes functions for handling file drops, drag overs, and file selections, 
+ as well as a lifecycle method for fetching method data on mount."
+-->
 <script lang="ts">
     import * as fm from "$lib/fileManagerBrowser";
     import { onMount } from "svelte";
@@ -183,6 +189,14 @@
         }
     }
 </script>
+
+<!-- 
+@component
+This component allows users to upload a .wav file for a specific project and session.
+Interaction with the file system is handled by the file manager.
+There is also a loader animation that displays while the file is being uploaded.
+And a upload Button that triggers the uploadFile function.
+-->
 
 <!-- Template -->
 <div>

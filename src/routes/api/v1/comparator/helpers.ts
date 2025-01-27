@@ -19,6 +19,8 @@ export interface CompareResult {
     showError?: boolean;
     wordAtA?: string;
     wordAtB?: string;
+    word_start?: number[];
+    word_end?: number[];
 }
 
 export interface MatchingSegment {
@@ -140,7 +142,8 @@ export function findNextMatchingSegment(
     if (
         (indexA === -1 || indexB === -1 || matchLength < 2) &&
         startIndexA < array.length - 1 &&
-        startIndexB < segment.length - 1
+        startIndexB < segment.length - 1 &&
+        searchRange < 5000
     ) {
         const a = startIndexA;
         const b = startIndexB;

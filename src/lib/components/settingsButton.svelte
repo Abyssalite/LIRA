@@ -1,3 +1,10 @@
+<!--
+"This Svelte @component renders a settings button that allows users to 
+view and update the similarity threshold for a specific project. 
+The component fetches project settings from an API endpoint 
+when mounted and provides a settings menu to input and save a new similarity threshold value."
+-->
+
 <script lang="ts">
     import { SVELTE_URL } from "$lib/environment";
     import Settings from "lucide-svelte/icons/settings";
@@ -60,6 +67,13 @@
         }
     }
 </script>
+
+<!-- 
+@component
+This component displays a settings icon that, when clicked, 
+shows a menu with the current similarityThreshold value.
+The Filemanager API is used to fetch and update the similarityThreshold value.
+-->
 
 <div class="settings-container">
     <!-- svelte-ignore a11y-click-events-have-key-events -->

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { Button } from "$lib/components/ui/shadcn-plugin/button/index.js";
-    import { Trash } from "lucide-svelte";
+    import { CircleX, Save, Scissors, Trash } from "lucide-svelte";
     import * as AlertDialog from "$lib/components/ui/shadcn-plugin/alert-dialog/index.js";
     import { createEventDispatcher } from "svelte";
 
@@ -9,7 +9,13 @@
     export let isOpen: boolean;
 
     // Dispatch events
-    const dispatch = createEventDispatcher();
+    const dispatch = createEventDispatcher<{
+        delete: void;
+        save: void;
+        cancel: void;
+        cancelDelete: void;
+        cut: void;
+    }>();
 
     function handleDelete() {
         dispatch("delete");
@@ -25,32 +31,39 @@
     function handleCancelDelete() {
         dispatch("cancelDelete");
     }
+
+    function handleCut() {
+        dispatch("cut");
+    }
 </script>
 
 <AlertDialog.Root bind:open={isOpen}>
-    <div class="flex justify-between items-center space-x-4">
+    <div class="grid grid-cols-4 gap-4">
         <AlertDialog.Trigger let:builder>
-            <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 flex-1">
-                <Trash class="mr-2 h-4 w-4" />
-                Löschen
+            <Button builders={[builder]} class="text-red-600 bg-red-100 hover:bg-red-300 w-full">
+                <Trash class="h-4 w-4" />
             </Button>
         </AlertDialog.Trigger>
 
-        <div class="flex space-x-4">
-            <AlertDialog.Action
-                class="text-green-600 bg-green-100 hover:bg-green-300 flex-1"
-                on:click={handleSave}
-            >
-                Speichern
-            </AlertDialog.Action>
+        <AlertDialog.Action
+            class="text-green-600 bg-green-100 hover:bg-green-300 w-full"
+            on:click={handleSave}
+        >
+            <Save class="h-4 w-4" />
+        </AlertDialog.Action>
+        <AlertDialog.Action
+            class="text-gray-800 bg-gray-300 hover:bg-gray-400 w-full"
+            on:click={handleCut}
+        >
+            <Scissors class="h-4 w-4" />
+        </AlertDialog.Action>
 
-            <AlertDialog.Action
-                class="text-gray-600 bg-gray-100 hover:bg-gray-300 flex-1"
-                on:click={handleCancel}
-            >
-                Abbrechen
-            </AlertDialog.Action>
-        </div>
+        <AlertDialog.Action
+            class="text-gray-600 bg-gray-100 hover:bg-gray-300 w-full"
+            on:click={handleCancel}
+        >
+            <CircleX class="h-4 w-4" />
+        </AlertDialog.Action>
     </div>
 
     <AlertDialog.Content>

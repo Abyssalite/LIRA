@@ -415,3 +415,18 @@ export async function deleteSession(projectName: string, sessionName: string) {
         throw new Error("An error occurred while deleting the project." + errorString);
     }
 }
+
+export async function checkFile(projectName: string, session: string, fileName: string) {
+    try {
+        const result = await fetch(SVELTE_URL + "/api/v1/fileManager/checkFile", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ projectName, session, fileName })
+        });
+        return result.json();
+    } catch (error) {
+        throw new Error(("An error occurred while deleting the project." + error) as string);
+    }
+}

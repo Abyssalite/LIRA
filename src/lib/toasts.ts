@@ -10,7 +10,7 @@ export const showSuccessToast = (m: string) =>
             "--toastBarBackground": "rgba(42, 183, 94, 1)",
             "--toastBoxShadow": "-0.3em 0 0 0 rgba(42, 183, 94, 1)"
         },
-        duration: 3000,
+        duration: 2000,
         pausable: true
     });
 
@@ -36,7 +36,7 @@ export const showInfoToast = (m: string) =>
             "--toastBarBackground": "rgba(22, 152, 219, 1)",
             "--toastBoxShadow": "-0.3em 0 0 0 rgba(22, 152, 219, 1)"
         },
-        duration: 3000,
+        duration: 2000,
         pausable: true
     });
 
@@ -76,3 +76,5 @@ export const setProgressToast = (id: number, percent: number) => {
 export const removeToast = (id: number) => {
     toast.pop(id);
 };
+
+export { toast };
