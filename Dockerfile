@@ -57,8 +57,10 @@ RUN dpkg -i /tmp/audiowaveform.deb \
     && rm -f /tmp/audiowaveform.deb
 
 # Installiere die Python-Bibliothek aaf2
-RUN pip3 install aaf2
-
+RUN python3 -m venv ./python_env \
+    && source ./python_env/bin/activate \
+    && python3 -m pip3 install --upgrade pip \
+    && python3 -m pip3 install pyaaf2
 # Arbeitsverzeichnis setzen
 WORKDIR /app
 
