@@ -57,7 +57,6 @@ RUN dpkg -i /tmp/audiowaveform.deb \
     && apt-get -f install -y \
     && rm -f /tmp/audiowaveform.deb
 
-    
 # Arbeitsverzeichnis setzen
 WORKDIR /app
 

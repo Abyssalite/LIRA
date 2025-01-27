@@ -9,6 +9,7 @@ import { json } from "@sveltejs/kit";
 import fs from "fs/promises";
 import path from "path";
 import { execFile } from "child_process";
+import { SVELTE_URL } from "$lib/environment";
 
 /**
  * Interface representing the structure of marker data.
@@ -235,7 +236,7 @@ async function runPythonScript(
     markers: typeof listOfMarker,
     outputPath: string
 ): Promise<{ error?: string }> {
-    const scriptPath = path.resolve("./src/routes/api/v1/generateAAF-Python/generateAAF.py");
+    const scriptPath = path.resolve(SVELTE_URL + "/api/v1/generateAAF-Python/generateAAF.py");
 
     const inputData = JSON.stringify({ markers, outputPath });
 
