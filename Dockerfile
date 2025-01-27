@@ -57,6 +57,14 @@ RUN dpkg -i /tmp/audiowaveform.deb \
     && apt-get -f install -y \
     && rm -f /tmp/audiowaveform.deb
 
+    
+# Arbeitsverzeichnis setzen
+WORKDIR /app
+
+# Abhängigkeiten für Production installieren
+COPY package*.json ./
+RUN npm install --legacy-peer-deps
+    
 # Erstelle eine virtuelle Umgebung und installiere Pakete
 RUN python3 -m venv /python_env \
 && /python_env/bin/pip install --upgrade pip \
@@ -65,16 +73,9 @@ RUN python3 -m venv /python_env \
 # Setze die Umgebung für zukünftige Befehle
 ENV PATH="/python_env/bin:$PATH"
 
-# Arbeitsverzeichnis setzen
-WORKDIR /app
-
-# Abhängigkeiten für Production installieren
-COPY package*.json ./
-RUN npm install --legacy-peer-deps
-
 # Build aus dem Build-Stage kopieren
 COPY --from=builder /app/build /app/build
-
+    
 # Exponiere den Port
 EXPOSE 5173
 
