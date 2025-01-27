@@ -38,6 +38,7 @@ RUN apt-get install -y \
     libboost-program-options-dev \
     libboost-filesystem-dev \
     libboost-regex-dev \
+    python3.11-venv \
     # Python für AAF Export
     python3 \
     python3-pip \
