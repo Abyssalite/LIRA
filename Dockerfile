@@ -57,11 +57,14 @@ RUN dpkg -i /tmp/audiowaveform.deb \
     && apt-get -f install -y \
     && rm -f /tmp/audiowaveform.deb
 
-# Installiere die Python-Bibliothek aaf2
-RUN python3 -m venv ./python_env \
-    && source ./python_env/bin/activate \
-    && python3 -m pip3 install --upgrade pip \
-    && python3 -m pip3 install pyaaf2
+# Erstelle eine virtuelle Umgebung und installiere Pakete
+RUN python3 -m venv /python_env \
+&& /python_env/bin/pip install --upgrade pip \
+&& /python_env/bin/pip install pyaaf2
+
+# Setze die Umgebung für zukünftige Befehle
+ENV PATH="/python_env/bin:$PATH"
+
 # Arbeitsverzeichnis setzen
 WORKDIR /app
 
