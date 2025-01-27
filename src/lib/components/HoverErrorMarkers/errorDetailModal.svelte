@@ -1,19 +1,67 @@
+<!--
+    "This Svelte @component displays a modal with error details when hovered over an error marker. 
+    The modal includes a comment section where users can edit or delete comments. 
+    The component also provides functions to save, cancel, delete, and cut comments. 
+    The modal's position is calculated based on the screen position of the error marker."
+-->
+
 <script lang="ts">
-    import { isDelete, isHover, modalPosition, wordObj } from "$lib/stores/errorHoverStore";
+    import { deleteTuple, hoverTuple, type MousePosition } from "$lib/stores/errorHoverStore";
     import { getColor, type WordData } from "$lib/stores/dataStore";
     import type { AudioRange } from "$lib/stores/audioStore";
     import * as em from "./browser";
     import ErrorDeleteDialog from "$lib/components/Dialogs/errorDeleteDialog.svelte";
+    import { showErrorToast, showInfoToast } from "$lib/toasts";
+    import { addAction, type QueueAction } from "$lib/queueAPI";
+    import { onMount } from "svelte";
+    import { page } from "$app/stores";
 
-    export let projectName: string;
-    export let sessionName: string;
+    let project = $page.params.project_name;
+    let session = $page.params.audio_id;
+    export let filePath: string;
     let text = "";
-    let isCommented = false;
     let isOpen = false;
     let message = "";
+    let isHover = false;
+    let modalPosition: MousePosition;
+    let wordObj: WordData | AudioRange;
+    let queue: QueueAction[] = [];
+    let wavPath: string | null = null;
 
-    $: if ($wordObj?.ID) {
-        void fetchComment($wordObj.ID);
+    /**
+     * Executes on component mount to fetch the wav path from the server.
+     * Uses the project and session data for the request payload.
+     */
+    onMount(async () => {
+        //console.log("ON MOUNT");
+        //console.log("(BEFORE FETCH - Fetching wavPath for:", { project, session });
+
+        try {
+            const response = await fetch("/api/v1/getwavpath", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ project, session })
+            });
+
+            const data = await response.json();
+            //console.log("API Response:", data);
+            wavPath = data.wavPath;
+            //console.log("Wav Path: ", data.wavPath);
+        } catch (error) {
+            console.error("Error getting wav path:", error);
+            console.error("Error getting queue:", queue); // Nutzung von Queue weil Lint
+        }
+        //console.log("(AFTER FETCH - Fetching wavPath for:", { project, session });
+    });
+
+    $: if ($hoverTuple) {
+        message = "";
+        isHover = $hoverTuple[0];
+        modalPosition = $hoverTuple[1];
+        wordObj = $hoverTuple[2];
+        if (isHover) void fetchComment(wordObj.ID);
     }
 
     function isWordData(data: WordData | AudioRange): data is WordData {
@@ -25,11 +73,10 @@
      */
     async function fetchComment(id: string): Promise<void> {
         try {
-            const comment = await em.getCommentByID(projectName, sessionName, id);
+            const comment = await em.getCommentByID(id);
             text = comment.comment;
-            isCommented = comment.isCommented;
 
-            if (isWordData($wordObj)) message = $wordObj?.word;
+            if (isWordData(wordObj)) message = wordObj?.word;
             else message = "Audio error";
         } catch (error) {
             console.error(error);
@@ -41,9 +88,9 @@
      * @returns position in px.
      */
     function calPositionX(): number {
-        if ($modalPosition.x < 200) return $modalPosition.x - 50;
-        else if (window.innerWidth < $modalPosition.x + 200) return $modalPosition.x - 350;
-        else return $modalPosition.x - 200;
+        if (modalPosition.x < 200) return modalPosition.x - 50;
+        else if (window.innerWidth < modalPosition.x + 200) return modalPosition.x - 350;
+        else return modalPosition.x - 200;
     }
 
     /**
@@ -51,41 +98,71 @@
      * @returns position in px.
      */
     function calPositionY(): number {
-        if ($modalPosition.y < window.innerHeight / 3 || $modalPosition.y > window.innerHeight / 2)
-            return window.innerHeight / 3;
-        else return $modalPosition.y;
+        return window.innerHeight / 2.8;
     }
 
     async function onSave() {
         try {
-            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
-            else await em.addComment(projectName, sessionName, $wordObj.ID, text);
+            await em.addCommentByID(filePath, wordObj.ID, text);
         } catch (error) {
             console.error(error);
+            showErrorToast("Fehler beim Speichern des Wortfehlers");
         }
         text = "";
-        isHover.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     }
 
     function onCancel() {
         text = "";
-        isHover.set(false);
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
     }
 
     async function onDelete() {
-        text = "";
         try {
-            if (isCommented) await em.editCommentByID(projectName, sessionName, $wordObj.ID, text);
-            if (isWordData($wordObj))
-                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "comparator.json");
-            else
-                await em.removeWordByID(projectName, sessionName, $wordObj.ID, "audio-errors.json");
+            await em.removeCommentByID(filePath, wordObj.ID);
+            if (isWordData(wordObj))
+                await em.removeWordByID(filePath, wordObj.ID, "comparator.json");
+            else await em.removeWordByID(filePath, wordObj.ID, "audio-errors.json");
         } catch (error) {
             console.error(error);
+            showErrorToast("Fehler beim Löschen des Wortfehlers");
         }
 
-        isDelete.set(true);
-        isHover.set(false);
+        text = "";
+        hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
+        deleteTuple.set([true, wordObj.ID]);
+    }
+
+    async function onCut() {
+        if (!wavPath) {
+            console.error("wavPath wurde noch nicht geladen.");
+            showErrorToast("wavPath ist nicht verfügbar.");
+            return;
+        }
+        if (wordObj?.start == undefined || wordObj?.end == undefined || wavPath == undefined) {
+            console.error("Fehlende Felder: startTime, endTime oder wavPath");
+            showErrorToast("Fehlende Felder: startTime, endTime oder wavPath");
+            return;
+        }
+
+        try {
+            const action: QueueAction = {
+                action: "cut",
+                startTime: wordObj?.start,
+                endTime: wordObj?.end
+            };
+            const response = await addAction(project, session, wavPath, action);
+
+            if (response.actionExists === true) {
+                showInfoToast("Aktion bereits in der Warteschlange vorhanden"); // Not working
+            } else {
+                queue = response.queue;
+                showInfoToast(`${queue[queue.length - 1].action} hinzugefügt`);
+            }
+        } catch (error) {
+            console.error("Fehler beim Hinzufügen der Aktion:", error);
+            showErrorToast("Fehler beim Ausschneiden des Fehlers");
+        }
     }
 
     function formatTime(time: number): string {
@@ -102,25 +179,28 @@
     }
 </script>
 
-{#if $isHover}
-    <div class="modal" style="top: {calPositionY()}px; left: {calPositionX()}px;">
+{#if isHover}
+    <div
+        class="modal"
+        style={isHover ? `top: ${calPositionY()}px; left: ${calPositionX()}px;` : ""}
+    >
         <div class="property">
-            {#if isWordData($wordObj)}
+            {#if isWordData(wordObj)}
                 <h1>Transkriptwort:</h1>
                 <p>{message}</p>
             {/if}
         </div>
         <div class="property">
             <h1>Fehlertyp:</h1>
-            <p style="color: {getColor($wordObj?.status, `textview`)}">{$wordObj?.status}</p>
+            <p style="color: {getColor(wordObj?.status, `textview`)}">{wordObj?.status}</p>
         </div>
         <div class="property">
             <h1>Zeitstempel:</h1>
-            <p>{formatTime($wordObj?.start ?? 0)} - {formatTime($wordObj?.end ?? 0)}</p>
+            <p>{formatTime(wordObj?.start ?? 0)} - {formatTime(wordObj?.end ?? 0)}</p>
         </div>
         <div class="comment">
             <h1>Kommentar</h1>
-            <textarea bind:value={text} placeholder="Geben Sie hier Ihren Kommentar ein ..."
+            <textarea bind:value={text} placeholder=" Geben Sie hier Ihren Kommentar ein ..."
             ></textarea>
         </div>
         <ErrorDeleteDialog
@@ -129,6 +209,7 @@
             on:delete={onDelete}
             on:save={onSave}
             on:cancel={onCancel}
+            on:cut={onCut}
         />
     </div>
 {/if}
@@ -143,6 +224,11 @@
         font-weight: bold;
         font-size: 1em;
         width: 10em;
+        margin-right: 1em;
+    }
+
+    .property p {
+        text-align: left;
     }
 
     .comment {
@@ -151,13 +237,17 @@
         margin: 1em 0 0.8em 0;
     }
 
+    .comment h1 {
+        margin: 0 0 0.5em 0;
+    }
+
     .comment textarea {
         border: 1px solid lightgray;
         border-radius: 10px;
         width: 100%;
         min-height: 50px;
         max-height: 160px;
-        height: 160px;
+        height: 50px;
     }
 
     .modal {
@@ -171,6 +261,6 @@
         z-index: 10;
         transform: translateY(1.3em);
         width: 400px;
-        max-height: 400px;
+        max-height: auto;
     }
 </style>

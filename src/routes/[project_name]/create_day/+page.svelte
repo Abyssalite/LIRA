@@ -24,6 +24,8 @@
 
     let isUploadComplete = writable(false);
 
+    let isTranscriptionInProgress = writable(false);
+
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
@@ -45,24 +47,18 @@
 
         try {
             const files = await fm.listFiles(projectName);
-            const file = files[sessionName];
+            const file = files[sessionName][0];
             if (!file) {
                 throw new Error("No file found for the session");
             }
 
-            const myHeaders = new Headers();
-            myHeaders.append("Content-Type", "application/json");
-
-            // JSON-Daten für die Transkription vorbereiten
-            const raw = JSON.stringify({
-                file: `${projectName}/${sessionName}/${file}`
-            });
-
             // Transkriptions-Request senden
-            const transcriptionResponse = await fetch(SVELTE_URL + "/api/v1/vosk", {
+            const transcriptionResponse = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
                 method: "POST",
-                headers: myHeaders,
-                body: raw
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    file: `${projectName}/${sessionName}/${file}`
+                })
             });
 
             if (!transcriptionResponse.ok) {
@@ -78,7 +74,7 @@
     }
 
     // Function to check if the input length is 100 or more
-    $: if (sessionName.length >= 100) {
+    if (sessionName.length >= 100) {
         showWarningToast("You have reached a limit of 100.");
     }
 </script>
@@ -99,6 +95,7 @@
                     bind:value={sessionName}
                     placeholder="Aufnahmetag"
                     maxlength="100"
+                    on:blur={() => (sessionName = sessionName.trim())}
                 />
             </div>
         </div>
@@ -152,31 +149,46 @@
         <button
             class="btn-back"
             on:click={async () => {
-                try {
+                if ($isUploadComplete) {
+                    $isTranscriptionInProgress = true;
+                    try {
+                        await startTranscription();
+                    } catch (error) {
+                        console.log(error);
+                    }
                     window.location.href = `/${projectName}`;
-                    await startTranscription();
-                } catch (error) {
-                    console.error("Error starting transcription:", error);
+                } else {
+                    window.location.href = `/${projectName}`;
                 }
             }}
+            disabled={$isTranscriptionInProgress}
         >
-            Zurück zur Aufnahmeübersicht
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zurück zur Aufnahmeübersicht
+            {/if}
         </button>
 
         <!-- Start transcription button -->
         <button
             class="btn-start"
             on:click={async () => {
+                $isTranscriptionInProgress = true;
                 try {
-                    window.location.href = `/${projectName}/${sessionName}`;
                     await startTranscription();
                 } catch (error) {
-                    console.error("Error starting transcription:", error);
+                    console.log(error);
                 }
+                window.location.href = `/${projectName}/${sessionName}`;
             }}
-            disabled={$isUploadComplete === false}
+            disabled={$isTranscriptionInProgress || $isUploadComplete === false}
         >
-            Zur Visualisierung
+            {#if $isTranscriptionInProgress}
+                Transkription startet..
+            {:else}
+                Zur Visualisierung
+            {/if}
         </button>
     </div>
 </div>
@@ -255,7 +267,8 @@
         padding: 0.5rem;
         border-radius: 4px;
     }
-    .btn-start:disabled {
+    .btn-start:disabled,
+    .btn-back:disabled {
         background-color: #ccc;
         cursor: not-allowed;
     }

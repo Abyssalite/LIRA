@@ -38,6 +38,9 @@ RUN apt-get install -y \
     libboost-program-options-dev \
     libboost-filesystem-dev \
     libboost-regex-dev \
+    # Python für AAF Export
+    python3 \
+    python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
 # Dummy ALSA-Konfiguration hinzufügen
@@ -52,6 +55,9 @@ RUN wget https://github.com/bbc/audiowaveform/releases/download/1.10.1/audiowave
 RUN dpkg -i /tmp/audiowaveform.deb \
     && apt-get -f install -y \
     && rm -f /tmp/audiowaveform.deb
+
+# Installiere die Python-Bibliothek aaf2
+RUN pip3 install aaf2
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app

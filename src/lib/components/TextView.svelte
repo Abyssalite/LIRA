@@ -1,11 +1,16 @@
+<!--
+"This Svelte @component displays two synchronized text views: a transcript and a manuscript. 
+It highlights the current word in both views and scrolls to it based on the current time. 
+The component utilizes Web Workers to process word data and 
+provides functions to highlight and reset word colors."
+-->
+
 <script lang="ts">
     import { onMount } from "svelte";
-    import { getColor, fWord, currentWord } from "$lib/stores/dataStore";
+    import { getColor, fWord, currentWord, manuscriptWords, allWords } from "$lib/stores/dataStore";
     import type { WordData } from "$lib/stores/dataStore";
 
     let worker: Worker;
-    let manuscriptWords: WordData[] = []; // Separate manuscript words
-    let previous = "";
 
     /**
      * Lifecycle method that runs when the component is mounted.
@@ -15,10 +20,17 @@
             type: "module"
         });
 
+        worker.onerror = (error) => {
+            console.error("Worker error:", error);
+            manuscriptWords.set([]);
+        };
+
         // Subscribe to currentTime store to sync scrolling
         currentWord.subscribe((word: string) => {
             const transcriptElement = document.getElementById("transcript");
             const manuscriptElement = document.getElementById("manuscript");
+
+            //console.warn("WORD: " + word);
 
             // Scroll transcript based on current time
             if (transcriptElement) {
@@ -29,9 +41,9 @@
             if (manuscriptElement) {
                 highlightWord(manuscriptElement, word, "manuscript");
             }
-            previous = word;
         });
 
+        // Send filtered words to the worker
         fWord.subscribe((wordDatas: Map<string, WordData>) => {
             worker.postMessage({
                 action: "mapWord",
@@ -39,10 +51,12 @@
             });
         });
 
+        // Handle worker responses
         worker.onmessage = (event) => {
             const { action, data } = event.data;
             if (action === "wordMapped") {
-                manuscriptWords = data;
+                manuscriptWords.set(data.manuscriptWords);
+                allWords.set(data.allWords);
             }
         };
 
@@ -56,61 +70,70 @@
      *
      * @param element - The HTML element to scroll.
      * @param view - The id of current text view.
-     * @param index - The index of the current word.
+     * @param wordID - The index of the current word.
      */
-    function highlightWord(element: HTMLElement, index: string, view: string) {
-        const words = index.split("_");
-        if ((view === "manuscript" && words[1] === "extra-in-audio") || words[1] === "silence") {
-            console.log("Not in manuscript");
-        } else {
-            const wordElement = document.getElementById(`word-${element.id}-${index}`);
-            if (wordElement) {
-                wordElement.style.fontWeight = "bold";
+    function highlightWord(element: HTMLElement, wordID: string, view: string) {
+        // Handle both original and split word IDs
+        const targetID = wordID.includes("-") ? wordID : `${wordID}-0`;
 
-                const parentRect = element.getBoundingClientRect();
-                const wordRect = wordElement.getBoundingClientRect();
+        // Find all words with matching base ID
+        //console.log("NOW AT " + `word-${element.id}-${targetID}`);
+        const wordElement = document.getElementById(`word-${element.id}-${targetID}`);
 
-                const offsetX =
-                    wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
-                const offsetY =
-                    wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
-
-                element.scrollTo({
-                    left: element.scrollLeft + offsetX,
-                    top: element.scrollTop + offsetY
-                });
-                resetWordColor(element, previous);
-            } else {
-                console.error(`Word element not found: word-${element.id}-${index}`);
-            }
-        }
-    }
-
-    /**
-     * Resets the color of the word to its original color based on its status.
-     *
-     * @param element - The HTML element to scroll.
-     * @param index - The index of the word to reset.
-     */
-    function resetWordColor(element: HTMLElement, index: string) {
-        const wordElement = document.getElementById(`word-${element.id}-${index}`);
         if (wordElement) {
-            wordElement.style.fontWeight = "normal";
+            document.querySelectorAll("#" + element.id + " .highlight").forEach((element) => {
+                element.classList.remove("highlight");
+                (element as HTMLElement).style.fontWeight = "normal";
+            });
+
+            //console.log("SETTING " + wordElement.id);
+            wordElement.style.fontWeight = "bold";
+            wordElement.classList.add("highlight");
+
+            const parentRect = element.getBoundingClientRect();
+            const wordRect = wordElement.getBoundingClientRect();
+
+            const offsetX =
+                wordRect.left - parentRect.left - parentRect.width / 2 + wordRect.width / 2;
+            const offsetY =
+                wordRect.top - parentRect.top - parentRect.height / 2 + wordRect.height / 2;
+
+            element.scrollTo({
+                left: element.scrollLeft + offsetX,
+                top: element.scrollTop + offsetY,
+                behavior: "smooth"
+            });
+        } else {
+            // Debug output
+            console.log(`Word element not found: ${view}-${wordID}`);
         }
     }
 </script>
+
+<!-- 
+@component
+This component displays the transcript and manuscript text views side by side.
+It also highlights the current word in both views,
+based on the current time in the audio.
+Resets the color of the word to its original color based on its status.
+-->
 
 <div class="transcript-container">
     <div class="title">Transkript</div>
     <div class="scroll-area" id="transcript">
         <div class="content">
             {#each Array.from($fWord.values()).filter((word) => word.status !== "silence") as word}
-                <span
-                    style="color: {getColor(word.status, `textview`)}"
-                    id={"word-transcript-" + word.ID}
-                >
-                    {word.word}
-                </span>
+                {#each word.word.split(" ") as part, index (index)}
+                    <span
+                        id={`word-transcript-${word.ID}-${index}`}
+                        style="color: {getColor(word.status, `textview`)}"
+                    >
+                        {part}
+                    </span>
+                    {#if index < word.word.split(" ").length - 1 && part !== ""}
+                        {" "}
+                    {/if}
+                {/each}
             {/each}
         </div>
     </div>
@@ -120,13 +143,16 @@
     <div class="title">Manuskript</div>
     <div class="scroll-area" id="manuscript">
         <div class="content">
-            {#each manuscriptWords as word}
+            {#each $manuscriptWords as word, index (word.ID)}
                 <span
-                    style="color: {getColor(word.status, `textview`)}"
                     id={"word-manuscript-" + word.ID}
+                    style="color: {getColor(word.status, `textview`)}"
                 >
                     {word.word}
                 </span>
+                {#if index < $manuscriptWords.length - 1 && word.word !== ""}
+                    {" "}
+                {/if}
             {/each}
         </div>
     </div>
@@ -161,6 +187,6 @@
     span {
         display: inline-block;
         white-space: nowrap;
-        padding: 0.2rem;
+        /*padding: 0.2rem;*/
     }
 </style>

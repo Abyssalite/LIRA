@@ -1,4 +1,8 @@
-import { addFileToProject, getProjectFileFromSession } from "$lib/fileManager";
+import {
+    addFileToProject,
+    deleteFileFromProject,
+    getProjectFileFromSession
+} from "$lib/fileManager";
 
 export interface QueueAction {
     action: string;
@@ -20,13 +24,16 @@ export class Queue {
     }
 
     private async saveToFile() {
+        this.queue.sort((a, b) => a.startTime - b.startTime);
         const queueJson = JSON.stringify(this);
         const file = new File([queueJson], "queue.json", { type: "application/json" });
         try {
+            // Check if the file exists and delete it if it does
+            await deleteFileFromProject(this.project, this.session, "queue.json");
+            // Add the new file
             await addFileToProject(file, this.project, this.session, true);
-        } catch {
-            return;
-            //probably file already exists so its fine
+        } catch (error) {
+            console.error("Error saving queue file:", error);
         }
     }
 
@@ -38,9 +45,22 @@ export class Queue {
         );
     }
 
-    public async addAction(action: QueueAction) {
-        this.queue.push(action);
-        await this.saveToFile();
+    async addAction(action: { action: string; startTime: number; endTime: number }) {
+        // Check if the action already exists in the queue
+        const actionExists = this.queue.some(
+            (queueAction) =>
+                queueAction.action === action.action &&
+                queueAction.startTime === action.startTime &&
+                queueAction.endTime === action.endTime
+        );
+
+        if (!actionExists) {
+            this.queue.push(action);
+            await this.saveToFile();
+            return { queue: this.queue, actionExists: false };
+        } else {
+            return { queue: this.queue, actionExists: true };
+        }
     }
 
     public async clear() {

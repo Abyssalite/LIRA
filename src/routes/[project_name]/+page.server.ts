@@ -13,7 +13,7 @@ export async function load({ params }) {
     } catch {
         return {
             status: 500,
-            error: new Error("Error with fetching data.")
+            error: new Error("Error with fetching dara.")
         };
     }
 

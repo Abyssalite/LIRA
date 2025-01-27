@@ -21,7 +21,7 @@ self.onmessage = function (event) {
 // Segment-Zeichnung mit den aktuellen Farben
 function drawRegion(
     wordDatas: Map<string, WordData>,
-    audioErrors: AudioRange[],
+    audioErrors: Map<string, AudioRange>,
     colors: WordColor
 ) {
     const segments: SegmentOptions[] = [];
@@ -30,24 +30,14 @@ function drawRegion(
     wordDatas.forEach((values) => {
         const color = getColorFromStatus(values.status, colors); // Verwende gespeicherte Farben
 
-        if (values.status === "ok") {
-            //ok is need to sync bettween waveform and textView
-            segments.push({
-                id: values.ID,
-                startTime: values.start ?? 0,
-                endTime: values.start ?? 0,
-                editable: false,
-                color: color,
-                borderColor: "#aaa0"
-            });
-        } else {
+        if (values.status !== "ok") {
             segments.push({
                 id: values.ID,
                 startTime: values.start ?? 0,
                 endTime: values.end ?? 0,
                 editable: false,
                 color: color,
-                borderColor: "#aaaa"
+                borderColor: "#fff4"
             });
         }
     });
@@ -55,15 +45,16 @@ function drawRegion(
     // Regionen basierend auf audioErrorsData hinzufügen
     audioErrors.forEach((error) => {
         const color = getColorFromStatus("audioErrors", colors); // Farbe für Audio-Fehler holen
-        segments.push({
-            id: error.ID, // Eindeutige ID für jeden Fehler
-            startTime: error.start,
-            endTime: error.end,
-            editable: false,
-            color: color,
-            borderColor: "#aaaa"
-        });
-        console.log("Audio-Fehler-Segment:", segments[segments.length - 1]);
+        if (error.status !== "ok") {
+            segments.push({
+                id: error.ID, // Eindeutige ID für jeden Fehler
+                startTime: error.start,
+                endTime: error.end,
+                editable: false,
+                color: color,
+                borderColor: "#fff4"
+            });
+        }
     });
 
     // Segmente an die Hauptlogik übergeben
@@ -84,7 +75,7 @@ function getColorFromStatus(status: string, colors: WordColor): string {
         case "audioErrors":
             return colors.audioErrors ?? "#CB070088";
         default:
-            return "transparent"; // Standardfarbe
+            return "#0000"; // Standardfarbe
     }
 }
 
@@ -119,16 +110,18 @@ function loadAudio(filePath: string) {
 }
 
 function findMistake(
-    audioErrors: AudioRange[],
+    audioErrors: Map<string, AudioRange>,
     wordDatas: Map<string, WordData>,
     currentWord: number,
     forward: boolean
 ) {
     // Nur Wörter mit Fehlerstatus
     const wordArr = Array.from(wordDatas.values()).filter((word) => word.status !== "ok");
+    const errorArr = Array.from(audioErrors.values()).filter((word) => word.status !== "ok");
+
     const findArray = forward
-        ? [...wordArr, ...audioErrors].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
-        : [...wordArr, ...audioErrors].sort((a, b) => (a.start ?? 0) - (b.start ?? 0)).reverse();
+        ? [...wordArr, ...errorArr].sort((a, b) => (a.start ?? 0) - (b.start ?? 0))
+        : [...wordArr, ...errorArr].sort((a, b) => (a.start ?? 0) - (b.start ?? 0)).reverse();
 
     const findWord = findArray.find((word) => {
         if (forward) return word.start && word.start > currentWord;

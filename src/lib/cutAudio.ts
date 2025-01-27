@@ -3,14 +3,18 @@ import ffmpeg from "fluent-ffmpeg";
 import fs from "fs/promises";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import path from "path";
+import { exec } from "child_process";
+import { updateComparator } from "./updateComparator";
 
 ffmpeg.setFfmpegPath(ffmpegPath.path);
 
 /**
  * Processes the queue to remove specified sections from the audio file.
+ * HAS ISSUES CUTTING "STACKED" SECTIONS / TODO: Fix this
  * @param queue - The Queue object containing the project, session, and actions.
  */
 export async function cutAudio(queue: Queue) {
+    checkForFFMPEG();
     const { queue: queueActions, wavPath: projectFile } = queue;
     const tempDir = path.join(path.dirname(projectFile), "temp");
     await fs.mkdir(tempDir, { recursive: true });
@@ -92,7 +96,7 @@ export async function cutAudio(queue: Queue) {
                 })
                 .mergeToFile(finalOutputFile, tempDir);
         });
-
+        console.log("Audio cutting completed successfully");
         // Clean up temporary files and folder
         for (const file of tempFiles) {
             await fs.unlink(file);
@@ -101,4 +105,24 @@ export async function cutAudio(queue: Queue) {
     } catch (err) {
         console.error(`Error concatenating files: ${String(err)}`);
     }
+
+    const updateComparatorPath: string = finalOutputFile.substring(
+        finalOutputFile.indexOf("uploads")
+    );
+    console.log(updateComparatorPath);
+    updateComparator(updateComparatorPath);
+}
+
+function checkForFFMPEG() {
+    exec("ffmpeg -version", (error, stdout, stderr) => {
+        if (error) {
+            console.error("FFMPEG not found:", error);
+            return;
+        }
+        if (stderr) {
+            console.error("FFMPEG error:", stderr);
+            return;
+        }
+        console.log("FFMPEG found:", stdout);
+    });
 }
