@@ -40,7 +40,8 @@ export const POST: RequestHandler = async ({ request }) => {
         // Process each session concurrently
         await Promise.all(
             sessionList.map(async (sessionName) => {
-                const filePath = path.join("uploads", project, sessionName, "comparator.json");
+                const sessionDir = path.join("uploads", project, sessionName);
+                const filePath = path.join(sessionDir, "comparator.json");
 
                 const startTime = Date.now();
 
@@ -71,6 +72,18 @@ export const POST: RequestHandler = async ({ request }) => {
                     // Add session results to the total
                     totalErrorCount += sessionErrorCount;
                     totalRecordingLength += sessionRecordingLength;
+
+                    // Save session-specific results to files
+                    await fs.writeFile(
+                        path.join(sessionDir, `${sessionName}.error`),
+                        sessionErrorCount.toString(),
+                        "utf8"
+                    );
+                    await fs.writeFile(
+                        path.join(sessionDir, `${sessionName}.reclength`),
+                        sessionRecordingLength.toString(),
+                        "utf8"
+                    );
                 } catch (error) {
                     // Collect session-specific error
                     errors.push({ session: sessionName, error: String(error) });
