@@ -14,7 +14,6 @@ import { execFile } from "child_process";
  * Interface representing the structure of marker data.
  */
 interface MarkerData {
-    ID: string; // Unique identifier for the marker
     word: string; // Associated word for the marker
     status: string; // Status of the marker (e.g., "missing in audio", "extra in audio")
     start?: number; // Optional start position in seconds
@@ -58,16 +57,19 @@ export const POST: RequestHandler = async ({ request }) => {
             const data: MarkerData[] = JSON.parse(fileContent);
 
             // Validate the data format
-            if (
-                !Array.isArray(data) ||
-                data.some((item) => !item.ID || !item.status || typeof item.word !== "string")
-            ) {
-                console.warn(`Invalid data format in session ${sessionName}`);
-                return json({ error: "Invalid data format" }, { status: 400 });
+            const { validData, errors } = validateMarkerData(data);
+
+            if (errors.length > 0) {
+                console.warn(`Validation errors in session ${sessionName}:`, errors);
+                return json({ error: "Invalid data format", details: errors }, { status: 400 });
             }
 
-            // Generate markers from the data
-            generateMarker(data);
+            if (validData.length === 0) {
+                return json({ error: "No valid data found." }, { status: 400 });
+            }
+
+            // Generiere Marker nur mit den validierten Daten
+            generateMarker(validData);
 
             // Handle export types
             if (exportType === "AAF") {
@@ -92,7 +94,7 @@ export const POST: RequestHandler = async ({ request }) => {
                     headers: { "Content-Type": "text/plain" }
                 });
             } else {
-                return json({ error: "Unsupported export type" }, { status: 400 });
+                return json({ error: "Unsupported export type" }, { status: 402 });
             }
         } catch (error) {
             console.error("Failed to process project data:", error);
@@ -100,9 +102,42 @@ export const POST: RequestHandler = async ({ request }) => {
         }
     } catch (error) {
         console.error("Failed to parse request:", error);
-        return json({ error: "Failed to parse request" }, { status: 400 });
+        return json({ error: "Failed to parse request" }, { status: 403 });
     }
 };
+
+function validateMarkerData(data: MarkerData[]): { validData: MarkerData[]; errors: string[] } {
+    const validData: MarkerData[] = [];
+    const errors: string[] = [];
+
+    if (!Array.isArray(data)) {
+        errors.push("Data is not an array.");
+        return { validData, errors };
+    }
+
+    data.forEach((item, index) => {
+        if (!item.status || typeof item.status !== "string") {
+            errors.push(`Item ${index} has an invalid or missing status.`);
+        }
+        if (item.status !== "silence" && (!item.word || typeof item.word !== "string")) {
+            errors.push(`Item ${index} has an invalid or missing word.`);
+        }
+
+        // Falls alles okay ist, fügen wir es der validData-Liste hinzu
+        if (
+            typeof item.status === "string" &&
+            (item.status === "silence" || typeof item.word === "string")
+        ) {
+            validData.push({
+                word: typeof item.word === "string" ? item.word : "", // Falls kein Wort vorhanden ist, wird ein leerer String gesetzt
+                status: item.status,
+                start: typeof item.start === "number" ? item.start : undefined,
+                end: typeof item.end === "number" ? item.end : undefined
+            });
+        }
+    });
+    return { validData, errors };
+}
 
 /**
  * Generates markers from the provided data and calculates positions and lengths.
@@ -199,7 +234,7 @@ function generateMarker(data: MarkerData[]) {
 
     // Ensure unique positions and filter by relevant statuses
     const relevantData = filledData.filter((item) =>
-        ["missing in audio", "extra in audio", "wrong in audio"].includes(item.status)
+        ["missing in audio", "extra in audio", "wrong in audio", "silence"].includes(item.status)
     );
     if (relevantData.length === 0) {
         console.warn("No relevant data found for markers.");
@@ -237,18 +272,26 @@ async function runPythonScript(
 ): Promise<{ error?: string }> {
     const scriptPath = path.resolve("./src/routes/api/v1/generateAAF-Python/generateAAF.py");
 
+    // Verwende den Python-Pfad aus dem Virtual Environment
+    // const pythonPath = "/app/python_env/bin/python";
+
     const inputData = JSON.stringify({ markers, outputPath });
 
     return new Promise((resolve) => {
         const pythonProcess = execFile(
             "python3",
-            [scriptPath],
+            // pythonPath, // Python aus dem Virtual Environment
+            [scriptPath], // Pfad zum Python-Script
             { maxBuffer: 1024 * 1024 * 10 },
-            (error, _, stderr) => {
-                // ignore stdout
+            (error, stdout, stderr) => {
                 if (error) {
+                    console.error("Python script execution failed!");
+                    console.error("Error:", error.message);
+                    console.error("stderr:", stderr); // Logge Standard-Fehlerausgabe
                     resolve({ error: `Execution failed: ${stderr || error.message}` });
                 } else {
+                    console.log("Python script executed successfully!");
+                    console.log("stdout:", stdout); // Logge Standard-Ausgabe
                     resolve({});
                 }
             }

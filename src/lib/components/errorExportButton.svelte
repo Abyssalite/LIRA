@@ -125,9 +125,13 @@
         }
 
         const result = await response.json();
-        const filePath = result.outputPath;
+        const filePath = result.outputPath.replace(/^uploads\//, "");
 
-        const fileResponse = await fetch(`${SVELTE_URL}/${filePath}`);
+        // const fileResponse = await fetch(`${SVELTE_URL}/${filePath}`); // for local use only
+        const fileResponse = await fetch(
+            `${SVELTE_URL}/api/v1/audio-errors?file=${encodeURIComponent(filePath)}`
+        ); // for docker and local use
+
         if (!fileResponse.ok) {
             throw new Error("Failed to fetch generated AAF file.");
         }

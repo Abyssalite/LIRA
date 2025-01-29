@@ -41,6 +41,7 @@ RUN apt-get install -y \
     # Python für AAF Export
     python3 \
     python3-pip \
+    python3-venv \
     && rm -rf /var/lib/apt/lists/*
 
 # Dummy ALSA-Konfiguration hinzufügen
@@ -56,8 +57,18 @@ RUN dpkg -i /tmp/audiowaveform.deb \
     && apt-get -f install -y \
     && rm -f /tmp/audiowaveform.deb
 
-# Installiere die Python-Bibliothek aaf2
-RUN pip3 install aaf2
+# Installiere die Python-Bibliothek pyaaf2
+# Erstelle ein Python Virtual Environment und aktiviere es
+RUN python3 -m venv /app/python_env
+ENV VIRTUAL_ENV=/app/python_env
+ENV PATH="/app/python_env/bin:$PATH"
+
+# Upgrade pip und installiere die benötigten Python-Pakete
+RUN pip install --upgrade pip
+RUN pip install pyaaf2
+
+# Kopiere die Python-Dateien in den Container
+COPY ./src/routes/api/v1/generateAAF-Python /app/src/routes/api/v1/generateAAF-Python
 
 # Arbeitsverzeichnis setzen
 WORKDIR /app
