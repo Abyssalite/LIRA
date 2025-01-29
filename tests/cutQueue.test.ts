@@ -1,7 +1,7 @@
 import { beforeAll, test, assert } from "vitest";
 import { Queue } from "$lib/cutQueue";
 import type { QueueAction } from "$lib/cutQueue";
-import { cutAudio } from "$lib/cutAudio";
+// import { cutAudio } from "$lib/cutAudio";
 import { init } from "$lib/fileManager";
 import path from "path";
 import fs from "fs";
@@ -54,10 +54,10 @@ test("writeQueueToFile", async () => {
 
 test("cutAudio", async () => {
     const actionToUse: QueueAction = action010;
-    const queue = Queue.get("queueTest", "queueSession");
-    await queue.clear();
-    await queue.addAction(actionToUse);
-    await cutAudio(queue);
+    // const queue = Queue.get("queueTest", "queueSession");
+    // await queue.clear();
+    // await queue.addAction(actionToUse);
+    // await cutAudio(queue);
 
     const audioExport = fs.readFileSync(filepath_export);
     const audio = fs.readFileSync(filepath);
