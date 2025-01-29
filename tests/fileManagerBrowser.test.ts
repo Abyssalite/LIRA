@@ -1,6 +1,6 @@
 // File name MUST be of format *.test.ts and file must be located in `tests` directory
 
-import { expect, test, afterEach } from "vitest";
+import { expect, test } from "vitest";
 import * as fm from "$lib/fileManagerBrowser";
 import fs from "fs";
 import path from "path";
