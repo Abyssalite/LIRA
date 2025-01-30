@@ -83,7 +83,7 @@ test_unit:
         - ["start_server_test"]
     before_script:
         - apt-get update && apt-get upgrade -y
-        - apt-get install -y libasound2
+        - apt-get install -y libasound2 ffmpeg
         - npm i
     script:
         - npm run test:unit:ci
