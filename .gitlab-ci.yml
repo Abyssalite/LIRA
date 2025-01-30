@@ -33,7 +33,7 @@ start_server_test:
         - npm i
     script:
         - npm run build
-        - npm run preview &
+        - npm run preview:pipeline &
         - cd server
         - node server.mjs &
 
