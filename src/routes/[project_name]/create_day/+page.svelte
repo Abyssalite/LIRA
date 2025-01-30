@@ -2,13 +2,10 @@
     import FileList from "$lib/components/fileList.svelte";
     import UploadWav from "$lib/components/uploadWav.svelte";
     import { page } from "$app/stores";
-    import * as fm from "$lib/fileManagerBrowser";
     import { writable } from "svelte/store";
-    import { SVELTE_URL } from "$lib/environment";
     import { showWarningToast } from "$lib/toasts";
     //import { Label } from "$lib/components/ui/shadcn-plugin/label";
     //import * as RadioGroup from "$lib/components/ui/radio-group";
-    import { loadAudioErrors } from "$lib/stores/audioStore";
 
     // Reactive assignment to get the project name from the URL parameters
     $: projectName = $page.params.project_name;
@@ -24,53 +21,12 @@
 
     let isUploadComplete = writable(false);
 
-    let isTranscriptionInProgress = writable(false);
-
     /**
      * Triggers an update to refresh the file list and sets upload status to complete.
      */
     function triggerUpdate(): void {
         update = true;
         isUploadComplete.set(true);
-    }
-
-    /**
-     * Starts the Vosk server for transcription.
-     * @returns {Promise<void>}
-     * @throws {Error} - Error starting transcription
-     */
-    async function startTranscription(): Promise<void> {
-        console.log(`SVELTE_URL create_day: ${SVELTE_URL}`);
-        if (!projectName || !sessionName) {
-            throw new Error("Project name or session name is missing");
-        }
-
-        try {
-            const files = await fm.listFiles(projectName);
-            const file = files[sessionName][0];
-            if (!file) {
-                throw new Error("No file found for the session");
-            }
-
-            // Transkriptions-Request senden
-            const transcriptionResponse = await fetch(`${SVELTE_URL}/api/v1/vosk`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    file: `${projectName}/${sessionName}/${file}`
-                })
-            });
-
-            if (!transcriptionResponse.ok) {
-                throw new Error("Failed to start transcription");
-            }
-
-            console.log("Transcription started successfully.");
-            await loadAudioErrors(`${projectName}/${sessionName}`, file);
-        } catch (error) {
-            console.error("Error during transcription process:", error);
-            throw error; // Fehler weiterwerfen für die Button-Fehlerbehandlung
-        }
     }
 
     // Function to check if the input length is 100 or more
@@ -148,47 +104,23 @@
         <!-- Back to audios button -->
         <button
             class="btn-back"
-            on:click={async () => {
-                if ($isUploadComplete) {
-                    $isTranscriptionInProgress = true;
-                    try {
-                        await startTranscription();
-                    } catch (error) {
-                        console.log(error);
-                    }
-                    window.location.href = `/${projectName}`;
-                } else {
-                    window.location.href = `/${projectName}`;
-                }
+            on:click={() => {
+                window.location.href = `/${projectName}`;
             }}
-            disabled={$isTranscriptionInProgress}
+            disabled={$uploadProgress !== 0 && !$isUploadComplete}
         >
-            {#if $isTranscriptionInProgress}
-                Transkription startet..
-            {:else}
-                Zurück zur Aufnahmeübersicht
-            {/if}
+            Zurück zur Aufnahmeübersicht
         </button>
 
         <!-- Start transcription button -->
         <button
             class="btn-start"
-            on:click={async () => {
-                $isTranscriptionInProgress = true;
-                try {
-                    await startTranscription();
-                } catch (error) {
-                    console.log(error);
-                }
+            on:click={() => {
                 window.location.href = `/${projectName}/${sessionName}`;
             }}
-            disabled={$isTranscriptionInProgress || $isUploadComplete === false}
+            disabled={!$isUploadComplete}
         >
-            {#if $isTranscriptionInProgress}
-                Transkription startet..
-            {:else}
-                Zur Visualisierung
-            {/if}
+            Zur Visualisierung
         </button>
     </div>
 </div>
