@@ -145,7 +145,7 @@ Backend:
 
 ### Projektlogo
 
-![Projektlogo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/Design-Thinking/Logo_Designs/ulrike.png?ref_type=heads){width=40%}
+![Projektlogo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/Design-Thinking/Logo_Designs/ulrike.png){width=40%}
 
 
 ### Diagramme
