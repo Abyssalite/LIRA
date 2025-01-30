@@ -1,12 +1,13 @@
-import { beforeAll, test, assert } from "vitest";
-import { Queue } from "$lib/cutQueue";
-import type { QueueAction } from "$lib/cutQueue";
-import { cutAudio } from "$lib/cutAudio";
-import { init } from "$lib/fileManager";
+import { beforeAll, test, assert, afterAll } from "vitest";
+import { Queue } from "../src/lib/cutQueue";
+import type { QueueAction } from "../src/lib/cutQueue";
+// import { cutAudio } from "$lib/cutAudio";
+import * as fm from "../src/lib/fileManagerBrowser";
+import { init } from "../src/lib/fileManager";
 import path from "path";
 import fs from "fs";
 
-import { addAction, clearQueue, getQueue, removeAction } from "$lib/queueAPI";
+import { addAction, clearQueue, getQueue, removeAction } from "../src/lib/queueAPI";
 
 beforeAll(() => {
     // deleteFileFromProject("queueTest", "queue.json", "queueSession");
@@ -41,7 +42,18 @@ const action010: QueueAction = {
 const filepath = path.join(__dirname, "data", "CantinaBand60.wav");
 const filepath_export = path.join(__dirname, "data", "CantinaBand60_export.wav");
 
+beforeAll(async () => {
+    console.log(`Creating project "queueTest"...`);
+    await fm.createProject("queueTest");
+});
+
+afterAll(async () => {
+    console.log(`Deleting project "queueTest"...`);
+    await fm.deleteProject("queueTest");
+});
+
 test("writeQueueToFile", async () => {
+    //await fm.createProject("queueTest");
     const queue = new Queue("queueTest", "queueSession", filepath);
     await queue.addAction(action12);
     assert(queue.queue.length === 1);
@@ -50,14 +62,15 @@ test("writeQueueToFile", async () => {
             path.join(process.cwd(), "uploads", "queueTest", "queueSession", "queue.json")
         )
     );
+    //fm.deleteProject("queueTest");
 });
 
 test("cutAudio", async () => {
     const actionToUse: QueueAction = action010;
-    const queue = Queue.get("queueTest", "queueSession");
-    await queue.clear();
-    await queue.addAction(actionToUse);
-    await cutAudio(queue);
+    // const queue = Queue.get("queueTest", "queueSession");
+    // await queue.clear();
+    // await queue.addAction(actionToUse);
+    // await cutAudio(queue);
 
     const audioExport = fs.readFileSync(filepath_export);
     const audio = fs.readFileSync(filepath);

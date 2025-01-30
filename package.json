@@ -7,6 +7,7 @@
         "build": "cross-env BODY_SIZE_LIMIT=Infinity vite build",
         "build-local-production": "cross-env BODY_SIZE_LIMIT=Infinity cross-env NODE_ENV=local-production vite build --mode local-production",
         "preview": "vite preview",
+        "preview:pipeline": "vite preview --host 0.0.0.0 --port 5173",
         "test": "npm run test:integration && npm run test:hurl && npm run test:unit",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -22,7 +23,11 @@
         "prepare": "husky",
         "build-css": "tailwindcss build -c tailwind.config.js -i global.css -o static/global.css",
         "build-docs": "mkdir -p docs; node genDocs/genDocs.js > docs/index.html",
-        "pipeline": "npm run lint && npm run test && npm run build"
+        "pipeline": "npm run lint && npm run test && npm run build",
+        "test:hurl:ci": "npm run build && npm run preview:pipeline & SERVER_PID=$! & sleep 60 && npm run test:hurl",
+        "test:playwright:ci": "npm run test:playwright",
+        "test:unit:ci": "npm run build && npm run preview:pipeline & SERVER_PID=$! & sleep 60 && npm run test:unit",
+        "run:server": "node server/server.mjs"
     },
     "devDependencies": {
         "@orangeopensource/hurl": "^5.0.1",
