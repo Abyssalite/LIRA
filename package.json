@@ -7,7 +7,7 @@
         "build": "cross-env BODY_SIZE_LIMIT=Infinity vite build",
         "build-local-production": "cross-env BODY_SIZE_LIMIT=Infinity cross-env NODE_ENV=local-production vite build --mode local-production",
         "preview": "vite preview",
-        "preview:pipeline": "vite preview --host 0.0.0.0",
+        "preview:pipeline": "vite preview --host 0.0.0.0 --port 5173",
         "test": "npm run test:integration && npm run test:hurl && npm run test:unit",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
