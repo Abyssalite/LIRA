@@ -54,8 +54,6 @@ test("Check if the file is in 8000 Hz mono format", async () => {
         return undefined;
     });
 
-
-
     if (details) {
         console.log("Audio details:", details);
         assert.equal(

@@ -22,10 +22,11 @@ export const GET: RequestHandler = async ({ url }) => {
         const filePath = path.join("uploads", projectName, sessionName, `${sessionName}.error`);
 
         try {
-            // Prüfen, ob die Datei existiert
+            // Check if file exists
             await fs.access(filePath);
         } catch {
             console.warn(`Error file not found. Generating...`);
+            // If file does not exist, generate it
             const success = await runErrorCountDuration(projectName, sessionName);
             if (!success) {
                 return new Response(JSON.stringify({ error: "Failed to generate error file" }), {
@@ -35,7 +36,7 @@ export const GET: RequestHandler = async ({ url }) => {
             }
         }
 
-        // Dateiinhalt lesen und als Zahl parsen
+        // Read file content
         const fileContent = await fs.readFile(filePath, "utf8");
         const parsedNumber = parseFloat(fileContent.trim());
 
@@ -62,6 +63,9 @@ export const GET: RequestHandler = async ({ url }) => {
     }
 };
 
+/**
+ * Triggers the error count duration calculation for a given project and session.
+ */
 async function runErrorCountDuration(projectName: string, sessionName: string): Promise<boolean> {
     try {
         const response = await fetch(`${SVELTE_URL}/api/v1/errorDurationCount?`, {

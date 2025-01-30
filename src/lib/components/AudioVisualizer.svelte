@@ -70,7 +70,7 @@ The component also handles keyboard shortcuts and updates the data stores accord
     let volume = 1.0;
     let isPlaying = false;
 
-    let errorNumber = "Fehler";
+    let errorNumber = "?";
 
     $: if ($isReady && ($fWord || $duration || $audioErrorsData)) {
         drawHeatmap();
@@ -100,6 +100,9 @@ The component also handles keyboard shortcuts and updates the data stores accord
         }
     }
 
+    /**
+     * Fetches the error number from the server.
+     */
     async function fetchErrorNumber() {
         try {
             const response = await fetch(
@@ -117,7 +120,7 @@ The component also handles keyboard shortcuts and updates the data stores accord
             errorNumber = String(data.number);
         } catch (err) {
             console.error("Error fetching the number:", err);
-            errorNumber = "?";
+            errorNumber = "Fehler";
         }
     }
     /**
