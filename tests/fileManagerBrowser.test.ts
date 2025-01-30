@@ -1,7 +1,7 @@
 // File name MUST be of format *.test.ts and file must be located in `tests` directory
 
 import { expect, test } from "vitest";
-import * as fm from "$lib/fileManagerBrowser";
+import * as fm from "../src/lib/fileManagerBrowser";
 import fs from "fs";
 import path from "path";
 import { beforeEach } from "node:test";
@@ -37,6 +37,7 @@ test("file-addition-test", async () => {
     await fm.addFile("testProject", "testSession", new File(["test"], "test.wav"));
     const projectFolder = path.join(uploadsDirPath, "testProject", "testSession");
     expect(fs.existsSync(projectFolder)).toBe(true);
+    await fm.deleteProject("testProject");
 });
 
 test("jsonContentTest", async () => {
@@ -47,6 +48,7 @@ test("jsonContentTest", async () => {
     expect(projects).toHaveProperty("projects");
 
     expect(projects.projects.testProject.name).toBe("testProject");
+    await fm.deleteProject("testProject");
 });
 
 test("list-files", async () => {
@@ -59,6 +61,7 @@ test("list-files", async () => {
     expect(files.testSession2).toBeDefined();
     expect(files.testSession[0]).toBe("test.wav");
     expect(files.testSession2[0]).toBe("test.wav");
+    await fm.deleteProject("testProject");
 });
 
 test("getProject", async () => {
@@ -70,6 +73,7 @@ test("getProject", async () => {
     expect(project.files).toBeDefined();
     expect(project.files).toEqual({});
     expect(project.metadata).toBeDefined();
+    await fm.deleteProject("testProject");
 });
 
 test("list-files-by-ending", async () => {
@@ -83,6 +87,7 @@ test("list-files-by-ending", async () => {
     const mp3files = await fm.getFilesByEnding("testProject", "mp3");
     expect(wavfiles).toHaveLength(3);
     expect(mp3files).toHaveLength(1);
+    await fm.deleteProject("testProject");
 });
 
 test("metadata-handling", async () => {
@@ -91,6 +96,7 @@ test("metadata-handling", async () => {
     expect((await fm.getProject("testProject")).metadata.testKey).toBe("testValue");
     await fm.deleteMetaData("testProject", "testKey");
     expect((await fm.getProject("testProject")).metadata.testKey).toBeUndefined();
+    await fm.deleteProject("testProject");
 });
 
 test("name-so-nice-they-did-it-twice", async () => {
@@ -106,6 +112,12 @@ test("name-so-nice-they-did-it-twice", async () => {
     expect(fs.existsSync(path.join(uploadsDirPath, "testProject (3)"))).toBe(true);
     expect(fs.existsSync(path.join(uploadsDirPath, "testProject (4)"))).toBe(true);
     expect(fs.existsSync(path.join(uploadsDirPath, "testProject (5)"))).toBe(true);
+    await fm.deleteProject("testProject");
+    await fm.deleteProject("testProject (1)");
+    await fm.deleteProject("testProject (2)");
+    await fm.deleteProject("testProject (3)");
+    await fm.deleteProject("testProject (4)");
+    await fm.deleteProject("testProject (5)");
 });
 
 test("renameSession", async () => {
@@ -118,6 +130,8 @@ test("renameSession", async () => {
 
     const oldSessionPath = path.join(uploadsDirPath, "testProject", "testSession");
     expect(fs.existsSync(oldSessionPath)).toBe(false);
+
+    await fm.deleteProject("testProject");
 });
 
 test("deleteSession", async () => {
@@ -127,6 +141,8 @@ test("deleteSession", async () => {
 
     const sessionPath = path.join(uploadsDirPath, "testProject", "testSession");
     expect(fs.existsSync(sessionPath)).toBe(false);
+
+    await fm.deleteProject("testProject");
 });
 
 test("deleteNonexistentProject", async () => {

@@ -4,11 +4,12 @@ Content-Type: application/json
 
 {
   "timeTolerance": 1,
-  "jsonPath": "./tests/data/comparator.json"
+  "json": {
+    "exampleKey": "exampleValue"
+  }
 }
 
-
-HTTP 200
+HTTP/1.1 200
 
 
 POST http://localhost:5173/api/v1/mistakeMerge
@@ -18,15 +19,12 @@ Content-Type: application/json
   "timeTolerance": 1
 }
 
-
-HTTP 500
-
+HTTP/1.1 500
 
 
 POST http://localhost:5173/api/v1/mistakeMerge
 Content-Type: application/json
-{
-  "timeTolerance": "istEinStringSondernKeineZahl",
-  "jsonPath": "fileDoesNot.exist"
-}
-HTTP 500
+
+{}
+
+HTTP/1.1 500
