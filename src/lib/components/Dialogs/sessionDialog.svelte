@@ -127,7 +127,8 @@
             const progress = await response.json();
             if (Number(progress.conversion) !== 100 || Number(progress.transcription) !== 100) {
                 showErrorToast(
-                    "Der Aufnahmetag kann nicht gelöscht werden, da die Transkription noch nicht abgeschlossen ist."
+                    "Der Aufnahmetag kann nicht gelöscht werden, \
+                    da die Transkription noch nicht abgeschlossen ist."
                 );
                 return;
             }
