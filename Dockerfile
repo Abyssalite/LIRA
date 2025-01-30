@@ -38,6 +38,7 @@ RUN apt-get install -y \
     libboost-program-options-dev \
     libboost-filesystem-dev \
     libboost-regex-dev \
+    python3.11-venv \
     # Python für AAF Export
     python3 \
     python3-pip \
@@ -76,10 +77,18 @@ WORKDIR /app
 # Abhängigkeiten für Production installieren
 COPY package*.json ./
 RUN npm install --legacy-peer-deps
+    
+# Erstelle eine virtuelle Umgebung und installiere Pakete
+RUN python3 -m venv /python_env \
+&& /python_env/bin/pip install --upgrade pip \
+&& /python_env/bin/pip install pyaaf2
+
+# Setze die Umgebung für zukünftige Befehle
+ENV PATH="/python_env/bin:$PATH"
 
 # Build aus dem Build-Stage kopieren
 COPY --from=builder /app/build /app/build
-
+    
 # Exponiere den Port
 EXPOSE 5173
 
