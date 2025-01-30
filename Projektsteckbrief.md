@@ -86,18 +86,15 @@ Backend:
 -   Shadcn Svelte
 -   Lucide Svelte
 -   TailwindCSS
-
 -   Docker
 -   Vosk-API
 -   FFmpeg Core
 -   Kaldi
-
 -   Python
 -   Typescript
 -   Node.js
 -   Wavesurfer.js
 -   TS/JS Docs inspirierte eigene Lösung für die Dokumentation
-
 -   Hurl
 -   Vitest
 -   Prettier
@@ -131,43 +128,29 @@ Backend:
 
 ### Buchfunk-mitglieder (Sponsoren)
 
+-   David Fischbach - Geschäftsführer BUCHFUNK
 -   Johannes Ackner - Geschäftsführer BUCHFUNK
 -   Lothar Hansen - Software Lead BUCHFUNK
 -   Finn Romeis - Werkstudent BUCHFUNK
+
+### Finaler Prototyp
+
+[Prototyp](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/Design-Thinking/Prototypes/prototype_merged_accepted.pdf?ref_type=heads)
 
 ## Bilder/Skizzen
 
 ### Projektsponsor Logo
 
-![BUCHFUNK_Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/MVP/BUCHFUNK-Logo.svg){width=40%}
+![BUCHFUNK Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/MVP/BUCHFUNK-Logo.svg?ref_type=heads){width=40%}
 
-### Projektlogos
+### Projektlogo
 
-![Ulrike_Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Logo_Designs/ulrike.png){width=40%}
+![Projektlogo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/Design-Thinking/Logo_Designs/ulrike.png?ref_type=heads){width=40%}
 
-![Victor_Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Logo_Designs/victor.png){width=40%}
 
-![Manita_Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Logo_Designs/manita.JPG){width=40%}
+### Diagramme
 
-### Design-Thinking-Prototypen
-
-![Prototyp1](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Prototypes/prototype_1.png?ref_type=heads){width=40%}
-
-![Prototyp2](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/MVP/Steckbrief/Prototyp2.png){width=40%}
-
-![Prototyp3](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Prototypes/prototype_3.png){width=40%}
-
-![Prototyp4](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Prototypes/prototype_4.png?ref_type=heads){width=40%}
-
-![Prototyp5](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Prototypes/prototype_5.svg?ref_type=heads){width=40%}
-
-![Prototyp6](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Prototypes/prototype_6.png?ref_type=heads){width=40%}
-
-![Prototyp7](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Design-Thinking/Prototypes/prototype_7.png?ref_type=heads){width=40%}
-
-### Klassendiagramme
-
-![Klassendiagramm](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/MVP/Diagram/LIRA_Final.png?ref_type=heads)
+![UML-Diagramm](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Diagramm/UML_Grey.png?ref_type=heads)
 
 ### Foto vom Team
 
