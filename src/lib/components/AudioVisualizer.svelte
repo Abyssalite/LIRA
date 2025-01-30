@@ -38,7 +38,7 @@ The component also handles keyboard shortcuts and updates the data stores accord
     import { scaleLinear, select } from "d3";
     import { FastForward, Pause, Play, Rewind, Volume2 } from "lucide-svelte";
     import ColorPicker from "./colorPicker.svelte";
-    import { WEBSOCKET_URL } from "$lib/environment";
+    import { SVELTE_URL, WEBSOCKET_URL } from "$lib/environment";
     import CuttingOption from "./CuttingOption.svelte";
     import ErrorExportButton from "$lib/components/errorExportButton.svelte";
     import { initComments } from "./HoverErrorMarkers/browser";
@@ -70,6 +70,8 @@ The component also handles keyboard shortcuts and updates the data stores accord
     let volume = 1.0;
     let isPlaying = false;
 
+    let errorNumber = "Fehler";
+
     $: if ($isReady && ($fWord || $duration || $audioErrorsData)) {
         drawHeatmap();
     }
@@ -95,6 +97,27 @@ The component also handles keyboard shortcuts and updates the data stores accord
             responseData = await response.json();
         } catch (err) {
             console.error("Error fetching JSON file:", err);
+        }
+    }
+
+    async function fetchErrorNumber() {
+        try {
+            const response = await fetch(
+                `${SVELTE_URL}/api/v1/readErrorFile?` +
+                    `projectName=${encodeURIComponent(projectName)}` +
+                    `&sessionName=${encodeURIComponent(sessionName)}`
+            );
+
+            if (!response.ok) {
+                throw new Error(`Server Error: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+            console.log("Extracted number:", data.number);
+            errorNumber = String(data.number);
+        } catch (err) {
+            console.error("Error fetching the number:", err);
+            errorNumber = "?";
         }
     }
     /**
@@ -214,6 +237,8 @@ resuming playback,while hover states are reset when the mouse enters the contain
                 hoverTuple.set([false, { x: 0, y: 0 }, {} as WordData | AudioRange]);
             });
         }
+
+        await fetchErrorNumber();
     });
 
     onDestroy(() => {
@@ -647,6 +672,20 @@ to a specific position. The user can also use the keyboard to seek to the center
                     <button class="rounded-full text-white mx-2 whitespace-nowrap">
                         <ErrorExportButton {projectName} {sessionName}></ErrorExportButton>
                     </button>
+                </div>
+                <div class="flex justify-end">
+                    <p
+                        class="
+                        bg-red-400
+                        text-white
+                        px-4 py-2
+                        rounded-full
+                        font-bold
+                        whitespace-nowrap
+                        "
+                    >
+                        Fehler: {errorNumber}
+                    </p>
                 </div>
             </div>
         </div>
