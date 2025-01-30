@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { convertAudio } from "$lib/audioConversion";
+import { convertAudio } from "../src/lib/audioConversion";
 import * as fs from "fs";
 import Ffmpeg from "fluent-ffmpeg";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
@@ -31,7 +31,7 @@ function getAudioDetails(
 // Test, um eine Datei zu 8000 Hz mono zu konvertieren und ihre Existenz zu überprüfen
 test("Convert a file to 8000 Hz mono", async () => {
     const inPath = __dirname + "/data/CantinaBand60.wav";
-    const outPath = __dirname + "/data/CantinaBand60compressed8000.wav";
+    const outPath = __dirname + "/data/CantinaBand60_compressed_8000.wav";
 
     console.log("Input path:", inPath);
     console.log("Output path:", outPath);
@@ -40,6 +40,7 @@ test("Convert a file to 8000 Hz mono", async () => {
 
     // Überprüfen, ob die Datei existiert:
     assert(fs.existsSync(outPath), "Expected file does not exist!");
+    fs.unlinkSync(outPath);
 });
 
 // Test, um zu überprüfen, ob die Datei im 8000 Hz mono-Format vorliegt
@@ -52,6 +53,8 @@ test("Check if the file is in 8000 Hz mono format", async () => {
         console.error("Error getting audio details:", err);
         return undefined;
     });
+
+
 
     if (details) {
         console.log("Audio details:", details);

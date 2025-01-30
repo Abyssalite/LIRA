@@ -201,5 +201,3 @@ uploads/
 docs/
 
 yarn.lock
-
-./tests/data/CantinaBand60_compressed_8000.wav
