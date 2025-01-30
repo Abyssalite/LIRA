@@ -1,5 +1,9 @@
 image: node:20.18
 
+cache:
+    paths:
+        - node_modules/
+
 stages:
     - checkout
     - lint
@@ -21,7 +25,7 @@ lint: # need to move to pre_commit hook
     script:
         - npm run lint:fix
 
-start_server:
+start_server_test:
     stage: test
     before_script:
         - apt-get update && apt-get upgrade -y
@@ -29,7 +33,7 @@ start_server:
         - npm i
     script:
         - npm run build
-        - npm run preview &
+        - npm run preview:pipeline &
         - cd server
         - node server.mjs &
 
@@ -47,31 +51,42 @@ test_lint:
 test_hurl:
     stage: test
     needs:
-        - ["start_server"]
+        - ["start_server_test"]
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
-        - npm run test:hurl
+        - npm run build
+        - npm run preview:pipeline &
+        - cd server
+        - node server.mjs &
+        - npm run test:hurl:ci
     allow_failure: true
 
 test_playwright:
     stage: test
     needs:
-        - ["start_server"]
+        - ["start_server_test"]
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
-        - npm run test:playwright
+        - npm run build
+        - npm run test:playwright:ci
     allow_failure: true
 
 test_unit:
     stage: test
     needs:
-        - ["start_server"]
+        - ["start_server_test"]
     before_script:
+        - apt-get update && apt-get upgrade -y
+        - apt-get install -y libasound2
         - npm i
     script:
-        - npm run test:unit
+        - npm run test:unit:ci
     allow_failure: true
 
 build:
@@ -93,4 +108,4 @@ deploy:
     before_script:
         - chmod 400 $SSH_PRIVATE_KEY
     script:
-        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "$START_SERVER_SCRIPT"
+        - ssh -o StrictHostKeyChecking=no -i $SSH_PRIVATE_KEY $SSH_USER@$SSH_HOST "$START_SERVER_SCRIPT || exit 1"
