@@ -22,6 +22,22 @@ export async function cutAudio(queue: Queue) {
     let lastEndTime = 0;
     const tempFiles: string[] = [];
 
+    // Sort queue by start times
+    queueActions.sort((a, b) => a.startTime - b.startTime);
+    // Fix overlapping cut actions
+    for (let i = 0; i < queueActions.length - 1; i++) {
+        // Fall innerer Fehler
+        if (queueActions[i].endTime > queueActions[i + 1].startTime && queueActions[i + 1].endTime < queueActions[i].endTime) {
+            const tmp = queueActions[i].endTime
+            queueActions[i].endTime = queueActions[i + 1].startTime
+            queueActions[i + 1].endTime = tmp
+        }
+        // Fall Fehler Überschneidung
+        else if (queueActions[i].endTime > queueActions[i + 1].startTime && queueActions[i + 1].endTime > queueActions[i].endTime) {
+            queueActions[i].endTime = queueActions[i + 1].startTime
+        }
+    }
+
     for (const queueAction of queueActions) {
         const startTime = queueAction.startTime;
         const endTime = queueAction.endTime;

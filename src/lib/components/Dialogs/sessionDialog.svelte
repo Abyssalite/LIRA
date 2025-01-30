@@ -15,7 +15,8 @@
     import { onMount } from "svelte";
     import { SVELTE_URL } from "$lib/environment";
     import { Download } from "lucide-svelte";
-    import { showSuccessToast } from "$lib/toasts";
+    import { showErrorToast, showSuccessToast } from "$lib/toasts";
+    import * as fm from "$lib/fileManagerBrowser";
 
     // Session properties
     export let sessionName: string;
@@ -111,6 +112,29 @@
      * @returns {Promise<void>}
      */
     async function deleteSession(): Promise<void> {
+        let files: Record<string, string> = await fm.listFiles(projectName);
+
+        if (files[sessionName] === undefined) {
+            console.error("Session nicht gefunden");
+            return;
+        }
+        let file = files[sessionName][0] + "";
+
+        try {
+            const response = await fetch(
+                SVELTE_URL + `/api/v1/vosk?file=${projectName}/${sessionName}/${file}`
+            );
+            const progress = await response.json();
+            if (Number(progress.conversion) !== 100 || Number(progress.transcription) !== 100) {
+                showErrorToast(
+                    "Der Aufnahmetag kann nicht gelöscht werden, da die Transkription noch nicht abgeschlossen ist."
+                );
+                return;
+            }
+        } catch (error) {
+            console.error("Fehler beim Abrufen des Fortschritts:", error);
+        }
+
         try {
             console.log("Deleting session:", audioFileName, sessionName, projectName);
             await fmb.deleteSession(projectName, sessionName);
