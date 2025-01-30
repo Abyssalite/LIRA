@@ -141,26 +141,24 @@ Backend:
 
 ### Projektsponsor Logo
 
-![BUCHFUNK Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/MVP/BUCHFUNK-Logo.svg?ref_type=heads){width=40%}
+![BUCHFUNK Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Semester%201/MVP/BUCHFUNK-Logo.svg){width=40%}
 
 ### Projektlogo
 
-![Projektlogo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/Design-Thinking/Logo_Designs/ulrike.png){width=40%}
-
+![Projektlogo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Semester%201/Design-Thinking/Logo_Designs/ulrike.png){width=40%}
 
 ### Diagramme
 
-![UML-Diagramm](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Diagramm/UML_Grey.png?ref_type=heads)
+![UML-Diagramm](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Diagramm/UML_Grey.png)
 
 ### Foto vom Team
 
 ![Team Bild](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Semester%201/MVP/Steckbrief/IMG_7935.JPG)
-![Team Bild](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/MVP/Steckbrief/IMG_7935.JPG)
 
 ### HTWK Logo
 
-![HTWK Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/MVP/HTWK_Zusatz_de_H_Black_sRGB.svg?ref_type=heads)
+![HTWK Logo](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Semester%201/MVP/HTWK_Zusatz_de_H_Black_sRGB.svg)
 
 ## QR code
 
-![QR Code](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/MVP/Poster/Bilder/QR_Code.png?ref_type=heads)
+![QR Code](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Semester%201/MVP/Poster/Bilder/QR_Code.png)
