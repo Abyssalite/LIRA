@@ -2,7 +2,6 @@ import { describe, it, expect } from "vitest";
 import { findNextMatchingSegment } from "./../src/routes/api/v1/comparator/helpers";
 
 describe("findNextMatchingSegment", () => {
-
     it("should find the next matching segment without stopwords", () => {
         const array = ["hello", "world", "this", "is", "a", "test"];
         const segment = ["world", "this", "test"];

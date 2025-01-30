@@ -3,7 +3,7 @@ import { Queue } from "../src/lib/cutQueue";
 import type { QueueAction } from "../src/lib/cutQueue";
 // import { cutAudio } from "$lib/cutAudio";
 import * as fm from "../src/lib/fileManagerBrowser";
-import { init} from "../src/lib/fileManager";
+import { init } from "../src/lib/fileManager";
 import path from "path";
 import fs from "fs";
 
