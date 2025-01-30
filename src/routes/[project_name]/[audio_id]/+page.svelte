@@ -19,16 +19,14 @@
     let file: string;
     let projectExists = data.project?.exists ?? false;
     let fileExists = data.project?.files?.[data.files] !== undefined;
-    let comparatorExists = { success: false };
+    let flagExists = { success: false };
 
-    async function checkComparator() {
-        const result = await fm.checkFile(projectName, sessionName, "comparator.json");
-        comparatorExists = { success: result.success };
+    async function checkFlag() {
+        const result = await fm.checkFile(projectName, sessionName, "retranscriptFlag");
+        flagExists = { success: result.success };
 
-        console.log("Comparator da?: " + comparatorExists.success);
+        console.log("Flag da?: " + flagExists.success);
     }
-
-    checkComparator();
 
     /**
      * Starts the Vosk server for transcription.
@@ -110,6 +108,8 @@
     }
 
     onMount(async () => {
+        checkFlag();
+
         if (projectExists && fileExists) {
             if (!fetchingProgressFinished) {
                 try {
@@ -120,8 +120,9 @@
             }
         }
 
-        // Automatische Transkription starten, wenn comparatorExists nicht existiert oder false ist
-        if (!comparatorExists?.success) {
+        // Automatische Transkription starten, wenn flagExists nicht existiert oder false ist
+        if (!flagExists?.success) {
+            fm.addFile(projectName, sessionName, new File([], "retranscriptFlag"));
             startTranscription();
         }
 
@@ -132,6 +133,10 @@
                 closeModal();
             }
         });
+        window.onbeforeunload = function () {
+            if (!fetchingProgressFinished) return "Möchten Sie die Seite wirklich verlassen?";
+            return null;
+        };
     });
 
     function closeModal() {
