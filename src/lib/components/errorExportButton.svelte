@@ -125,6 +125,7 @@
         }
 
         const result = await response.json();
+        // Remove the "uploads/" prefix from "outputPath"
         const filePath = result.outputPath.replace(/^uploads\//, "");
 
         // const fileResponse = await fetch(`${SVELTE_URL}/${filePath}`); // for local use only

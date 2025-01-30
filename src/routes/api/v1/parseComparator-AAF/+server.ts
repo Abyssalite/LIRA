@@ -224,15 +224,26 @@ function generateMarker(data: MarkerData[]) {
         return item;
     });
 
-    // Convert start times to frames (25 FPS)
+    /* 
+    Convert start times and end times to frames (25 FPS)
+    Example: 2,19 seconds * 25 = Math.round(54,75 frames) -> 55 frames
+    Erklärung:
+    Die Konvertierung in Frames ist leider zwingend notwendig, 
+    da das pyaaf2 Tool aus dem Python Script keine Sekundenwerte akzeptiert.
+    Es entsteht eine maximale Abweichung von 20ms pro Start ODER End Wert.
+    Dies hat zur Folge, dass die daraus resultierende Duration/Length des Markers
+    um maximal 40ms (1 Frame) abweichen kann. 
+    */
     filledData.forEach((item) => {
-        item.start = (item.start ?? 0) * 25;
+        item.start = Math.round((item.start ?? 0) * 25);
         if (item.end !== undefined) {
-            item.end = item.end * 25;
+            item.end = Math.round(item.end * 25);
         }
     });
 
     // Ensure unique positions and filter by relevant statuses
+    // because Samplitude will ignore marker entries with the same position
+    // mostly important for "missing in audio" and "silence" with no timestamps
     const relevantData = filledData.filter((item) =>
         ["missing in audio", "extra in audio", "wrong in audio", "silence"].includes(item.status)
     );
@@ -244,15 +255,18 @@ function generateMarker(data: MarkerData[]) {
             if ((relevantData[i].start ?? 0) <= (relevantData[i - 1].start ?? 0)) {
                 relevantData[i].start = (relevantData[i - 1].start ?? 0) + 1;
             }
+            if ((relevantData[i].end ?? 0) <= (relevantData[i - 1].end ?? 0)) {
+                relevantData[i].end = (relevantData[i - 1].end ?? 0) + 1;
+            }
         }
     }
 
     // Generate the marker list
     listOfMarker = relevantData.map((item) => ({
         Length: {
-            value: item.end && item.start ? Math.floor((item.end ?? 0) - (item.start ?? 0)) : 0
+            value: item.end && item.start ? (item.end ?? 0) - (item.start ?? 0) : 0
         },
-        Position: { value: Math.floor(item.start ?? 0) },
+        Position: { value: item.start ?? 0 },
         Comment: {
             value: `${item.status} (${item.word})`
         }
@@ -283,15 +297,12 @@ async function runPythonScript(
             // pythonPath, // Python aus dem Virtual Environment
             [scriptPath], // Pfad zum Python-Script
             { maxBuffer: 1024 * 1024 * 10 },
-            (error, stdout, stderr) => {
+            (error, _, stderr) => {
                 if (error) {
                     console.error("Python script execution failed!");
                     console.error("Error:", error.message);
-                    console.error("stderr:", stderr); // Logge Standard-Fehlerausgabe
                     resolve({ error: `Execution failed: ${stderr || error.message}` });
                 } else {
-                    console.log("Python script executed successfully!");
-                    console.log("stdout:", stdout); // Logge Standard-Ausgabe
                     resolve({});
                 }
             }
@@ -317,8 +328,12 @@ function generateTextContent(markers: typeof listOfMarker): string {
 
     return markers
         .map((marker, index) => {
+            const startInSeconds = (marker.Position.value ?? 0) / frameRate;
+            const endInSeconds =
+                ((marker.Position.value ?? 0) + (marker.Length.value ?? 0)) / frameRate;
+
             return (
-                `${index + 1}. Start: ${((marker.Position.value ?? 0) / frameRate).toFixed(2)}s, End: ${(((marker.Position.value ?? 0) + (marker.Length.value ?? 0)) / frameRate).toFixed(2)}s, ` +
+                `${index + 1}. Start: ${startInSeconds.toFixed(2)}s, End: ${endInSeconds.toFixed(2)}s, ` +
                 `Comment: ${marker.Comment.value}`
             );
         })
