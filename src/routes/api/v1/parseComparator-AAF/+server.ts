@@ -1,7 +1,7 @@
 /**
- * @file MarkerDataHandler.ts
- * This file contains a server-side endpoint for handling requests to process marker data.
- * It validates the input data, generates markers, and provides export options in either AAF or text format.
+ * @description This file contains a server-side endpoint for processing marker data.
+ * It validates input data, generates markers based on missing or incorrect audio sections,
+ * and provides export options in either AAF or plain text format.
  */
 
 import type { RequestHandler } from "@sveltejs/kit";
@@ -68,7 +68,7 @@ export const POST: RequestHandler = async ({ request }) => {
                 return json({ error: "No valid data found." }, { status: 400 });
             }
 
-            // Generiere Marker nur mit den validierten Daten
+            // generate data with valid data
             generateMarker(validData);
 
             // Handle export types
@@ -106,6 +106,13 @@ export const POST: RequestHandler = async ({ request }) => {
     }
 };
 
+/**
+ * Validates marker data structure.
+ * Ensures that each marker has a valid status and word if required.
+ *
+ * @param data - Array of marker data to validate
+ * @returns An object containing valid data and a list of errors (if any)
+ */
 function validateMarkerData(data: MarkerData[]): { validData: MarkerData[]; errors: string[] } {
     const validData: MarkerData[] = [];
     const errors: string[] = [];
@@ -123,13 +130,12 @@ function validateMarkerData(data: MarkerData[]): { validData: MarkerData[]; erro
             errors.push(`Item ${index} has an invalid or missing word.`);
         }
 
-        // Falls alles okay ist, fügen wir es der validData-Liste hinzu
         if (
             typeof item.status === "string" &&
             (item.status === "silence" || typeof item.word === "string")
         ) {
             validData.push({
-                word: typeof item.word === "string" ? item.word : "", // Falls kein Wort vorhanden ist, wird ein leerer String gesetzt
+                word: typeof item.word === "string" ? item.word : "",
                 status: item.status,
                 start: typeof item.start === "number" ? item.start : undefined,
                 end: typeof item.end === "number" ? item.end : undefined
@@ -142,122 +148,152 @@ function validateMarkerData(data: MarkerData[]): { validData: MarkerData[]; erro
 /**
  * Generates markers from the provided data and calculates positions and lengths.
  *
+ * Ausführliche Erklärung:
+ * Hier werden hauptsächlich für "missing in audio" Fehler ohne Zeitstempel neue Start und Endzeiten berechnet.
+ * Die neuen Zeiten werden so berechnet, dass sie in der Mitte zwischen den letzten verfügbaren Endwert und dem nächsten verfügbaren Startwert liegen,
+ * da Samplitude keine Bereichsmarker akzeptiert und eine Mittelwertberechnung am sinvollsten für eine übersichtliche Darstellung erscheint.
+ * Die Fehler werden um jeweils 1/25 Sekunden (1 Frame) versetzt, um eine Überlappung zu vermeiden, da Samplitude Marker mit dem gleichen Startwert ignoriert.
+ * Dabei werden aufeinanderfolgende Fehler ohne Zeitstempel als ein Block angesehen, wobei der Fehler in der Mitte den Mittelwert zugeteilt bekommt.
+ * Falls aufgrund der Verschiebung um 1 Fame nach vorne oder hinten valide vorherige Marker oder spätere Marker überschritten werden sollten,
+ * werden die Wörter der überschreitenden Marker an den ersten oder letzten im Bereich befindlichen Marker angehängt.
+ * Das kann dazu führen, dass ein Marker mehrere Wörter enthält, die durch Leerzeichen getrennt sind und die Fehleranzahl geringer ist.
  * @param data - Array of MarkerData to process
  */
 function generateMarker(data: MarkerData[]) {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    let lastValidEnd = 0; // Stores the last valid `end` value
+    let lastValidEnd = 0;
+    let missingInAudioBlock: MarkerData[] = [];
+    const filledData: MarkerData[] = [];
 
-    /* Für Mittelwertberechnung, welche eventuell obsolet geworden ist. Kann benutzt werden für zukünmftige Anpassungen
-        let lastComputedStart: number | null = null; // Speichert den zuletzt berechneten Mittelwert
-    
-        // Finde den nächsten gültigen `start`-Wert für jeden Eintrag
-        const filledData = data.map((item, index) => {
-            if (item.start !== undefined) {
-                lastValidEnd = item.end ?? item.start; // Aktualisiere den letzten gültigen Endwert (oder Startwert, wenn Endwert fehlt)
-                lastComputedStart = null; // Zurücksetzen, da wir jetzt einen echten Startwert haben
-                return item; // Wenn der `start`-Wert existiert, behalte ihn
-            }
-    
-            // Suche den nächsten gültigen `start`-Wert
-            let nextValidStart: number | null = null;
-            for (let i = index + 1; i < data.length; i++) {
-                if (data[i].start !== undefined) {
-                    nextValidStart = data[i].start ?? null;
-                    break;
-                }
-            }
-    
-            // Berechne den Mittelwert basierend auf `lastValidEnd` und `nextValidStart`
-            const computedStart =
-                lastValidEnd !== null && nextValidStart !== null
-                    ? (lastValidEnd + nextValidStart) / 2 // Mittelwert berechnen
-                    : lastValidEnd !== null
-                      ? lastValidEnd // Nur der letzte gültige Endwert vorhanden
-                      : nextValidStart; // Nur der nächste gültige Startwert vorhanden
-    
-            // Falls aufeinanderfolgende Einträge ohne `start`-Wert, nutze den zuletzt berechneten Startwert
-            if (computedStart === undefined && lastComputedStart !== null) {
-                item.start = lastComputedStart;
-            } else {
-                item.start = computedStart ?? 0; // Fallback zu 0, falls keine Werte gefunden
-            }
-    
-            // Speichere den berechneten Startwert für den nächsten Eintrag
-            lastComputedStart = item.start;
-    
-            return item;
-        });
-    */
-
-    // Fill missing start/end values and calculate positions
-    const filledData = data.map((item, index) => {
-        if (item.start !== undefined) {
-            lastValidEnd = item.end ?? item.start;
-            return item;
-        }
+    for (let i = 0; i < data.length; i++) {
+        const item = data[i];
 
         if (item.status === "missing in audio") {
-            let lastEnd = 0;
-            for (let i = index - 1; i >= 0; i--) {
-                if (data[i].end !== undefined) {
-                    lastEnd = data[i].end ?? lastEnd;
-                    break;
-                }
-            }
-
-            let nextStart = 0;
-            for (let i = index + 1; i < data.length; i++) {
-                if (data[i].start !== undefined) {
-                    nextStart = data[i].start ?? 0;
-                    break;
-                }
-            }
-
-            item.start = lastEnd;
-            item.end = nextStart;
-        } else {
-            item.start = item.start ?? 0;
-            item.end = item.end ?? item.start;
+            missingInAudioBlock.push({ ...item });
+            continue;
         }
 
-        return item;
-    });
+        if (missingInAudioBlock.length > 0) {
+            const nextValidStart = item.start ?? null;
+            if (lastValidEnd !== null && nextValidStart !== null) {
+                const blockCenter = (lastValidEnd + nextValidStart) / 2;
+                const numErrors = missingInAudioBlock.length;
+                const halfCount = Math.floor(numErrors / 2);
 
-    /* 
-    Convert start times and end times to frames (25 FPS)
-    Example: 2,19 seconds * 25 = Math.round(54,75 frames) -> 55 frames
-    Erklärung:
-    Die Konvertierung in Frames ist leider zwingend notwendig, 
-    da das pyaaf2 Tool aus dem Python Script keine Sekundenwerte akzeptiert.
-    Es entsteht eine maximale Abweichung von 20ms pro Start ODER End Wert.
-    Dies hat zur Folge, dass die daraus resultierende Duration/Length des Markers
-    um maximal 40ms (1 Frame) abweichen kann. 
-    */
-    filledData.forEach((item) => {
-        item.start = Math.round((item.start ?? 0) * 25);
-        if (item.end !== undefined) {
-            item.end = Math.round(item.end * 25);
+                let collectedWordsBefore = "";
+                let collectedWordsAfter = "";
+                let firstValidMarkerIndex = -1;
+                let lastValidMarkerIndex = -1;
+
+                for (let j = 0; j < numErrors; j++) {
+                    const offset = (j - halfCount) * (1 / 25);
+                    const newStart = blockCenter + offset;
+
+                    if (newStart < lastValidEnd) {
+                        collectedWordsBefore += " " + missingInAudioBlock[j].word;
+                        continue;
+                    }
+                    if (newStart > nextValidStart) {
+                        collectedWordsAfter += " " + missingInAudioBlock[j].word;
+                        continue;
+                    }
+
+                    missingInAudioBlock[j].start = Math.round(newStart * 25);
+                    missingInAudioBlock[j].end = (missingInAudioBlock[j].start ?? 0) + 1;
+
+                    if (firstValidMarkerIndex === -1) {
+                        firstValidMarkerIndex = filledData.length;
+                    }
+                    lastValidMarkerIndex = filledData.length;
+
+                    filledData.push(missingInAudioBlock[j]);
+                }
+
+                // Füge die gesammelten Wörter an die richtigen Marker an
+                if (firstValidMarkerIndex !== -1 && collectedWordsBefore) {
+                    filledData[firstValidMarkerIndex].word =
+                        collectedWordsBefore.trim() + " " + filledData[firstValidMarkerIndex].word;
+                }
+                if (lastValidMarkerIndex !== -1 && collectedWordsAfter) {
+                    filledData[lastValidMarkerIndex].word += " " + collectedWordsAfter.trim();
+                }
+            }
+            missingInAudioBlock = [];
         }
-    });
 
-    // Ensure unique positions and filter by relevant statuses
-    // because Samplitude will ignore marker entries with the same position
-    // mostly important for "missing in audio" and "silence" with no timestamps
+        if (item.start !== undefined) {
+            lastValidEnd = item.end ?? item.start;
+        }
+
+        /* 
+        Convert start times and end times to frames (25 FPS)
+        Example: 2,19 seconds * 25 = Math.round(54,75 frames) -> 55 frames
+
+        Ausführliche Erklärung:
+        Die Konvertierung in Frames ist leider zwingend notwendig, 
+        da das pyaaf2 Tool aus dem Python Script keine Sekundenwerte akzeptiert.
+        Es entsteht eine maximale Abweichung von 20ms pro Start ODER End Wert.
+        Dies hat zur Folge, dass die daraus resultierende Duration/Length des Markers
+        um maximal 40ms (1 Frame) abweichen kann. 
+        */
+        if (item.status !== "missing in audio") {
+            item.start = Math.round((item.start ?? 0) * 25);
+            if (item.end !== undefined) {
+                item.end = Math.round(item.end * 25);
+            }
+            filledData.push(item);
+        }
+    }
+
+    // Falls am Ende noch ein Block mit "missing in audio" übrig bleibt
+    if (missingInAudioBlock.length > 0) {
+        let blockStart = lastValidEnd ?? 0;
+        let collectedWordsBefore = "";
+        let firstValidMarkerIndex = -1;
+
+        for (let j = 0; j < missingInAudioBlock.length; j++) {
+            if (blockStart > (data[data.length - 1]?.start ?? Number.MAX_SAFE_INTEGER)) {
+                collectedWordsBefore += " " + missingInAudioBlock[j].word;
+                continue;
+            }
+
+            missingInAudioBlock[j].start = Math.round(blockStart * 25);
+            missingInAudioBlock[j].end = (missingInAudioBlock[j].start ?? 0) + 1;
+
+            if (firstValidMarkerIndex === -1) {
+                firstValidMarkerIndex = filledData.length;
+            }
+
+            blockStart += 1 / 25;
+            filledData.push(missingInAudioBlock[j]);
+        }
+
+        if (firstValidMarkerIndex !== -1 && collectedWordsBefore) {
+            filledData[firstValidMarkerIndex].word =
+                collectedWordsBefore.trim() + " " + filledData[firstValidMarkerIndex].word;
+        }
+    }
+
+    /**
+     * Ensure unique positions and filter by relevant statuses
+     * because Samplitude will ignore marker entries with the same position
+     * mostly important for "missing in audio" and "silence" with no timestamps
+     */
     const relevantData = filledData.filter((item) =>
         ["missing in audio", "extra in audio", "wrong in audio", "silence"].includes(item.status)
     );
+
     if (relevantData.length === 0) {
         console.warn("No relevant data found for markers.");
         return;
-    } else {
-        for (let i = 1; i < relevantData.length; i++) {
-            if ((relevantData[i].start ?? 0) <= (relevantData[i - 1].start ?? 0)) {
-                relevantData[i].start = (relevantData[i - 1].start ?? 0) + 1;
-            }
-            if ((relevantData[i].end ?? 0) <= (relevantData[i - 1].end ?? 0)) {
-                relevantData[i].end = (relevantData[i - 1].end ?? 0) + 1;
-            }
+    }
+
+    for (let i = 1; i < relevantData.length; i++) {
+        if ((relevantData[i].start ?? 0) <= (relevantData[i - 1].start ?? 0)) {
+            relevantData[i].start = (relevantData[i - 1].start ?? 0) + 1;
+        }
+        if ((relevantData[i].end ?? 0) <= (relevantData[i - 1].end ?? 0)) {
+            relevantData[i].end = (relevantData[i - 1].end ?? 0) + 1;
         }
     }
 
@@ -294,7 +330,7 @@ async function runPythonScript(
     return new Promise((resolve) => {
         const pythonProcess = execFile(
             "python3",
-            // pythonPath, // Python aus dem Virtual Environment
+            // pythonPath, // Python aus dem Virtual Environment, bei Problemen kann das mit "python3" ersetzt werden
             [scriptPath], // Pfad zum Python-Script
             { maxBuffer: 1024 * 1024 * 10 },
             (error, _, stderr) => {
