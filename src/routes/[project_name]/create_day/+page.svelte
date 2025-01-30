@@ -107,6 +107,7 @@
             on:click={() => {
                 window.location.href = `/${projectName}`;
             }}
+            disabled={$uploadProgress !== 0 && !$isUploadComplete}
         >
             Zurück zur Aufnahmeübersicht
         </button>
