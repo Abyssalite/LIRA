@@ -154,6 +154,7 @@ Backend:
 
 ### Foto vom Team
 
+![Team Bild](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/Semester%201/MVP/Steckbrief/IMG_7935.JPG)
 ![Team Bild](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/raw/main/MVP/Steckbrief/IMG_7935.JPG)
 
 ### HTWK Logo
