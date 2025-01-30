@@ -42,27 +42,42 @@ Der Impuls hinter dem Projekt LIRA "Labeling, Identification and Refinement of A
 
 ## Ziele und Vorgehen
 
-Unser Endprodukt soll die angegebenen Probleme aus der Problemdefinition des Design Thinkings lösen. Es soll als eine Svelte Web-App implementiert werden und auf einem Server laufen.
-Es ist geplant eine Analyse und Identifizierung von Übersteuerung, unerwünschten Atmern, Störgeräuschen, Sprechpausen sowie Gesprochenes, was nicht im Buch steht durchzuführen und die Daten zu visualisieren. Dazu soll eine WAV-Datei von der Aufnahme als Audiospur visualisiert werden, die eingefärbt werden kann, je nach dem wo und wie lange ein Fehler bzw. eine Problemstelle vorliegt. Das heißt, dass die Problemstellen Color-coded sein sollen, gibt es beispielsweise einen 20 Sekunden-Teil der Aufnahme, der nicht im Buch drin steht sollen diese 20 Sekunden in der Audiospur mit einer bestimmten Farbe eingefärbt werden.
-Ein weiterer Teil des geplanten Projektes ist der Vergleich zwischen Manuskript bzw. Buchtext mit dem Transkript der Aufnahme. Beide Texte sollen unterhalb der Audiospur mitlaufen und mit dem aktuellen Audio-Timestamp synchronisiert werden. Außerdem sollen auch die Wörter, die Teil von Problemstellen sind, in beiden Texten mit der gleichen Farbe eingefärbt werden, wie die Audiospur. Das ermöglicht einen grundlegenden guten Überblick, wo und an welchen Stellen der Aufnahme Problemstellen bestehen und welche Teile des Textes zu der jeweiligen Stelle gehören.
-Die Web-App soll außerdem grundlegende Funktionen eines Projektmanagements enthalten. Es ist geplant, dass Projekte angelegt werden können, in denen man PDFs mit den Buchtexten und WAVs mit den Aufnahmen hochladen bzw. hinterlegen kann. Die WAV-Dateien sollen dann mit dem Audiovisualizer geöffnet werden, der oben beschrieben wurde.
+Unser Endprodukt soll die angegebenen Probleme aus der [Problemdefinition des Design Thinkings](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Semester%201/Design-Thinking/problem_definition.md?ref_type=heads) lösen. Es soll als eine Svelte Web-App implementiert werden und auf einem Server laufen.
+Es ist geplant eine Analyse und Identifizierung von Übersteuerung, unerwünschten Atmern, Störgeräuschen, Sprechpausen sowie gesprochene Wörter, die nicht im Buch stehen durchzuführen und die Daten übersichtlich zu visualisieren. Dazu soll eine WAV-Datei von der Aufnahme als Audiospur dargestellt werden, die je nach Position und Länge der Fehler beliebig eingefärbt werden kann. Gibt es beispielsweise einen 20 Sekunden-Teil der Aufnahme, der nur aus Stille besteht, sollen diese 20 Sekunden in der Audiospur mit einer beliebigen Farbe eingefärbt werden.
+Ein weiterer Teil des geplanten Projektes ist der Vergleich zwischen dem Buch-Manuskript und dem Transkript der Aufnahme. Beide Texte sollen unterhalb der Audiospur mitlaufen und mit dem aktuellen Audio-Timestamp synchronisiert werden. Außerdem sollen auch die Wörter, die Teil von Problemstellen sind, in beiden Texten mit der gleichen Farbe eingefärbt werden, wie die Audiospur. Das ermöglicht einen grundlegenden guten Überblick, wo und an welchen Stellen der Aufnahme Problemstellen bestehen und welche Teile des Textes zu der jeweiligen Stelle gehören.
+Die Web-App soll außerdem grundlegende Funktionen eines Projektmanagements enthalten. Es ist geplant, dass Projekte angelegt werden können, in denen man PDFs, die das Manuskript enthalten und WAVs mit den Aufnahmen hochladen bzw. hinterlegen kann. Die WAV-Dateien sollen dann mit dem Audiovisualizer geöffnet werden, der oben beschrieben wurde.
+
+Im Zweiten Semester kamen drei grundlegende Anforderungen von BUCHFUNK dazu: 
+1. Es soll möglich sein, einen Rohschnitt der Aufnahme anzufertigen, nachdem man beliebige Fehler markiert hat, die unerwünscht in der Schnittversion sind. 
+2. Das Tool soll nicht nur kompatibel mit WAV-Dateien, sondern auch mit MP3-Dateien sein.
+3. Die Fehler sollen mit Timestamps im AAF Format exportierbar sein, damit die Mitarbeiter bei BUCHFUNK diese Daten in der gewohnten Software-Umgebung nutzen können.
 
 ## Umsetzung
 
-### Komponenten:
+### Relevante Komponenten:
 
--   [Übersicht](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/MVP/Diagram/Lira_Ablauf_Final.md?ref_type=heads)
--   TextView-Komponente
--   Upload-Komponenten
--   Konverter
--   PDF-TextExtractor
--   AudioConverter-Funktion
--   Websocket-Server
--   VOSK-API
--   Comparator
--   Silence-Analysis Komponente
--   FileManager
+-   [UML-Diagramm](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Diagramm/UML_Grey.png?ref_type=heads)
+-   [Sequenz-Diagramm](https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Diagramm/Sequenz%20/%20Ablauf/Ablauf.png?ref_type=heads)
+
+Frontend:
 -   AudioVisualizer
+-   Aufnahmeübersicht
+-   Projektübersicht
+
+Backend:
+-   AAF-Export
+-   AudioConverter
+-   AudioCutter
+-   AudioErrorManager
+-   AudioUpload
+-   AudioWaveForm
+-   Comparator
+-   FileManager
+-   Mistakemerge
+-   PDF-Extractor
+-   SilenceAnalysis
+-   WordMerge
+
 
 ### Tech.-Stacks, Werkzeuge, Frameworks, usw.:
 
