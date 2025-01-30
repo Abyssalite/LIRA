@@ -134,7 +134,8 @@
             }
         });
         window.onbeforeunload = function () {
-            if (!fetchingProgressFinished) return "Möchten Sie die Seite wirklich verlassen?"; // custom message can nolonger work
+            // custom message can nolonger work
+            if (!fetchingProgressFinished) return "Möchten Sie die Seite wirklich verlassen?";
             return null;
         };
     });
