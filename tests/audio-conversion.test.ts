@@ -45,7 +45,7 @@ test("Convert a file to 8000 Hz mono", async () => {
 
 // Test, um zu überprüfen, ob die Datei im 8000 Hz mono-Format vorliegt
 test("Check if the file is in 8000 Hz mono format", async () => {
-    const outPath = __dirname + "/data/CantinaBand60compressed8000.wav";
+    const outPath = __dirname + "/data/CantinaBand60compressed8000_v2.wav";
 
     console.log("Checking file:", outPath);
 
@@ -53,8 +53,6 @@ test("Check if the file is in 8000 Hz mono format", async () => {
         console.error("Error getting audio details:", err);
         return undefined;
     });
-
-
 
     if (details) {
         console.log("Audio details:", details);
