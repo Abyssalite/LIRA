@@ -7,6 +7,12 @@ https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentatio
 == Projektsteckbrief
 https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk/-/blob/main/Projektsteckbrief.md[Steckbrief]
 
+== Projektvideo
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Finale%20Präsentation/Video/Projektvideo_B.mp4?ref_type=heads[Projektvideo]
+
+== Projektposter
+https://gitlab.dit.htwk-leipzig.de/projekt-2024-b-buchfunk/buchfunk-documentation/-/blob/main/Poster/Projektposter_B.pdf?ref_type=heads[Projektposter]
+
 == Gruppe
 * Anton Neumann @anton.neumann.1
 * Clemens Berkenhoff @clemens.Berkenhoff
