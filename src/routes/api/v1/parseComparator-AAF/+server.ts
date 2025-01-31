@@ -321,7 +321,9 @@ async function runPythonScript(
     markers: typeof listOfMarker,
     outputPath: string
 ): Promise<{ error?: string }> {
-    const scriptPath = path.resolve(SVELTE_URL + "/api/v1/generateAAF-Python/generateAAF.py");
+    const scriptPath = import.meta.env.MODE === "development" || import.meta.env.MODE === "test" ?
+        path.resolve("./src/routes/api/v1/generateAAF-Python/generateAAF.py") :
+        path.resolve("/app/src/routes/api/v1/generateAAF-Python/generateAAF.py");
 
     // Verwende den Python-Pfad aus dem Virtual Environment
     // const pythonPath = "/app/python_env/bin/python";
